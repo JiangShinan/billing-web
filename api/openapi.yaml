@@ -11,6 +11,7 @@ info:
     - 认证：Access 在边缘完成登录并注入 `Cf-Access-Jwt-Assertion`；Worker 再校验签名（JWKS）、iss、aud、exp。
       浏览器端无需也不能自己带令牌：同源 `fetch(..., { credentials: 'same-origin' })` 即可（Access 会读 `CF_Authorization` Cookie）。
     - 所有时间为 UTC 毫秒；金额为整数分；字段名与前端 Dexie（app/src/core/types.ts）一致。
+    - 同步范围：transactions、categories、budgets、category_rules、import_batches；settings、budget_alerts 与 transactions.raw 只存本机。
     - 所有响应 `Cache-Control: no-store`。设计说明见 docs/08-backend-design.md。
 servers:
   - url: https://jz.example.com/api/v1
@@ -144,7 +145,9 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '409':
-          description: CURSOR_RESET（须先全量拉取）或 SYNC_CONFLICT_RETRY（并发撞唯一约束，用同一键原样重试）
+          description: |
+            CURSOR_RESET：服务端做过覆盖式恢复。按 PM 裁定 B2 处理——先自动导出本地数据，再丢弃未推送修改并全量重拉，界面告诉用户导出文件在哪（详见 components.responses.CursorReset）。
+            SYNC_CONFLICT_RETRY：并发撞唯一约束，退避后用同一 Idempotency-Key 原样重试。
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -185,7 +188,11 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
     CursorReset:
-      description: CURSOR_RESET：服务端做过覆盖式恢复（epoch 变化）。客户端清空游标并全量拉取。
+      description: |
+        CURSOR_RESET：服务端做过覆盖式恢复（epoch 变化），本地游标与未推送修改已失效。客户端必须按顺序处理（PM 裁定 B2）：
+        1. 先自动导出一份完整本地数据（与"导出 JSON"同格式，含未推送修改与软删除记录，文件名如 `jizhang-before-reset-YYYYMMDD-HHmm.json`）；
+        2. 导出成功后，丢弃未推送的修改（清空 outbox）与本地游标，清空本地同步表后全量重拉；导出失败则中止，不丢弃任何数据；
+        3. 界面明确告诉用户导出文件在哪（例如 iPhone：已通过分享面板存到"文件"App 的位置；Mac：下载文件夹中的文件名）。
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
@@ -234,6 +241,9 @@ components:
           description: 软删除时间；null = 未删除。撤销删除 = 置回 null 并重新打戳
         device_id: { type: string, minLength: 1, maxLength: 64 }
     Transaction:
+      description: |
+        交易记录。**没有 `raw` 字段**：原始账单行只留在设备本地（PM 裁定 B1，隐私最小化；导入去重只靠 `source + external_id`）。
+        推送里带了 `raw` 会被忽略、不存储；拉取 / 冲突结果里也不会返回。前端应用服务端记录时**必须保留本地 `raw`**，不能用 null / 缺省覆盖。
       allOf:
         - $ref: '#/components/schemas/SyncFields'
         - type: object
@@ -254,7 +264,6 @@ components:
             raw_channel: { type: [string, 'null'], maxLength: 64 }
             refund_of: { oneOf: [{ $ref: '#/components/schemas/Id' }, { type: 'null' }] }
             import_batch_id: { oneOf: [{ $ref: '#/components/schemas/Id' }, { type: 'null' }] }
-            raw: { type: [string, 'null'], maxLength: 4096, description: '原始账单行 JSON（待 PM 决定是否上云，见设计文档 2.4）' }
     Category:
       allOf:
         - $ref: '#/components/schemas/SyncFields'
@@ -305,6 +314,8 @@ components:
             imported_at: { $ref: '#/components/schemas/Millis' }
             reverted_at: { type: [integer, 'null'] }
     Changes:
+      description: |
+        v1 可同步的五张表。`budgets`（预算）要同步；`settings`、`budget_alerts` 只存本机、不同步（PM 裁定 F8），出现在 changes 里会导致 400。
       type: object
       additionalProperties: false
       properties:

@@ -3,6 +3,7 @@
 > 状态：提议（待 PM 复核）｜ 作者：后端 bot（兼安全负责人）｜ 日期：2026-11-30（UTC+8）
 > 关联：PRD 7.7 / 7.8 / 7.9 / 8 / 9；团队规范 3.3；前端 `app/src`（Dexie v1）与 `docs/09-iter1-frontend-plan.md`（Dexie v2 计划）
 > 代码：`api/`（Wrangler + Hono + zod + jose）｜ 接口契约：`api/openapi.yaml`（OpenAPI 3.1）｜ ADR：0013（同步，原规范 0002）/ 0014（Worker 验 JWT 与 PWA 登录，原 PRD/规范 ADR-0003）/ 0015（备份，原规范 0006）/ 0016（后端框架）
+> 2026-11-30 11:36（UTC+8）更新：按 PM 裁定 B1（raw 不上云）、B2（CURSOR_RESET 先导出再丢弃）、F8（settings / budget_alerts 只存本机，budgets 同步）修订，见 2.4、4.4、4.8、11、12 节与迁移 0003。
 > 约束：Cloudflare Workers + D1 + R2 免费层；不买服务器、不注册账号、不碰真实 Cloudflare 账号；本文所有验证均在本地 Miniflare（workerd）完成。
 
 ---
@@ -21,7 +22,7 @@
 | 8 | **日志可用但不泄密** | 结构化 JSON 日志，只记事件、计数、耗时、错误码；不记金额、备注、交易对方、原始行；错误响应不带堆栈 | ✅ |
 | 9 | **威胁建模而不是"感觉安全"** | STRIDE 表逐项列威胁 → 缓解 → 验证方式（第 7 节），每条可测的都有自动化测试 | ✅ |
 | 10 | **发现上游不一致就说出来，不默默迁就** | 第 2.4 节列出 10 项与前端/PRD 的不一致和建议，其中 2 项会导致同步后丢数据（默认分类时间戳、SW 吞掉登录跳转） | ✅ |
-| 11 | **本地可完整运行、零账号** | `wrangler dev --local` 冒烟通过；`vitest` + `@cloudflare/vitest-plugin` 跑 35 个用例；JWKS 用本地生成的 RSA 密钥模拟 | ✅ |
+| 11 | **本地可完整运行、零账号** | `wrangler dev --local` 冒烟通过；`vitest` + `@cloudflare/vitest-plugin` 跑 37 个用例；JWKS 用本地生成的 RSA 密钥模拟 | ✅ |
 | 12 | **不越权**：花钱、建云资源、对外发送都先报批 | 未登录任何账号；`wrangler.toml` 全为占位值；所需账号/密钥只列清单（第 10 节） | ✅ |
 
 > ADR 编号说明：团队规范原预留 0002（同步）、0003（认证与 iOS PWA 登录）、0006（备份）。现 `docs/adr/` 中 0001–0003 属运维（正改号为 0010–0012）、0007–0009 属前端，按 PM 要求后端从 0013 起编：**ADR-0013 同步协议（原 0002）/ ADR-0014 Worker 端 JWT 校验与 PWA 登录体验（即 PRD 第 7.9、11 节所说的 ADR-0003 风险方案）/ ADR-0015 备份与恢复（原 0006）/ ADR-0016 后端框架与校验库**。运维的 Access 访问策略 ADR 结论（静态壳公开、只保护 `/api/*`、720h、精确邮箱、OTP）与本文一致。
@@ -55,6 +56,8 @@ iPhone / Mac 浏览器（PWA，IndexedDB 为唯一读写源）
 | 版本 | `updated_at`（客户端打戳，单调：`max(now, prev+1)`，见前端计划 4.2）+ `device_id`；服务端另存 `server_seq`（游标）与 `server_updated_at`（审计），这两列不下发 |
 | 软删除 | `deleted_at` 非空 = 墓碑；永不物理删除；撤销 = 置 null 并重新打戳。墓碑与普通修改走同一条 LWW 规则同步 |
 | 金额 | 整数分，非 0，`|x| ≤ 999,999,999`；负数只允许 `type=expense`（退款冲减，PRD 7.6.4 R3） |
+| 同步范围（v1） | **同步**：transactions、categories、budgets（预算要同步）、category_rules、import_batches。**只存本机、不同步**：settings、budget_alerts（PM 裁定 F8），以及 transactions 的 `raw` 字段（PM 裁定 B1）。changes 里出现 settings / budget_alerts 会被 400 整批拒绝 |
+| `raw`（原始账单行） | **不上云**：服务端无此列（迁移 0003 删除），zod 白名单不含 `raw`，推送里带了会被剥离、不存储，push_log 只存请求体哈希与响应、不存请求体；拉取 / 冲突 / 备份都不含 `raw`。理由：隐私最小化（PRD 第 8 节"账单原始文件不出浏览器"），导入去重只靠 `source + external_id`。**前端应用服务端记录时必须保留本地 `raw`，不能用 null 或缺省覆盖** |
 
 ### 2.2 D1 表结构（迁移文件原文）
 
@@ -91,7 +94,7 @@ CREATE TABLE transactions (
   raw_channel        TEXT,
   refund_of          TEXT,
   import_batch_id    TEXT,
-  raw                TEXT,
+  raw                TEXT,               -- ⚠️ 已由迁移 0003 删除（PM 裁定 B1：raw 只留本地）
   created_at         INTEGER NOT NULL,
   updated_at         INTEGER NOT NULL,
   deleted_at         INTEGER,
@@ -202,6 +205,18 @@ CREATE TABLE import_batches (
 CREATE INDEX idx_batch_user_seq ON import_batches (user_id, server_seq);
 ```
 
+`api/migrations/0003_drop_transactions_raw.sql`（PM 裁定 B1）：
+
+```sql
+-- 0003：PM 裁定 B1（2026-11-30）——原始账单行 raw 不上云，只留在设备本地（隐私最小化；导入去重只靠 external_id）。
+-- 为什么新增迁移而不是改 0001：迁移文件一经应用即不可修改（本地开发库、CI、他人的 .wrangler 状态可能已应用 0001）；
+-- 新增 0003 在“0001 已应用”与“全新库”两种情况下结果一致，是更稳妥的做法。
+-- raw 列无索引、无约束引用，SQLite ≥ 3.35 的 DROP COLUMN 可直接执行（D1 支持）。
+ALTER TABLE transactions DROP COLUMN raw;
+```
+
+> 为什么新增 0003 而不是直接改 0001：0001 虽未部署到任何远程库，但已被本地开发库、测试和他人工作区的 `.wrangler` 状态应用过；迁移文件一经应用就不可修改，否则不同环境的 schema 会悄悄分叉。新增 0003 在"0001 已应用"和"全新库"两种情况下结果一致，是更稳妥的做法。已用 `wrangler d1 migrations apply DB --local` 验证 0001→0003 依次成功、`transactions` 不再有 `raw` 列。
+
 ### 2.3 结构设计说明
 
 - **主键 `(user_id, id)` + `WITHOUT ROWID`**：按用户聚簇存储，隔离写在主键里；`STRICT` 让类型错误在写入时就报错。
@@ -220,9 +235,9 @@ CREATE INDEX idx_batch_user_seq ON import_batches (user_id, server_seq);
 | F3 | 没有"待同步"标记 / 发件箱 | 无法知道哪些记录要推送；用 `updated_at > 上次推送时间` 判断会因时钟回拨漏推 | Dexie 新增 `outbox` 表：`'&[table+id]'`，值含 `updated_at`；每次本地写入同事务 upsert；push `accepted` 且 `updated_at` 相同才删除 | P0 |
 | F4 | Dexie `&[source+external_id]` 唯一索引包含已软删除记录 | 整批撤销（软删除）后重新导入同一文件会在本地 ConstraintError；服务端是部分唯一索引（仅未删除记录） | 二选一：①重新导入时**复活原记录**（同 id，`deleted_at = null` 并重新打戳），保留现有唯一索引；②v3 改为非唯一索引，由导入逻辑在未删除记录中去重。推荐 ① | P1（迭代 2 导入前） |
 | F5 | `setDeleted` 只改 `deleted_at/updated_at`，不改 `device_id`，也不保证 `updated_at` 单调 | 平局规则依赖 `device_id`；时钟回拨时删除可能输给旧版本 | 统一走前端计划里的 `stamp(row)`（已列入计划，确认落地） | P0 |
-| F6 | `raw`（原始账单行 JSON）会随记录同步上云 | PRD 第 8 节"账单原始文件不出浏览器；服务器只存结构化记录"——单行 JSON 是否算"原始文件"需要定 | 服务端目前接受 `raw ≤ 4 KB`。🔵 请 PM 决定：A 上云（另一台设备可重新映射分类）；B 只留本地（客户端推送时置 null，**且拉取时保留本地 `raw` 不被 null 覆盖**）。后端倾向 A | 待决 |
+| F6 | `raw`（原始账单行 JSON）是否随记录同步上云 | PRD 第 8 节"账单原始文件不出浏览器；服务器只存结构化记录" | ✅ **PM 已裁定（B1）：不上云，只留本地**。服务端已删列（迁移 0003）、校验与 OpenAPI 去掉该字段，推送里带了会被忽略不存储。前端：推送时可不带 `raw`；**拉取 / 处理 conflicts 时必须保留本地 `raw`**（合并时用 `{...server, raw: local.raw}`），不能用 null 覆盖；另一台设备上导入记录的 `raw` 为空属正常 | 已决定 |
 | F7 | 前端 `BACKUP_SCHEMA = 1`，遇到 >1 拒绝导入；前端计划 4.4 要升到 2 | 服务端 R2 备份按计划输出 schema 2（含 `category_rules`、`import_batches`），当前前端版本无法直接导入服务器备份 | 前端按计划升级到 schema 2 且兼容 1；服务端恢复脚本兼容 1 和 2 | P1 |
-| F8 | `settings`（含 `device_id`、`last_channel`）没有同步字段 | — | 维持前端计划：settings 与 `budget_alerts` **不同步**，纯本地；同步元数据（游标、上次同步时间、错误、`server_user_id`）存 settings | 确认 |
+| F8 | `settings`（含 `device_id`、`last_channel`）没有同步字段 | — | ✅ **PM 已裁定：v1 里 settings 与 `budget_alerts` 只存本机、不同步；budgets（预算）要同步**。服务端只接受五张可同步表（schema 为 `.strict()`），出现 settings / budget_alerts 会 400；同步元数据（游标、上次同步时间、错误、`server_user_id`）存本机 settings | 已决定 |
 | F9 | 客户端时钟可能不准 | LWW 依赖 `updated_at`；手机时间被调快会"永远胜出" | 服务端拒绝 `updated_at > 服务器时间 + 5 分钟` 的记录（`CLOCK_SKEW`）；每个同步响应带 `server_time`，前端算偏移 `offset = server_time − Date.now()`，打戳用 `max(Date.now() + offset, prev + 1)`，偏移 > 2 分钟时在"我的"页提示 | P1 |
 | F10 | 同一设备同一毫秒对同一记录写两次不同内容 | 服务端视为重放（不改动）但会返回 accepted，两端内容分叉 | 由 F5 的单调打戳保证同一记录每次修改 `updated_at` 严格递增即可 | P0（随 F5） |
 
@@ -309,6 +324,7 @@ D1 免费版：每日 500 万行读、10 万行写、5 GB。按每天 20 笔、�
 - 本地无此记录 → 写入；
 - 本地有，且 outbox 中**没有**该记录 → 用 `s` 覆盖；
 - 本地有，且 outbox 中有（本地有未推送修改）→ 用 4.3 同一规则比较，本地胜则保留本地（下次 push 会上送），服务端胜则覆盖并删除 outbox 项。
+- **只存本机的字段不参与覆盖**：用服务端记录覆盖本地交易时必须保留本地 `raw`（`{...server, raw: local?.raw ?? null}`），处理 push 的 `conflicts[].server_record` 时同理（PM 裁定 B1）。
 
 ### 4.5 幂等与重放（两层）
 1. **记录级**：同一记录同一 `(updated_at, device_id)` 重复推送 = 无变化，`accepted`，不推进游标。任何重试天然安全。
@@ -325,7 +341,11 @@ D1 免费版：每日 500 万行读、10 万行写、5 GB。按每天 20 笔、�
 - 每个同步响应带 `server_time`，前端据此修正打戳（见 F9）。
 
 ### 4.8 覆盖式恢复与 epoch
-`replace` 模式恢复后 `epoch + 1`：旧游标 pull / 带旧游标的 push 一律 `409 CURSOR_RESET`。客户端处理：丢弃本地游标与 outbox（服务器已回到备份时刻，旧的本地修改正是要撤销的内容），清空本地同步表后全量 pull。🔶 清空前建议自动导出一份本地 JSON 到"文件"，防误操作。
+`replace` 模式恢复后 `epoch + 1`：旧游标 pull / 带旧游标的 push 一律 `409 CURSOR_RESET`。客户端处理（**PM 已裁定 B2**，必须按顺序）：
+1. **先自动导出**一份完整本地数据（与"导出 JSON"同格式，含未推送修改、软删除记录和只存本机的 `raw`），文件名如 `jizhang-before-reset-YYYYMMDD-HHmm.json`；iPhone 走分享面板存到"文件"App，Mac 存到下载文件夹。
+2. **导出成功后**再丢弃未推送的修改（清空 outbox）和本地游标，清空本地同步表（保留 settings、budget_alerts 等只存本机的数据），然后全量重拉。导出失败或被用户取消则中止重置、暂停同步并提示，不丢弃任何数据。
+3. **界面明确告诉用户导出文件在哪**，例如"云端数据已恢复到备份时刻。恢复前的本机数据已导出：文件 App › 我的 iPhone › jizhang-before-reset-20261130-1136.json"；需要时可在"我的 → 从 JSON 恢复"里合并回来。
+4. 全量重拉后，被清空的交易记录上的 `raw` 会消失（服务器不存 `raw`），只能从第 1 步的导出文件找回。这是 B1 的已知代价，提示文案里要写明。
 
 ## 5. Workers API 规格（摘要，完整见 `api/openapi.yaml`）
 
@@ -344,7 +364,7 @@ D1 免费版：每日 500 万行读、10 万行写、5 GB。按每天 20 笔、�
 | 400 | `VALIDATION_FAILED` / `CURSOR_INVALID` / `IDEMPOTENCY_KEY_REQUIRED` | 程序错误，记录并上报；`CURSOR_INVALID` → 清游标全量拉 |
 | 401 | `UNAUTHENTICATED` | 进入"需要重新登录"状态（见 6.3），**不清本地数据** |
 | 403 | `FORBIDDEN` | 账号无权限 / 跨站请求，提示联系管理员（即 Jason 本人检查 Access 策略） |
-| 409 | `CURSOR_RESET` | 见 4.8 |
+| 409 | `CURSOR_RESET` | 先自动导出本地数据 → 再丢弃未推送修改并全量重拉 → 界面告知导出文件位置（4.8，PM 裁定 B2） |
 | 409 | `SYNC_CONFLICT_RETRY` | 退避后用**同一** Idempotency-Key 原样重试 |
 | 413 | `PAYLOAD_TOO_LARGE` | 减小批次（≤ 200 条） |
 | 415 | `UNSUPPORTED_MEDIA_TYPE` | 程序错误 |
@@ -412,6 +432,7 @@ D1 免费版：每日 500 万行读、10 万行写、5 GB。按每天 20 笔、�
 | T | 备份被篡改 | R2 私有桶、无公开访问；对象元数据存未压缩内容 sha256；恢复前校验 | 恢复 runbook |
 | **R** 抵赖 | 无法追溯是哪台设备改的 | 每条记录存 `device_id`、`server_updated_at`；结构化日志记录 push 计数与用户 | 日志样例 |
 | **I** 信息泄露 | 日志泄露金额/备注 | 日志只记事件、计数、耗时、错误码 | 代码审查（`src/log.ts`） |
+| I | 原始账单行（商品明细、对方信息）在云端泄露 | `raw` 不上云（B1）：服务端无此列、校验时剥离、push_log 不存请求体、备份不含 | 测试：推送带 raw 后表结构、拉取、冲突结果均无 raw |
 | I | 响应被缓存（SW / CDN / 共享设备） | 全部 `Cache-Control: no-store`；SW 不缓存 `/api/`（F2） | 测试：响应头 |
 | I | 错误信息泄露内部细节 | 统一错误体，不带堆栈；JWT 失败只给原因类别；health 不返回配置 | 测试：health 不含 AUD |
 | I | 跨站读取 | 不返回任何 CORS 头；同源部署 | — |
@@ -428,7 +449,7 @@ D1 免费版：每日 500 万行读、10 万行写、5 GB。按每天 20 笔、�
 
 ### 8.1 备份
 - **触发**：Cron `0 19 * * *`（UTC）= 每日 03:00（UTC+8），PRD FR-7.2。`scheduled()` 直接 `await`，失败会让本次 Cron 记为失败，便于在 Workers Logs / 告警看到。
-- **内容**：每用户一份，格式兼容前端备份（`app: 'jizhang'`、`schema: 2`、`exported_at`、`transactions/categories/budgets/category_rules/import_batches`，**含墓碑**），附 `server: {user_id, seq, epoch}`。按 `(user_id, server_seq)` 索引每页 2,000 行分页导出。
+- **内容**：每用户一份，格式兼容前端备份（`app: 'jizhang'`、`schema: 2`、`exported_at`、`transactions/categories/budgets/category_rules/import_batches`，**含墓碑**、不含 `raw`），附 `server: {user_id, seq, epoch}`。按 `(user_id, server_seq)` 索引每页 2,000 行分页导出。
 - **存储**：`u/<user_id>/<YYYY-MM-DD>.json.gz`（日期按 UTC+8），gzip；`customMetadata` 含 `schema`、未压缩内容 `sha256`、各表条数、`seq`、`epoch`。写入后 `head` 校验大小。
 - **保留**：30 天。主策略为 R2 生命周期规则（运维 Terraform 配置 30 天过期）；Worker 每次备份后再按日期兜底清理超过 30 天的对象。同时清理 7 天前的 `push_log`。
 - **3-2-1**：设备 IndexedDB + D1（Time Travel 7 天）+ R2 30 天；每月手动导出一份到 Mac（PRD 第 8 节）。
@@ -453,7 +474,7 @@ D1 免费版：每日 500 万行读、10 万行写、5 GB。按每天 20 笔、�
 ### 9.1 代码结构（`/workspace/jizhang/api`）
 ```
 wrangler.toml            占位 ID / 占位 Access 配置；workers_dev=false；Cron 0 19 * * *
-migrations/0001_init.sql, 0002_rules_and_batches.sql
+migrations/0001_init.sql, 0002_rules_and_batches.sql, 0003_drop_transactions_raw.sql
 openapi.yaml             OpenAPI 3.1（Redocly lint：valid，0 error）
 src/index.ts             Hono 路由、安全头、错误处理、scheduled()
 src/auth.ts              Access JWT 校验（jose + 远程 JWKS 缓存）
@@ -464,16 +485,17 @@ src/cursor.ts            不透明游标编解码
 src/backup.ts            每日备份、保留清理
 src/restore.ts           备份 → 恢复 SQL（零依赖，Node 脚本与测试共用）
 scripts/backup-to-sql.ts 恢复命令行
-test/*.test.ts           35 个用例（本地自生成 RSA 密钥模拟 Access JWKS，拦截出网）
+test/*.test.ts           37 个用例（本地自生成 RSA 密钥模拟 Access JWKS，拦截出网）
 ```
 运行时依赖：`hono` 4.13、`zod` 4.6、`jose` 6.2；开发依赖：`wrangler` 4.169.1、`@cloudflare/vitest-plugin` 1.10（原 `vitest-pool-workers` 已更名弃用）、`vitest` 4.1、TypeScript 7。
 
 ### 9.2 测试结果
 命令：`cd /workspace/jizhang/api && pnpm install && pnpm test`（= `vitest run`），另 `pnpm typecheck`（`tsc --noEmit`）通过。
-2026-11-30 11:26（UTC+8）结果：**3 个文件、35 个用例全部通过**（约 2.2 秒）。
+2026-11-30 11:36（UTC+8）结果：**3 个文件、37 个用例全部通过**（约 2.2 秒）；`pnpm typecheck` 通过。
 
 ```
  ✓ test/auth.test.ts > Access JWT 校验 > 健康检查无需令牌，且不泄露配置
+ ✓ test/backup.test.ts > R2 每日备份与恢复 > Cron 触发后写入 R2：gzip JSON，与前端 Backup 格式兼容，含墓碑与元数据
  ✓ test/auth.test.ts > Access JWT 校验 > 有效令牌 → 200，返回 sub 作为 user_id
  ✓ test/auth.test.ts > Access JWT 校验 > 缺少令牌 → 401 UNAUTHENTICATED 且带 WWW-Authenticate
  ✓ test/auth.test.ts > Access JWT 校验 > 签名无效（同 kid 不同私钥）→ 401
@@ -487,16 +509,17 @@ test/*.test.ts           35 个用例（本地自生成 RSA 密钥模拟 Access 
  ✓ test/auth.test.ts > Access JWT 校验 > 配置仍为占位值时失败即关闭 → 500 CONFIG_ERROR
  ✓ test/auth.test.ts > Access JWT 校验 > 写请求的跨站 Origin → 403；非 JSON Content-Type → 415
  ✓ test/auth.test.ts > Access JWT 校验 > 重新登录入口只允许站内相对路径（防开放重定向）
- ✓ test/sync.test.ts > /sync push & pull > 推送后首次全量拉取得到同样的记录（字段与前端一致，不含内部列）
- ✓ test/sync.test.ts > /sync push & pull > 分类规则与导入批次（迁移 0002 新表）可同步
- ✓ test/sync.test.ts > /sync push & pull > 用户隔离：A 的数据 B 拉不到，B 也无法覆盖 A 的同 id 记录
- ✓ test/sync.test.ts > /sync push & pull > 增量游标：只返回游标之后的变更；分页 has_more；无变更时游标不倒退
- ✓ test/backup.test.ts > R2 每日备份与恢复 > Cron 触发后写入 R2：gzip JSON，与前端 Backup 格式兼容，含墓碑与元数据
  ✓ test/backup.test.ts > R2 每日备份与恢复 > 保留策略：删除 30 天前的备份，保留近期的；清理 7 天前的幂等日志
  ✓ test/backup.test.ts > R2 每日备份与恢复 > 恢复演练（replace）：从 R2 备份生成 SQL 执行 → 数据回到备份时刻，epoch+1，旧游标 409，全量拉取一致
  ✓ test/backup.test.ts > R2 每日备份与恢复 > 恢复（merge）：只补回缺失/更旧的记录，不覆盖更新的数据，不改 epoch
  ✓ test/backup.test.ts > R2 每日备份与恢复 > 恢复脚本的列清单与 Worker 列定义一致
  ✓ test/backup.test.ts > R2 每日备份与恢复 > 恢复 SQL 对恶意字符串安全转义
+ ✓ test/sync.test.ts > /sync push & pull > 推送后首次全量拉取得到同样的记录（字段与前端一致，不含内部列）
+ ✓ test/sync.test.ts > /sync push & pull > raw（原始账单行）只留本地：推送带 raw 被忽略，不入库，也不在拉取 / 冲突结果里返回
+ ✓ test/sync.test.ts > /sync push & pull > 同步范围（F8）：budgets 同步；settings / budget_alerts 不是可同步表，推送会被整批拒绝
+ ✓ test/sync.test.ts > /sync push & pull > 分类规则与导入批次（迁移 0002 新表）可同步
+ ✓ test/sync.test.ts > /sync push & pull > 用户隔离：A 的数据 B 拉不到，B 也无法覆盖 A 的同 id 记录
+ ✓ test/sync.test.ts > /sync push & pull > 增量游标：只返回游标之后的变更；分页 has_more；无变更时游标不倒退
  ✓ test/sync.test.ts > /sync push & pull > 非法游标 → 400 CURSOR_INVALID；limit 越界 → 400
  ✓ test/sync.test.ts > /sync push & pull > LWW：较新 updated_at 胜；旧版本推送返回 conflicts 并附服务端版本
  ✓ test/sync.test.ts > /sync push & pull > LWW 平局规则：updated_at 相同，device_id 字典序大者胜（与到达顺序无关）
@@ -509,10 +532,10 @@ test/*.test.ts           35 个用例（本地自生成 RSA 密钥模拟 Access 
  ✓ test/sync.test.ts > /sync push & pull > 导入去重：同来源同交易单号的第二条记录被拒并告知已存在 id；整批撤销（软删除）后可重新导入
  ✓ test/sync.test.ts > /sync push & pull > epoch 变化（覆盖式恢复后）：旧游标拉取/推送 → 409 CURSOR_RESET
  Test Files  3 passed (3)
-      Tests  35 passed (35)
+      Tests  37 passed (37)
 ```
 
-覆盖任务要求的场景：JWT 无效/过期/aud 错拒绝 ✅、用户隔离 ✅、增量游标 ✅、LWW 冲突与平局 ✅、软删除传播 ✅、幂等重放 ✅、备份写入 R2 ✅；另含恢复演练、保留策略、CSRF/开放重定向、批量上限、时钟偏差、导入去重。
+覆盖任务要求的场景：JWT 无效/过期/aud 错拒绝 ✅、用户隔离 ✅、增量游标 ✅、LWW 冲突与平局 ✅、软删除传播 ✅、幂等重放 ✅、备份写入 R2 ✅；另含恢复演练、保留策略、CSRF/开放重定向、批量上限、时钟偏差、导入去重，以及 B1「raw 不入库、不返回」和 F8「budgets 同步、settings / budget_alerts 不可同步」。
 
 本地冒烟：`wrangler dev --local` 启动成功；`GET /api/v1/health` 200 且 `Cache-Control: no-store`；占位配置下 `GET /api/v1/me` 返回 500 `CONFIG_ERROR`（失败即关闭符合预期）；`curl /cdn-cgi/local/scheduled` 触发 Cron 正常。
 
@@ -556,17 +579,18 @@ test/*.test.ts           35 个用例（本地自生成 RSA 密钥模拟 Access 
 ## 11. 需要前端配合的接口契约（汇总）
 
 1. **请求方式**：同源 `fetch('/api/v1/...', { credentials: 'same-origin', redirect: 'manual' })`；不自己携带令牌。
-2. **push**：`POST /api/v1/sync/push`，头 `Content-Type: application/json`、`Idempotency-Key: <ULID>`（重试复用同键同体）；体 `{ device_id, cursor: 当前游标或 null, changes: { transactions?, categories?, budgets?, category_rules?, import_batches? } }`，合计 ≤ 200 条、≤ 1 MB；记录字段即 Dexie 记录字段（未知字段被忽略）。
+2. **push**：`POST /api/v1/sync/push`，头 `Content-Type: application/json`、`Idempotency-Key: <ULID>`（重试复用同键同体）；体 `{ device_id, cursor: 当前游标或 null, changes: { transactions?, categories?, budgets?, category_rules?, import_batches? } }`，合计 ≤ 200 条、≤ 1 MB；记录字段即 Dexie 记录字段（未知字段被忽略；`raw` 不上云，带了也会被忽略）；settings、budget_alerts 不推送（F8）。
 3. **push 响应**：`accepted[{table,id,updated_at}]` → 清 outbox（updated_at 相同时）；`conflicts[{table,id,server_record}]` → 覆盖本地；`rejected[{table,id,code,message,existing_id?}]` → 保留并显示。
-4. **pull**：`GET /api/v1/sync/pull?cursor=<不透明字符串>&limit=500`；响应 `{server_time, changes:{五张表}, next_cursor, has_more}`；游标原样存 settings（`sync_cursor`），与本页数据同一事务落库；`has_more` 为真继续拉。
+4. **pull**：`GET /api/v1/sync/pull?cursor=<不透明字符串>&limit=500`；响应 `{server_time, changes:{五张表}, next_cursor, has_more}`；游标原样存 settings（`sync_cursor`），与本页数据同一事务落库；`has_more` 为真继续拉。应用记录时**保留本地 `raw`**（4.4）。
 5. **LWW 与打戳**：`updated_at = max(Date.now() + 时钟偏移, prev.updated_at + 1)`，`device_id = 本机`；删除/撤销/编辑都重新打戳；平局 `device_id` 字典序大者胜（前端合并时用同一规则）。
-6. **错误码**：见第 5 节表格；401 → AUTH_REQUIRED（不清数据、显示"重新登录"）；`opaqueredirect` 同 401；409 `CURSOR_RESET` → 先自动导出本地 JSON，再清游标/outbox/同步表全量拉；409 `SYNC_CONFLICT_RETRY` → 同键重试；5xx/断网 → 指数退避（如 5s、30s、2min、10min）。
+6. **错误码**：见第 5 节表格；401 → AUTH_REQUIRED（不清数据、显示"重新登录"）；`opaqueredirect` 同 401；409 `CURSOR_RESET` → 先自动导出本地数据（失败则中止），再丢弃 outbox 与游标、清空同步表全量重拉，并在界面告诉用户导出文件在哪（4.8）；409 `SYNC_CONFLICT_RETRY` → 同键重试；5xx/断网 → 指数退避（如 5s、30s、2min、10min）。
 7. **401 处理**：用户点击后 `location.assign('/api/v1/auth/login?return=' + encodeURIComponent(location.pathname + location.search))`；SW `navigateFallbackDenylist: [/^\/api\//]`（F2）。
 8. **登录归属**：首次同步前 `GET /api/v1/me`，把 `user_id` 存 settings（`server_user_id`），不一致则暂停同步。
-9. **前端需改**：F1 种子时间戳为 0、F2 SW 排除 /api、F3 outbox、F4 重新导入复活原记录、F5 统一 stamp、F7 备份 schema 2、F9 时钟偏移；F6 等 PM 定。
+9. **前端需改**：F1 种子时间戳为 0、F2 SW 排除 /api、F3 outbox、F4 重新导入复活原记录、F5 统一 stamp、F7 备份 schema 2、F9 时钟偏移；F6（B1）合并时保留本地 `raw`；B2 的重置前自动导出与提示文案。
 
 ## 12. 待决问题（请 PM 决定或转 Jason）
-- 🔵 B1（F6）：原始账单行 `raw` 是否随同步上云？后端倾向上云（≤ 4 KB，在 Access 之后，加密传输），便于另一台设备重新映射分类。
-- 🔵 B2：`CURSOR_RESET` 时是否允许客户端直接丢弃未推送的本地修改（推荐：先自动导出本地 JSON 再丢弃）。
+- ✅ B1（F6）**已裁定**：`raw` 不上云，只留本地（隐私最小化，去重只靠 `external_id`）。已落地：迁移 0003、zod、OpenAPI、恢复脚本、测试。
+- ✅ B2 **已裁定**：`CURSOR_RESET` 时先自动导出本地数据，再丢弃未推送修改并全量重拉，界面告诉用户导出文件位置（4.8、OpenAPI 409 说明）。
+- ✅ F8 **已裁定**：v1 中 settings、budget_alerts 只存本机不同步；budgets 同步。
 - 🔵 B3：Access 登录方式除邮箱验证码外是否加 GitHub / Google IdP（降低 iPhone 上取码的麻烦）。
 - 🔶 B4：仓库结构规范写的是 `apps/api`，当前项目实际为 `app/`、`api/` 平级；本次按任务单放在 `/workspace/jizhang/api`，待建 GitHub 仓库时统一。

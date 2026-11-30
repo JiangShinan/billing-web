@@ -40,7 +40,7 @@ export const transactionSchema = z
     raw_channel: z.string().max(64).nullable().default(null),
     refund_of: id.nullable().default(null),
     import_batch_id: id.nullable().default(null),
-    raw: z.string().max(4096).nullable().default(null),
+    // raw（原始账单行）不在白名单内：zod 默认剥离未知字段 → 推送里带了也会被忽略、不入库（PM 裁定 B1）
   })
   // 负数只用于退款冲减（支出类型）
   .refine((t) => t.amount_cents > 0 || t.type === 'expense', { message: '负数金额只允许用于支出的退款冲减', path: ['amount_cents'] });

@@ -74,7 +74,7 @@ export function tx(id: string, over: Record<string, unknown> = {}) {
   return {
     id, type: 'expense', amount_cents: 3500, category_id: 'cat_exp_food', occurred_at: t, note: '午饭',
     channel: 'wechat', exclude_from_stats: 0, source: 'manual', external_id: null, counterparty: null,
-    raw_channel: null, refund_of: null, import_batch_id: null, raw: null,
+    raw_channel: null, refund_of: null, import_batch_id: null,
     created_at: t, updated_at: t, deleted_at: null, device_id: 'DEV_A', ...over,
   };
 }

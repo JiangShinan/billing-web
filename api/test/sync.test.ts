@@ -30,6 +30,28 @@ describe('/sync push & pull', () => {
     expect(p.changes.transactions[0]).not.toHaveProperty('server_seq');
   });
 
+  it('raw（原始账单行）只留本地：推送带 raw 被忽略，不入库，也不在拉取 / 冲突结果里返回', async () => {
+    const { env } = await import('cloudflare:test');
+    const withRaw = { ...tx('RAW1', { source: 'wechat', external_id: 'W-RAW-1' }), raw: '{"交易单号":"W-RAW-1","商品":"敏感原文"}' };
+    const r = await (await push(jwt, { transactions: [withRaw] })).json<PushBody>();
+    expect(r.accepted.map((a) => a.id)).toEqual(['RAW1']);
+    const cols = await env.DB.prepare("SELECT name FROM pragma_table_info('transactions')").all<{ name: string }>();
+    expect(cols.results.map((c) => c.name)).not.toContain('raw');
+    const p = await pullAll(jwt);
+    expect(p.changes.transactions[0]).not.toHaveProperty('raw');
+    expect(JSON.stringify(p)).not.toContain('敏感原文');
+    const stale = await (await push(jwt, { transactions: [{ ...withRaw, updated_at: withRaw.updated_at - 1 }] })).json<PushBody>();
+    expect(stale.conflicts[0]!.server_record).not.toHaveProperty('raw');
+  });
+
+  it('同步范围（F8）：budgets 同步；settings / budget_alerts 不是可同步表，推送会被整批拒绝', async () => {
+    const b = { id: 'B9', category_id: 'cat_exp_food', amount_cents: 80000, effective_from: '2026-12', created_at: 1, updated_at: 1, deleted_at: null, device_id: 'DEV_A' };
+    expect((await (await push(jwt, { budgets: [b] })).json<PushBody>()).accepted.map((a) => a.id)).toEqual(['B9']);
+    expect((await pullAll(jwt)).changes.budgets).toEqual([b]);
+    expect((await push(jwt, { settings: [{ key: 'last_channel', value: 'wechat', updated_at: 1 }] })).status).toBe(400);
+    expect((await push(jwt, { budget_alerts: [{ month: '2026-12', budget_key: 'total', threshold: 80 }] })).status).toBe(400);
+  });
+
   it('分类规则与导入批次（迁移 0002 新表）可同步', async () => {
     const t = 1_764_480_000_000;
     const rule = { id: 'R1', keyword: '瑞幸', match_field: 'counterparty', category_id: 'cat_exp_food', priority: 10, hit_count: 3, created_at: t, updated_at: t, deleted_at: null, device_id: 'DEV_A' };

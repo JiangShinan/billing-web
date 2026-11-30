@@ -1,4 +1,8 @@
-/** 可同步实体的列定义（顺序即 SQL 列顺序）。字段名与前端 app/src/core/types.ts 一致。 */
+/**
+ * 可同步实体的列定义（顺序即 SQL 列顺序）。字段名与前端 app/src/core/types.ts 一致。
+ * v1 同步范围：transactions、categories、budgets（预算要同步）、category_rules、import_batches。
+ * 不同步：settings、budget_alerts（只存本机，PM 裁定 F8）；transactions.raw（只存本机，PM 裁定 B1）。
+ */
 export const SYNC_TABLES = ['transactions', 'categories', 'budgets', 'category_rules', 'import_batches'] as const;
 export type SyncTable = (typeof SYNC_TABLES)[number];
 
@@ -8,7 +12,8 @@ export const COLUMNS: Record<SyncTable, readonly string[]> = {
   transactions: [
     ...COMMON,
     'type', 'amount_cents', 'category_id', 'occurred_at', 'note', 'channel', 'exclude_from_stats',
-    'source', 'external_id', 'counterparty', 'raw_channel', 'refund_of', 'import_batch_id', 'raw',
+    'source', 'external_id', 'counterparty', 'raw_channel', 'refund_of', 'import_batch_id',
+    // 注意：没有 raw。原始账单行只留在设备本地（PM 裁定 B1，迁移 0003），推送里带了也会被忽略、不存储。
   ],
   categories: [...COMMON, 'type', 'name', 'icon', 'color', 'sort_order', 'hidden', 'is_system'],
   budgets: [...COMMON, 'category_id', 'amount_cents', 'effective_from'],

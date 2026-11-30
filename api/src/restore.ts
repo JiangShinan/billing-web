@@ -9,7 +9,7 @@ export type RestoreMode = 'merge' | 'replace';
 
 // 与 src/tables.ts 的 COLUMNS 保持一致（本文件需零依赖以便 Node 脚本直接运行；test/restore 用例会校验二者一致）
 export const COLS: Record<string, string[]> = {
-  transactions: ['id', 'created_at', 'updated_at', 'deleted_at', 'device_id', 'type', 'amount_cents', 'category_id', 'occurred_at', 'note', 'channel', 'exclude_from_stats', 'source', 'external_id', 'counterparty', 'raw_channel', 'refund_of', 'import_batch_id', 'raw'],
+  transactions: ['id', 'created_at', 'updated_at', 'deleted_at', 'device_id', 'type', 'amount_cents', 'category_id', 'occurred_at', 'note', 'channel', 'exclude_from_stats', 'source', 'external_id', 'counterparty', 'raw_channel', 'refund_of', 'import_batch_id'],
   categories: ['id', 'created_at', 'updated_at', 'deleted_at', 'device_id', 'type', 'name', 'icon', 'color', 'sort_order', 'hidden', 'is_system'],
   budgets: ['id', 'created_at', 'updated_at', 'deleted_at', 'device_id', 'category_id', 'amount_cents', 'effective_from'],
   category_rules: ['id', 'created_at', 'updated_at', 'deleted_at', 'device_id', 'keyword', 'match_field', 'category_id', 'priority', 'hit_count'],

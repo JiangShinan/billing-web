@@ -26,6 +26,7 @@ describe('R2 每日备份与恢复', () => {
     expect(backup.transactions.map((t: { id: string }) => t.id).sort()).toEqual(['T1', 'T2']);
     expect(backup.transactions.find((t: { id: string }) => t.id === 'T2').deleted_at).toBe(1);
     expect(backup.transactions[0]).not.toHaveProperty('user_id');
+    expect(backup.transactions[0]).not.toHaveProperty('raw');
   });
 
   it('保留策略：删除 30 天前的备份，保留近期的；清理 7 天前的幂等日志', async () => {
