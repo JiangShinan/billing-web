@@ -8,10 +8,14 @@
 # 6. 重 E2E 不阻塞主路径：Playwright 作为独立可选 job，主门禁失败时自动跳过。
 # 7. 路径约定：根 monorepo 为 app/（PWA）与 api/（Worker）。用 APP_PATH / API_PATH 变量；playbook 第 2 节已同步（见 ADR-0011）。
 # 8. 不在日志里打印密钥：只使用官方 action 与 pnpm 脚本，不 echo secrets。quality-api 与 gitleaks 均不读取任何 secrets。
-# 9. 工作区按 job 隔离安装：quality 只在 APP_PATH 安装，quality-api 只在 API_PATH 安装。
+# 9. 工作区按 job 隔离安装：quality 只在 APP_PATH，quality-api 只在 API_PATH，quality-schema 只在 SCHEMA_PATH。
 # 10. 契约校验版本锁死：@redocly/cli 使用 REDOCLY_CLI_VERSION（不用 @latest），npx --yes 保证非交互。
 # 11. 密钥扫描：gitleaks 独立 job，全历史（fetch-depth: 0），下载锁定版本二进制并校验 sha256；
 #     不用 gitleaks-action（组织仓库需 license）。发现即失败，--redact 避免报告打印密钥明文。
+# 12. shared/schema（@jizhang/schema）：quality-schema job 必跑 pnpm typecheck（本包 tsconfig + 脚本）
+#     与体积门禁（锁定 esbuild 打包 parseBackupFile 入口，gzip -9 ≤ 12KB，超了报红）。
+#     单测已在 api/test/shared-schema.test.ts，随 quality-api 的 pnpm test 跑，本 job 不再重复跑 test。
+#     仓库根没有 pnpm workspace；本包自带 pnpm-lock.yaml，cache-dependency-path 指向它。
 name: ci
 
 on:
@@ -39,6 +43,11 @@ env:
   GITLEAKS_ASSET: gitleaks_8.30.1_linux_x64.tar.gz
   # Official checksums.txt for linux_x64 (also verified locally before pinning)
   GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+  # @jizhang/schema size gate (README 口径：esbuild 0.28 + zod 4.6.7 + gzip -9)
+  SCHEMA_PATH: shared/schema
+  ESBUILD_VERSION: "0.28.2"
+  SCHEMA_ZOD_VERSION: "4.6.7"
+  SCHEMA_GZIP_LIMIT_KB: "12"
 
 jobs:
   quality:
@@ -138,7 +147,45 @@ jobs:
       # 契约文件 api/openapi.yaml 归后端维护。本步只校验、不修改。
       # 不引入 redocly.yaml 关闭规则。本步不读取 secrets，也不需要 Cloudflare 账号。
       - name: Lint OpenAPI contract
-        run: npx --yes @redocly/cli@${REDOCLY_CLI_VERSION} lint api/openapi.yaml
+        run: npx --yes "@redocly/cli@${REDOCLY_CLI_VERSION}" lint api/openapi.yaml
+
+  quality-schema:
+    name: schema-typecheck-size
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: ${{ env.SCHEMA_PATH }}/pnpm-lock.yaml
+
+      - name: Install dependencies
+        working-directory: ${{ env.SCHEMA_PATH }}
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck
+        working-directory: ${{ env.SCHEMA_PATH }}
+        run: pnpm typecheck
+
+      # 口径见 .github/scripts/check-schema-size.mjs 与 shared/schema/README.md。
+      # 不读取 secrets；不改 shared/ 源码。在临时目录安装锁定版本的 esbuild 与 zod。
+      - name: Bundle size gate (parseBackupFile gzip <= 12KB)
+        env:
+          ESBUILD_VERSION: ${{ env.ESBUILD_VERSION }}
+          SCHEMA_ZOD_VERSION: ${{ env.SCHEMA_ZOD_VERSION }}
+          SCHEMA_GZIP_LIMIT_KB: ${{ env.SCHEMA_GZIP_LIMIT_KB }}
+        run: node .github/scripts/check-schema-size.mjs
 
   gitleaks:
     name: gitleaks-full-history
