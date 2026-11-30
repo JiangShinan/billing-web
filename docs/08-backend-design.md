@@ -260,7 +260,7 @@ npx wrangler d1 migrations apply DB --local && pnpm test
 ### 3.2 规则
 1. **只增不破**：加表、加可空列或带默认值的列、加索引可以直接做；改名、删列、改类型走 **expand → migrate → contract** 三步，跨至少一个发布周期，旧客户端始终可用。
 2. 迁移先于代码部署；新代码必须能在"迁移已应用、旧客户端仍在推旧字段"的情况下工作（zod 默认值 + 未知字段忽略）。
-3. 新增可同步表的固定步骤：迁移建表（含 `(user_id, server_seq)` 索引）→ `src/tables.ts` 加列定义 → `src/schema.ts` 加校验 → `src/restore.ts` 加列 → 测试（已有"恢复列清单与 Worker 列定义一致"用例防遗漏）。0002 就是按这个步骤加的。
+3. 新增可同步表的固定步骤：迁移建表（含 `(user_id, server_seq)` 索引）→ `src/tables.ts` 加列定义 → `shared/schema/src/index.ts` 加校验（前后端共享，见 `shared/schema/README.md`）→ `src/restore.ts` 加列 → 测试（已有"恢复列清单与 Worker 列定义一致"用例防遗漏）。0002 就是按这个步骤加的。
 4. **回滚**：D1 不支持 down 迁移。生产回滚用 `wrangler d1 time-travel restore DB --bookmark=<迁移前书签>`（7 天内，任意分钟级时间点），再回滚 Worker 版本（`wrangler rollback`）。
 
 ### 3.3 已验证
@@ -498,7 +498,8 @@ src/security-headers.ts  安全响应头常量与 withSecurityHeaders()（SEC-08
 src/auth.ts              Access JWT 校验（jose + 远程 JWKS 缓存）
 src/sync.ts              pull / push（LWW、游标、幂等、去重）
 src/tables.ts            列定义 + json_each 批量 upsert SQL 生成
-src/schema.ts            zod 记录校验与上限常量
+src/schema.ts            转出共享模块 @jizhang/schema（../shared/schema，zod/mini 记录校验与上限常量）
+src/zod-locale.ts        zod 错误信息设为中文（共享模块本身不设全局配置）
 src/cursor.ts            不透明游标编解码
 src/backup.ts            每日备份、保留清理
 src/restore.ts           备份 → 恢复 SQL（零依赖，Node 脚本与测试共用）

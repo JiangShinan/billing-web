@@ -32,3 +32,8 @@ crons = ["0 19 * * *"]
 
 [observability]
 enabled = true
+
+# 共享校验模块（shared/schema）在 api/ 之外：打包时用别名指过去，zod 固定用 api 自己的依赖
+[alias]
+"@jizhang/schema" = "../shared/schema/src/index.ts"
+"zod/mini" = "./node_modules/zod/mini/index.js"

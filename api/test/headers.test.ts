@@ -55,7 +55,7 @@ describe('SEC-08 安全响应头覆盖所有响应', () => {
       [call('/api/v1/nope', { jwt }), 404],
       [call('/nope'), 404],
       [pushReq(jwt, { device_id: 'd', changes: { bogus: [] } }), 400],
-      [call('/api/v1/sync/push', { method: 'POST', jwt, headers: { 'content-type': 'text/plain', 'idempotency-key': 'idem-12345678' }, body: '{}' }), 415],
+      [call('/api/v1/sync/push', { method: 'POST', jwt, headers: { 'content-type': 'text/plain', 'idempotency-key': 'idem-placeholder-415' }, body: '{}' }), 415], // gitleaks:allow 假幂等键
     ];
     for (const [p, status] of cases) {
       const r = await p;

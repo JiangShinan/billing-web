@@ -1,3 +1,4 @@
+import './zod-locale';
 import { Hono } from 'hono';
 import { ApiError, errorResponse } from './errors';
 import { verifyAccessJwt } from './auth';
