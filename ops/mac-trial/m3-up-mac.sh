@@ -17,8 +17,8 @@ usage() {
 
   --root DIR   试用根目录（默认：若本脚本所在目录已是试用根，则用它）
   --port N     覆盖端口（默认沿用上次或 4321），只绑 127.0.0.1
-  --tunnel     若已安装 cloudflared，顺便启动 quick tunnel（每次重启域名会变）
-  --local-only 只启动本地静态服务（默认）
+  --tunnel     若已安装 cloudflared，启动或重启本目录的 quick tunnel（每次重启域名会变）。迁移旧版时不要用
+  --local-only 只启动本地静态服务（默认），不会碰 cloudflared
 
 Mac 合盖会断开隧道。可用 caffeinate -dims 保持唤醒。
 换了隧道域名后，手机上的数据按域名隔离，换链接前请先在「我的」里导出 JSON。

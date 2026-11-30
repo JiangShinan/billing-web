@@ -187,4 +187,5 @@ echo "  根目录: $ROOT"
 if [[ -n "$OLD" ]]; then
   echo "  上一版: $OLD（可用 ./m3-rollback.sh --root $ROOT 回滚）"
 fi
-echo "换包后若用 quick tunnel，域名可能不变（仍指向同一端口）；重启隧道则会变，换链接前请先在「我的」里导出 JSON。"
+echo "本脚本只重启静态服务，不会停止或重启 cloudflared。"
+echo "换包后若继续用原来的 quick tunnel，域名可以不变（仍指向同一端口）。不要为了这次更新去跑 m3-up-mac.sh --tunnel，那会新开隧道、域名会变，手机上就看不到旧数据。若必须重启隧道，换链接前请先在「我的」里导出 JSON。"
