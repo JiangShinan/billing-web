@@ -1,10 +1,16 @@
 // QA：导出导入（UI 往返）、重复导入、坏文件。WebKit iPhone 13。合成数据。
 import { expect, test, type Page } from '@playwright/test';
 import { FIX, importFixture, keys, open, shot } from './helpers';
+import { BASE } from './env';
 import fs from 'node:fs';
 
 async function seedUi(page: Page) {
-  for (const [a, c] of [['35', '餐饮'], ['12+8.5', '交通'], ['0.01', '日用'], ['199.99', '购物']] as const) {
+  for (const [a, c] of [
+    ['35', '餐饮'],
+    ['12+8.5', '交通'],
+    ['0.01', '日用'],
+    ['199.99', '购物'],
+  ] as const) {
     await page.getByTestId('fab').click();
     await keys(page, a);
     await page.locator('.cat', { hasText: c }).click();
@@ -21,8 +27,10 @@ async function seedUi(page: Page) {
   await expect(page.getByTestId('tx-row')).toHaveCount(4);
 }
 const sums = async (page: Page) => ({
-  expense: await page.getByTestId('sum-expense').innerText(), income: await page.getByTestId('sum-income').innerText(),
-  balance: await page.getByTestId('sum-balance').innerText(), rows: await page.getByTestId('tx-row').count(),
+  expense: await page.getByTestId('sum-expense').innerText(),
+  income: await page.getByTestId('sum-income').innerText(),
+  balance: await page.getByTestId('sum-balance').innerText(),
+  rows: await page.getByTestId('tx-row').count(),
 });
 
 test('TC-BAK-1 导出 JSON → 新设备导入：条数、合计一致；再导入一次不重复', async ({ page, browser }, info) => {
@@ -39,14 +47,17 @@ test('TC-BAK-1 导出 JSON → 新设备导入：条数、合计一致；再导�
   const json = JSON.parse(fs.readFileSync(file, 'utf8'));
   expect(json.transactions).toHaveLength(5); // 含 1 条软删除
   expect(json.transactions.every((t: { amount_cents: number }) => Number.isInteger(t.amount_cents))).toBe(true);
-  const [csv] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /导出 CSV/ }).click()]);
+  const [csv] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: /导出 CSV/ }).click(),
+  ]);
   expect(csv.suggestedFilename()).toBe('jizhang-export-20261130.csv');
   const csvText = fs.readFileSync(await csv.path(), 'utf8');
   expect(csvText.charCodeAt(0)).toBe(0xfeff);
   expect(csvText.trim().split('\r\n')).toHaveLength(1 + 4);
 
   // 模拟“新链接 / 新设备”：全新的浏览器上下文（独立 IndexedDB）
-  const ctx2 = await browser.newContext({ ...info.project.use, baseURL: process.env.QA_BASE_URL ?? 'http://127.0.0.1:4173' });
+  const ctx2 = await browser.newContext({ ...info.project.use, baseURL: BASE });
   const p2 = await ctx2.newPage();
   await open(p2);
   await p2.getByRole('button', { name: '我的' }).click();

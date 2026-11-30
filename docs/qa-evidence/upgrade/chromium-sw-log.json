@@ -1,0 +1,510 @@
+{
+ "proj": "chromium-sw",
+ "profile": "/tmp/qa-upgrade-chromium-sw-M1EKcP",
+ "old": "/tmp/qa-oldpkg",
+ "new": "/tmp/qa-pkg/jizhang-mac-trial-20261130115652-a58833c",
+ "before": {
+  "version": 10,
+  "stores": [
+   "budgets",
+   "categories",
+   "settings",
+   "transactions"
+  ],
+  "total": 10,
+  "live": 7,
+  "liveExpense": 9237,
+  "liveIncome": 1444,
+  "txIds": [
+   "01M8NA0EZXTER8DW7NR2CPWYEG",
+   "01QAUPG0000000000000000001",
+   "01QAUPG0000000000000000002",
+   "01QAUPG0000000000000000003",
+   "01QAUPG0000000000000000004",
+   "01QAUPG0000000000000000005",
+   "01QAUPG0000000000000000006",
+   "01QAUPG0000000000000000007",
+   "01QAUPG0000000000000000008",
+   "01QAUPG0000000000000000009"
+  ],
+  "deleted": [
+   "01QAUPG0000000000000000007",
+   "01QAUPG0000000000000000008",
+   "01QAUPG0000000000000000009"
+  ],
+  "cats": [
+   {
+    "id": "01QAUPGCUSTOMCAT000000000A",
+    "type": "expense",
+    "name": "QA咖啡",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_exp_daily",
+    "type": "expense",
+    "name": "日用",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_exp_food",
+    "type": "expense",
+    "name": "吃饭",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_exp_fun",
+    "type": "expense",
+    "name": "娱乐",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_exp_gift",
+    "type": "expense",
+    "name": "人情",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_exp_housing",
+    "type": "expense",
+    "name": "居住",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_exp_learning",
+    "type": "expense",
+    "name": "学习",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_exp_medical",
+    "type": "expense",
+    "name": "医疗",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_exp_shopping",
+    "type": "expense",
+    "name": "购物",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_exp_subscription",
+    "type": "expense",
+    "name": "订阅",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_exp_transfer",
+    "type": "expense",
+    "name": "转账红包",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_exp_transport",
+    "type": "expense",
+    "name": "交通",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_exp_uncategorized",
+    "type": "expense",
+    "name": "待分类",
+    "deleted_at": null,
+    "is_system": 1
+   },
+   {
+    "id": "cat_inc_bonus",
+    "type": "income",
+    "name": "奖金",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_inc_invest",
+    "type": "income",
+    "name": "理财收益",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_inc_other",
+    "type": "income",
+    "name": "其他收入",
+    "deleted_at": null,
+    "is_system": 1
+   },
+   {
+    "id": "cat_inc_reimburse",
+    "type": "income",
+    "name": "报销",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_inc_salary",
+    "type": "income",
+    "name": "工资",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_inc_transfer",
+    "type": "income",
+    "name": "转账红包",
+    "deleted_at": null,
+    "is_system": 0
+   }
+  ]
+ },
+ "prompted": true,
+ "version": "20261130115652-a58833c",
+ "after": {
+  "version": 40,
+  "stores": [
+   "budget_alerts",
+   "budgets",
+   "categories",
+   "category_rules",
+   "import_batches",
+   "outbox",
+   "settings",
+   "transactions"
+  ],
+  "total": 10,
+  "live": 7,
+  "liveExpense": 9237,
+  "liveIncome": 1444,
+  "txIds": [
+   "01M8NA0EZXTER8DW7NR2CPWYEG",
+   "01QAUPG0000000000000000001",
+   "01QAUPG0000000000000000002",
+   "01QAUPG0000000000000000003",
+   "01QAUPG0000000000000000004",
+   "01QAUPG0000000000000000005",
+   "01QAUPG0000000000000000006",
+   "01QAUPG0000000000000000007",
+   "01QAUPG0000000000000000008",
+   "01QAUPG0000000000000000009"
+  ],
+  "deleted": [
+   "01QAUPG0000000000000000007",
+   "01QAUPG0000000000000000008",
+   "01QAUPG0000000000000000009"
+  ],
+  "cats": [
+   {
+    "id": "01QAUPGCUSTOMCAT000000000A",
+    "type": "expense",
+    "name": "QA咖啡",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_exp_daily",
+    "type": "expense",
+    "name": "日用",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_exp_food",
+    "type": "expense",
+    "name": "吃饭",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_exp_fun",
+    "type": "expense",
+    "name": "娱乐",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_exp_gift",
+    "type": "expense",
+    "name": "人情",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_exp_housing",
+    "type": "expense",
+    "name": "居住",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_exp_learning",
+    "type": "expense",
+    "name": "学习",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_exp_medical",
+    "type": "expense",
+    "name": "医疗",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_exp_shopping",
+    "type": "expense",
+    "name": "购物",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_exp_subscription",
+    "type": "expense",
+    "name": "订阅",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_exp_transfer",
+    "type": "expense",
+    "name": "转账红包",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_exp_transport",
+    "type": "expense",
+    "name": "交通",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_exp_uncategorized",
+    "type": "expense",
+    "name": "待分类",
+    "deleted_at": null,
+    "is_system": 1
+   },
+   {
+    "id": "cat_inc_bonus",
+    "type": "income",
+    "name": "奖金",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_inc_invest",
+    "type": "income",
+    "name": "理财收益",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_inc_other",
+    "type": "income",
+    "name": "其他收入",
+    "deleted_at": null,
+    "is_system": 1
+   },
+   {
+    "id": "cat_inc_reimburse",
+    "type": "income",
+    "name": "报销",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_inc_salary",
+    "type": "income",
+    "name": "工资",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_inc_transfer",
+    "type": "income",
+    "name": "转账红包",
+    "deleted_at": null,
+    "is_system": 0
+   }
+  ]
+ },
+ "reimportToast": "已恢复：导入 2 条（新增 0 条，更新 2 条），跳过 0 条",
+ "reimport": {
+  "version": 40,
+  "stores": [
+   "budget_alerts",
+   "budgets",
+   "categories",
+   "category_rules",
+   "import_batches",
+   "outbox",
+   "settings",
+   "transactions"
+  ],
+  "total": 10,
+  "live": 9,
+  "liveExpense": 12902,
+  "liveIncome": 1444,
+  "txIds": [
+   "01M8NA0EZXTER8DW7NR2CPWYEG",
+   "01QAUPG0000000000000000001",
+   "01QAUPG0000000000000000002",
+   "01QAUPG0000000000000000003",
+   "01QAUPG0000000000000000004",
+   "01QAUPG0000000000000000005",
+   "01QAUPG0000000000000000006",
+   "01QAUPG0000000000000000007",
+   "01QAUPG0000000000000000008",
+   "01QAUPG0000000000000000009"
+  ],
+  "deleted": [
+   "01QAUPG0000000000000000009"
+  ],
+  "cats": [
+   {
+    "id": "01QAUPGCUSTOMCAT000000000A",
+    "type": "expense",
+    "name": "QA咖啡",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_exp_daily",
+    "type": "expense",
+    "name": "日用",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_exp_food",
+    "type": "expense",
+    "name": "吃饭",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_exp_fun",
+    "type": "expense",
+    "name": "娱乐",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_exp_gift",
+    "type": "expense",
+    "name": "人情",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_exp_housing",
+    "type": "expense",
+    "name": "居住",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_exp_learning",
+    "type": "expense",
+    "name": "学习",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_exp_medical",
+    "type": "expense",
+    "name": "医疗",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_exp_shopping",
+    "type": "expense",
+    "name": "购物",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_exp_subscription",
+    "type": "expense",
+    "name": "订阅",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_exp_transfer",
+    "type": "expense",
+    "name": "转账红包",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_exp_transport",
+    "type": "expense",
+    "name": "交通",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_exp_uncategorized",
+    "type": "expense",
+    "name": "待分类",
+    "deleted_at": null,
+    "is_system": 1
+   },
+   {
+    "id": "cat_inc_bonus",
+    "type": "income",
+    "name": "奖金",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_inc_invest",
+    "type": "income",
+    "name": "理财收益",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_inc_other",
+    "type": "income",
+    "name": "其他收入",
+    "deleted_at": null,
+    "is_system": 1
+   },
+   {
+    "id": "cat_inc_reimburse",
+    "type": "income",
+    "name": "报销",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_inc_salary",
+    "type": "income",
+    "name": "工资",
+    "deleted_at": null,
+    "is_system": 0
+   },
+   {
+    "id": "cat_inc_transfer",
+    "type": "income",
+    "name": "转账红包",
+    "deleted_at": null,
+    "is_system": 0
+   }
+  ]
+ }
+}

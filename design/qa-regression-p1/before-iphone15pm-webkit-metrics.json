@@ -1,0 +1,998 @@
+{
+ "D-01": {
+  "w111": 106.61,
+  "w888": 132.2,
+  "digits": {
+   "0": 118.61,
+   "1": 93.2,
+   "2": 118.81,
+   "3": 118.61,
+   "4": 118.61,
+   "5": 118.81,
+   "6": 118.81,
+   "7": 117.61,
+   "8": 118.81,
+   "9": 119.2
+  },
+  "loaded": true,
+  "fontBytes": 16708
+ },
+ "D-03": {
+  "layout": {
+   ".top": {
+    "top": 0,
+    "bottom": 52
+   },
+   ".amt": {
+    "top": 52,
+    "bottom": 128.6
+   },
+   ".expr": {
+    "top": 128.6,
+    "bottom": 152.9
+   },
+   ".cats": {
+    "top": 152.9,
+    "bottom": 345.5
+   },
+   ".meta": {
+    "top": 345.5,
+    "bottom": 403.5
+   },
+   ".keys": {
+    "top": 690.7,
+    "bottom": 932
+   }
+  },
+  "gapMetaKeys": 287.2,
+  "gapExprCats": 0,
+  "viewport": {
+   "width": 430,
+   "height": 932
+  }
+ },
+ "toast-over-actions": [
+  {
+   "el": "button.btn",
+   "label": "删除这笔",
+   "visualW": 382,
+   "visualH": 48,
+   "hitW": 0,
+   "hitH": 0
+  },
+  {
+   "el": "button.btn",
+   "label": "取消",
+   "visualW": 382,
+   "visualH": 48,
+   "hitW": 382,
+   "hitH": 41.5
+  },
+  {
+   "el": "button.",
+   "label": "撤销",
+   "visualW": 56,
+   "visualH": 40,
+   "hitW": 56,
+   "hitH": 40
+  }
+ ],
+ "D-02": {
+  "cancel": {
+   "top": 4,
+   "bottom": 48,
+   "w": 64,
+   "h": 44
+  },
+  "onTop": [
+   false,
+   false,
+   false
+  ],
+  "alerts": [
+   {
+    "top": 0,
+    "bottom": 65,
+    "overlap": true
+   }
+  ],
+  "errText": "保存失败：QA 模拟：存储空间不足 QuotaExceededError: QA 模拟：存储空间不足\n知道了",
+  "metaRow": {
+   "cats": {
+    "top": 151,
+    "bottom": 343,
+    "h": 193
+   },
+   "meta": {
+    "top": 343,
+    "bottom": 401,
+    "h": 58
+   },
+   "keys": {
+    "top": 691,
+    "bottom": 932,
+    "h": 241
+   }
+  },
+  "under44": [
+   {
+    "el": "button.",
+    "label": "知道了",
+    "visualW": 42,
+    "visualH": 44,
+    "hitW": 42,
+    "hitH": 44
+   },
+   {
+    "el": "label.chip",
+    "label": "支付渠道",
+    "visualW": 50,
+    "visualH": 36,
+    "hitW": 50,
+    "hitH": 36
+   },
+   {
+    "el": "input.note",
+    "label": "备注",
+    "visualW": 324,
+    "visualH": 37,
+    "hitW": 324,
+    "hitH": 37
+   }
+  ]
+ },
+ "hit": {
+  "明细": {
+   "under44": [],
+   "obscured": [],
+   "all": [
+    {
+     "el": "button.",
+     "label": "明细",
+     "visualW": 87.5,
+     "visualH": 55,
+     "hitW": 87,
+     "hitH": 55
+    },
+    {
+     "el": "button.",
+     "label": "统计",
+     "visualW": 87.5,
+     "visualH": 55,
+     "hitW": 88,
+     "hitH": 55
+    },
+    {
+     "el": "button.rec",
+     "label": "记一笔",
+     "visualW": 64,
+     "visualH": 64,
+     "hitW": 63.5,
+     "hitH": 64
+    },
+    {
+     "el": "button.",
+     "label": "预算",
+     "visualW": 87.5,
+     "visualH": 55,
+     "hitW": 87,
+     "hitH": 55
+    },
+    {
+     "el": "button.",
+     "label": "我的",
+     "visualW": 87.5,
+     "visualH": 55,
+     "hitW": 88,
+     "hitH": 55
+    }
+   ]
+  },
+  "记一笔": {
+   "under44": [
+    {
+     "el": "button.",
+     "label": "支出",
+     "visualW": 40,
+     "visualH": 44.1,
+     "hitW": 40,
+     "hitH": 45
+    },
+    {
+     "el": "button.",
+     "label": "收入",
+     "visualW": 40,
+     "visualH": 44.1,
+     "hitW": 40,
+     "hitH": 45
+    },
+    {
+     "el": "label.chip",
+     "label": "支付渠道",
+     "visualW": 50,
+     "visualH": 36,
+     "hitW": 50,
+     "hitH": 36
+    },
+    {
+     "el": "input.note",
+     "label": "备注",
+     "visualW": 324,
+     "visualH": 37,
+     "hitW": 324,
+     "hitH": 37
+    }
+   ],
+   "obscured": [
+    "明细",
+    "统计",
+    "记一笔",
+    "预算",
+    "我的"
+   ],
+   "all": [
+    {
+     "el": "button.",
+     "label": "明细",
+     "visualW": 88,
+     "visualH": 55,
+     "hitW": 0,
+     "hitH": 0
+    },
+    {
+     "el": "button.",
+     "label": "统计",
+     "visualW": 88,
+     "visualH": 55,
+     "hitW": 0,
+     "hitH": 0
+    },
+    {
+     "el": "button.rec",
+     "label": "记一笔",
+     "visualW": 64,
+     "visualH": 64,
+     "hitW": 0,
+     "hitH": 0
+    },
+    {
+     "el": "button.",
+     "label": "预算",
+     "visualW": 88,
+     "visualH": 55,
+     "hitW": 0,
+     "hitH": 0
+    },
+    {
+     "el": "button.",
+     "label": "我的",
+     "visualW": 88,
+     "visualH": 55,
+     "hitW": 0,
+     "hitH": 0
+    },
+    {
+     "el": "button.x",
+     "label": "取消",
+     "visualW": 64,
+     "visualH": 44,
+     "hitW": 64,
+     "hitH": 44
+    },
+    {
+     "el": "button.",
+     "label": "支出",
+     "visualW": 40,
+     "visualH": 44.1,
+     "hitW": 40,
+     "hitH": 45
+    },
+    {
+     "el": "button.",
+     "label": "收入",
+     "visualW": 40,
+     "visualH": 44.1,
+     "hitW": 40,
+     "hitH": 45
+    },
+    {
+     "el": "label.when",
+     "label": "发生时间",
+     "visualW": 64,
+     "visualH": 44,
+     "hitW": 64,
+     "hitH": 44
+    },
+    {
+     "el": "button.cat",
+     "label": "餐餐饮",
+     "visualW": 95.5,
+     "visualH": 82.3,
+     "hitW": 95,
+     "hitH": 83
+    },
+    {
+     "el": "button.cat",
+     "label": "行交通",
+     "visualW": 95.5,
+     "visualH": 82.3,
+     "hitW": 95,
+     "hitH": 83
+    },
+    {
+     "el": "button.cat",
+     "label": "购购物",
+     "visualW": 95.5,
+     "visualH": 82.3,
+     "hitW": 95,
+     "hitH": 83
+    },
+    {
+     "el": "button.cat",
+     "label": "日日用",
+     "visualW": 95.5,
+     "visualH": 82.3,
+     "hitW": 96,
+     "hitH": 83
+    },
+    {
+     "el": "button.cat",
+     "label": "居居住",
+     "visualW": 95.5,
+     "visualH": 82.3,
+     "hitW": 95,
+     "hitH": 83
+    },
+    {
+     "el": "button.cat",
+     "label": "乐娱乐",
+     "visualW": 95.5,
+     "visualH": 82.3,
+     "hitW": 95,
+     "hitH": 83
+    },
+    {
+     "el": "button.cat",
+     "label": "订订阅",
+     "visualW": 95.5,
+     "visualH": 82.3,
+     "hitW": 95,
+     "hitH": 83
+    },
+    {
+     "el": "button.cat",
+     "label": "⋯更多",
+     "visualW": 95.5,
+     "visualH": 82.3,
+     "hitW": 96,
+     "hitH": 83
+    },
+    {
+     "el": "label.chip",
+     "label": "支付渠道",
+     "visualW": 50,
+     "visualH": 36,
+     "hitW": 50,
+     "hitH": 36
+    },
+    {
+     "el": "input.note",
+     "label": "备注",
+     "visualW": 324,
+     "visualH": 37,
+     "hitW": 324,
+     "hitH": 37
+    },
+    {
+     "el": "button.k",
+     "label": "1",
+     "visualW": 107.5,
+     "visualH": 60,
+     "hitW": 106,
+     "hitH": 59.5
+    },
+    {
+     "el": "button.k",
+     "label": "2",
+     "visualW": 107.5,
+     "visualH": 60,
+     "hitW": 107,
+     "hitH": 59.5
+    },
+    {
+     "el": "button.k",
+     "label": "3",
+     "visualW": 107.5,
+     "visualH": 60,
+     "hitW": 107,
+     "hitH": 59.5
+    },
+    {
+     "el": "button.k",
+     "label": "退格",
+     "visualW": 107.5,
+     "visualH": 60,
+     "hitW": 108,
+     "hitH": 59.5
+    },
+    {
+     "el": "button.k",
+     "label": "4",
+     "visualW": 107.5,
+     "visualH": 60,
+     "hitW": 106,
+     "hitH": 59.5
+    },
+    {
+     "el": "button.k",
+     "label": "5",
+     "visualW": 107.5,
+     "visualH": 60,
+     "hitW": 107,
+     "hitH": 59.5
+    },
+    {
+     "el": "button.k",
+     "label": "6",
+     "visualW": 107.5,
+     "visualH": 60,
+     "hitW": 107,
+     "hitH": 59.5
+    },
+    {
+     "el": "button.k",
+     "label": "+",
+     "visualW": 107.5,
+     "visualH": 60,
+     "hitW": 108,
+     "hitH": 59.5
+    },
+    {
+     "el": "button.k",
+     "label": "7",
+     "visualW": 107.5,
+     "visualH": 60,
+     "hitW": 106,
+     "hitH": 59.5
+    },
+    {
+     "el": "button.k",
+     "label": "8",
+     "visualW": 107.5,
+     "visualH": 60,
+     "hitW": 107,
+     "hitH": 59.5
+    },
+    {
+     "el": "button.k",
+     "label": "9",
+     "visualW": 107.5,
+     "visualH": 60,
+     "hitW": 107,
+     "hitH": 59.5
+    },
+    {
+     "el": "button.k",
+     "label": "−",
+     "visualW": 107.5,
+     "visualH": 60,
+     "hitW": 108,
+     "hitH": 59.5
+    },
+    {
+     "el": "button.k",
+     "label": "再记",
+     "visualW": 107.5,
+     "visualH": 60,
+     "hitW": 106,
+     "hitH": 60
+    },
+    {
+     "el": "button.k",
+     "label": "0",
+     "visualW": 107.5,
+     "visualH": 60,
+     "hitW": 107,
+     "hitH": 60
+    },
+    {
+     "el": "button.k",
+     "label": ".",
+     "visualW": 107.5,
+     "visualH": 60,
+     "hitW": 107,
+     "hitH": 60
+    },
+    {
+     "el": "button.k",
+     "label": "完成",
+     "visualW": 107.5,
+     "visualH": 60,
+     "hitW": 108,
+     "hitH": 60
+    }
+   ]
+  },
+  "记一笔·保存后toast": {
+   "under44": [
+    {
+     "el": "button.",
+     "label": "支出",
+     "visualW": 40,
+     "visualH": 44.1,
+     "hitW": 40,
+     "hitH": 45
+    },
+    {
+     "el": "button.",
+     "label": "收入",
+     "visualW": 40,
+     "visualH": 44.1,
+     "hitW": 40,
+     "hitH": 45
+    },
+    {
+     "el": "label.chip",
+     "label": "支付渠道",
+     "visualW": 50,
+     "visualH": 36,
+     "hitW": 50,
+     "hitH": 36
+    },
+    {
+     "el": "input.note",
+     "label": "备注",
+     "visualW": 324,
+     "visualH": 37,
+     "hitW": 324,
+     "hitH": 37
+    },
+    {
+     "el": "button.",
+     "label": "撤销",
+     "visualW": 56,
+     "visualH": 40,
+     "hitW": 56,
+     "hitH": 40
+    }
+   ],
+   "obscured": [
+    "支出 餐饮 35.00 元",
+    "明细",
+    "统计",
+    "记一笔",
+    "预算",
+    "我的"
+   ],
+   "all": [
+    {
+     "el": "button.item",
+     "label": "支出 餐饮 35.00 元",
+     "visualW": 382,
+     "visualH": 60,
+     "hitW": 0,
+     "hitH": 0
+    },
+    {
+     "el": "button.",
+     "label": "明细",
+     "visualW": 88,
+     "visualH": 55,
+     "hitW": 0,
+     "hitH": 0
+    },
+    {
+     "el": "button.",
+     "label": "统计",
+     "visualW": 88,
+     "visualH": 55,
+     "hitW": 0,
+     "hitH": 0
+    },
+    {
+     "el": "button.rec",
+     "label": "记一笔",
+     "visualW": 64,
+     "visualH": 64,
+     "hitW": 0,
+     "hitH": 0
+    },
+    {
+     "el": "button.",
+     "label": "预算",
+     "visualW": 88,
+     "visualH": 55,
+     "hitW": 0,
+     "hitH": 0
+    },
+    {
+     "el": "button.",
+     "label": "我的",
+     "visualW": 88,
+     "visualH": 55,
+     "hitW": 0,
+     "hitH": 0
+    },
+    {
+     "el": "button.x",
+     "label": "取消",
+     "visualW": 64,
+     "visualH": 44,
+     "hitW": 64,
+     "hitH": 44
+    },
+    {
+     "el": "button.",
+     "label": "支出",
+     "visualW": 40,
+     "visualH": 44.1,
+     "hitW": 40,
+     "hitH": 45
+    },
+    {
+     "el": "button.",
+     "label": "收入",
+     "visualW": 40,
+     "visualH": 44.1,
+     "hitW": 40,
+     "hitH": 45
+    },
+    {
+     "el": "label.when",
+     "label": "发生时间",
+     "visualW": 64,
+     "visualH": 44,
+     "hitW": 64,
+     "hitH": 44
+    },
+    {
+     "el": "button.cat",
+     "label": "餐餐饮",
+     "visualW": 95.5,
+     "visualH": 82.3,
+     "hitW": 95,
+     "hitH": 83
+    },
+    {
+     "el": "button.cat",
+     "label": "行交通",
+     "visualW": 95.5,
+     "visualH": 82.3,
+     "hitW": 95,
+     "hitH": 83
+    },
+    {
+     "el": "button.cat",
+     "label": "购购物",
+     "visualW": 95.5,
+     "visualH": 82.3,
+     "hitW": 95,
+     "hitH": 83
+    },
+    {
+     "el": "button.cat",
+     "label": "日日用",
+     "visualW": 95.5,
+     "visualH": 82.3,
+     "hitW": 96,
+     "hitH": 83
+    },
+    {
+     "el": "button.cat",
+     "label": "居居住",
+     "visualW": 95.5,
+     "visualH": 82.3,
+     "hitW": 95,
+     "hitH": 83
+    },
+    {
+     "el": "button.cat",
+     "label": "乐娱乐",
+     "visualW": 95.5,
+     "visualH": 82.3,
+     "hitW": 95,
+     "hitH": 83
+    },
+    {
+     "el": "button.cat",
+     "label": "订订阅",
+     "visualW": 95.5,
+     "visualH": 82.3,
+     "hitW": 95,
+     "hitH": 83
+    },
+    {
+     "el": "button.cat",
+     "label": "⋯更多",
+     "visualW": 95.5,
+     "visualH": 82.3,
+     "hitW": 96,
+     "hitH": 83
+    },
+    {
+     "el": "label.chip",
+     "label": "支付渠道",
+     "visualW": 50,
+     "visualH": 36,
+     "hitW": 50,
+     "hitH": 36
+    },
+    {
+     "el": "input.note",
+     "label": "备注",
+     "visualW": 324,
+     "visualH": 37,
+     "hitW": 324,
+     "hitH": 37
+    },
+    {
+     "el": "button.k",
+     "label": "1",
+     "visualW": 107.5,
+     "visualH": 60,
+     "hitW": 106,
+     "hitH": 59.5
+    },
+    {
+     "el": "button.k",
+     "label": "2",
+     "visualW": 107.5,
+     "visualH": 60,
+     "hitW": 107,
+     "hitH": 59.5
+    },
+    {
+     "el": "button.k",
+     "label": "3",
+     "visualW": 107.5,
+     "visualH": 60,
+     "hitW": 107,
+     "hitH": 59.5
+    },
+    {
+     "el": "button.k",
+     "label": "退格",
+     "visualW": 107.5,
+     "visualH": 60,
+     "hitW": 108,
+     "hitH": 59.5
+    },
+    {
+     "el": "button.k",
+     "label": "4",
+     "visualW": 107.5,
+     "visualH": 60,
+     "hitW": 106,
+     "hitH": 59.5
+    },
+    {
+     "el": "button.k",
+     "label": "5",
+     "visualW": 107.5,
+     "visualH": 60,
+     "hitW": 107,
+     "hitH": 59.5
+    },
+    {
+     "el": "button.k",
+     "label": "6",
+     "visualW": 107.5,
+     "visualH": 60,
+     "hitW": 107,
+     "hitH": 59.5
+    },
+    {
+     "el": "button.k",
+     "label": "+",
+     "visualW": 107.5,
+     "visualH": 60,
+     "hitW": 108,
+     "hitH": 59.5
+    },
+    {
+     "el": "button.k",
+     "label": "7",
+     "visualW": 107.5,
+     "visualH": 60,
+     "hitW": 106,
+     "hitH": 59.5
+    },
+    {
+     "el": "button.k",
+     "label": "8",
+     "visualW": 107.5,
+     "visualH": 60,
+     "hitW": 107,
+     "hitH": 59.5
+    },
+    {
+     "el": "button.k",
+     "label": "9",
+     "visualW": 107.5,
+     "visualH": 60,
+     "hitW": 107,
+     "hitH": 59.5
+    },
+    {
+     "el": "button.k",
+     "label": "−",
+     "visualW": 107.5,
+     "visualH": 60,
+     "hitW": 108,
+     "hitH": 59.5
+    },
+    {
+     "el": "button.k",
+     "label": "0",
+     "visualW": 107.5,
+     "visualH": 60,
+     "hitW": 107,
+     "hitH": 60
+    },
+    {
+     "el": "button.k",
+     "label": ".",
+     "visualW": 107.5,
+     "visualH": 60,
+     "hitW": 107,
+     "hitH": 60
+    },
+    {
+     "el": "button.",
+     "label": "撤销",
+     "visualW": 56,
+     "visualH": 40,
+     "hitW": 56,
+     "hitH": 40
+    }
+   ]
+  },
+  "操作单": {
+   "under44": [],
+   "obscured": [
+    "支出 餐饮 35.00 元",
+    "明细",
+    "统计",
+    "记一笔",
+    "预算",
+    "我的"
+   ],
+   "all": [
+    {
+     "el": "button.item",
+     "label": "支出 餐饮 35.00 元",
+     "visualW": 382,
+     "visualH": 60,
+     "hitW": 0,
+     "hitH": 0
+    },
+    {
+     "el": "button.",
+     "label": "明细",
+     "visualW": 88,
+     "visualH": 55,
+     "hitW": 0,
+     "hitH": 0
+    },
+    {
+     "el": "button.",
+     "label": "统计",
+     "visualW": 88,
+     "visualH": 55,
+     "hitW": 0,
+     "hitH": 0
+    },
+    {
+     "el": "button.rec",
+     "label": "记一笔",
+     "visualW": 64,
+     "visualH": 64,
+     "hitW": 0,
+     "hitH": 0
+    },
+    {
+     "el": "button.",
+     "label": "预算",
+     "visualW": 88,
+     "visualH": 55,
+     "hitW": 0,
+     "hitH": 0
+    },
+    {
+     "el": "button.",
+     "label": "我的",
+     "visualW": 88,
+     "visualH": 55,
+     "hitW": 0,
+     "hitH": 0
+    },
+    {
+     "el": "button.btn",
+     "label": "删除这笔",
+     "visualW": 382,
+     "visualH": 48,
+     "hitW": 382,
+     "hitH": 48
+    },
+    {
+     "el": "button.btn",
+     "label": "取消",
+     "visualW": 382,
+     "visualH": 48,
+     "hitW": 382,
+     "hitH": 48
+    }
+   ]
+  },
+  "我的": {
+   "under44": [],
+   "obscured": [],
+   "all": [
+    {
+     "el": "button.btn",
+     "label": "导出 JSON（完整备份）",
+     "visualW": 382,
+     "visualH": 48,
+     "hitW": 382,
+     "hitH": 48
+    },
+    {
+     "el": "button.btn",
+     "label": "导出 CSV（Excel 可打开",
+     "visualW": 382,
+     "visualH": 48,
+     "hitW": 382,
+     "hitH": 48
+    },
+    {
+     "el": "label.btn",
+     "label": "选择 JSON 备份文件",
+     "visualW": 382,
+     "visualH": 48,
+     "hitW": 382,
+     "hitH": 48
+    },
+    {
+     "el": "button.",
+     "label": "明细",
+     "visualW": 87.5,
+     "visualH": 55,
+     "hitW": 87,
+     "hitH": 55
+    },
+    {
+     "el": "button.",
+     "label": "统计",
+     "visualW": 87.5,
+     "visualH": 55,
+     "hitW": 88,
+     "hitH": 55
+    },
+    {
+     "el": "button.rec",
+     "label": "记一笔",
+     "visualW": 64,
+     "visualH": 64,
+     "hitW": 63.5,
+     "hitH": 64
+    },
+    {
+     "el": "button.",
+     "label": "预算",
+     "visualW": 87.5,
+     "visualH": 55,
+     "hitW": 87,
+     "hitH": 55
+    },
+    {
+     "el": "button.",
+     "label": "我的",
+     "visualW": 87.5,
+     "visualH": 55,
+     "hitW": 88,
+     "hitH": 55
+    }
+   ]
+  }
+ }
+}

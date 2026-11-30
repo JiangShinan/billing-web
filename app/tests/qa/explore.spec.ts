@@ -8,7 +8,7 @@ const countRows = (page: import('@playwright/test').Page) => page.evaluate(() =>
 }));
 
 // BUG-M3-01：保存后面板有 180ms 关闭动画，期间分类/完成/回车仍然有效，且金额未清空 → 第二次触发再存一笔。
-// 以下用例在缺陷修复前预期失败（test.fail），修复后会变成“意外通过”提醒移除 test.fail。
+// ff65d89 已修（保存门闩），以下用例已去掉 test.fail，必须通过。
 const tapTwice = (page: import('@playwright/test').Page, sel: string, text: string, gap: number) =>
   page.evaluate(([s, t, g]) => {
     const el = [...document.querySelectorAll<HTMLElement>(s as string)].find((e) => e.textContent!.includes(t as string))!;
@@ -17,7 +17,6 @@ const tapTwice = (page: import('@playwright/test').Page, sel: string, text: stri
 
 for (const gap of [60, 120]) {
   test(`TC-03-3a 金额合法时 ${gap}ms 内连点两次分类只应保存 1 笔`, async ({ page }, info) => {
-    test.fail(true, 'BUG-M3-01');
     await open(page, false);
     await page.getByTestId('fab').click();
     await keys(page, '35');
@@ -29,7 +28,6 @@ for (const gap of [60, 120]) {
 }
 
 test('TC-03-3b 60ms 内连点两次“完成”只应保存 1 笔', async ({ page }) => {
-  test.fail(true, 'BUG-M3-01');
   await open(page, false);
   await page.getByTestId('fab').click();
   await keys(page, '35');
@@ -39,7 +37,6 @@ test('TC-03-3b 60ms 内连点两次“完成”只应保存 1 笔', async ({ pag
 });
 
 test('TC-03-3d Mac 物理键盘连按两次回车只应保存 1 笔', async ({ page }) => {
-  test.fail(true, 'BUG-M3-01');
   await open(page, false);
   await page.getByTestId('fab').click();
   await page.keyboard.type('35');
