@@ -13,7 +13,7 @@ import type {
 } from './core/types';
 import { normalizeSeed, seedCategories } from './core/categories';
 import { ulid } from './core/ulid';
-import { stamp } from './core/clock';
+import { correctedNow, stamp } from './core/clock';
 import { SYNC_TABLES, isPristineSeed, type OutboxEntry, type SyncTable } from './core/sync';
 import { monthRange } from './core/time';
 
@@ -109,8 +109,14 @@ const table = (name: SyncTable) => db.table(name) as Table<SyncFields, string>;
 export const enqueue = (name: SyncTable, row: SyncFields) =>
   db.outbox.put({ table: name, id: row.id, updated_at: row.updated_at });
 
-/** 打戳用的“现在”（F9 会在这里加上与服务器的时钟偏移） */
-export const nowMs = () => Date.now();
+/** 与服务器的时钟偏移（F9，毫秒）。同步层拿到 server_time 后调用 setClockOffset；存本机，不同步 */
+let clockOffsetMs = 0;
+export function setClockOffset(ms: number) {
+  clockOffsetMs = Number.isFinite(ms) ? Math.round(ms) : 0;
+}
+export const getClockOffset = () => clockOffsetMs;
+/** 打戳用的“现在” = 本机时间 + 偏移 */
+export const nowMs = () => correctedNow(Date.now(), clockOffsetMs);
 
 /**
  * 所有对可同步表的业务写入都必须走这里（F5 / F10）：读上一版 → stamp() → put。

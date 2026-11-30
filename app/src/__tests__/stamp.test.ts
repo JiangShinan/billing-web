@@ -5,6 +5,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { JizhangDB, addTransaction, db, deviceId, patchRecord, saveRecord, setDeleted, useDatabase } from '../db';
 import type { Category, Transaction } from '../core/types';
+import { getClockOffset, setClockOffset } from '../db';
 
 let i = 0;
 beforeEach(async () => {
@@ -83,5 +84,21 @@ describe('守门：业务代码不得绕过 saveRecord / patchRecord 直接写�
       /\bdb\.(transactions|categories|budgets|category_rules|import_batches)\.(add|put|update|bulkAdd|bulkPut|bulkUpdate|delete|bulkDelete|clear|modify)\(/;
     const offenders = files.filter((f) => !allowed.has(f) && bad.test(readFileSync(f, 'utf8')));
     expect(offenders.map((f) => path.relative(root, f))).toEqual([]);
+  });
+});
+
+describe('F9：打戳使用校正后的时间', () => {
+  afterEach(() => setClockOffset(0));
+  it('setClockOffset 后新记录的 updated_at = 本机时间 + 偏移', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(1_000_000);
+    setClockOffset(600_000);
+    expect(getClockOffset()).toBe(600_000);
+    const t = await add();
+    expect(t.updated_at).toBe(1_600_000);
+    expect(t.created_at).toBe(1_600_000);
+  });
+  it('非法偏移按 0 处理', () => {
+    setClockOffset(NaN);
+    expect(getClockOffset()).toBe(0);
   });
 });
