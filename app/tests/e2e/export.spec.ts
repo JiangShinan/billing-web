@@ -89,7 +89,7 @@ test('下载回退：没有 navigator.share 时下载 CSV（BOM、行数、公�
   expect(text.charCodeAt(0)).toBe(0xfeff);
   expect(text.trim().split('\r\n')).toHaveLength(101);
   expect(text).toContain(`"'=HYPERLINK(""x"")"`);
-  await expect(page.getByTestId('toast')).toHaveText(/已下载 CSV/);
+  await expect(page.getByTestId('toast')).toHaveText(/已开始下载 CSV/);
 });
 
 test('下载回退：JSON 为 schema 2，含全部 5 类数据', async ({ page }) => {
@@ -104,4 +104,27 @@ test('下载回退：JSON 为 schema 2，含全部 5 类数据', async ({ page }
   for (const k of ['transactions', 'categories', 'budgets', 'category_rules', 'import_batches'])
     expect(Array.isArray(json[k]), k).toBe(true);
   expect(json.transactions).toHaveLength(3);
+});
+
+test('BUG-M3-04：分享被拒（NotAllowedError）→ 提示“分享未完成，已改为下载”，重试分享可成功', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __n: number };
+    w.__n = 0;
+    Object.defineProperty(navigator, 'maxTouchPoints', { configurable: true, value: 5 });
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: async () => {
+        if (w.__n++ === 0) throw new DOMException('模拟', 'NotAllowedError');
+      },
+    });
+  });
+  await openMe(page, 3);
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('export-csv').click()]);
+  expect(dl.suggestedFilename()).toBe('jizhang-export-20261130.csv');
+  await expect(page.getByTestId('toast')).toContainText('分享未完成，已改为下载 CSV');
+  await expect(page.getByTestId('toast')).not.toContainText(/^已下载/);
+  await page.getByTestId('export-retry').click();
+  await expect(page.getByTestId('toast')).toHaveText(/已导出 CSV/);
+  await expect(page.getByTestId('export-retry')).toHaveCount(0);
 });

@@ -172,7 +172,12 @@ function withLocalRaw<T extends Record<string, unknown>>(incoming: T, local: Rec
 export const exportFileName = (ext: 'json' | 'csv', now = Date.now()) =>
   `jizhang-export-${dayKey(now).replace(/-/g, '')}.${ext}`;
 
-export type DeliverResult = 'shared' | 'downloaded' | 'cancelled';
+/**
+ * shared：分享面板完成；cancelled：用户取消；downloaded：本来就走下载（Mac / 不支持分享文件）；
+ * share-failed：调了分享但失败（NotAllowedError 等），已改为下载——BUG-M3-04：这时不能说“已下载”，
+ * iOS 上 <a download> 不一定真有文件落地，要给重试入口。
+ */
+export type DeliverResult = 'shared' | 'downloaded' | 'cancelled' | 'share-failed';
 export type DeliverMode = 'share' | 'download';
 
 /** iPhone / iPad（触屏）优先系统分享面板（存到“文件”、隔空投送、邮件）；Mac（精确指针）优先直接下载 */
@@ -202,12 +207,26 @@ export function deliverFile(file: File, mode: DeliverMode = preferredDelivery())
       (e: unknown) => {
         if ((e as DOMException)?.name === 'AbortError') return 'cancelled' as const;
         downloadFile(file);
-        return 'downloaded' as const;
+        return 'share-failed' as const;
       },
     );
   }
   downloadFile(file);
   return Promise.resolve('downloaded');
+}
+
+/** 交付结果 → 提示文案（按真实结果，BUG-M3-04）；retry 表示要显示“重试分享”入口 */
+export function deliverMessage(r: DeliverResult, label: string): { text: string; retry: boolean } | null {
+  switch (r) {
+    case 'shared':
+      return { text: `已导出 ${label}`, retry: false };
+    case 'downloaded':
+      return { text: `已开始下载 ${label}`, retry: false };
+    case 'share-failed':
+      return { text: `分享未完成，已改为下载 ${label}。没看到文件的话，可以点“重试分享”`, retry: true };
+    case 'cancelled':
+      return null;
+  }
 }
 
 /** 用准备好的文本同步构造 File（文件名按点击当天的上海日期） */

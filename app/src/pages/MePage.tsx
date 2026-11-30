@@ -1,5 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
-import { deliverFile, exportFile, makeExportFiles, readSnapshot, restoreBackup } from '../backup';
+import {
+  deliverFile,
+  deliverMessage,
+  exportFile,
+  makeExportFiles,
+  readSnapshot,
+  restoreBackup,
+  type DeliverResult,
+} from '../backup';
 import { db } from '../db';
 import { useLive } from '../hooks';
 
@@ -16,6 +24,8 @@ export function MePage({ notify, fail }: Props) {
   const files = useMemo(() => (snapshot ? makeExportFiles(snapshot) : null), [snapshot]);
   const [persisted, setPersisted] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
+  /** 分享失败后可重试的格式（BUG-M3-04） */
+  const [retry, setRetry] = useState<'json' | 'csv' | null>(null);
   useEffect(() => {
     void navigator.storage?.persisted?.().then(setPersisted);
   }, []);
@@ -35,7 +45,7 @@ export function MePage({ notify, fail }: Props) {
   const exportAs = (ext: 'json' | 'csv') => {
     if (!files || busy) return;
     const label = ext === 'json' ? 'JSON' : 'CSV';
-    let pending: Promise<'shared' | 'downloaded' | 'cancelled'>;
+    let pending: Promise<DeliverResult>;
     try {
       pending = deliverFile(exportFile(files, ext));
     } catch (e) {
@@ -43,9 +53,13 @@ export function MePage({ notify, fail }: Props) {
       return;
     }
     setBusy(true);
+    setRetry(null);
     pending
       .then((r) => {
-        if (r !== 'cancelled') notify(r === 'shared' ? `已导出 ${label}` : `已下载 ${label}`);
+        const m = deliverMessage(r, label);
+        if (!m) return;
+        notify(m.text);
+        if (m.retry) setRetry(ext);
       })
       .catch((e: unknown) => fail(e, `导出 ${label}`))
       .finally(() => setBusy(false));
@@ -108,6 +122,17 @@ export function MePage({ notify, fail }: Props) {
       <p className="hint" aria-live="polite" data-testid="export-status">
         {files ? `导出文件已准备好（${files.count} 条记录）` : '正在准备导出文件…'}
       </p>
+      {retry && (
+        <button
+          type="button"
+          className="btn"
+          onClick={() => exportAs(retry)}
+          disabled={busy || !files}
+          data-testid="export-retry"
+        >
+          重试分享 {retry === 'json' ? 'JSON' : 'CSV'}
+        </button>
+      )}
       <label className="btn file-btn">
         从 JSON 恢复（合并，不覆盖）
         <input

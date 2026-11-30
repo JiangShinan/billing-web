@@ -3,6 +3,7 @@ import Dexie from 'dexie';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { JizhangDB, addTransaction, db, useDatabase } from '../db';
 import {
+  deliverMessage,
   BACKUP_SCHEMA,
   BACKUP_TABLES,
   buildBackup,
@@ -186,14 +187,14 @@ describe('先生成、再分享（iOS 用户手势）', () => {
     expect(click).not.toHaveBeenCalled();
   });
 
-  it('分享被拒（NotAllowedError）或不支持分享文件 → 回退下载', async () => {
+  it('分享被拒（NotAllowedError）→ share-failed 并回退下载；不支持分享文件 → downloaded（BUG-M3-04）', async () => {
     const click = vi.fn();
     stubDom(click);
     vi.stubGlobal('navigator', {
       share: () => Promise.reject(new DOMException('no', 'NotAllowedError')),
       canShare: () => true,
     });
-    await expect(deliverFile(exportFile(files, 'json'), 'share')).resolves.toBe('downloaded');
+    await expect(deliverFile(exportFile(files, 'json'), 'share')).resolves.toBe('share-failed');
     vi.stubGlobal('navigator', { canShare: () => false });
     await expect(deliverFile(exportFile(files, 'json'), 'share')).resolves.toBe('downloaded');
     expect(click).toHaveBeenCalledTimes(2);
@@ -264,5 +265,19 @@ describe('F7：恢复服务器备份（schema 2，无 raw）', () => {
       (await restoreBackup({ app: 'jizhang', schema: 2, transactions: [srv({ device_id: 'BBB', note: 'x' })] }))
         .skipped,
     ).toBe(1);
+  });
+});
+
+describe('deliverMessage（BUG-M3-04：按真实结果提示）', () => {
+  it('分享失败不说“已下载”，并给重试入口', () => {
+    const m = deliverMessage('share-failed', 'CSV')!;
+    expect(m.text).toContain('分享未完成，已改为下载 CSV');
+    expect(m.text).not.toMatch(/^已下载/);
+    expect(m.retry).toBe(true);
+  });
+  it('分享成功 / 直接下载 / 取消', () => {
+    expect(deliverMessage('shared', 'JSON')).toEqual({ text: '已导出 JSON', retry: false });
+    expect(deliverMessage('downloaded', 'JSON')).toEqual({ text: '已开始下载 JSON', retry: false });
+    expect(deliverMessage('cancelled', 'JSON')).toBeNull();
   });
 });
