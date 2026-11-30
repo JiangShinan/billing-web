@@ -1,6 +1,6 @@
-// QA：导出导入（UI 往返）、重复导入、坏文件。WebKit iPhone 13。合成数据。
+// QA：导出导入（UI 往返）、重复导入、坏文件。WebKit iPhone 13 / 14。合成数据。
 import { expect, test, type Page } from '@playwright/test';
-import { FIX, importFixture, keys, open, shot } from './helpers';
+import { FIX, keys, open, shot } from './helpers';
 import { BASE } from './env';
 import fs from 'node:fs';
 
@@ -34,7 +34,7 @@ const sums = async (page: Page) => ({
 });
 
 test('TC-BAK-1 导出 JSON → 新设备导入：条数、合计一致；再导入一次不重复', async ({ page, browser }, info) => {
-  test.skip(info.project.name !== 'iphone13-webkit');
+  test.skip(!['iphone13-webkit', 'iphone14-webkit'].includes(info.project.name));
   await open(page);
   await seedUi(page);
   const before = await sums(page);
@@ -76,12 +76,15 @@ test('TC-BAK-1 导出 JSON → 新设备导入：条数、合计一致；再导�
   await ctx2.close();
 });
 
-test('TC-BAK-2 坏文件：非 JSON / 其他 App / 缺 id → 不写入，提示', async ({ page }, info) => {
-  test.skip(info.project.name !== 'iphone13-webkit');
+test('TC-BAK-2 坏文件：非 JSON / 其他 App → 中文错误提示、不写入；缺 id 的行按规则跳过（toast「导入 0 条，跳过 1 条」）', async ({
+  page,
+}, info) => {
+  // 改写（a749e5c）：缺 id 不再整批报错弹 alert，而是逐行校验、坏行跳过，用 toast 告诉用户
+  test.skip(!['iphone13-webkit', 'iphone14-webkit'].includes(info.project.name));
   await open(page);
   await page.getByRole('button', { name: '我的' }).click();
   const msgs: Record<string, string> = {};
-  for (const f of ['not-json.json', 'other-app.json', 'bad-missing-id.json']) {
+  for (const f of ['not-json.json', 'other-app.json']) {
     await page.getByTestId('import-json').setInputFiles(FIX(f));
     const bar = page.getByRole('alert');
     await expect(bar).toBeVisible();
@@ -90,23 +93,37 @@ test('TC-BAK-2 坏文件：非 JSON / 其他 App / 缺 id → 不写入，提示
     await bar.getByRole('button', { name: '知道了' }).click();
     await expect(page.getByTestId('me-count')).toHaveText('0');
   }
-  info.annotations.push({ type: 'messages', description: JSON.stringify(msgs) });
   expect(msgs['other-app.json']).toContain('不是记账 App 导出的 JSON 文件');
-  // 期望：提示应为中文可读（BUG-M3-03：非 JSON 与缺 id 时显示英文技术报错）
-  expect.soft(msgs['not-json.json'], 'BUG-M3-03').not.toMatch(/[A-Za-z]{4,}/);
-  expect.soft(msgs['bad-missing-id.json'], 'BUG-M3-03').not.toMatch(/[A-Za-z]{4,}/);
-  test.fail(true, 'BUG-M3-03');
+  expect(msgs['not-json.json']).toContain('文件不是有效的 JSON');
+  for (const m of Object.values(msgs))
+    expect(m.replace(/JSON|CSV|App/g, ''), 'BUG-M3-03：提示不能是英文技术报错').not.toMatch(/[A-Za-z]{4,}/);
+  // 缺 id：toast，不弹 alert
+  await page.getByTestId('import-json').setInputFiles(FIX('bad-missing-id.json'));
+  const toast = page.getByTestId('toast');
+  await expect(toast).toBeVisible();
+  msgs['bad-missing-id.json'] = await toast.innerText();
+  await expect(toast).toHaveText(/导入\s*0\s*条(（[^）]*）)?[，,]\s*跳过\s*1\s*条/);
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await expect(page.getByTestId('me-count')).toHaveText('0');
+  await shot(page, 'bad-file-bad-missing-id', info.project.name);
+  info.annotations.push({ type: 'messages', description: JSON.stringify(msgs) });
 });
 
 test('TC-BAK-3 字段非法的备份：不应写入非法金额、不应把合计算错', async ({ page }, info) => {
-  test.skip(info.project.name !== 'iphone13-webkit');
-  test.fail(true, 'BUG-M3-02');
+  // BUG-M3-02：a749e5c 已修，去掉 test.fail
+  test.skip(!['iphone13-webkit', 'iphone14-webkit'].includes(info.project.name));
   await open(page);
-  await importFixture(page, FIX('bad-fields.json'));
+  await page.getByRole('button', { name: '我的' }).click();
+  await page.getByTestId('import-json').setInputFiles(FIX('bad-fields.json'));
+  await expect(page.getByTestId('toast')).toContainText('已恢复');
+  info.annotations.push({ type: 'toast', description: await page.getByTestId('toast').innerText() });
+  await expect(page.getByTestId('toast')).toHaveText(/导入\s*1\s*条(（[^）]*）)?[，,]\s*跳过\s*2\s*条/);
+  await page.getByRole('button', { name: '明细' }).click();
   const sum = await page.getByTestId('sum-expense').innerText();
   const balance = await page.getByTestId('sum-balance').innerText();
   info.annotations.push({ type: 'actual', description: `本月支出=${sum}；结余=${balance}` });
   await shot(page, 'bug02-bad-fields-totals', info.project.name);
-  // 文件里只有 1 条合法的 ¥10.00；另两条（字符串 "35"、小数分 12.5）应被拒绝或跳过
+  // 文件里只有 1 条合法的 ¥10.00；另两条（字符串 "35"、小数分 12.5）应被跳过
   expect(sum).toBe('¥10.00');
+  await expect(page.getByTestId('tx-row')).toHaveCount(1);
 });

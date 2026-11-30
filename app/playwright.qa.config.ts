@@ -29,7 +29,8 @@ export default defineConfig({
     {
       name: 'iphone14-webkit',
       use: { ...devices['iPhone 14'], viewport: { width: 390, height: 844 } },
-      testMatch: /(explore|bug-m3-01|sec01-sw-api|p1-regression|empty-state|pkg-version|upgrade)\.spec/,
+      testMatch:
+        /(explore|bug-m3-01|bug-m3-04|bundle|backup|sec01-sw-api|sec02-restore-ui|p1-regression|empty-state|pkg-version|upgrade)\.spec/,
     },
     // iPhone 15 Pro Max：主屏全屏（standalone）视口 430×932
     {

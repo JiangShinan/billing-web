@@ -79,20 +79,24 @@ describe('QA 坏文件处理', () => {
   it('未来版本 schema → 提示更新 App', async () => {
     await expect(restoreBackup({ app: 'jizhang', schema: 99 })).rejects.toThrow('版本比 App 新');
   });
-  // BUG-M3-03：缺 id 的行让整批恢复抛英文 TypeError（数据未写入，但提示不可懂）。修复后把 it.fails 改回 it。
-  it.fails('缺 id / updated_at 的行被跳过', async () => {
+  // BUG-M3-03：缺 id 的行曾让整批恢复抛英文 TypeError。a749e5c 已修（按行校验、坏行跳过），去掉 it.fails。
+  it('缺 id / updated_at 的行被跳过', async () => {
     const r = await restoreBackup({ app: 'jizhang', schema: 1, transactions: [{ amount_cents: 1 }, { id: 'x' }] });
     expect(r.skipped).toBe(2);
     expect(await db.transactions.count()).toBe(0);
   });
-  // BUG-M3-03
-  it.fails('行为 null 时应给可读错误或跳过（不应抛英文 TypeError）', async () => {
+  // BUG-M3-03（a749e5c 已修）：null 行按坏行跳过；若选择整批拒绝，错误必须是中文
+  it('行为 null 时应给可读错误或跳过（不应抛英文 TypeError）', async () => {
     let msg = '';
-    try { await restoreBackup({ app: 'jizhang', schema: 1, transactions: [null] }); } catch (e) { msg = (e as Error).message; }
-    expect(msg, `实际错误：${msg}`).not.toMatch(/Cannot read|null is not an object|undefined/);
+    let r: Awaited<ReturnType<typeof restoreBackup>> | null = null;
+    try { r = await restoreBackup({ app: 'jizhang', schema: 1, transactions: [null] }); } catch (e) { msg = (e as Error).message; }
+    if (r) expect(r.skipped, '跳过 null 行').toBe(1);
+    else expect(msg, `实际错误：${msg}`).toMatch(/[\u4e00-\u9fa5]/);
+    expect(msg).not.toMatch(/Cannot read|null is not an object|undefined/);
+    expect(await db.transactions.count()).toBe(0);
   });
-  // BUG-M3-02：恢复时不校验字段，非法金额/类型/时间被原样写入。修复后把 it.fails 改回 it。
-  it.fails('字段非法（小数分 / 负数支出 / 字符串金额 / 未知类型）的记录不应被导入', async () => {
+  // BUG-M3-02：恢复时曾不校验字段，非法金额/类型/时间被原样写入。a749e5c 已修，去掉 it.fails。
+  it('字段非法（小数分 / 负数支出 / 字符串金额 / 未知类型）的记录不应被导入', async () => {
     const bad = (id: string, patch: object) => ({
       id, type: 'expense', amount_cents: 100, category_id: 'cat_exp_food', occurred_at: base, note: '', channel: null,
       exclude_from_stats: 0, source: 'manual', external_id: null, counterparty: null, raw_channel: null, refund_of: null,
@@ -109,5 +113,6 @@ describe('QA 坏文件处理', () => {
     const invalid = rows.filter((t) => !Number.isInteger(t.amount_cents) || !['expense', 'income'].includes(t.type)
       || typeof t.occurred_at !== 'number' || Math.abs(t.amount_cents) > 999_999_999);
     expect(invalid.map((t) => t.id), '非法记录被写入了本地库').toEqual([]);
+    expect(rows, '5 条全是坏行，一条都不应写入').toHaveLength(0);
   });
 });
