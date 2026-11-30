@@ -35,7 +35,7 @@ variable "custom_domain" {
   default     = ""
 
   validation {
-    condition     = var.custom_domain == "" || can(regex("^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$", var.custom_domain))
+    condition     = var.custom_domain == "" || can(regex("^[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?(\\.[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$", var.custom_domain))
     error_message = "custom_domain 必须为空或为合法 FQDN。"
   }
 }

@@ -81,7 +81,7 @@ variable "allowed_emails" {
 
   validation {
     condition = length(var.allowed_emails) > 0 && alltrue([
-      for e in var.allowed_emails : can(regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$", e))
+      for e in var.allowed_emails : can(regex("^[^@[:space:]]+@[^@[:space:]]+\\.[^@[:space:]]+$", e))
     ])
     error_message = "allowed_emails 必须是非空的邮箱地址列表。"
   }

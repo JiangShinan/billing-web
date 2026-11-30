@@ -9,11 +9,11 @@ module "d1" {
 module "r2" {
   source = "../../modules/r2"
 
-  account_id             = var.account_id
-  name                   = var.r2_bucket_name
-  location               = var.location
-  backup_prefix          = var.backup_prefix
-  backup_retention_days  = var.backup_retention_days
+  account_id            = var.account_id
+  name                  = var.r2_bucket_name
+  location              = var.location
+  backup_prefix         = var.backup_prefix
+  backup_retention_days = var.backup_retention_days
 }
 
 module "pages" {
@@ -28,9 +28,9 @@ module "pages" {
 module "access" {
   source = "../../modules/access"
 
-  account_id        = var.account_id
-  application_name  = var.access_application_name
-  protected_uris    = var.protected_uris
-  allowed_emails    = var.allowed_emails
-  session_duration  = var.session_duration
+  account_id       = var.account_id
+  application_name = var.access_application_name
+  protected_uris   = var.protected_uris
+  allowed_emails   = var.allowed_emails
+  session_duration = var.session_duration
 }

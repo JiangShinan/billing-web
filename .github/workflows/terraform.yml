@@ -67,26 +67,28 @@ jobs:
         run: terraform validate
 
       - name: Terraform plan
-        if: ${{ secrets.CLOUDFLARE_API_TOKEN_TF != '' }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_TF }}
           TF_VAR_account_id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           TF_VAR_allowed_emails: ${{ secrets.ACCESS_ALLOWED_EMAILS }}
         run: |
           set -euo pipefail
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then
+            echo "CLOUDFLARE_API_TOKEN_TF 尚未配置，跳过 plan（fmt/validate 已通过）。"
+            exit 0
+          fi
           # 远程 backend 启用前，此步骤可能失败，这是预期。启用后改为 terraform init 且带 backend。
           terraform plan -input=false -no-color -out=tfplan
           terraform show -no-color tfplan > "$GITHUB_WORKSPACE/tfplan-${{ matrix.env }}.txt"
 
       - name: Upload plan artifact
-        if: ${{ secrets.CLOUDFLARE_API_TOKEN_TF != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: tfplan-${{ matrix.env }}
           path: |
             ops/terraform/envs/${{ matrix.env }}/tfplan
             tfplan-${{ matrix.env }}.txt
-          if-no-files-found: error
+          if-no-files-found: ignore
           retention-days: 7
 
   apply:

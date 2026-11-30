@@ -5,8 +5,8 @@
 # 4. 最小权限 token：本流程只注入 CLOUDFLARE_API_TOKEN_PAGES；Worker/D1 使用单独的 CLOUDFLARE_API_TOKEN_WORKERS。
 # 5. 生产并发不取消：concurrency.cancel-in-progress 对生产关闭，避免两个 job 互相打断导致半发布。
 # 6. 回滚是一等公民：job 摘要写明 Pages / Worker 回滚命令，细节见 ADR-0002 与 docs/ops/runbook.md。
-# 7. 路径可迁移：APP_PATH=app，迁到 apps/web 时改变量；API 路径预留 API_PATH=apps/api。
-# 8. Worker 与 D1 migration 先占位：在 apps/api 落地前脚本只打印说明，不执行会伤数据的命令。
+# 7. 路径约定：APP_PATH=app，API_PATH=api（根 monorepo 实际布局；见 ADR-0002）。
+# 8. Worker 与 D1 migration 仍是占位：命令按 api/wrangler.toml 写出，但默认不自动 apply，以免在未评审 migration 时伤数据。
 # 9. 失败通知走 environment 配置的通知邮箱 / GitHub 邮件，不在仓库里写死个人地址。
 name: deploy
 
@@ -32,7 +32,7 @@ concurrency:
 
 env:
   APP_PATH: app
-  API_PATH: apps/api
+  API_PATH: api
   PNPM_VERSION: 10
 
 jobs:
@@ -97,15 +97,10 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_PAGES }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           PAGES_PROJECT: ${{ vars.PAGES_PROJECT_PREVIEW }}
-          DEPLOY_ENV: preview
-          GIT_BRANCH: ${{ github.head_ref || github.ref_name }}
         run: |
           set -euo pipefail
-          if [ ! -x ops/pages-deploy.sh ]; then
-            echo "ops/pages-deploy.sh 尚不存在。部署步骤由该脚本负责，说明见 docs/ops/pages-deploy.md。"
-            echo "在脚本落地前，本 job 不会调用 wrangler，以免与同事实现分叉。"
-            exit 1
-          fi
+          # 部署实现见 ops/pages-deploy.sh 与 docs/ops/pages-deploy.md。
+          # 脚本固定 --branch=main，故 preview 使用独立 Pages 项目（vars.PAGES_PROJECT_PREVIEW），不在此重复实现上传。
           ./ops/pages-deploy.sh
 
   deploy-production:
@@ -131,28 +126,22 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_PAGES }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           PAGES_PROJECT: ${{ vars.PAGES_PROJECT_PROD }}
-          DEPLOY_ENV: production
-          GIT_BRANCH: main
         run: |
           set -euo pipefail
-          if [ ! -x ops/pages-deploy.sh ]; then
-            echo "ops/pages-deploy.sh 尚不存在。部署步骤由该脚本负责，说明见 docs/ops/pages-deploy.md。"
-            echo "在脚本落地前，本 job 不会调用 wrangler，以免与同事实现分叉。"
-            exit 1
-          fi
+          # 部署实现见 ops/pages-deploy.sh 与 docs/ops/pages-deploy.md。
           ./ops/pages-deploy.sh
 
       - name: Rollback hint
         if: always()
         run: |
           cat <<'EOF'
-          Pages 回滚（详见 docs/ops/runbook.md 与 docs/ops/pages-deploy.md）：
-            wrangler pages deployment list --project-name "$PAGES_PROJECT"
-            wrangler pages rollback --project-name "$PAGES_PROJECT"
-          或在 Cloudflare Dashboard → Pages → Deployments 将上一生产版本设为 Active。
+          Pages 回滚不要用 wrangler rollback（那是 Workers 命令）。
+          做法见 docs/ops/pages-deploy.md 第 3 节与 docs/ops/runbook.md：
+            Dashboard → Pages → Deployments → Rollback to this deployment
+            或 POST /accounts/$ACCOUNT_ID/pages/projects/$PAGES_PROJECT/deployments/$DEPLOYMENT_ID/rollback
           EOF
 
-  # 占位：等 apps/api 与 docs/08-backend-design.md 落地后再打开实际命令。
+  # 占位：api/ 已存在，但自动迁移与发布需等 docs/08-backend-design.md 与环境保护确认后再打开。
   deploy-worker:
     name: worker-and-d1-placeholder
     needs: [deploy-production]
@@ -171,12 +160,13 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -euo pipefail
-          echo "Worker / D1 部署占位。最终命令以后端 docs/08-backend-design.md 为准。"
-          if [ ! -d "$API_PATH" ]; then
-            echo "尚未出现 $API_PATH，跳过 wrangler deploy 与 d1 migrations apply。"
+          echo "Worker / D1 部署占位。最终步骤以后端 docs/08-backend-design.md 为准，可与 Terraform Token 合并的取舍见 docs/ops/launch-prereqs.md。"
+          if [ ! -f "$API_PATH/wrangler.toml" ]; then
+            echo "未找到 $API_PATH/wrangler.toml，跳过。"
             exit 0
           fi
-          echo "将来在此调用："
+          echo "准备就绪后将调用（现在不执行，以免对占位 database_id 做远程迁移）："
           echo "  wrangler deploy --config $API_PATH/wrangler.toml"
-          echo "  wrangler d1 migrations apply <db-name> --remote --config $API_PATH/wrangler.toml"
-          echo "回滚：wrangler rollback --name <worker> --version-id <id>；D1 先 Time Travel / R2 JSON，禁止盲目 down。"
+          echo "  wrangler d1 migrations apply jizhang --remote --config $API_PATH/wrangler.toml"
+          echo "Worker 回滚：wrangler rollback --name jizhang-api --version-id <id>"
+          echo "D1 回滚：先 Time Travel 或 R2 JSON，禁止盲目执行 down migration。见 docs/ops/runbook.md。"
