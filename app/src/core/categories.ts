@@ -41,3 +41,35 @@ export function defaultCategories(now: number, deviceId: string): Category[] {
     device_id: deviceId,
   }));
 }
+
+/**
+ * F1（docs/08-backend-design.md 2.4）：种子分类的时间戳固定为 0、device_id 固定为 'seed'。
+ * 每台设备生成的种子完全相同，任何真实修改（updated_at > 0）在 LWW 里都会胜过种子，
+ * 新装设备同步时不会再把别的设备上的改名覆盖回默认值。
+ */
+export const SEED_DEVICE_ID = 'seed';
+export const seedCategories = (): Category[] => defaultCategories(0, SEED_DEVICE_ID);
+const SEED_BY_ID = new Map(seedCategories().map((c) => [c.id, c]));
+export const isSeedId = (id: string) => SEED_BY_ID.has(id);
+
+/** 从未被修改过的种子分类：id 是种子、created_at === updated_at、内容与种子一致、未删除 */
+export function isUntouchedSeed(c: Category): boolean {
+  const s = SEED_BY_ID.get(c.id);
+  if (!s) return false;
+  return (
+    c.created_at === c.updated_at &&
+    c.deleted_at === null &&
+    c.type === s.type &&
+    c.name === s.name &&
+    c.icon === s.icon &&
+    (c.color ?? null) === s.color &&
+    c.sort_order === s.sort_order &&
+    c.hidden === s.hidden &&
+    c.is_system === s.is_system
+  );
+}
+
+/** 把“从未改过的种子”改写成标准种子（时间戳 0、device 'seed'）；改过的、非种子的原样返回 */
+export function normalizeSeed(c: Category): Category {
+  return isUntouchedSeed(c) ? { ...c, created_at: 0, updated_at: 0, device_id: SEED_DEVICE_ID } : c;
+}

@@ -70,7 +70,7 @@ describe('Dexie v2 升级（只加表）', () => {
 
     const v2 = new JizhangDB(name);
     await v2.open();
-    expect(v2.verno).toBe(2);
+    expect(v2.verno).toBeGreaterThanOrEqual(2);
     expect((await v2.transactions.get('T1'))?.id).toBe('T1');
     expect((await v2.settings.get('device_id'))?.value).toBe('OLD');
     expect(await v2.category_rules.count()).toBe(0);

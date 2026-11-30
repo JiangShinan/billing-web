@@ -10,7 +10,7 @@ import type {
   Transaction,
   TxType,
 } from './core/types';
-import { defaultCategories } from './core/categories';
+import { normalizeSeed, seedCategories } from './core/categories';
 import { ulid } from './core/ulid';
 import { monthRange } from './core/time';
 
@@ -39,11 +39,23 @@ export class JizhangDB extends Dexie {
       import_batches: 'id, imported_at, updated_at',
       budget_alerts: '[month+budget_key+threshold]',
     });
+    // v3（F1）：已安装设备上“从未改过的种子分类”改成时间戳 0、device 'seed'；改过的分类（updated_at ≠ created_at
+    // 或内容不同）原样保留，按 LWW 仍然胜过种子。表结构不变。
+    this.version(3)
+      .stores({})
+      .upgrade((tx) =>
+        tx
+          .table<Category, string>('categories')
+          .toCollection()
+          .modify((c, ref) => {
+            ref.value = normalizeSeed(c);
+          }),
+      );
     this.on('populate', (tx) => {
       const now = Date.now();
       const deviceId = ulid(now);
       tx.table('settings').add({ key: 'device_id', value: deviceId, updated_at: now });
-      tx.table('categories').bulkAdd(defaultCategories(now, deviceId));
+      tx.table('categories').bulkAdd(seedCategories());
     });
   }
 }

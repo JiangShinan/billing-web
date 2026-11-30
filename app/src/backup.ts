@@ -11,6 +11,7 @@ import { db, deviceId } from './db';
 import type { Budget, Category, CategoryRule, ImportBatch, Transaction } from './core/types';
 import { dayKey } from './core/time';
 import { toCsv } from './core/csv';
+import { normalizeSeed } from './core/categories';
 
 /** 2：在 schema 1（transactions / categories / budgets）之外新增 category_rules、import_batches（与 api/src/backup.ts 一致） */
 export const BACKUP_SCHEMA = 2;
@@ -128,6 +129,8 @@ export async function restoreBackup(data: unknown): Promise<RestoreResult> {
           res.skipped++;
           continue;
         }
+        // F1：旧版本导出的“从未改过的种子分类”带着安装时间戳，先还原成标准种子，免得它在 LWW 里压过别处的修改
+        if (table === db.categories) Object.assign(r, normalizeSeed(r as unknown as Category));
         const cur = existing.get(r.id);
         if (!cur) {
           res.added++;
