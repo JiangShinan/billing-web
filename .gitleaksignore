@@ -1,0 +1,12 @@
+# 误报指纹（最小范围）。以下都是测试占位，不是真实密钥。
+# 工作区里 gitignore 的 ops/secrets/、.env*、skills-ext/ 不写入本文件：
+# 它们不应进仓库；一旦被提交，扫描必须失败。
+
+# api/vitest.config.ts:13 generic-api-key
+# 引入提交 2ee001d。Miniflare 测试用 ACCESS_AUD 占位（test-aud- 前缀），
+# 文件注释写明是「测试专用配置，覆盖 wrangler.toml 中的占位值」。
+2ee001d2d1098fa8c4ebc473af526dbe47a4d884:api/vitest.config.ts:generic-api-key:13
+
+# api/test/headers.test.ts:58 generic-api-key
+# 引入提交 ee3e41b。单测里用来触发 415 的假 Idempotency-Key（idem- 前缀），不是凭据。
+ee3e41b7d0c2498ffa3a5d829d1f9942b23b9f6c:api/test/headers.test.ts:generic-api-key:58

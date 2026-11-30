@@ -7,9 +7,11 @@
 # 5. 体积门禁与产品约定一致：复用 app/scripts/check-size.mjs，首包 JS gzip ≤ 200KB。
 # 6. 重 E2E 不阻塞主路径：Playwright 作为独立可选 job，主门禁失败时自动跳过。
 # 7. 路径约定：根 monorepo 为 app/（PWA）与 api/（Worker）。用 APP_PATH / API_PATH 变量；playbook 第 2 节已同步（见 ADR-0011）。
-# 8. 不在日志里打印密钥：只使用官方 action 与 pnpm 脚本，不 echo secrets。quality-api 不读取任何 secrets。
+# 8. 不在日志里打印密钥：只使用官方 action 与 pnpm 脚本，不 echo secrets。quality-api 与 gitleaks 均不读取任何 secrets。
 # 9. 工作区按 job 隔离安装：quality 只在 APP_PATH 安装，quality-api 只在 API_PATH 安装。
 # 10. 契约校验版本锁死：@redocly/cli 使用 REDOCLY_CLI_VERSION（不用 @latest），npx --yes 保证非交互。
+# 11. 密钥扫描：gitleaks 独立 job，全历史（fetch-depth: 0），下载锁定版本二进制并校验 sha256；
+#     不用 gitleaks-action（组织仓库需 license）。发现即失败，--redact 避免报告打印密钥明文。
 name: ci
 
 on:
@@ -32,6 +34,11 @@ env:
   PNPM_VERSION: 10
   # npm dist-tag latest as of 2026-11-26; pin, do not use @latest
   REDOCLY_CLI_VERSION: "2.84.0"
+  # gitleaks latest stable as of 2026-03-21 (GitHub releases/latest still v8.30.1 on 2026-11-30)
+  GITLEAKS_VERSION: "8.30.1"
+  GITLEAKS_ASSET: gitleaks_8.30.1_linux_x64.tar.gz
+  # Official checksums.txt for linux_x64 (also verified locally before pinning)
+  GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
 
 jobs:
   quality:
@@ -132,6 +139,31 @@ jobs:
       # 不引入 redocly.yaml 关闭规则。本步不读取 secrets，也不需要 Cloudflare 账号。
       - name: Lint OpenAPI contract
         run: npx --yes @redocly/cli@${REDOCLY_CLI_VERSION} lint api/openapi.yaml
+
+  gitleaks:
+    name: gitleaks-full-history
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout (full history)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install pinned gitleaks and scan full git history
+        env:
+          GITLEAKS_VERSION: ${{ env.GITLEAKS_VERSION }}
+          GITLEAKS_ASSET: ${{ env.GITLEAKS_ASSET }}
+          GITLEAKS_SHA256: ${{ env.GITLEAKS_SHA256 }}
+        run: |
+          set -euo pipefail
+          curl -fsSL -o "${GITLEAKS_ASSET}" \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${GITLEAKS_ASSET}"
+          echo "${GITLEAKS_SHA256}  ${GITLEAKS_ASSET}" | sha256sum -c -
+          tar -xzf "${GITLEAKS_ASSET}" gitleaks
+          ./gitleaks version
+          # 全历史扫描；--redact 避免日志和报告打印密钥明文。不读取任何 secrets。
+          ./gitleaks git --redact --no-banner --no-color .
 
   playwright:
     name: playwright-smoke
