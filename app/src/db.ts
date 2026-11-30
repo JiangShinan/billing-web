@@ -1,4 +1,4 @@
-import Dexie, { type EntityTable } from 'dexie';
+import Dexie, { type EntityTable, type Table } from 'dexie';
 import type {
   Budget,
   BudgetAlert,
@@ -7,11 +7,13 @@ import type {
   Channel,
   ImportBatch,
   Setting,
+  SyncFields,
   Transaction,
   TxType,
 } from './core/types';
 import { normalizeSeed, seedCategories } from './core/categories';
 import { ulid } from './core/ulid';
+import { stamp } from './core/clock';
 import { monthRange } from './core/time';
 
 export class JizhangDB extends Dexie {
@@ -83,6 +85,40 @@ export async function deviceId(): Promise<string> {
   return (cachedDevice = id);
 }
 
+/** 可同步的 5 张表（与 api/openapi.yaml TableName 一致）；settings、budget_alerts 只存本机（PM 裁定 F8） */
+export const SYNC_TABLES = ['transactions', 'categories', 'budgets', 'category_rules', 'import_batches'] as const;
+export type SyncTable = (typeof SYNC_TABLES)[number];
+const table = (name: SyncTable) => db.table(name) as Table<SyncFields, string>;
+
+/** 打戳用的“现在”（F9 会在这里加上与服务器的时钟偏移） */
+export const nowMs = () => Date.now();
+
+/**
+ * 所有对可同步表的业务写入都必须走这里（F5 / F10）：读上一版 → stamp() → put。
+ * 在调用方的事务里执行时复用该事务，否则自己开一个 rw 事务。返回写入后的记录。
+ */
+export async function saveRecord<T extends SyncFields>(name: SyncTable, next: T): Promise<T> {
+  const dev = await deviceId();
+  return db.transaction('rw', [table(name)], async () => {
+    const prev = await table(name).get(next.id);
+    const row = stamp(next, prev, nowMs(), dev);
+    await table(name).put(row);
+    return row;
+  });
+}
+
+/** 按 id 修改部分字段（同样打戳）；记录不存在时报错 */
+export async function patchRecord<T extends SyncFields>(name: SyncTable, id: string, patch: Partial<T>): Promise<T> {
+  const dev = await deviceId();
+  return db.transaction('rw', [table(name)], async () => {
+    const prev = (await table(name).get(id)) as T | undefined;
+    if (!prev) throw new Error('记录不存在');
+    const row = stamp({ ...prev, ...patch, id }, prev, nowMs(), dev);
+    await table(name).put(row);
+    return row;
+  });
+}
+
 export interface NewTx {
   type: TxType;
   amount_cents: number;
@@ -94,7 +130,7 @@ export interface NewTx {
 
 export async function addTransaction(input: NewTx): Promise<Transaction> {
   if (!Number.isInteger(input.amount_cents) || input.amount_cents <= 0) throw new Error('金额必须是正的整数分');
-  const now = Date.now();
+  const now = nowMs();
   const t: Transaction = {
     id: ulid(now),
     type: input.type,
@@ -116,17 +152,17 @@ export async function addTransaction(input: NewTx): Promise<Transaction> {
     deleted_at: null,
     device_id: await deviceId(),
   };
-  await db.transaction('rw', db.transactions, db.settings, async () => {
-    await db.transactions.add(t);
+  return db.transaction('rw', [db.transactions, db.settings], async () => {
+    if (await db.transactions.get(t.id)) throw new Error('记录 id 冲突，请重试');
+    const saved = await saveRecord('transactions', t);
     await setSetting('last_channel', t.channel);
+    return saved;
   });
-  return t;
 }
 
+/** 软删除 / 撤销删除：deleted_at 置为现在或 null，并统一打戳（F5：updated_at 单调递增、device_id 改为本机） */
 export async function setDeleted(id: string, deleted: boolean): Promise<void> {
-  const now = Date.now();
-  const n = await db.transactions.update(id, { deleted_at: deleted ? now : null, updated_at: now });
-  if (n !== 1) throw new Error('记录不存在');
+  await patchRecord<Transaction>('transactions', id, { deleted_at: deleted ? nowMs() : null });
 }
 
 export const monthTransactions = (month: string) => {
