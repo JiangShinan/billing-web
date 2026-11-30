@@ -12,6 +12,7 @@ import {
 } from '../backup';
 import { db } from '../db';
 import { useLive } from '../hooks';
+import { VersionLine } from '../components/VersionLine';
 
 interface Props {
   notify: (text: string) => void;
@@ -151,13 +152,11 @@ export function MePage({ notify, fail }: Props) {
       <p className="hint">恢复时按记录 id 合并，同一条记录保留较新的版本。</p>
       <h2 className="sec">关于</h2>
       <div className="kv">
-        <span>版本</span>
-        <span>M3 试用版 {__APP_VERSION__}</span>
-      </div>
-      <div className="kv">
         <span>构建时间</span>
         <span>{__BUILD_TIME__}</span>
       </div>
+      <div className="ver-space" aria-hidden="true" />
+      <VersionLine version={__APP_VERSION__} notify={notify} />
     </main>
   );
 }

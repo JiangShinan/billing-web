@@ -805,3 +805,35 @@ button {
 .action .what .a.in {
   color: var(--zhu);
 }
+
+/* 「我的」页底部版本号（§8A.1）
+   用弹性留白把版本行顶到内容区底部；不在 .ver 上用 margin-top:auto，
+   避免在 overflow 的 flex 容器里落入 padding、被「记」按钮挡住。 */
+.ver-space {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.ver {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--s-4);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--ink-2);
+  font: 400 var(--t-cap)/1.4 var(--f-sans);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.ver.selectable {
+  -webkit-touch-callout: default;
+  -webkit-user-select: text;
+  user-select: text;
+}
