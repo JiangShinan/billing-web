@@ -12,6 +12,7 @@ import type { Budget, Category, CategoryRule, ImportBatch, Transaction } from '.
 import { dayKey } from './core/time';
 import { toCsv } from './core/csv';
 import { normalizeSeed } from './core/categories';
+import type { SyncTable } from './core/sync';
 
 /** 2：在 schema 1（transactions / categories / budgets）之外新增 category_rules、import_batches（与 api/src/backup.ts 一致） */
 export const BACKUP_SCHEMA = 2;
@@ -111,7 +112,7 @@ export async function restoreBackup(data: unknown): Promise<RestoreResult> {
   if (b.schema > BACKUP_SCHEMA) throw new Error('备份文件版本比 App 新，请先更新 App');
   const res: RestoreResult = { added: 0, updated: 0, skipped: 0 };
   const tables = [db.transactions, db.categories, db.budgets, db.category_rules, db.import_batches];
-  await db.transaction('rw', tables, async () => {
+  await db.transaction('rw', [...tables, db.outbox], async () => {
     for (const [table, rows] of [
       [db.transactions, b.transactions],
       [db.categories, b.categories],
@@ -142,6 +143,14 @@ export async function restoreBackup(data: unknown): Promise<RestoreResult> {
       }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       await (table as any).bulkPut(put);
+      // F3：恢复进来的记录保留原时间戳，但要登记为待推送（服务端可能没有）
+      await db.outbox.bulkPut(
+        (put as { id: string; updated_at: number }[]).map((r) => ({
+          table: table.name as SyncTable,
+          id: r.id,
+          updated_at: r.updated_at,
+        })),
+      );
     }
   });
   return res;

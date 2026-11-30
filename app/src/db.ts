@@ -14,6 +14,7 @@ import type {
 import { normalizeSeed, seedCategories } from './core/categories';
 import { ulid } from './core/ulid';
 import { stamp } from './core/clock';
+import { SYNC_TABLES, isPristineSeed, type OutboxEntry, type SyncTable } from './core/sync';
 import { monthRange } from './core/time';
 
 export class JizhangDB extends Dexie {
@@ -24,6 +25,7 @@ export class JizhangDB extends Dexie {
   category_rules!: EntityTable<CategoryRule, 'id'>;
   import_batches!: EntityTable<ImportBatch, 'id'>;
   budget_alerts!: Dexie.Table<BudgetAlert, [string, string, number]>;
+  outbox!: Dexie.Table<OutboxEntry, [string, string]>;
 
   constructor(name = 'jizhang') {
     super(name);
@@ -53,6 +55,20 @@ export class JizhangDB extends Dexie {
             ref.value = normalizeSeed(c);
           }),
       );
+    // v4（F3）：发件箱。每次本地写入在同一事务里 upsert（table, id, updated_at）；push 被 accepted 且本地仍是
+    // 该版本时才删除。升级时把已有记录（未改过的种子除外）全部入队，否则 M3 期间的数据永远不会被推送。
+    this.version(4)
+      .stores({ outbox: '[table+id]' })
+      .upgrade(async (tx) => {
+        for (const t of SYNC_TABLES) {
+          const rows = await tx.table<SyncFields, string>(t).toArray();
+          await tx
+            .table('outbox')
+            .bulkPut(
+              rows.filter((r) => !isPristineSeed(r)).map((r) => ({ table: t, id: r.id, updated_at: r.updated_at })),
+            );
+        }
+      });
     this.on('populate', (tx) => {
       const now = Date.now();
       const deviceId = ulid(now);
@@ -86,9 +102,12 @@ export async function deviceId(): Promise<string> {
 }
 
 /** 可同步的 5 张表（与 api/openapi.yaml TableName 一致）；settings、budget_alerts 只存本机（PM 裁定 F8） */
-export const SYNC_TABLES = ['transactions', 'categories', 'budgets', 'category_rules', 'import_batches'] as const;
-export type SyncTable = (typeof SYNC_TABLES)[number];
+export { SYNC_TABLES, type SyncTable };
 const table = (name: SyncTable) => db.table(name) as Table<SyncFields, string>;
+
+/** F3：在当前事务里登记“待推送”（同一记录只保留一项，updated_at 取最新） */
+export const enqueue = (name: SyncTable, row: SyncFields) =>
+  db.outbox.put({ table: name, id: row.id, updated_at: row.updated_at });
 
 /** 打戳用的“现在”（F9 会在这里加上与服务器的时钟偏移） */
 export const nowMs = () => Date.now();
@@ -99,10 +118,11 @@ export const nowMs = () => Date.now();
  */
 export async function saveRecord<T extends SyncFields>(name: SyncTable, next: T): Promise<T> {
   const dev = await deviceId();
-  return db.transaction('rw', [table(name)], async () => {
+  return db.transaction('rw', [table(name), db.outbox], async () => {
     const prev = await table(name).get(next.id);
     const row = stamp(next, prev, nowMs(), dev);
     await table(name).put(row);
+    await enqueue(name, row);
     return row;
   });
 }
@@ -110,11 +130,12 @@ export async function saveRecord<T extends SyncFields>(name: SyncTable, next: T)
 /** 按 id 修改部分字段（同样打戳）；记录不存在时报错 */
 export async function patchRecord<T extends SyncFields>(name: SyncTable, id: string, patch: Partial<T>): Promise<T> {
   const dev = await deviceId();
-  return db.transaction('rw', [table(name)], async () => {
+  return db.transaction('rw', [table(name), db.outbox], async () => {
     const prev = (await table(name).get(id)) as T | undefined;
     if (!prev) throw new Error('记录不存在');
     const row = stamp({ ...prev, ...patch, id }, prev, nowMs(), dev);
     await table(name).put(row);
+    await enqueue(name, row);
     return row;
   });
 }
@@ -152,7 +173,7 @@ export async function addTransaction(input: NewTx): Promise<Transaction> {
     deleted_at: null,
     device_id: await deviceId(),
   };
-  return db.transaction('rw', [db.transactions, db.settings], async () => {
+  return db.transaction('rw', [db.transactions, db.settings, db.outbox], async () => {
     if (await db.transactions.get(t.id)) throw new Error('记录 id 冲突，请重试');
     const saved = await saveRecord('transactions', t);
     await setSetting('last_channel', t.channel);
