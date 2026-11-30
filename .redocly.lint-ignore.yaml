@@ -1,0 +1,16 @@
+# Redocly lint 逐条忽略清单（PM 裁定：接口不改，只忽略下面 4 条具体位置，不全局关闭任何规则）。
+# CI 在仓库根目录跑 `npx --yes @redocly/cli@2.84.0 lint api/openapi.yaml`，会自动读取根目录的本文件；
+# 规则对其他位置仍然有效，新增的同类问题照样报 warning。
+# 改动 openapi.yaml 时如果这些 JSON Pointer 变了，要同步更新本文件（重新生成：加 --generate-ignore-file，再补回原因注释）。
+api/openapi.yaml:
+  no-server-example.com:
+    # 1. servers[0] = https://jz.example.com：正式域名还没定，上线前的占位，定域名后改成真实地址并删掉这一条。
+    - '#/servers/0/url'
+    # 2. servers[1] = http://localhost:8787：本地 wrangler dev 地址，开发与联调必需，上线前保留。
+    - '#/servers/1/url'
+  operation-4xx-response:
+    # 3. GET /health：健康检查，Worker 内不校验令牌、没有参数和请求体，按设计只返回 200，没有可写的 4XX。
+    - '#/paths/~1health/get/responses'
+  operation-2xx-response:
+    # 4. GET /auth/login：重新登录入口，Access 登录完成后只返回 302 跳回 App，按设计没有 2XX。
+    - '#/paths/~1auth~1login/get/responses'
