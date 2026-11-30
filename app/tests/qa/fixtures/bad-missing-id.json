@@ -1,0 +1,14 @@
+{
+ "app": "jizhang",
+ "schema": 1,
+ "exported_at": 1796011200000,
+ "device_id": "QA-SYNTH",
+ "origin": "",
+ "transactions": [
+  {
+   "amount_cents": 100
+  }
+ ],
+ "categories": [],
+ "budgets": []
+}

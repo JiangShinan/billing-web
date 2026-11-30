@@ -1,0 +1,147 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { Category, Channel, TxType } from '../core/types';
+import { applyKey, displayExpr, formatMoney, hasOperator, parseAmountExpr, type Key, type ParseError } from '../core/money';
+import { clock, dayKey, fromLocalInput, relativeDay, toLocalInput, dayTitle } from '../core/time';
+import { CHANNELS, CHANNEL_LABEL } from '../labels';
+import type { NewTx } from '../db';
+import { Icon } from './Icon';
+
+interface Props {
+  ranked: Record<TxType, Category[]>;
+  lastChannel: Channel | null;
+  onSave: (t: NewTx, keepOpen: boolean) => Promise<boolean>;
+  onClose: () => void;
+}
+
+const ERR: Record<ParseError, string> = {
+  empty: '', format: '算式不完整', nonpositive: '金额要大于 0', too_large: '金额不能超过 ¥9,999,999.99',
+};
+const KEYS: { k: Key | 'again' | 'done'; label: string; cls?: string }[] = [
+  { k: '1', label: '1' }, { k: '2', label: '2' }, { k: '3', label: '3' }, { k: 'back', label: '删除', cls: 'fn' },
+  { k: '4', label: '4' }, { k: '5', label: '5' }, { k: '6', label: '6' }, { k: '+', label: '+', cls: 'op' },
+  { k: '7', label: '7' }, { k: '8', label: '8' }, { k: '9', label: '9' }, { k: '-', label: '\u2212', cls: 'op' },
+  { k: 'again', label: '再记', cls: 'fn' }, { k: '0', label: '0' }, { k: '.', label: '.' }, { k: 'done', label: '完成', cls: 'ok' },
+];
+const VISIBLE = 8;
+
+export function RecordSheet({ ranked, lastChannel, onSave, onClose }: Props) {
+  const [type, setType] = useState<TxType>('expense');
+  const [expr, setExpr] = useState('');
+  const [catId, setCatId] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState(false);
+  const [note, setNote] = useState('');
+  const [channel, setChannel] = useState<Channel | null>(lastChannel);
+  const [occurredAt, setOccurredAt] = useState<number | null>(null); // null = 保存时取“现在”
+  const [closing, setClosing] = useState(false);
+  const saving = useRef(false);
+
+  const cats = ranked[type];
+  const parsed = useMemo(() => parseAmountExpr(expr), [expr]);
+  // 默认选中排第一的分类（最常用），点“完成”就记到它上面；界面上要看得见
+  const selected = cats.find((c) => c.id === catId) ?? cats[0] ?? null;
+  const overflow = cats.length > VISIBLE;
+  const shown = expanded || !overflow ? cats : cats.slice(0, VISIBLE - 1);
+
+  const close = useCallback(() => { setClosing(true); setTimeout(onClose, 180); }, [onClose]);
+
+  const save = useCallback(async (categoryId: string, keepOpen: boolean) => {
+    if (!parsed.ok || saving.current) return;
+    saving.current = true;
+    const ok = await onSave({ type, amount_cents: parsed.cents, category_id: categoryId, note, channel, occurred_at: occurredAt ?? Date.now() }, keepOpen);
+    saving.current = false;
+    if (!ok) return;
+    if (keepOpen) { setExpr(''); setNote(''); } else close();
+  }, [parsed, type, note, channel, occurredAt, onSave, close]);
+
+  const press = (k: (typeof KEYS)[number]['k']) => {
+    if (k === 'done' || k === 'again') {
+      if (selected) void save(selected.id, k === 'again');
+      return;
+    }
+    setExpr((e) => applyKey(e, k));
+  };
+
+  // 物理键盘（Mac 上用）
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement).tagName === 'INPUT') return;
+      if (/^[0-9.+-]$/.test(e.key)) setExpr((x) => applyKey(x, e.key as Key));
+      else if (e.key === 'Backspace') setExpr((x) => applyKey(x, 'back'));
+      else if (e.key === 'Enter') press('done');
+      else if (e.key === 'Escape') close();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  });
+
+  const tapCategory = (c: Category) => {
+    setCatId(c.id);
+    if (parsed.ok) void save(c.id, false); // US-03：金额合法时，点分类即保存
+  };
+  const switchType = (t: TxType) => { setType(t); setCatId(null); setExpanded(false); };
+
+  const when = occurredAt ?? Date.now();
+  const whenLabel = occurredAt === null ? '现在' : `${relativeDay(dayKey(when), Date.now()) || dayTitle(dayKey(when))} ${clock(when)}`;
+  const amountText = expr === '' ? '0' : parsed.ok && !hasOperator(expr) ? expr : parsed.ok ? formatMoney(parsed.cents, { symbol: false }) : expr;
+  const size = amountText.length > 12 ? ' l' : amountText.length > 8 ? ' m' : '';
+  const err = !parsed.ok && expr !== '' ? ERR[parsed.error] : '';
+
+  return (
+    <div className={`sheet${closing ? ' closing' : ''}`} role="dialog" aria-modal="true" aria-label="记一笔" data-testid="sheet">
+      <div className="sheet-body">
+        <div className="top">
+          <button type="button" className="x" onClick={close}>取消</button>
+          <div className="seg" role="group" aria-label="类型">
+            <button type="button" aria-pressed={type === 'expense'} onClick={() => switchType('expense')}>支出</button>
+            <button type="button" aria-pressed={type === 'income'} onClick={() => switchType('income')}>收入</button>
+          </div>
+          <label className="when">
+            <Icon name="clock" />{whenLabel}
+            <input type="datetime-local" aria-label="发生时间" value={toLocalInput(when)}
+              onChange={(e) => setOccurredAt(fromLocalInput(e.target.value))} />
+          </label>
+        </div>
+        <div className="amt">
+          <span className="lbl">{selected ? <b>{selected.name}</b> : '选分类'}</span>
+          <output className={`v num${expr === '' ? ' placeholder' : ''}${size}`} aria-live="polite" data-testid="amount">
+            <span className="yen">¥</span>{amountText}<span className="caret" aria-hidden />
+          </output>
+        </div>
+        <div className={`expr${err ? ' err' : ''}`} data-testid="expr">{err || (hasOperator(expr) ? displayExpr(expr) : '')}</div>
+        <div className="cats" role="group" aria-label="分类（金额已输入时，点分类直接保存）">
+          {shown.map((c) => (
+            <button type="button" key={c.id} className="cat" aria-pressed={c.id === selected?.id} onClick={() => tapCategory(c)}>
+              <span className="seal" aria-hidden>{c.icon}</span>{c.name}
+            </button>
+          ))}
+          {overflow && (
+            <button type="button" className="cat more" onClick={() => setExpanded((v) => !v)} aria-expanded={expanded}>
+              <span className="seal" aria-hidden>{expanded ? '−' : '⋯'}</span>{expanded ? '收起' : '更多'}
+            </button>
+          )}
+        </div>
+        <div className="meta">
+          <label className="chip">
+            {channel ? CHANNEL_LABEL[channel] : '渠道'}
+            <select aria-label="支付渠道" value={channel ?? ''} onChange={(e) => setChannel((e.target.value || null) as Channel | null)}>
+              <option value="">不填</option>
+              {CHANNELS.map((c) => <option key={c} value={c}>{CHANNEL_LABEL[c]}</option>)}
+            </select>
+          </label>
+          <input className="note" type="text" placeholder="备注（可不填）" maxLength={200} value={note} enterKeyHint="done"
+            aria-label="备注" onChange={(e) => setNote(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()} />
+        </div>
+      </div>
+      <div className="keys" role="group" aria-label="数字键盘">
+        {KEYS.map(({ k, label, cls }) => (
+          <button type="button" key={k} className={`k${cls ? ' ' + cls : ''}`} onClick={() => press(k)}
+            disabled={(k === 'done' || k === 'again') && !parsed.ok} aria-label={k === 'back' ? '退格' : label}
+            data-key={k}>
+            {k === 'back' ? <Icon name="delete" /> : label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
