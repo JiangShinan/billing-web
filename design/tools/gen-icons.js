@@ -1,0 +1,4 @@
+const fs=require('fs');const dir='node_modules/lucide-static/icons/';
+const names=['utensils','bus','shopping-bag','house','gamepad-2','heart-pulse','gift','circle-ellipsis','banknote','receipt','chart-pie','target','settings','plus','delete','chevron-left','chevron-right','calendar','credit-card','pencil','x','wallet','coffee','search'];
+const out={};for(const n of names){let s=fs.readFileSync(dir+n+'.svg','utf8');const inner=s.replace(/<!--.*?-->/s,'').replace(/^[\s\S]*?>/,'').replace(/<\/svg>\s*$/,'').replace(/\s+/g,' ').trim();out[n]=inner;}
+fs.writeFileSync('../mockups/shared/icons.js','/* Lucide icons (ISC) */\nwindow.ICONS='+JSON.stringify(out)+';\nwindow.icon=(n,sw=2)=>`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;\n');

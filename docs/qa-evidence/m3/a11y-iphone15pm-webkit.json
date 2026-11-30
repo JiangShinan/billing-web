@@ -1,0 +1,178 @@
+{
+ "明细": {
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "nodes": [
+     "button[aria-label=\"支出 餐饮 35.00 元 合成牛肉面\"]",
+     "button[aria-label=\"支出 交通 15.00 元 合成打车\"]",
+     "button[aria-label=\"支出 餐饮 20.00 元 合成午饭\"]"
+    ]
+   }
+  ],
+  "contrast": [],
+  "hot": []
+ },
+ "记一笔-支出": {
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "nodes": [
+     "button[aria-label=\"支出 餐饮 35.00 元 合成牛肉面\"]",
+     "button[aria-label=\"支出 交通 15.00 元 合成打车\"]",
+     "button[aria-label=\"支出 餐饮 20.00 元 合成午饭\"]"
+    ]
+   }
+  ],
+  "contrast": [],
+  "hot": [
+   {
+    "el": "button",
+    "label": "支出",
+    "w": 40,
+    "h": 44
+   },
+   {
+    "el": "button",
+    "label": "收入",
+    "w": 40,
+    "h": 44
+   },
+   {
+    "el": "select",
+    "label": "支付渠道",
+    "w": 48,
+    "h": 34
+   },
+   {
+    "el": "input.note",
+    "label": "备注",
+    "w": 324,
+    "h": 37
+   }
+  ]
+ },
+ "记一笔-收入": {
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "nodes": [
+     "button[aria-label=\"支出 餐饮 35.00 元 合成牛肉面\"]",
+     "button[aria-label=\"支出 交通 15.00 元 合成打车\"]",
+     "button[aria-label=\"支出 餐饮 20.00 元 合成午饭\"]"
+    ]
+   }
+  ],
+  "contrast": [],
+  "hot": [
+   {
+    "el": "button",
+    "label": "支出",
+    "w": 40,
+    "h": 44
+   },
+   {
+    "el": "button",
+    "label": "收入",
+    "w": 40,
+    "h": 44
+   },
+   {
+    "el": "select",
+    "label": "支付渠道",
+    "w": 48,
+    "h": 34
+   },
+   {
+    "el": "input.note",
+    "label": "备注",
+    "w": 324,
+    "h": 37
+   }
+  ]
+ },
+ "保存后toast": {
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "nodes": [
+     ".fresh",
+     "button[aria-label=\"支出 餐饮 35.00 元 合成牛肉面\"]",
+     "button[aria-label=\"支出 交通 15.00 元 合成打车\"]",
+     "button[aria-label=\"支出 餐饮 20.00 元 合成午饭\"]"
+    ]
+   }
+  ],
+  "contrast": [],
+  "hot": [
+   {
+    "el": "button",
+    "label": "撤销",
+    "w": 56,
+    "h": 40
+   }
+  ]
+ },
+ "操作单": {
+  "axe": [
+   {
+    "id": "label-content-name-mismatch",
+    "impact": "serious",
+    "help": "Elements must have their visible text as part of their accessible name",
+    "nodes": [
+     ".fresh",
+     "button[aria-label=\"支出 餐饮 35.00 元 合成牛肉面\"]",
+     "button[aria-label=\"支出 交通 15.00 元 合成打车\"]",
+     "button[aria-label=\"支出 餐饮 20.00 元 合成午饭\"]"
+    ]
+   }
+  ],
+  "contrast": [],
+  "hot": [
+   {
+    "el": "button",
+    "label": "撤销",
+    "w": 56,
+    "h": 40
+   }
+  ]
+ },
+ "我的": {
+  "axe": [],
+  "contrast": [],
+  "hot": [
+   {
+    "el": "button",
+    "label": "撤销",
+    "w": 56,
+    "h": 40
+   }
+  ]
+ },
+ "错误条": {
+  "axe": [],
+  "contrast": [],
+  "hot": [
+   {
+    "el": "button",
+    "label": "知道了",
+    "w": 42,
+    "h": 44
+   },
+   {
+    "el": "button",
+    "label": "撤销",
+    "w": 56,
+    "h": 40
+   }
+  ]
+ }
+}

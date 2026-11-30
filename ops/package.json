@@ -1,0 +1,8 @@
+{
+  "name": "jizhang-ops",
+  "private": true,
+  "description": "Pinned wrangler for Cloudflare Pages deploys. Not the app package.",
+  "dependencies": {
+    "wrangler": "4.169.1"
+  }
+}

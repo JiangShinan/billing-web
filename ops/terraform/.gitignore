@@ -1,0 +1,23 @@
+# 顶尖 SRE 检查清单（本文件如何做到）
+# 1. 状态与计划产物永不入库 —— 忽略 .terraform/、*.tfstate*、*.tfplan、crash.log。
+# 2. 密钥不入库 —— 忽略 *.tfvars、.env*；只跟踪 *.tfvars.example。
+# 3. 本地覆盖不入库 —— 忽略 override.tf / *_override.tf。
+# 4. 锁文件要入库 —— 不忽略 .terraform.lock.hcl（依赖可复现）。
+# 5. 插件缓存不入库 —— 忽略 .terraform/ 即可覆盖 providers。
+
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+*.tfvars
+!*.tfvars.example
+.env
+.env.*

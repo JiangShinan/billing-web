@@ -1,0 +1,129 @@
+# 顶尖 SRE / 平台工程师会怎么做（本 workflow 如何做到）
+# 1. 最小权限：permissions 只给 contents: read，不为 CI 开写仓库或密钥以外的权限。
+# 2. 并发控制：同一 ref 取消进行中的旧 CI，避免排队浪费与结果错乱。
+# 3. 依赖可复现：pnpm + lockfile --frozen-lockfile，Node 用 LTS，缓存锁文件路径。
+# 4. 质量门禁分层：lint/format（若脚本已存在）→ typecheck → unit test → build → 体积门禁；失败即阻断合并。
+# 5. 体积门禁与产品约定一致：复用 app/scripts/check-size.mjs，首包 JS gzip ≤ 200KB。
+# 6. 重 E2E 不阻塞主路径：Playwright 作为独立可选 job，主门禁失败时自动跳过。
+# 7. 路径可迁移：用 APP_PATH 变量指向当前 app/，monorepo 迁到 apps/web 时只改变量（见 ADR-0002）。
+# 8. 不在日志里打印密钥：只使用官方 action 与 pnpm 脚本，不 echo secrets。
+# 9. 工作区仅读应用代码：checkout 后只在 APP_PATH 安装依赖，避免扫到无关目录。
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # 当前仓库布局是试用版代码在 app/；playbook 约定 monorepo 为 apps/web。
+  # 迁移时改此变量（以及 cache-dependency-path），不要复制一份 workflow。
+  APP_PATH: app
+  PNPM_VERSION: 10
+
+jobs:
+  quality:
+    name: lint-typecheck-test-build-size
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: ${{ env.APP_PATH }}/pnpm-lock.yaml
+
+      - name: Install dependencies
+        working-directory: ${{ env.APP_PATH }}
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint (if present)
+        working-directory: ${{ env.APP_PATH }}
+        run: pnpm run lint --if-present
+
+      - name: Format check (if present)
+        working-directory: ${{ env.APP_PATH }}
+        run: pnpm run format:check --if-present
+
+      - name: Typecheck
+        working-directory: ${{ env.APP_PATH }}
+        run: pnpm typecheck
+
+      - name: Unit tests
+        working-directory: ${{ env.APP_PATH }}
+        run: pnpm test
+
+      - name: Build
+        working-directory: ${{ env.APP_PATH }}
+        run: pnpm build
+
+      - name: Bundle size gate (first-load JS gzip <= 200KB)
+        working-directory: ${{ env.APP_PATH }}
+        run: pnpm size
+
+      - name: Upload dist (for optional smoke job)
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: ${{ env.APP_PATH }}/dist
+          if-no-files-found: error
+          retention-days: 7
+
+  playwright:
+    name: playwright-smoke
+    needs: quality
+    if: ${{ vars.ENABLE_PLAYWRIGHT != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: ${{ env.APP_PATH }}/pnpm-lock.yaml
+
+      - name: Install dependencies
+        working-directory: ${{ env.APP_PATH }}
+        run: pnpm install --frozen-lockfile
+
+      - name: Download dist
+        uses: actions/download-artifact@v4
+        with:
+          name: web-dist
+          path: ${{ env.APP_PATH }}/dist
+
+      - name: Install Playwright browsers
+        working-directory: ${{ env.APP_PATH }}
+        run: pnpm exec playwright install --with-deps webkit chromium
+
+      - name: Run Playwright smoke
+        working-directory: ${{ env.APP_PATH }}
+        run: pnpm test:e2e

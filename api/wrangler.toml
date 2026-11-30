@@ -1,0 +1,34 @@
+# 记账 App API（Cloudflare Workers）
+# ⚠️ 本文件只含占位值，不连接任何真实 Cloudflare 账号。
+# 部署前由运维 bot 用 Terraform 创建资源后，把 database_id、ACCESS_* 替换为真实值（经 PM 向 Jason 申请）。
+name = "jizhang-api"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = false            # 只走自有域名路由，关闭 *.workers.dev
+
+# 生产路由（占位）：与 PWA 同源，只接管 /api/*
+# routes = [{ pattern = "jz.example.com/api/*", zone_name = "example.com" }]
+
+[vars]
+ACCESS_TEAM_DOMAIN = "https://REPLACE_ME.cloudflareaccess.com"
+ACCESS_AUD = "REPLACE_ME_ACCESS_APPLICATION_AUD_TAG"
+ALLOWED_EMAILS = ""            # 逗号分隔；为空表示只依赖 Access 策略
+BACKUP_RETENTION_DAYS = "30"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "jizhang"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "BACKUPS"
+bucket_name = "jizhang-backups"
+
+# 每日 03:00（UTC+8）= 19:00 UTC
+[triggers]
+crons = ["0 19 * * *"]
+
+[observability]
+enabled = true

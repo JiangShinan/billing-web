@@ -1,0 +1,22 @@
+# 复制为 terraform.tfvars 或通过 TF_VAR_* / CI variables 注入。
+# terraform.tfvars 已被 .gitignore 忽略，切勿把真实 token 写进来后取消忽略。
+
+account_id         = "00000000000000000000000000000000"
+environment        = "preview"
+pages_project_name = "jizhang-preview"
+production_branch  = "main"
+custom_domain      = ""
+d1_name            = "jizhang-preview"
+r2_bucket_name     = "jizhang-preview-backups"
+backup_retention_days = 7
+backup_prefix      = "backups/"
+location           = "apac"
+access_application_name = "jizhang-preview-api"
+protected_uris = [
+  "jizhang-preview.pages.dev/api",
+  "*.jizhang-preview.pages.dev/api",
+]
+allowed_emails = [
+  "jason@example.com",
+]
+session_duration = "720h"

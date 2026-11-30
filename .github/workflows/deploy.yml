@@ -1,0 +1,182 @@
+# 顶尖 SRE / 平台工程师会怎么做（本 workflow 如何做到）
+# 1. 部署与构建分离：先复用 ci 的质量门禁思路在本流程内再 build，不部署未把关的产物。
+# 2. 环境保护：production 使用 GitHub Environment 保护（必需审批人由 Jason 在仓库设置），preview 用独立 environment。
+# 3. 不重复发明上传逻辑：Pages 部署委托 ops/pages-deploy.sh（说明见 docs/ops/pages-deploy.md）。
+# 4. 最小权限 token：本流程只注入 CLOUDFLARE_API_TOKEN_PAGES；Worker/D1 使用单独的 CLOUDFLARE_API_TOKEN_WORKERS。
+# 5. 生产并发不取消：concurrency.cancel-in-progress 对生产关闭，避免两个 job 互相打断导致半发布。
+# 6. 回滚是一等公民：job 摘要写明 Pages / Worker 回滚命令，细节见 ADR-0002 与 docs/ops/runbook.md。
+# 7. 路径可迁移：APP_PATH=app，迁到 apps/web 时改变量；API 路径预留 API_PATH=apps/api。
+# 8. Worker 与 D1 migration 先占位：在 apps/api 落地前脚本只打印说明，不执行会伤数据的命令。
+# 9. 失败通知走 environment 配置的通知邮箱 / GitHub 邮件，不在仓库里写死个人地址。
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Deploy target"
+        type: choice
+        options: [preview, production]
+        default: preview
+
+permissions:
+  contents: read
+  deployments: write
+
+concurrency:
+  group: deploy-${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'production' || format('preview-{0}', github.ref) }}
+  cancel-in-progress: ${{ !(github.event_name == 'push' && github.ref == 'refs/heads/main') && github.event.inputs.target != 'production' }}
+
+env:
+  APP_PATH: app
+  API_PATH: apps/api
+  PNPM_VERSION: 10
+
+jobs:
+  build:
+    name: build-web
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: ${{ env.APP_PATH }}/pnpm-lock.yaml
+
+      - name: Install, typecheck, test, build, size
+        working-directory: ${{ env.APP_PATH }}
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm typecheck
+          pnpm test
+          pnpm build
+          pnpm size
+
+      - name: Upload dist
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: ${{ env.APP_PATH }}/dist
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy-preview:
+    name: pages-preview
+    needs: build
+    if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.target == 'preview')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: preview
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download dist
+        uses: actions/download-artifact@v4
+        with:
+          name: web-dist
+          path: ${{ env.APP_PATH }}/dist
+
+      - name: Deploy Pages preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_PAGES }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PAGES_PROJECT: ${{ vars.PAGES_PROJECT_PREVIEW }}
+          DEPLOY_ENV: preview
+          GIT_BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          set -euo pipefail
+          if [ ! -x ops/pages-deploy.sh ]; then
+            echo "ops/pages-deploy.sh 尚不存在。部署步骤由该脚本负责，说明见 docs/ops/pages-deploy.md。"
+            echo "在脚本落地前，本 job 不会调用 wrangler，以免与同事实现分叉。"
+            exit 1
+          fi
+          ./ops/pages-deploy.sh
+
+  deploy-production:
+    name: pages-production
+    needs: build
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.target == 'production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download dist
+        uses: actions/download-artifact@v4
+        with:
+          name: web-dist
+          path: ${{ env.APP_PATH }}/dist
+
+      - name: Deploy Pages production
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_PAGES }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PAGES_PROJECT: ${{ vars.PAGES_PROJECT_PROD }}
+          DEPLOY_ENV: production
+          GIT_BRANCH: main
+        run: |
+          set -euo pipefail
+          if [ ! -x ops/pages-deploy.sh ]; then
+            echo "ops/pages-deploy.sh 尚不存在。部署步骤由该脚本负责，说明见 docs/ops/pages-deploy.md。"
+            echo "在脚本落地前，本 job 不会调用 wrangler，以免与同事实现分叉。"
+            exit 1
+          fi
+          ./ops/pages-deploy.sh
+
+      - name: Rollback hint
+        if: always()
+        run: |
+          cat <<'EOF'
+          Pages 回滚（详见 docs/ops/runbook.md 与 docs/ops/pages-deploy.md）：
+            wrangler pages deployment list --project-name "$PAGES_PROJECT"
+            wrangler pages rollback --project-name "$PAGES_PROJECT"
+          或在 Cloudflare Dashboard → Pages → Deployments 将上一生产版本设为 Active。
+          EOF
+
+  # 占位：等 apps/api 与 docs/08-backend-design.md 落地后再打开实际命令。
+  deploy-worker:
+    name: worker-and-d1-placeholder
+    needs: [deploy-production]
+    if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || (github.event_name == 'workflow_dispatch' && inputs.target == 'production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Placeholder for Worker deploy and D1 migrations
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_WORKERS }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          echo "Worker / D1 部署占位。最终命令以后端 docs/08-backend-design.md 为准。"
+          if [ ! -d "$API_PATH" ]; then
+            echo "尚未出现 $API_PATH，跳过 wrangler deploy 与 d1 migrations apply。"
+            exit 0
+          fi
+          echo "将来在此调用："
+          echo "  wrangler deploy --config $API_PATH/wrangler.toml"
+          echo "  wrangler d1 migrations apply <db-name> --remote --config $API_PATH/wrangler.toml"
+          echo "回滚：wrangler rollback --name <worker> --version-id <id>；D1 先 Time Travel / R2 JSON，禁止盲目 down。"

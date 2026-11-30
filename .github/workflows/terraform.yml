@@ -1,0 +1,138 @@
+# 顶尖 SRE / 平台工程师会怎么做（本 workflow 如何做到）
+# 1. 计划与执行分离：PR 只做 fmt/validate/plan；apply 仅 workflow_dispatch，且走 GitHub Environment 审批。
+# 2. 复用已评审的 plan 产物：apply job 下载 artifact，执行 terraform apply tfplan，不在 apply 阶段重新 plan。
+# 3. 最小权限：PR 作业 contents: read；apply 仍不写仓库。Token 只用 CLOUDFLARE_API_TOKEN_TF。
+# 4. 两个环境显式矩阵：prod 与 preview 分别 plan，state key 隔离，避免计划打到错误后端。
+# 5. 锁版本：使用哈希icorp/setup-terraform 钉住 1.9.8（与当前 box 一致）；启用 R2 use_lockfile 后再升 1.10+。
+# 6. 无 backend 时失败要可读：在远程 backend 启用前，validate 仍可跑；plan/apply 会因缺凭证或 backend 而失败，这是预期。
+# 7. 不把 plan 里的敏感值打印到日志：Terraform 已对 sensitive 变量脱敏；禁止 cat tfvars。
+# 8. 路径过滤：仅 ops/terraform/** 或手动触发时运行，减少无关 PR 的云 API 调用。
+# 9. fmt 用 -check -recursive，格式漂移在 PR 就被拦住。
+name: terraform
+
+on:
+  pull_request:
+    paths:
+      - "ops/terraform/**"
+      - ".github/workflows/terraform.yml"
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Terraform env to apply"
+        type: choice
+        options: [preview, prod]
+        default: preview
+      confirm_apply:
+        description: "Type apply to confirm"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+  TF_VERSION: "1.9.8"
+
+jobs:
+  validate:
+    name: fmt-validate-plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [preview, prod]
+    defaults:
+      run:
+        working-directory: ops/terraform/envs/${{ matrix.env }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - name: Terraform fmt
+        run: terraform fmt -check -recursive ../..
+
+      - name: Terraform init (no backend)
+        run: terraform init -backend=false
+
+      - name: Terraform validate
+        run: terraform validate
+
+      - name: Terraform plan
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN_TF != '' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_TF }}
+          TF_VAR_account_id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TF_VAR_allowed_emails: ${{ secrets.ACCESS_ALLOWED_EMAILS }}
+        run: |
+          set -euo pipefail
+          # 远程 backend 启用前，此步骤可能失败，这是预期。启用后改为 terraform init 且带 backend。
+          terraform plan -input=false -no-color -out=tfplan
+          terraform show -no-color tfplan > "$GITHUB_WORKSPACE/tfplan-${{ matrix.env }}.txt"
+
+      - name: Upload plan artifact
+        if: ${{ secrets.CLOUDFLARE_API_TOKEN_TF != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: tfplan-${{ matrix.env }}
+          path: |
+            ops/terraform/envs/${{ matrix.env }}/tfplan
+            tfplan-${{ matrix.env }}.txt
+          if-no-files-found: error
+          retention-days: 7
+
+  apply:
+    name: apply
+    needs: validate
+    if: github.event_name == 'workflow_dispatch' && inputs.confirm_apply == 'apply'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: ${{ inputs.environment == 'prod' && 'production' || 'preview' }}
+    defaults:
+      run:
+        working-directory: ops/terraform/envs/${{ inputs.environment }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: ${{ env.TF_VERSION }}
+          terraform_wrapper: false
+
+      - name: Download plan artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: tfplan-${{ inputs.environment }}
+          path: ${{ github.workspace }}
+
+      - name: Terraform init
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_TF }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.TF_STATE_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.TF_STATE_SECRET_ACCESS_KEY }}
+        run: terraform init
+
+      - name: Terraform apply saved plan
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_TF }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.TF_STATE_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.TF_STATE_SECRET_ACCESS_KEY }}
+        run: |
+          set -euo pipefail
+          plan_path="${GITHUB_WORKSPACE}/ops/terraform/envs/${{ inputs.environment }}/tfplan"
+          if [ ! -f "$plan_path" ]; then
+            echo "未找到已评审的 plan 产物 $plan_path。请先在同一 commit 上跑通 plan job。"
+            exit 1
+          fi
+          terraform apply -input=false -no-color "$plan_path"
