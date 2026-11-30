@@ -24,6 +24,7 @@ export function VersionLine({ version, notify }: Props) {
       className={`ver${selectable ? ' selectable' : ''}`}
       aria-label={versionAriaLabel(version)}
       data-testid="app-version"
+      data-toast-anchor
       onPointerDown={press.onPointerDown}
       onPointerUp={press.onPointerUp}
       onPointerCancel={press.onPointerCancel}
