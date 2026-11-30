@@ -13,7 +13,8 @@
     "size": "node scripts/check-size.mjs",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "e2e:iphone": "node tests/iphone/run.mjs"
   },
   "dependencies": {
     "dexie": "^4.4.7",

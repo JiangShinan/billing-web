@@ -1,0 +1,81 @@
+# QA：iPhone 自动化回归套件（第一层）。
+# ⚠️ 需要运维 review：本文件由 QA 新增，独立于 ci.yml，未改动 ci.yml。合并前请运维确认 runner、缓存、触发条件和保留天数。
+#
+# - 一条命令：pnpm e2e:iphone（WebKit + iPhone 14 设备参数，127.0.0.1:4300，截图基线、safe-area 注入、mock 分享、setOffline、升级用例）
+# - 不读任何 secrets，不需要任何云账号；permissions 只给 contents: read
+# - 不依赖 Xcode、iOS 模拟器或 macOS runner，ubuntu-latest 即可
+# - 截图基线在 Linux WebKit 上生成（app/tests/iphone/__screenshots__/）；首跑如因 runner 字体差异不一致，看报告里的 diff 再决定是否更新基线
+# - 升级用例要从 git 历史构建旧包（680cda2），所以 checkout 用 fetch-depth: 0
+name: qa-iphone
+
+on:
+  pull_request:
+    paths: ["app/**", ".github/workflows/qa-iphone.yml"]
+  push:
+    branches: [main]
+    paths: ["app/**", ".github/workflows/qa-iphone.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qa-iphone-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  APP_PATH: app
+  PNPM_VERSION: 10
+
+jobs:
+  iphone:
+    name: iphone14-webkit-regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout (full history for the upgrade case)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: ${{ env.PNPM_VERSION }}
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: ${{ env.APP_PATH }}/pnpm-lock.yaml
+
+      - name: Install dependencies
+        working-directory: ${{ env.APP_PATH }}
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright WebKit
+        working-directory: ${{ env.APP_PATH }}
+        run: pnpm exec playwright install --with-deps webkit
+
+      - name: Build
+        working-directory: ${{ env.APP_PATH }}
+        run: pnpm build
+
+      - name: iPhone regression (pnpm e2e:iphone)
+        working-directory: ${{ env.APP_PATH }}
+        env:
+          CI: "true"
+        run: pnpm e2e:iphone
+
+      - name: Upload HTML report and screenshots
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-iphone-report
+          path: |
+            ${{ env.APP_PATH }}/test-results/iphone/report
+            ${{ env.APP_PATH }}/test-results/iphone/upgrade-evidence
+          if-no-files-found: warn
+          retention-days: 14
