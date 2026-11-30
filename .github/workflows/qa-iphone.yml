@@ -1,5 +1,4 @@
 # QA：iPhone 自动化回归套件（第一层）。
-# ⚠️ 需要运维 review：本文件由 QA 新增，独立于 ci.yml，未改动 ci.yml。合并前请运维确认 runner、缓存、触发条件和保留天数。
 #
 # - 一条命令：pnpm e2e:iphone（WebKit + iPhone 14 设备参数，127.0.0.1:4300，截图基线、safe-area 注入、mock 分享、setOffline、升级用例）
 # - 不读任何 secrets，不需要任何云账号；permissions 只给 contents: read
@@ -10,10 +9,10 @@ name: qa-iphone
 
 on:
   pull_request:
-    paths: ["app/**", ".github/workflows/qa-iphone.yml"]
+    paths: ["app/**", "shared/schema/**", ".github/workflows/qa-iphone.yml"]
   push:
     branches: [main]
-    paths: ["app/**", ".github/workflows/qa-iphone.yml"]
+    paths: ["app/**", "shared/schema/**", ".github/workflows/qa-iphone.yml"]
   workflow_dispatch:
 
 permissions:
@@ -37,6 +36,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
