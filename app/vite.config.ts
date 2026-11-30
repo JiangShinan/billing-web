@@ -5,15 +5,23 @@ import { workbox } from './pwa.workbox';
 import { sharedSchemaFsAllow, sharedSchemaResolve } from './shared-schema.config';
 import pkg from './package.json' with { type: 'json' };
 
+const appVersion = String(process.env.JIZHANG_VERSION || pkg.version).replace(/[^0-9A-Za-z._+-]/g, '') || pkg.version;
 const buildTime = new Date(Date.now() + 8 * 3600_000).toISOString().slice(0, 16).replace('T', ' ') + '（UTC+8）';
 
 export default defineConfig({
-  define: { __APP_VERSION__: JSON.stringify(pkg.version), __BUILD_TIME__: JSON.stringify(buildTime) },
+  define: { __APP_VERSION__: JSON.stringify(appVersion), __BUILD_TIME__: JSON.stringify(buildTime) },
   build: { target: 'es2022', sourcemap: false, assetsInlineLimit: 0 },
   resolve: sharedSchemaResolve,
   server: { host: true, fs: { allow: sharedSchemaFsAllow } },
   preview: { host: true, allowedHosts: true },
   plugins: [
+    {
+      name: 'jizhang-version-meta',
+      transformIndexHtml(html: string) {
+        if (html.includes('name="app-version"') || html.includes("name='app-version'")) return html;
+        return html.replace('</head>', `    <meta name="app-version" content="${appVersion}" />\n  </head>`);
+      },
+    },
     react(),
     VitePWA({
       registerType: 'prompt',
