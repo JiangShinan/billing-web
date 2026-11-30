@@ -98,7 +98,7 @@ const { parseBackupFile } = await import('@jizhang/schema');
 - 拒绝"未来时间"：`updated_at` 或 `created_at` 比当前时间快 5 分钟以上（比如 9e15）就拒绝，避免它在 LWW 里永远胜出、同步时又被服务端以 CLOCK_SKEW 拒绝。
 
 还需要前端自己做：
-- `JSON.parse` 之前先限制文件大小（SEC-05），比如超过 20 MB 直接提示。
+- `JSON.parse` 之前先限制文件大小（SEC-05）：前端已按 PM 定的 5 MB 上限实现（07b93c7），保持即可。
 - 业务规则：不允许备份覆盖或删除系统分类（`is_system = 1`，如"待分类"）。还有 `normalizeSeed`、按 `updated_at` 合并、登记 outbox 等现有逻辑。
 - 把 `rejected` 的条数告诉用户。
 - 错误信息语言：共享模块不设置 zod 全局语言。前端可以在懒加载块里 `import { zhCN } from 'zod/locales'; z.config(zhCN())`（约多 1.1 KB gzip），也可以只用 `parseBackupFile` 返回的中文 `message` / `reason`。后端在 `api/src/zod-locale.ts` 里设成了中文。
