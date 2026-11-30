@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>03 分类管理 · 迭代 1 高保真</title>
+<link rel="stylesheet" href="shared/hifi.css">
+<style>
+  .li .seal { width: 34px; height: 34px; font-size: 1.0625rem; }
+  .li .chev { width: 18px; height: 18px; color: var(--ink-3); }
+  .order { font-size: var(--t-cap); color: var(--ink-2); padding: var(--s-2) 0; border-bottom: 1px dashed var(--rule); display: flex; justify-content: space-between; align-items: center; gap: var(--s-2); min-height: 44px; }
+  .order u { color: var(--ink); text-underline-offset: 3px; white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; }
+  .addrow .seal { border-style: dashed; border-color: var(--ink-3); color: var(--ink-2); font: 400 1.25rem/1 var(--f-sans); }
+  .hidden-h { display: flex; justify-content: space-between; align-items: center; min-height: 44px; font-size: var(--t-sub); color: var(--ink-2); margin-top: var(--s-4); border-bottom: 1px solid var(--ink); }
+  .lift { background: var(--paper-2); border-top: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); margin: 0 -24px; padding: 0 24px; }
+  .insert { height: 2px; background: var(--ink); margin: -1px 0; position: relative; z-index: 2; }
+  .insert::before { content: ""; position: absolute; left: -4px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); }
+  .field { margin-top: var(--s-4); }
+  .field label { display: block; font-size: var(--t-cap); color: var(--ink-2); margin-bottom: 2px; }
+  .preview { display: flex; align-items: center; gap: var(--s-4); margin-top: var(--s-2); }
+  .bigseal { width: 64px; height: 64px; border-radius: var(--r-seal); display: grid; place-items: center; font: 700 2rem/1 var(--f-serif); flex: none; background: var(--zhu); color: var(--on-zhu); }
+  .bigseal.fb { font-family: "Songti SC", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-weight: 600; }
+  .pv-m { flex: 1; }
+  .pv-m .n { font-size: var(--t-body); font-weight: 600; }
+  .switch { display: flex; align-items: center; justify-content: space-between; min-height: 56px; border-bottom: 1px dashed var(--rule); }
+  .switch .m { font-size: var(--t-body); }
+  .switch .m small { display: block; font-size: var(--t-cap); color: var(--ink-2); }
+  .panel-h .save { min-height: 44px; min-width: 44px; display: flex; align-items: center; justify-content: flex-end; font-weight: 700; color: var(--ink); }
+  .panel-h .save.dis { color: var(--ink-3); }
+  .panel-h h2.sans { font: 700 var(--t-body)/1.3 var(--f-sans); }
+  .movers { display: flex; gap: var(--s-2); }
+  .movers .chip { min-height: 36px; }
+  .delete-link { min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 6px; color: var(--zhu); font-size: var(--t-body); margin-top: var(--s-3); }
+  .pick { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px 0; margin-top: var(--s-3); }
+  .pick span { height: 48px; display: grid; place-items: center; }
+  .pick i { width: 40px; height: 40px; border: 1.5px solid var(--ink); border-radius: var(--r-seal); display: grid; place-items: center; font: normal 700 1.1875rem/1 var(--f-serif); }
+  .pick .on i { background: var(--zhu); border-color: var(--zhu); color: var(--on-zhu); }
+  .pick .cust i { border-style: dashed; border-color: var(--ink-3); color: var(--ink-2); font: 400 var(--t-cap)/1.1 var(--f-sans); text-align: center; }
+  .cs-title { font: 700 var(--t-body)/1.3 var(--f-sans); }
+  .cs-body { font-size: var(--t-sub); color: var(--ink-2); margin-top: var(--s-2); line-height: 1.6; }
+  .cs-list { margin-top: 0; }
+  .cs-list div { display: flex; justify-content: space-between; gap: var(--s-3); font-size: var(--t-sub); padding: 10px 0; border-bottom: 1px dashed var(--rule); }
+  .cs-list div span:first-child { color: var(--ink-2); }
+  .cs-list b { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+  .tag.gone { border-color: var(--ink-2); color: var(--ink-2); }
+</style>
+</head>
+<body>
+<div class="board">
+<h1>03 分类管理 <small>US-16（P0）· US-17 排序隐藏（P1）· US-18 删除（P1，按 PM 裁定 Q9 改为软删除）· FR-3.1~3.3 · 裁定 Q2/Q3/Q4/Q8/Q9</small></h1>
+
+<!-- ========== 3a 列表 ========== -->
+<figure>
+<figcaption>3a 列表（自动排序时）<span>点行编辑；按住右侧 ≡ 拖动；顶部一行说明记一笔用哪种顺序（Q8）；末尾“新增分类”；已隐藏默认收起</span></figcaption>
+<div class="phone" data-shot="3a-list">
+  <div class="scroll">
+    <div class="nav"><span class="back"><i data-i="chevron-left"></i>我的</span><span></span></div>
+    <div class="ph1">分类</div>
+    <div class="seg sm" style="margin-top:var(--s-2)"><span class="on">支出</span><span>收入</span></div>
+    <div class="order"><span>记一笔里按最近 30 天使用次数排序。拖动 ≡ 调整后，改按这里的顺序。</span></div>
+    <div class="li"><span class="seal">餐</span><span class="m"><span class="n">餐饮</span><div class="s">本月 42 笔</div></span><span class="ibtn grip" aria-label="调整「餐饮」的顺序"><i data-i="grip-vertical"></i></span></div>
+    <div class="li"><span class="seal">行</span><span class="m"><span class="n">交通</span><div class="s">本月 31 笔</div></span><span class="ibtn grip"><i data-i="grip-vertical"></i></span></div>
+    <div class="li"><span class="seal">购</span><span class="m"><span class="n">购物</span><div class="s">本月 9 笔</div></span><span class="ibtn grip"><i data-i="grip-vertical"></i></span></div>
+    <div class="li"><span class="seal">日</span><span class="m"><span class="n">日用</span><div class="s">本月 6 笔</div></span><span class="ibtn grip"><i data-i="grip-vertical"></i></span></div>
+    <div class="li"><span class="seal">居</span><span class="m"><span class="n">居住</span><div class="s">本月 2 笔</div></span><span class="ibtn grip"><i data-i="grip-vertical"></i></span></div>
+    <div class="li"><span class="seal">乐</span><span class="m"><span class="n">娱乐</span><div class="s">本月 3 笔</div></span><span class="ibtn grip"><i data-i="grip-vertical"></i></span></div>
+    <div class="li"><span class="seal">订</span><span class="m"><span class="n">订阅</span><div class="s">本月 4 笔</div></span><span class="ibtn grip"><i data-i="grip-vertical"></i></span></div>
+    <div class="li"><span class="seal">礼</span><span class="m"><span class="n">人情</span><div class="s">本月 0 笔 · 共 3 笔</div></span><span class="ibtn grip"><i data-i="grip-vertical"></i></span></div>
+    <div class="li"><span class="seal">待</span><span class="m"><span class="n">待分类<span class="tag">系统</span></span><div class="s">本月 1 笔</div></span><span class="ibtn grip"><i data-i="grip-vertical"></i></span></div>
+    <div class="li addrow"><span class="seal">+</span><span class="m"><span class="n">新增分类</span></span></div>
+    <div class="hidden-h"><span>已隐藏（1）</span><i data-i="chevron-down"></i></div>
+  </div>
+</div>
+</figure>
+
+<!-- ========== 3b 拖动中 / 手动顺序 ========== -->
+<figure>
+<figcaption>3b 拖动排序（P1）<span>按住 ≡ 150ms 起拖：行底变纸色二、上下 1.5px 墨线，无投影；2px 墨色插入线。拖过一次后顶部改为“按这里的顺序 · 恢复按使用次数”</span></figcaption>
+<div class="phone" data-shot="3b-drag">
+  <div class="scroll">
+    <div class="nav"><span class="back"><i data-i="chevron-left"></i>我的</span><span></span></div>
+    <div class="ph1">分类</div>
+    <div class="seg sm" style="margin-top:var(--s-2)"><span class="on">支出</span><span>收入</span></div>
+    <div class="order"><span>记一笔里按这里的顺序。</span><u>恢复按使用次数</u></div>
+    <div class="li"><span class="seal">餐</span><span class="m"><span class="n">餐饮</span><div class="s">本月 42 笔</div></span><span class="ibtn grip"><i data-i="grip-vertical"></i></span></div>
+    <div class="li"><span class="seal">行</span><span class="m"><span class="n">交通</span><div class="s">本月 31 笔</div></span><span class="ibtn grip"><i data-i="grip-vertical"></i></span></div>
+    <div class="insert" aria-hidden="true"></div>
+    <div class="li"><span class="seal">购</span><span class="m"><span class="n">购物</span><div class="s">本月 9 笔</div></span><span class="ibtn grip"><i data-i="grip-vertical"></i></span></div>
+    <div class="li lift"><span class="seal">日</span><span class="m"><span class="n">日用</span><div class="s">本月 6 笔</div></span><span class="ibtn grip" style="color:var(--ink)"><i data-i="grip-vertical"></i></span></div>
+    <div class="li"><span class="seal">居</span><span class="m"><span class="n">居住</span><div class="s">本月 2 笔</div></span><span class="ibtn grip"><i data-i="grip-vertical"></i></span></div>
+    <div class="li"><span class="seal">乐</span><span class="m"><span class="n">娱乐</span><div class="s">本月 3 笔</div></span><span class="ibtn grip"><i data-i="grip-vertical"></i></span></div>
+    <div class="li"><span class="seal">订</span><span class="m"><span class="n">订阅</span><div class="s">本月 4 笔</div></span><span class="ibtn grip"><i data-i="grip-vertical"></i></span></div>
+    <div class="li"><span class="seal">礼</span><span class="m"><span class="n">人情</span><div class="s">本月 0 笔 · 共 3 笔</div></span><span class="ibtn grip"><i data-i="grip-vertical"></i></span></div>
+    <div class="li"><span class="seal">待</span><span class="m"><span class="n">待分类<span class="tag">系统</span></span><div class="s">本月 1 笔</div></span><span class="ibtn grip"><i data-i="grip-vertical"></i></span></div>
+  </div>
+  <div class="spec" style="right:60px;top:396px"><span class="spec-tag">松手落在这里</span></div>
+</div>
+</figure>
+
+<!-- ========== 3c 新增 ========== -->
+<figure>
+<figcaption>3c 新增分类<span>名称最多 6 个字（第 7 个字输不进去）；印章字默认取首字；字库里没有的字照常保存，提示会用系统字体（Q3 不扩字）</span></figcaption>
+<div class="phone dim" data-shot="3c-new">
+  <div class="scroll">
+    <div class="nav"><span class="back"><i data-i="chevron-left"></i>我的</span><span></span></div>
+    <div class="ph1">分类</div>
+  </div>
+  <div class="scrim"></div>
+  <div class="panel" role="dialog" aria-label="新增支出分类">
+    <div class="grab"></div>
+    <div class="panel-h"><span class="x" style="justify-content:flex-start">取消</span><h2 class="sans">新增支出分类</h2><span class="save">保存</span></div>
+    <div class="preview">
+      <span class="bigseal fb" aria-label="印章预览：咖">咖</span>
+      <span class="pv-m"><span class="n">咖啡</span><span class="linkbtn" style="display:flex;padding:0;color:var(--ink)">换一个字<i data-i="chevron-right"></i></span></span>
+    </div>
+    <p class="hint">“咖”不在内置宋体字里，手机上会用系统字体显示。</p>
+    <div class="field"><label>名称</label><div class="input focus">咖啡<span class="cur"></span><span class="cnt">2 / 6</span></div></div>
+    <div class="switch" style="margin-top:var(--s-2)"><span class="m">在记一笔里显示<small>关掉 = 隐藏，旧账照常显示</small></span><span class="tog" role="switch" aria-checked="true"></span></div>
+    <p class="hint">保存后排在支出分类末尾。</p>
+  </div>
+</div>
+</figure>
+
+<!-- ========== 3d 印章字选择 ========== -->
+<figure>
+<figcaption>3d 换一个字（SealPicker）<span>推荐格只放字库里已有的 18 个默认印章字（保证宋体）；“自定义”可输入任意单字</span></figcaption>
+<div class="phone dim" data-shot="3d-sealpicker">
+  <div class="scroll">
+    <div class="nav"><span class="back"><i data-i="chevron-left"></i>我的</span><span></span></div>
+    <div class="ph1">分类</div>
+  </div>
+  <div class="scrim"></div>
+  <div class="panel" role="dialog" aria-label="选择印章字">
+    <div class="grab"></div>
+    <div class="panel-h"><span class="x" style="justify-content:flex-start">取消</span><h2 class="sans">选一个印章字</h2><span class="save">完成</span></div>
+    <div class="preview"><span class="bigseal">余</span><span class="pv-m"><span class="n">咖啡</span><div class="s" style="font-size:var(--t-cap);color:var(--ink-2)">宋体显示</div></span></div>
+    <div class="pick" role="radiogroup">
+      <span><i>餐</i></span><span><i>行</i></span><span><i>购</i></span><span><i>日</i></span><span><i>居</i></span><span><i>乐</i></span>
+      <span><i>订</i></span><span><i>医</i></span><span><i>学</i></span><span><i>礼</i></span><span><i>红</i></span><span><i>待</i></span>
+      <span><i>薪</i></span><span><i>奖</i></span><span><i>报</i></span><span><i>息</i></span><span class="on" aria-checked="true"><i>余</i></span><span class="cust"><i>自定<br>义</i></span>
+    </div>
+    <p class="hint">和别的分类同字也可以保存，但记一笔时不好区分。自定义的字不在字库里时，会用系统字体显示。</p>
+  </div>
+</div>
+</figure>
+
+<!-- ========== 3e 编辑已有 + 重名 ========== -->
+<figure>
+<figcaption>3e 编辑已有分类 · 重名<span>字段级错误：底线 2px 朱红 + 一句话，“保存”禁用。编辑时多出：显示开关、上移/下移（拖动的无障碍替代）、删除分类</span></figcaption>
+<div class="phone dim" data-shot="3e-edit-error">
+  <div class="scroll">
+    <div class="nav"><span class="back"><i data-i="chevron-left"></i>我的</span><span></span></div>
+    <div class="ph1">分类</div>
+  </div>
+  <div class="scrim"></div>
+  <div class="panel" role="dialog" aria-label="编辑分类 人情">
+    <div class="grab"></div>
+    <div class="panel-h"><span class="x" style="justify-content:flex-start">取消</span><h2 class="sans">编辑分类</h2><span class="save dis" aria-disabled="true">保存</span></div>
+    <div class="preview"><span class="bigseal">礼</span><span class="pv-m"><span class="n">购物</span><span class="linkbtn" style="display:flex;padding:0;color:var(--ink)">换一个字<i data-i="chevron-right"></i></span></span></div>
+    <div class="field"><label>名称</label><div class="input bad">购物<span class="cur"></span><span class="cnt">2 / 6</span></div>
+      <p class="err"><i data-i="circle-alert"></i>已有“购物”</p></div>
+    <div class="switch"><span class="m">在记一笔里显示<small>共 3 笔记录</small></span><span class="tog" role="switch" aria-checked="true"></span></div>
+    <div class="switch"><span class="m">顺序</span><span class="movers"><span class="chip"><i data-i="arrow-up"></i>上移</span><span class="chip"><i data-i="arrow-down"></i>下移</span></span></div>
+    <span class="delete-link"><i data-i="trash-2"></i>删除分类</span>
+  </div>
+</div>
+</figure>
+
+<!-- ========== 3f 删除确认 ========== -->
+<figure>
+<figcaption>3f 删除确认（Q9 软删除）<span>写清影响几笔账、几条规则、预算怎样；破坏性按钮在上、取消在下，焦点默认落在“取消”</span></figcaption>
+<div class="phone dim" data-shot="3f-delete-confirm">
+  <div class="scroll">
+    <div class="nav"><span class="back"><i data-i="chevron-left"></i>我的</span><span></span></div>
+    <div class="ph1">分类</div>
+  </div>
+  <div class="scrim"></div>
+  <div class="panel" role="alertdialog" aria-label="删除分类 人情？">
+    <div class="grab"></div>
+    <div class="what"><span class="seal">礼</span><div class="m"><div class="cs-title">删除“人情”？</div><div class="s">支出分类 · 共 3 笔</div></div></div>
+    <div class="cs-list">
+      <div><span>3 笔账</span><b>保留在原处，分类名后标“已删除”</b></div>
+      <div><span>分类预算 ¥200.00/月</span><b>停用</b></div>
+      <div><span>1 条导入规则</span><b>改为归到“待分类”</b></div>
+    </div>
+    <p class="cs-body">记一笔里不再出现“人情”。5 秒内可撤销，三项一起恢复。</p>
+    <span class="btn danger">删除分类</span>
+    <span class="btn">取消</span>
+  </div>
+</div>
+</figure>
+
+<!-- ========== 3g 删除后 ========== -->
+<figure>
+<figcaption>3g 删除后的旧账（明细）<span>旧账保留原分类名和印章，次行加“已删除”小标；分类页本身移除该行并出 toast“已删除 人情　撤销”（5 秒）</span></figcaption>
+<div class="phone" data-shot="3g-after-delete">
+  <div class="scroll">
+    <header class="hd"><h1>十月<small>2026</small></h1></header>
+    <div class="day" style="margin-top:0">
+      <div class="day-h"><span class="d">10月18日<span>周日</span></span><span class="t">支出 <b>¥236.00</b></span></div>
+      <div class="item"><span class="seal">礼</span><span class="m"><span class="n">同事婚礼 随礼</span><span class="s">人情<span class="tag gone">已删除</span>　微信　18:30</span></span><span class="a">−200.00</span></div>
+      <div class="item"><span class="seal">餐</span><span class="m"><span class="n">喜宴后 宵夜</span><span class="s">餐饮　微信　22:05</span></span><span class="a">−36.00</span></div>
+    </div>
+    <div class="day">
+      <div class="day-h"><span class="d">10月12日<span>周一</span></span><span class="t">支出 <b>¥360.00</b></span></div>
+      <div class="item"><span class="seal">礼</span><span class="m"><span class="n">外婆生日 红包</span><span class="s">人情<span class="tag gone">已删除</span>　现金　12:00</span></span><span class="a">−300.00</span></div>
+      <div class="item"><span class="seal">礼</span><span class="m"><span class="n">朋友乔迁 果篮</span><span class="s">人情<span class="tag gone">已删除</span>　支付宝　10:12</span></span><span class="a">−60.00</span></div>
+    </div>
+  </div>
+  <nav class="tab"><span class="cur">明细</span><span>统计</span><span class="rec">记</span><span>预算</span><span>我的</span></nav>
+</div>
+</figure>
+
+</div>
+<script src="shared/icons.js"></script>
+</body>
+</html>

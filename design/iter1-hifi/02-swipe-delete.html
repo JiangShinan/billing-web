@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>02 左滑删除 · 迭代 1 高保真</title>
+<link rel="stylesheet" href="shared/hifi.css">
+<style>
+  /* SwipeRow：行铺满屏宽，内容区仍守 24 边距；删除键贴屏幕右缘 */
+  .sw { position: relative; margin: 0 -24px; overflow: hidden; }
+  .sw .item { padding: 8px 24px; border-bottom: 0; }
+  .sw::after { content: ""; position: absolute; z-index: 2; left: 24px; right: 24px; bottom: 0; border-bottom: 1px dashed var(--rule); }
+  .sw.open::after, .sw.moving::after { right: 0; }
+  .del { position: absolute; z-index: 0; top: 0; bottom: 0; right: 0; width: 72px; background: var(--zhu); color: var(--on-zhu); display: flex; align-items: center; justify-content: center; font: 600 var(--t-body)/1 var(--f-sans); }
+  .moving .del span { opacity: .55; }
+  .sw.moving .item { transform: translateX(-48px); }
+  .sw.open .item { transform: translateX(-72px); }
+  .sw.full .item { transform: translateX(-210px); }
+  .sw.full .del { width: 100%; justify-content: flex-start; padding-left: calc(100% - 200px); }
+  .collapsed { height: 0; }
+</style>
+</head>
+<body>
+<div class="board">
+<h1>02 左滑删除 <small>US-10（左滑为 P1，按 PM 裁定 Q11；操作单删除 + 撤销仍是 P0）· FR-1.4 · 手势与 iOS 边缘返回不冲突</small></h1>
+
+<!-- ========== 2a 标注 ========== -->
+<figure>
+<figcaption>2a 手势区标注<span>蓝色为标注层。左 20pt 让给系统边缘返回；只在行内容区起滑</span></figcaption>
+<div class="phone" data-shot="2a-zones">
+  <div class="scroll">
+    <header class="hd"><h1>十一月<small>2026</small></h1></header>
+    <section class="sum">
+      <div class="lb">本月支出</div>
+      <div class="big"><span class="yen">¥</span>3,149.10</div>
+      <div class="row"><span>收入<b class="in">¥12,000.00</b></span><span>结余<b>¥8,850.90</b></span></div>
+    </section>
+    <div class="day">
+      <div class="day-h"><span class="d">11月30日<span>周一　今天</span></span><span class="t">支出 <b>¥50.00</b></span></div>
+      <div class="sw"><div class="item"><span class="seal">餐</span><span class="m"><span class="n">楼下兰州拉面</span><span class="s">餐饮　微信　12:31</span></span><span class="a">−28.00</span></div></div>
+      <div class="sw"><div class="item"><span class="seal">行</span><span class="m"><span class="n">地铁通勤</span><span class="s">交通　支付宝　08:52</span></span><span class="a">−4.00</span></div></div>
+      <div class="sw"><div class="item"><span class="seal">餐</span><span class="m"><span class="n">美式咖啡</span><span class="s">餐饮　微信　08:40</span></span><span class="a">−18.00</span></div></div>
+    </div>
+    <div class="day">
+      <div class="day-h"><span class="d">11月29日<span>周日　昨天</span></span><span class="t">支出 <b>¥208.10</b></span></div>
+      <div class="sw"><div class="item"><span class="seal">行</span><span class="m"><span class="n">打车回家</span><span class="s">交通　支付宝　22:47</span></span><span class="a">−32.60</span></div></div>
+      <div class="sw"><div class="item"><span class="seal">餐</span><span class="m"><span class="n">晚饭 黄焖鸡</span><span class="s">餐饮　支付宝　19:05</span></span><span class="a">−46.50</span></div></div>
+    </div>
+  </div>
+  <nav class="tab"><span class="cur">明细</span><span>统计</span><span class="rec">记</span><span>预算</span><span>我的</span></nav>
+  <!-- 标注层 -->
+  <div class="spec-box" style="left:0;top:0;width:20px;bottom:0;background:repeating-linear-gradient(135deg,#2F6FDB26 0 6px,transparent 6px 12px)"></div>
+  <div class="spec-box" style="left:20px;right:0;top:418px;height:61px"></div>
+  <div class="spec" style="right:8px;top:398px"><span class="spec-tag">起滑区 = 行内容区 x ≥ 20pt</span></div>
+  <div class="spec" style="left:28px;top:658px;width:350px;background:#F6F1E4F2;padding:6px 8px;border:1px solid var(--spec)">
+    斜纹 = 左缘 0–20pt：起点落在这里的滑动一律不处理，交给 iOS 边缘返回<br>
+    进入左滑：横向位移 ≥ 10pt 且 |dx| ≥ 1.5×|dy|<br>
+    否则交给纵向滚动（touch-action: pan-y）<br>
+    松手：位移 ≥ 36pt 或速度 ≥ 0.3pt/ms → 停在 −72；否则回弹<br>
+    滑过行宽 50% 松手 = 直接删除（v1.1 §3A.6），可撤销
+  </div>
+</div>
+</figure>
+
+<!-- ========== 2b 滑动中 ========== -->
+<figure>
+<figcaption>2b 跟手滑动中<span>行内容跟手左移，朱红删除键从右缘露出，文字随位移淡入</span></figcaption>
+<div class="phone" data-shot="2b-dragging">
+  <div class="scroll">
+    <header class="hd"><h1>十一月<small>2026</small></h1></header>
+    <section class="sum">
+      <div class="lb">本月支出</div>
+      <div class="big"><span class="yen">¥</span>3,149.10</div>
+      <div class="row"><span>收入<b class="in">¥12,000.00</b></span><span>结余<b>¥8,850.90</b></span></div>
+    </section>
+    <div class="day">
+      <div class="day-h"><span class="d">11月30日<span>周一　今天</span></span><span class="t">支出 <b>¥50.00</b></span></div>
+      <div class="sw moving"><span class="del"><span>删除</span></span><div class="item pressed"><span class="seal">餐</span><span class="m"><span class="n">楼下兰州拉面</span><span class="s">餐饮　微信　12:31</span></span><span class="a">−28.00</span></div></div>
+      <div class="sw"><div class="item"><span class="seal">行</span><span class="m"><span class="n">地铁通勤</span><span class="s">交通　支付宝　08:52</span></span><span class="a">−4.00</span></div></div>
+      <div class="sw"><div class="item"><span class="seal">餐</span><span class="m"><span class="n">美式咖啡</span><span class="s">餐饮　微信　08:40</span></span><span class="a">−18.00</span></div></div>
+    </div>
+    <div class="day">
+      <div class="day-h"><span class="d">11月29日<span>周日　昨天</span></span><span class="t">支出 <b>¥208.10</b></span></div>
+      <div class="sw"><div class="item"><span class="seal">行</span><span class="m"><span class="n">打车回家</span><span class="s">交通　支付宝　22:47</span></span><span class="a">−32.60</span></div></div>
+      <div class="sw"><div class="item"><span class="seal">餐</span><span class="m"><span class="n">晚饭 黄焖鸡</span><span class="s">餐饮　支付宝　19:05</span></span><span class="a">−46.50</span></div></div>
+    </div>
+  </div>
+  <nav class="tab"><span class="cur">明细</span><span>统计</span><span class="rec">记</span><span>预算</span><span>我的</span></nav>
+  <div class="spec" style="right:96px;top:398px"><span class="spec-tag">dx = −48</span></div>
+</div>
+</figure>
+
+<!-- ========== 2c 滑开停驻 ========== -->
+<figure>
+<figcaption>2c 滑开停驻<span>删除键 72×行高。点删除键才删；点别处/滚动/右滑任一动作即收起。同一时间只开一行</span></figcaption>
+<div class="phone" data-shot="2c-open">
+  <div class="scroll">
+    <header class="hd"><h1>十一月<small>2026</small></h1></header>
+    <section class="sum">
+      <div class="lb">本月支出</div>
+      <div class="big"><span class="yen">¥</span>3,149.10</div>
+      <div class="row"><span>收入<b class="in">¥12,000.00</b></span><span>结余<b>¥8,850.90</b></span></div>
+    </section>
+    <div class="day">
+      <div class="day-h"><span class="d">11月30日<span>周一　今天</span></span><span class="t">支出 <b>¥50.00</b></span></div>
+      <div class="sw open"><span class="del" role="button" aria-label="删除 楼下兰州拉面 28 元">删除</span><div class="item"><span class="seal">餐</span><span class="m"><span class="n">楼下兰州拉面</span><span class="s">餐饮　微信　12:31</span></span><span class="a">−28.00</span></div></div>
+      <div class="sw"><div class="item"><span class="seal">行</span><span class="m"><span class="n">地铁通勤</span><span class="s">交通　支付宝　08:52</span></span><span class="a">−4.00</span></div></div>
+      <div class="sw"><div class="item"><span class="seal">餐</span><span class="m"><span class="n">美式咖啡</span><span class="s">餐饮　微信　08:40</span></span><span class="a">−18.00</span></div></div>
+    </div>
+    <div class="day">
+      <div class="day-h"><span class="d">11月29日<span>周日　昨天</span></span><span class="t">支出 <b>¥208.10</b></span></div>
+      <div class="sw"><div class="item"><span class="seal">行</span><span class="m"><span class="n">打车回家</span><span class="s">交通　支付宝　22:47</span></span><span class="a">−32.60</span></div></div>
+      <div class="sw"><div class="item"><span class="seal">餐</span><span class="m"><span class="n">晚饭 黄焖鸡</span><span class="s">餐饮　支付宝　19:05</span></span><span class="a">−46.50</span></div></div>
+    </div>
+  </div>
+  <nav class="tab"><span class="cur">明细</span><span>统计</span><span class="rec">记</span><span>预算</span><span>我的</span></nav>
+</div>
+</figure>
+
+<!-- ========== 2c2 滑过一半 ========== -->
+<figure>
+<figcaption>2c′ 滑过一半<span>超过行宽 50%：删除键铺满整行，“删除”二字跟着手指，松手即删；退回 50% 以内则恢复成 2c</span></figcaption>
+<div class="phone" data-shot="2c2-full-swipe">
+  <div class="scroll">
+    <header class="hd"><h1>十一月<small>2026</small></h1></header>
+    <section class="sum">
+      <div class="lb">本月支出</div>
+      <div class="big"><span class="yen">¥</span>3,149.10</div>
+      <div class="row"><span>收入<b class="in">¥12,000.00</b></span><span>结余<b>¥8,850.90</b></span></div>
+    </section>
+    <div class="day">
+      <div class="day-h"><span class="d">11月30日<span>周一　今天</span></span><span class="t">支出 <b>¥50.00</b></span></div>
+      <div class="sw open full"><span class="del">松手删除</span><div class="item"><span class="seal">餐</span><span class="m"><span class="n">楼下兰州拉面</span><span class="s">餐饮　微信　12:31</span></span><span class="a">−28.00</span></div></div>
+      <div class="sw"><div class="item"><span class="seal">行</span><span class="m"><span class="n">地铁通勤</span><span class="s">交通　支付宝　08:52</span></span><span class="a">−4.00</span></div></div>
+      <div class="sw"><div class="item"><span class="seal">餐</span><span class="m"><span class="n">美式咖啡</span><span class="s">餐饮　微信　08:40</span></span><span class="a">−18.00</span></div></div>
+    </div>
+    <div class="day">
+      <div class="day-h"><span class="d">11月29日<span>周日　昨天</span></span><span class="t">支出 <b>¥208.10</b></span></div>
+      <div class="sw"><div class="item"><span class="seal">行</span><span class="m"><span class="n">打车回家</span><span class="s">交通　支付宝　22:47</span></span><span class="a">−32.60</span></div></div>
+      <div class="sw"><div class="item"><span class="seal">餐</span><span class="m"><span class="n">晚饭 黄焖鸡</span><span class="s">餐饮　支付宝　19:05</span></span><span class="a">−46.50</span></div></div>
+    </div>
+  </div>
+  <nav class="tab"><span class="cur">明细</span><span>统计</span><span class="rec">记</span><span>预算</span><span>我的</span></nav>
+  <div class="spec" style="left:186px;top:398px"><span class="spec-tag">dx = −210（&gt; 50%）</span></div>
+</div>
+</figure>
+
+<!-- ========== 2d 已删除 + 撤销 ========== -->
+<figure>
+<figcaption>2d 删除后<span>行高 220ms 收起，合计即时更新；toast 5 秒，底部细条倒计时；撤销后回原位并盖章闪一次</span></figcaption>
+<div class="phone" data-shot="2d-undo">
+  <div class="scroll">
+    <header class="hd"><h1>十一月<small>2026</small></h1></header>
+    <section class="sum">
+      <div class="lb">本月支出</div>
+      <div class="big"><span class="yen">¥</span>3,121.10</div>
+      <div class="row"><span>收入<b class="in">¥12,000.00</b></span><span>结余<b>¥8,878.90</b></span></div>
+    </section>
+    <div class="day">
+      <div class="day-h"><span class="d">11月30日<span>周一　今天</span></span><span class="t">支出 <b>¥22.00</b></span></div>
+      <div class="sw"><div class="item"><span class="seal">行</span><span class="m"><span class="n">地铁通勤</span><span class="s">交通　支付宝　08:52</span></span><span class="a">−4.00</span></div></div>
+      <div class="sw"><div class="item"><span class="seal">餐</span><span class="m"><span class="n">美式咖啡</span><span class="s">餐饮　微信　08:40</span></span><span class="a">−18.00</span></div></div>
+    </div>
+    <div class="day">
+      <div class="day-h"><span class="d">11月29日<span>周日　昨天</span></span><span class="t">支出 <b>¥208.10</b></span></div>
+      <div class="sw"><div class="item"><span class="seal">行</span><span class="m"><span class="n">打车回家</span><span class="s">交通　支付宝　22:47</span></span><span class="a">−32.60</span></div></div>
+      <div class="sw"><div class="item"><span class="seal">餐</span><span class="m"><span class="n">晚饭 黄焖鸡</span><span class="s">餐饮　支付宝　19:05</span></span><span class="a">−46.50</span></div></div>
+    </div>
+  </div>
+  <div class="toast" role="status"><span>已删除 餐饮 ¥28.00</span><button>撤销</button><i class="bar" style="width:62%"></i></div>
+  <nav class="tab"><span class="cur">明细</span><span>统计</span><span class="rec">记</span><span>预算</span><span>我的</span></nav>
+</div>
+</figure>
+
+<!-- ========== 2e 备用路径：点行/长按 → 操作单 ========== -->
+<figure>
+<figcaption>2e 备用路径：点行 / 长按 → 操作单<span>读屏、单手、不会左滑的人都能删；“修改”进 01 编辑面板</span></figcaption>
+<div class="phone dim" data-shot="2e-actions">
+  <div class="scroll">
+    <header class="hd"><h1>十一月<small>2026</small></h1></header>
+    <section class="sum">
+      <div class="lb">本月支出</div>
+      <div class="big"><span class="yen">¥</span>3,149.10</div>
+      <div class="row"><span>收入<b class="in">¥12,000.00</b></span><span>结余<b>¥8,850.90</b></span></div>
+    </section>
+    <div class="day">
+      <div class="day-h"><span class="d">11月30日<span>周一　今天</span></span><span class="t">支出 <b>¥50.00</b></span></div>
+      <div class="sw"><div class="item pressed"><span class="seal">餐</span><span class="m"><span class="n">楼下兰州拉面</span><span class="s">餐饮　微信　12:31</span></span><span class="a">−28.00</span></div></div>
+      <div class="sw"><div class="item"><span class="seal">行</span><span class="m"><span class="n">地铁通勤</span><span class="s">交通　支付宝　08:52</span></span><span class="a">−4.00</span></div></div>
+    </div>
+  </div>
+  <nav class="tab"><span class="cur">明细</span><span>统计</span><span class="rec">记</span><span>预算</span><span>我的</span></nav>
+  <div class="scrim"></div>
+  <div class="panel" role="dialog" aria-label="这笔记录">
+    <div class="grab"></div>
+    <div class="what">
+      <span class="seal">餐</span>
+      <div class="m"><div>楼下兰州拉面</div><div class="s">餐饮　微信　11月30日 12:31</div></div>
+      <span class="a">−28.00</span>
+    </div>
+    <span class="btn primary">修改</span>
+    <span class="btn danger"><i data-i="trash-2"></i>删除这笔</span>
+    <span class="btn">取消</span>
+  </div>
+</div>
+</figure>
+
+</div>
+<script src="shared/icons.js"></script>
+</body>
+</html>

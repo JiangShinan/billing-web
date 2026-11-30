@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>01 编辑记录 · 迭代 1 高保真</title>
+<link rel="stylesheet" href="shared/hifi.css">
+<style>
+  .sel { background: linear-gradient(transparent 14%, var(--paper-3) 14%, var(--paper-3) 90%, transparent 90%); padding: 0 2px; }
+  .sheet-foot .seg span { min-height: 44px; padding: 0 2px; }
+</style>
+</head>
+<body>
+<div class="board">
+<h1>01 编辑记录 <small>US-09（P0）· US-11 改时间 · US-12 备注渠道 · US-14 不计入（P1）· FR-1.4</small></h1>
+
+<!-- ========== 1a 预填 ========== -->
+<figure>
+<figcaption>1a 打开即预填<span>点流水行 → 修改。金额整段选中（纸色底），直接按数字即整段替换</span></figcaption>
+<div class="phone" data-shot="1a-prefill">
+  <div class="sheet" role="dialog" aria-label="修改记录">
+    <div class="sheet-body">
+      <div class="top">
+        <span class="x">取消</span>
+        <span class="ttl">改一笔</span>
+        <span class="when"><i data-i="clock"></i>11月30日 12:31</span>
+      </div>
+      <div class="amt">
+        <span class="lbl"><b>餐饮</b></span>
+        <span class="v"><span class="yen">¥</span><span class="sel">35.00</span></span>
+      </div>
+      <div class="expr"></div>
+      <div class="cats">
+        <span class="cat on"><span class="seal">餐</span>餐饮</span>
+        <span class="cat"><span class="seal">行</span>交通</span>
+        <span class="cat"><span class="seal">居</span>居住</span>
+        <span class="cat"><span class="seal">购</span>购物</span>
+        <span class="cat"><span class="seal">日</span>日用</span>
+        <span class="cat"><span class="seal">乐</span>娱乐</span>
+        <span class="cat"><span class="seal">订</span>订阅</span>
+        <span class="cat more"><span class="seal">···</span>更多</span>
+      </div>
+      <div class="meta">
+        <span class="chip">微信</span>
+        <span class="note">楼下兰州拉面</span>
+      </div>
+      <div class="sheet-foot">
+        <span style="display:flex;gap:var(--s-3);align-items:center"><span class="seg sm" aria-label="类型"><span class="on">支出</span><span>收入</span></span><span class="chip dash">不计入</span></span>
+        <span class="linkbtn"><i data-i="trash-2"></i>删除这笔</span>
+      </div>
+    </div>
+    <div class="keys">
+      <span class="k">1</span><span class="k">2</span><span class="k">3</span><span class="k fn">⌫</span>
+      <span class="k">4</span><span class="k">5</span><span class="k">6</span><span class="k op">+</span>
+      <span class="k">7</span><span class="k">8</span><span class="k">9</span><span class="k op">−</span>
+      <span class="k fn" aria-hidden="true"></span><span class="k">0</span><span class="k">.</span><span class="k ok">保存</span>
+    </div>
+  </div>
+</div>
+</figure>
+
+<!-- ========== 1b 已修改 ========== -->
+<figure>
+<figcaption>1b 改了金额和时间<span>按 3、8 → ¥38；时间改到昨天 19:05（加粗表示已改）。算式行显示原值</span></figcaption>
+<div class="phone" data-shot="1b-dirty">
+  <div class="sheet">
+    <div class="sheet-body">
+      <div class="top">
+        <span class="x">取消</span>
+        <span class="ttl">改一笔</span>
+        <span class="when chg"><i data-i="clock"></i>11月29日 19:05</span>
+      </div>
+      <div class="amt">
+        <span class="lbl"><b>餐饮</b></span>
+        <span class="v"><span class="yen">¥</span>38<span class="caret"></span></span>
+      </div>
+      <div class="expr">原 ¥35.00</div>
+      <div class="cats">
+        <span class="cat on"><span class="seal">餐</span>餐饮</span>
+        <span class="cat"><span class="seal">行</span>交通</span>
+        <span class="cat"><span class="seal">居</span>居住</span>
+        <span class="cat"><span class="seal">购</span>购物</span>
+        <span class="cat"><span class="seal">日</span>日用</span>
+        <span class="cat"><span class="seal">乐</span>娱乐</span>
+        <span class="cat"><span class="seal">订</span>订阅</span>
+        <span class="cat more"><span class="seal">···</span>更多</span>
+      </div>
+      <div class="meta">
+        <span class="chip">微信</span>
+        <span class="note">楼下兰州拉面 加蛋</span>
+      </div>
+      <div class="sheet-foot">
+        <span style="display:flex;gap:var(--s-3);align-items:center"><span class="seg sm" aria-label="类型"><span class="on">支出</span><span>收入</span></span><span class="chip dash">不计入</span></span>
+        <span class="linkbtn"><i data-i="trash-2"></i>删除这笔</span>
+      </div>
+    </div>
+    <div class="keys">
+      <span class="k">1</span><span class="k">2</span><span class="k">3</span><span class="k fn">⌫</span>
+      <span class="k">4</span><span class="k">5</span><span class="k">6</span><span class="k op">+</span>
+      <span class="k">7</span><span class="k">8</span><span class="k">9</span><span class="k op">−</span>
+      <span class="k fn" aria-hidden="true"></span><span class="k">0</span><span class="k">.</span><span class="k ok">保存</span>
+    </div>
+  </div>
+</div>
+</figure>
+
+<!-- ========== 1c 金额无效 ========== -->
+<figure>
+<figcaption>1c 金额无效<span>清空或算式结果 ≤ 0：金额转灰、算式行朱红提示、“保存”不可点</span></figcaption>
+<div class="phone" data-shot="1c-invalid">
+  <div class="sheet">
+    <div class="sheet-body">
+      <div class="top">
+        <span class="x">取消</span>
+        <span class="ttl">改一笔</span>
+        <span class="when"><i data-i="clock"></i>11月30日 12:31</span>
+      </div>
+      <div class="amt">
+        <span class="lbl"><b>餐饮</b></span>
+        <span class="v bad"><span class="yen">¥</span>35−35<span class="caret"></span></span>
+      </div>
+      <div class="expr" style="color:var(--zhu)">金额要大于 0（原 ¥35.00）</div>
+      <div class="cats">
+        <span class="cat on"><span class="seal">餐</span>餐饮</span>
+        <span class="cat"><span class="seal">行</span>交通</span>
+        <span class="cat"><span class="seal">居</span>居住</span>
+        <span class="cat"><span class="seal">购</span>购物</span>
+        <span class="cat"><span class="seal">日</span>日用</span>
+        <span class="cat"><span class="seal">乐</span>娱乐</span>
+        <span class="cat"><span class="seal">订</span>订阅</span>
+        <span class="cat more"><span class="seal">···</span>更多</span>
+      </div>
+      <div class="meta">
+        <span class="chip">微信</span>
+        <span class="note">楼下兰州拉面</span>
+      </div>
+      <div class="sheet-foot">
+        <span style="display:flex;gap:var(--s-3);align-items:center"><span class="seg sm" aria-label="类型"><span class="on">支出</span><span>收入</span></span><span class="chip dash">不计入</span></span>
+        <span class="linkbtn"><i data-i="trash-2"></i>删除这笔</span>
+      </div>
+    </div>
+    <div class="keys">
+      <span class="k">1</span><span class="k">2</span><span class="k">3</span><span class="k fn">⌫</span>
+      <span class="k">4</span><span class="k">5</span><span class="k">6</span><span class="k op">+</span>
+      <span class="k">7</span><span class="k">8</span><span class="k">9</span><span class="k op">−</span>
+      <span class="k fn" aria-hidden="true"></span><span class="k">0</span><span class="k">.</span><span class="k ok dis">保存</span>
+    </div>
+  </div>
+</div>
+</figure>
+
+<!-- ========== 1d 放弃修改 ========== -->
+<figure>
+<figcaption>1d 有改动时点“取消”<span>确认单：破坏性在上、“继续修改”在下且默认获焦；没改动时“取消”直接关闭</span></figcaption>
+<div class="phone dim" data-shot="1d-discard">
+  <div class="sheet">
+    <div class="sheet-body">
+      <div class="top">
+        <span class="x">取消</span>
+        <span class="ttl">改一笔</span>
+        <span class="when chg"><i data-i="clock"></i>11月29日 19:05</span>
+      </div>
+      <div class="amt"><span class="lbl"><b>餐饮</b></span><span class="v"><span class="yen">¥</span>38</span></div>
+      <div class="expr">原 ¥35.00</div>
+      <div class="cats">
+        <span class="cat on"><span class="seal">餐</span>餐饮</span>
+        <span class="cat"><span class="seal">行</span>交通</span>
+        <span class="cat"><span class="seal">居</span>居住</span>
+        <span class="cat"><span class="seal">购</span>购物</span>
+      </div>
+    </div>
+  </div>
+  <div class="scrim"></div>
+  <div class="panel" role="alertdialog" aria-label="放弃这次修改？">
+    <div class="grab"></div>
+    <div class="panel-h"><h2>放弃这次修改？</h2></div>
+    <p class="hint" style="margin-top:0">金额 ¥35.00 → ¥38.00，时间改到 11月29日 19:05。放弃后保持原样。</p>
+    <span class="btn danger">放弃修改</span>
+    <span class="btn">继续修改</span>
+  </div>
+</div>
+</figure>
+
+<!-- ========== 1e 保存后 ========== -->
+<figure>
+<figcaption>1e 保存后回到明细<span>记录移到 11月29日组并“盖章”闪一次；两天合计、本月合计同步更新；toast 可撤销</span></figcaption>
+<div class="phone" data-shot="1e-saved">
+  <div class="scroll">
+    <header class="hd"><h1>十一月<small>2026</small></h1></header>
+    <section class="sum">
+      <div class="lb">本月支出</div>
+      <div class="big"><span class="yen">¥</span>3,152.10</div>
+      <div class="row"><span>收入<b class="in">¥12,000.00</b></span><span>结余<b>¥8,847.90</b></span></div>
+    </section>
+    <div class="day">
+      <div class="day-h"><span class="d">11月30日<span>周一　今天</span></span><span class="t">支出 <b>¥22.00</b></span></div>
+      <div class="item"><span class="seal">行</span><span class="m"><span class="n">地铁通勤</span><span class="s">交通　支付宝　08:52</span></span><span class="a">−4.00</span></div>
+      <div class="item"><span class="seal">餐</span><span class="m"><span class="n">美式咖啡</span><span class="s">餐饮　微信　08:40</span></span><span class="a">−18.00</span></div>
+    </div>
+    <div class="day">
+      <div class="day-h"><span class="d">11月29日<span>周日　昨天</span></span><span class="t">支出 <b>¥246.10</b></span></div>
+      <div class="item"><span class="seal">行</span><span class="m"><span class="n">打车回家</span><span class="s">交通　支付宝　22:47</span></span><span class="a">−32.60</span></div>
+      <div class="item fresh"><span class="seal">餐</span><span class="m"><span class="n">楼下兰州拉面 加蛋</span><span class="s">餐饮　微信　19:05</span></span><span class="a">−38.00</span></div>
+      <div class="item"><span class="seal">餐</span><span class="m"><span class="n">晚饭 黄焖鸡</span><span class="s">餐饮　支付宝　19:05</span></span><span class="a">−46.50</span></div>
+      <div class="item"><span class="seal">购</span><span class="m"><span class="n">键盘轴体</span><span class="s">购物　银行卡　14:10</span></span><span class="a">−129.00</span></div>
+    </div>
+  </div>
+  <div class="toast" role="status"><span>已修改 餐饮 ¥38.00</span><button>撤销</button></div>
+  <nav class="tab"><span class="cur">明细</span><span>统计</span><span class="rec">记</span><span>预算</span><span>我的</span></nav>
+</div>
+</figure>
+
+</div>
+<script src="shared/icons.js"></script>
+</body>
+</html>

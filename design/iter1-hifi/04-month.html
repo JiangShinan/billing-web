@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>04 月份选择 · 迭代 1 高保真</title>
+<link rel="stylesheet" href="shared/hifi.css">
+<style>
+  .mhd { display: flex; align-items: flex-end; justify-content: space-between; padding: var(--s-2) 0 var(--s-4); }
+  .mpick { display: flex; align-items: flex-end; gap: 6px; min-height: 44px; }
+  .mpick h1 { font: 700 var(--t-h1)/1 var(--f-serif); letter-spacing: .04em; }
+  .mpick small { font: 400 var(--t-sub)/1 var(--f-sans); color: var(--ink-2); display: flex; align-items: center; gap: 2px; padding-bottom: 2px; }
+  .mpick small .ic { width: 16px; height: 16px; }
+  .arrows { display: flex; align-items: center; gap: 0; margin-right: -10px; }
+  .arrows .ibtn .ic { width: 22px; height: 22px; }
+  .chip.back-now { min-height: 32px; margin-right: 4px; }
+  .yr { display: flex; align-items: center; justify-content: center; gap: var(--s-4); margin: var(--s-1) 0 var(--s-3); }
+  .yr b { font: 700 var(--t-h2)/1 var(--f-serif); font-variant-numeric: tabular-nums; min-width: 64px; text-align: center; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s-2); }
+  .mc { min-height: 64px; border: 1px solid var(--ink); border-radius: var(--r-1); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; position: relative; }
+  .mc b { font: 700 1.125rem/1.1 var(--f-serif); }
+  .mc span { font-size: var(--t-cap); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .mc.none { border-style: dashed; border-color: var(--ink-3); }
+  .mc.none b { color: var(--ink-2); font-weight: 700; }
+  .mc.none span { color: var(--ink-2); }
+  .mc.future { border-color: transparent; }
+  .mc.future b, .mc.future span { color: var(--ink-3); }
+  .mc.sel { background: var(--zhu); border-color: var(--zhu); }
+  .mc.sel b, .mc.sel span { color: var(--on-zhu); }
+  .mc.now::after { content: "本月"; position: absolute; top: -1px; right: -1px; font-size: 10px; line-height: 14px; padding: 0 4px; background: var(--ink); color: var(--paper); border-radius: 0 var(--r-1) 0 var(--r-1); }
+  .legend { display: flex; gap: var(--s-4); font-size: var(--t-cap); color: var(--ink-2); margin-top: var(--s-3); }
+  .legend i { display: inline-block; width: 12px; height: 12px; border: 1px solid var(--ink); vertical-align: -2px; margin-right: 4px; border-radius: 1px; }
+  .legend i.d { border-style: dashed; border-color: var(--ink-3); }
+  .empty { text-align: center; padding: 56px var(--s-4) var(--s-6); }
+  .empty .seal { width: 72px; height: 72px; margin: 0 auto var(--s-5); font-size: 2.25rem; border-style: dashed; border-color: var(--ink-3); color: var(--ink-3); }
+  .empty h2 { font: 700 var(--t-h2)/1.4 var(--f-serif); }
+  .empty p { color: var(--ink-2); font-size: var(--t-sub); margin-top: var(--s-2); }
+  .empty .btn { width: auto; display: inline-flex; padding: 0 var(--s-6); margin-top: var(--s-5); }
+</style>
+</head>
+<body>
+<div class="board">
+<h1>04 月份选择 <small>US-15（P0）· FR-2.2 · 明细 / 统计 / 预算共用（Q9）</small></h1>
+
+<!-- ========== 4a 本月 ========== -->
+<figure>
+<figcaption>4a 明细页头部（本月）<span>点“十一月 2026 ▾”打开月份面板；‹ › 切上/下月；本月时 › 置灰。列表不做左右滑切月（会和左滑删除冲突）</span></figcaption>
+<div class="phone" data-shot="4a-header">
+  <div class="scroll">
+    <header class="mhd">
+      <span class="mpick" role="button" aria-label="2026年11月，选择月份"><h1>十一月</h1><small>2026<i data-i="chevron-down"></i></small></span>
+      <span class="arrows"><span class="ibtn" aria-label="上个月"><i data-i="chevron-left"></i></span><span class="ibtn dis" aria-label="下个月" aria-disabled="true"><i data-i="chevron-right"></i></span></span>
+    </header>
+    <section class="sum">
+      <div class="lb">本月支出</div>
+      <div class="big"><span class="yen">¥</span>3,149.10</div>
+      <div class="row"><span>收入<b class="in">¥12,000.00</b></span><span>结余<b>¥8,850.90</b></span></div>
+    </section>
+    <div class="day">
+      <div class="day-h"><span class="d">11月30日<span>周一　今天</span></span><span class="t">支出 <b>¥50.00</b></span></div>
+      <div class="item"><span class="seal">餐</span><span class="m"><span class="n">楼下兰州拉面</span><span class="s">餐饮　微信　12:31</span></span><span class="a">−28.00</span></div>
+      <div class="item"><span class="seal">行</span><span class="m"><span class="n">地铁通勤</span><span class="s">交通　支付宝　08:52</span></span><span class="a">−4.00</span></div>
+      <div class="item"><span class="seal">餐</span><span class="m"><span class="n">美式咖啡</span><span class="s">餐饮　微信　08:40</span></span><span class="a">−18.00</span></div>
+    </div>
+    <div class="day">
+      <div class="day-h"><span class="d">11月29日<span>周日　昨天</span></span><span class="t">支出 <b>¥208.10</b></span></div>
+      <div class="item"><span class="seal">行</span><span class="m"><span class="n">打车回家</span><span class="s">交通　支付宝　22:47</span></span><span class="a">−32.60</span></div>
+      <div class="item"><span class="seal">餐</span><span class="m"><span class="n">晚饭 黄焖鸡</span><span class="s">餐饮　支付宝　19:05</span></span><span class="a">−46.50</span></div>
+    </div>
+  </div>
+  <nav class="tab"><span class="cur">明细</span><span>统计</span><span class="rec">记</span><span>预算</span><span>我的</span></nav>
+</div>
+</figure>
+
+<!-- ========== 4b 月份面板 ========== -->
+<figure>
+<figcaption>4b 月份面板（底部）<span>年份 ‹ › + 4×3 网格；当前查看月朱红实底，本月角标；无记录月虚线框；未来月不可选</span></figcaption>
+<div class="phone dim" data-shot="4b-panel">
+  <div class="scroll">
+    <header class="mhd">
+      <span class="mpick"><h1>十月</h1><small>2026<i data-i="chevron-down"></i></small></span>
+      <span class="arrows"><span class="chip back-now">回到本月</span><span class="ibtn"><i data-i="chevron-left"></i></span><span class="ibtn"><i data-i="chevron-right"></i></span></span>
+    </header>
+    <section class="sum">
+      <div class="lb">十月支出</div>
+      <div class="big"><span class="yen">¥</span>4,026.80</div>
+    </section>
+  </div>
+  <nav class="tab"><span class="cur">明细</span><span>统计</span><span class="rec">记</span><span>预算</span><span>我的</span></nav>
+  <div class="scrim"></div>
+  <div class="panel" role="dialog" aria-label="选择月份">
+    <div class="grab"></div>
+    <div class="panel-h"><h2>选择月份</h2><span class="x">关闭</span></div>
+    <div class="yr"><span class="ibtn" aria-label="2025 年"><i data-i="chevron-left"></i></span><b>2026</b><span class="ibtn dis" aria-label="2027 年" aria-disabled="true"><i data-i="chevron-right"></i></span></div>
+    <div class="grid" role="grid">
+      <span class="mc none"><b>1月</b><span>无记录</span></span>
+      <span class="mc none"><b>2月</b><span>无记录</span></span>
+      <span class="mc none"><b>3月</b><span>无记录</span></span>
+      <span class="mc none"><b>4月</b><span>无记录</span></span>
+      <span class="mc none"><b>5月</b><span>无记录</span></span>
+      <span class="mc"><b>6月</b><span>¥2,318</span></span>
+      <span class="mc"><b>7月</b><span>¥3,705</span></span>
+      <span class="mc"><b>8月</b><span>¥2,964</span></span>
+      <span class="mc none"><b>9月</b><span>无记录</span></span>
+      <span class="mc sel" aria-selected="true"><b>10月</b><span>¥4,027</span></span>
+      <span class="mc now"><b>11月</b><span>¥3,149</span></span>
+      <span class="mc future" aria-disabled="true"><b>12月</b><span>&nbsp;</span></span>
+    </div>
+    <div class="legend"><span><i></i>有记录（月支出，取整）</span><span><i class="d"></i>无记录，可查看</span></div>
+    <span class="btn primary" style="margin-top:var(--s-4)">回到本月</span>
+  </div>
+</div>
+</figure>
+
+<!-- ========== 4c 查看历史月 ========== -->
+<figure>
+<figcaption>4c 查看十月<span>标题和概览卡标签跟着变（“十月支出”）；头部出现“回到本月”，切回本月后消失</span></figcaption>
+<div class="phone" data-shot="4c-past">
+  <div class="scroll">
+    <header class="mhd">
+      <span class="mpick" role="button" aria-label="2026年10月，选择月份"><h1>十月</h1><small>2026<i data-i="chevron-down"></i></small></span>
+      <span class="arrows"><span class="chip back-now">回到本月</span><span class="ibtn" aria-label="上个月"><i data-i="chevron-left"></i></span><span class="ibtn" aria-label="下个月"><i data-i="chevron-right"></i></span></span>
+    </header>
+    <section class="sum">
+      <div class="lb">十月支出</div>
+      <div class="big"><span class="yen">¥</span>4,026.80</div>
+      <div class="row"><span>收入<b class="in">¥12,000.00</b></span><span>结余<b>¥7,973.20</b></span></div>
+    </section>
+    <div class="day">
+      <div class="day-h"><span class="d">10月31日<span>周六</span></span><span class="t">支出 <b>¥186.00</b></span></div>
+      <div class="item"><span class="seal">乐</span><span class="m"><span class="n">万圣节 剧本杀</span><span class="s">娱乐　微信　20:10</span></span><span class="a">−158.00</span></div>
+      <div class="item"><span class="seal">餐</span><span class="m"><span class="n">便利店 午饭</span><span class="s">餐饮　支付宝　12:20</span></span><span class="a">−28.00</span></div>
+    </div>
+    <div class="day">
+      <div class="day-h"><span class="d">10月30日<span>周五</span></span><span class="t">支出 <b>¥1,245.50</b></span></div>
+      <div class="item"><span class="seal">居</span><span class="m"><span class="n">十一月房租分摊</span><span class="s">居住　银行卡　09:00</span></span><span class="a">−1,200.00</span></div>
+      <div class="item"><span class="seal">行</span><span class="m"><span class="n">地铁通勤</span><span class="s">交通　支付宝　08:47</span></span><span class="a">−4.00</span></div>
+      <div class="item"><span class="seal">餐</span><span class="m"><span class="n">美式咖啡</span><span class="s">餐饮　微信　08:35</span></span><span class="a">−41.50</span></div>
+    </div>
+  </div>
+  <nav class="tab"><span class="cur">明细</span><span>统计</span><span class="rec">记</span><span>预算</span><span>我的</span></nav>
+</div>
+</figure>
+
+<!-- ========== 4d 无记录月 ========== -->
+<figure>
+<figcaption>4d 无记录的月份（九月）<span>按 v1.1 §3A.4：只有印章 + “9 月没有记录”，不加说明和按钮；出口是头部“回到本月”</span></figcaption>
+<div class="phone" data-shot="4d-empty">
+  <div class="scroll">
+    <header class="mhd">
+      <span class="mpick"><h1>九月</h1><small>2026<i data-i="chevron-down"></i></small></span>
+      <span class="arrows"><span class="chip back-now">回到本月</span><span class="ibtn"><i data-i="chevron-left"></i></span><span class="ibtn"><i data-i="chevron-right"></i></span></span>
+    </header>
+    <section class="sum">
+      <div class="lb">九月支出</div>
+      <div class="big"><span class="yen">¥</span>0.00</div>
+      <div class="row"><span>这个月没有记录</span></div>
+    </section>
+    <div class="empty">
+      <div class="seal">空</div>
+      <h2>9 月没有记录</h2>
+    </div>
+  </div>
+  <nav class="tab"><span class="cur">明细</span><span>统计</span><span class="rec">记</span><span>预算</span><span>我的</span></nav>
+</div>
+</figure>
+
+</div>
+<script src="shared/icons.js"></script>
+</body>
+</html>

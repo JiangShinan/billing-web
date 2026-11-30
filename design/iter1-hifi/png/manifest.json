@@ -1,0 +1,164 @@
+[
+ {
+  "screen": "01-edit",
+  "id": "1a-prefill",
+  "file": "01-edit--1a-prefill.png",
+  "caption": "1a 打开即预填 — 点流水行 → 修改。金额整段选中（纸色底），直接按数字即整段替换"
+ },
+ {
+  "screen": "01-edit",
+  "id": "1b-dirty",
+  "file": "01-edit--1b-dirty.png",
+  "caption": "1b 改了金额和时间 — 按 3、8 → ¥38；时间改到昨天 19:05（加粗表示已改）。算式行显示原值"
+ },
+ {
+  "screen": "01-edit",
+  "id": "1c-invalid",
+  "file": "01-edit--1c-invalid.png",
+  "caption": "1c 金额无效 — 清空或算式结果 ≤ 0：金额转灰、算式行朱红提示、“保存”不可点"
+ },
+ {
+  "screen": "01-edit",
+  "id": "1d-discard",
+  "file": "01-edit--1d-discard.png",
+  "caption": "1d 有改动时点“取消” — 确认单：破坏性在上、“继续修改”在下且默认获焦；没改动时“取消”直接关闭"
+ },
+ {
+  "screen": "01-edit",
+  "id": "1e-saved",
+  "file": "01-edit--1e-saved.png",
+  "caption": "1e 保存后回到明细 — 记录移到 11月29日组并“盖章”闪一次；两天合计、本月合计同步更新；toast 可撤销"
+ },
+ {
+  "screen": "02-swipe-delete",
+  "id": "2a-zones",
+  "file": "02-swipe-delete--2a-zones.png",
+  "caption": "2a 手势区标注 — 蓝色为标注层。左 20pt 让给系统边缘返回；只在行内容区起滑"
+ },
+ {
+  "screen": "02-swipe-delete",
+  "id": "2b-dragging",
+  "file": "02-swipe-delete--2b-dragging.png",
+  "caption": "2b 跟手滑动中 — 行内容跟手左移，朱红删除键从右缘露出，文字随位移淡入"
+ },
+ {
+  "screen": "02-swipe-delete",
+  "id": "2c-open",
+  "file": "02-swipe-delete--2c-open.png",
+  "caption": "2c 滑开停驻 — 删除键 72×行高。点删除键才删；点别处/滚动/右滑任一动作即收起。同一时间只开一行"
+ },
+ {
+  "screen": "02-swipe-delete",
+  "id": "2c2-full-swipe",
+  "file": "02-swipe-delete--2c2-full-swipe.png",
+  "caption": "2c′ 滑过一半 — 超过行宽 50%：删除键铺满整行，“删除”二字跟着手指，松手即删；退回 50% 以内则恢复成 2c"
+ },
+ {
+  "screen": "02-swipe-delete",
+  "id": "2d-undo",
+  "file": "02-swipe-delete--2d-undo.png",
+  "caption": "2d 删除后 — 行高 220ms 收起，合计即时更新；toast 5 秒，底部细条倒计时；撤销后回原位并盖章闪一次"
+ },
+ {
+  "screen": "02-swipe-delete",
+  "id": "2e-actions",
+  "file": "02-swipe-delete--2e-actions.png",
+  "caption": "2e 备用路径：点行 / 长按 → 操作单 — 读屏、单手、不会左滑的人都能删；“修改”进 01 编辑面板"
+ },
+ {
+  "screen": "03-categories",
+  "id": "3a-list",
+  "file": "03-categories--3a-list.png",
+  "caption": "3a 列表（自动排序时） — 点行编辑；按住右侧 ≡ 拖动；顶部一行说明记一笔用哪种顺序（Q8）；末尾“新增分类”；已隐藏默认收起"
+ },
+ {
+  "screen": "03-categories",
+  "id": "3b-drag",
+  "file": "03-categories--3b-drag.png",
+  "caption": "3b 拖动排序（P1） — 按住 ≡ 150ms 起拖：行底变纸色二、上下 1.5px 墨线，无投影；2px 墨色插入线。拖过一次后顶部改为“按这里的顺序 · 恢复按使用次数”"
+ },
+ {
+  "screen": "03-categories",
+  "id": "3c-new",
+  "file": "03-categories--3c-new.png",
+  "caption": "3c 新增分类 — 名称最多 6 个字（第 7 个字输不进去）；印章字默认取首字；字库里没有的字照常保存，提示会用系统字体（Q3 不扩字）"
+ },
+ {
+  "screen": "03-categories",
+  "id": "3d-sealpicker",
+  "file": "03-categories--3d-sealpicker.png",
+  "caption": "3d 换一个字（SealPicker） — 推荐格只放字库里已有的 18 个默认印章字（保证宋体）；“自定义”可输入任意单字"
+ },
+ {
+  "screen": "03-categories",
+  "id": "3e-edit-error",
+  "file": "03-categories--3e-edit-error.png",
+  "caption": "3e 编辑已有分类 · 重名 — 字段级错误：底线 2px 朱红 + 一句话，“保存”禁用。编辑时多出：显示开关、上移/下移（拖动的无障碍替代）、删除分类"
+ },
+ {
+  "screen": "03-categories",
+  "id": "3f-delete-confirm",
+  "file": "03-categories--3f-delete-confirm.png",
+  "caption": "3f 删除确认（Q9 软删除） — 写清影响几笔账、几条规则、预算怎样；破坏性按钮在上、取消在下，焦点默认落在“取消”"
+ },
+ {
+  "screen": "03-categories",
+  "id": "3g-after-delete",
+  "file": "03-categories--3g-after-delete.png",
+  "caption": "3g 删除后的旧账（明细） — 旧账保留原分类名和印章，次行加“已删除”小标；分类页本身移除该行并出 toast“已删除 人情　撤销”（5 秒）"
+ },
+ {
+  "screen": "04-month",
+  "id": "4a-header",
+  "file": "04-month--4a-header.png",
+  "caption": "4a 明细页头部（本月） — 点“十一月 2026 ▾”打开月份面板；‹ › 切上/下月；本月时 › 置灰。列表不做左右滑切月（会和左滑删除冲突）"
+ },
+ {
+  "screen": "04-month",
+  "id": "4b-panel",
+  "file": "04-month--4b-panel.png",
+  "caption": "4b 月份面板（底部） — 年份 ‹ › + 4×3 网格；当前查看月朱红实底，本月角标；无记录月虚线框；未来月不可选"
+ },
+ {
+  "screen": "04-month",
+  "id": "4c-past",
+  "file": "04-month--4c-past.png",
+  "caption": "4c 查看十月 — 标题和概览卡标签跟着变（“十月支出”）；头部出现“回到本月”，切回本月后消失"
+ },
+ {
+  "screen": "04-month",
+  "id": "4d-empty",
+  "file": "04-month--4d-empty.png",
+  "caption": "4d 无记录的月份（九月） — 按 v1.1 §3A.4：只有印章 + “9 月没有记录”，不加说明和按钮；出口是头部“回到本月”"
+ },
+ {
+  "screen": "05-export",
+  "id": "5a-choose",
+  "file": "05-export--5a-choose.png",
+  "caption": "5a 选格式与范围 — 默认 CSV + 全部记录；JSON 是完整备份，选中时范围锁定为“全部”"
+ },
+ {
+  "screen": "05-export",
+  "id": "5b-generating",
+  "file": "05-export--5b-generating.png",
+  "caption": "5b 生成中 — 按 v1.1 §3A.3：文字进度 + 2px 墨线，右侧“取消”；300ms 内不显示；选项锁定。生成不需要用户手势，可以 await"
+ },
+ {
+  "screen": "05-export",
+  "id": "5c-ready",
+  "file": "05-export--5c-ready.png",
+  "caption": "5c 文件已生成 — 文件放在内存里；“分享…”的点击回调里同步调用 navigator.share，中间不 await"
+ },
+ {
+  "screen": "05-export",
+  "id": "5d-share-sheet",
+  "file": "05-export--5d-share-sheet.png",
+  "caption": "5d 系统分享表（iOS 绘制） — 取消分享（AbortError）不算失败，回到 5c 不提示；完成后 toast“已导出 CSV”"
+ },
+ {
+  "screen": "05-export",
+  "id": "5e-fallback",
+  "file": "05-export--5e-fallback.png",
+  "caption": "5e 分享失败或不支持 → 下载 — NotAllowedError：可再点一次（文件已在内存，第二次点按是新手势）；不支持文件分享：直接给“下载文件”"
+ }
+]

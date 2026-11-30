@@ -1,0 +1,365 @@
+[
+ {
+  "file": "01-edit.html",
+  "shot": "1a-prefill",
+  "zhu": 2,
+  "zhuWhat": [
+   "cat on:餐餐饮",
+   "k ok:保存"
+  ],
+  "smallSerif": [],
+  "smallTap": [],
+  "amtNoTnum": [],
+  "asciiMinus": 0,
+  "zoom130Overflow": []
+ },
+ {
+  "file": "01-edit.html",
+  "shot": "1b-dirty",
+  "zhu": 3,
+  "zhuWhat": [
+   "caret:",
+   "cat on:餐餐饮",
+   "k ok:保存"
+  ],
+  "smallSerif": [],
+  "smallTap": [],
+  "amtNoTnum": [],
+  "asciiMinus": 0,
+  "zoom130Overflow": []
+ },
+ {
+  "file": "01-edit.html",
+  "shot": "1c-invalid",
+  "zhu": 3,
+  "zhuWhat": [
+   "caret:",
+   "expr:金额要大于 0（",
+   "cat on:餐餐饮"
+  ],
+  "smallSerif": [],
+  "smallTap": [],
+  "amtNoTnum": [],
+  "asciiMinus": 0,
+  "zoom130Overflow": []
+ },
+ {
+  "file": "01-edit.html",
+  "shot": "1d-discard",
+  "zhu": 1,
+  "zhuWhat": [
+   "btn danger:放弃修改"
+  ],
+  "smallSerif": [],
+  "smallTap": [],
+  "amtNoTnum": [],
+  "asciiMinus": 0,
+  "zoom130Overflow": []
+ },
+ {
+  "file": "01-edit.html",
+  "shot": "1e-saved",
+  "zhu": 2,
+  "zhuWhat": [
+   "in:¥12,000.",
+   "rec:记"
+  ],
+  "smallSerif": [],
+  "smallTap": [],
+  "amtNoTnum": [],
+  "asciiMinus": 0,
+  "zoom130Overflow": []
+ },
+ {
+  "file": "02-swipe-delete.html",
+  "shot": "2a-zones",
+  "zhu": 2,
+  "zhuWhat": [
+   "in:¥12,000.",
+   "rec:记"
+  ],
+  "smallSerif": [],
+  "smallTap": [],
+  "amtNoTnum": [],
+  "asciiMinus": 0,
+  "zoom130Overflow": []
+ },
+ {
+  "file": "02-swipe-delete.html",
+  "shot": "2b-dragging",
+  "zhu": 3,
+  "zhuWhat": [
+   "in:¥12,000.",
+   "del:删除",
+   "rec:记"
+  ],
+  "smallSerif": [],
+  "smallTap": [],
+  "amtNoTnum": [],
+  "asciiMinus": 0,
+  "zoom130Overflow": []
+ },
+ {
+  "file": "02-swipe-delete.html",
+  "shot": "2c-open",
+  "zhu": 3,
+  "zhuWhat": [
+   "in:¥12,000.",
+   "del:删除",
+   "rec:记"
+  ],
+  "smallSerif": [],
+  "smallTap": [],
+  "amtNoTnum": [],
+  "asciiMinus": 0,
+  "zoom130Overflow": []
+ },
+ {
+  "file": "02-swipe-delete.html",
+  "shot": "2c2-full-swipe",
+  "zhu": 3,
+  "zhuWhat": [
+   "in:¥12,000.",
+   "del:松手删除",
+   "rec:记"
+  ],
+  "smallSerif": [],
+  "smallTap": [],
+  "amtNoTnum": [],
+  "asciiMinus": 0,
+  "zoom130Overflow": []
+ },
+ {
+  "file": "02-swipe-delete.html",
+  "shot": "2d-undo",
+  "zhu": 2,
+  "zhuWhat": [
+   "in:¥12,000.",
+   "rec:记"
+  ],
+  "smallSerif": [],
+  "smallTap": [],
+  "amtNoTnum": [],
+  "asciiMinus": 0,
+  "zoom130Overflow": []
+ },
+ {
+  "file": "02-swipe-delete.html",
+  "shot": "2e-actions",
+  "zhu": 1,
+  "zhuWhat": [
+   "btn danger:删除这笔"
+  ],
+  "smallSerif": [],
+  "smallTap": [],
+  "amtNoTnum": [],
+  "asciiMinus": 0,
+  "zoom130Overflow": []
+ },
+ {
+  "file": "03-categories.html",
+  "shot": "3a-list",
+  "zhu": 0,
+  "zhuWhat": [],
+  "smallSerif": [],
+  "smallTap": [],
+  "amtNoTnum": [],
+  "asciiMinus": 0,
+  "zoom130Overflow": []
+ },
+ {
+  "file": "03-categories.html",
+  "shot": "3b-drag",
+  "zhu": 0,
+  "zhuWhat": [],
+  "smallSerif": [],
+  "smallTap": [],
+  "amtNoTnum": [],
+  "asciiMinus": 0,
+  "zoom130Overflow": []
+ },
+ {
+  "file": "03-categories.html",
+  "shot": "3c-new",
+  "zhu": 1,
+  "zhuWhat": [
+   "bigseal fb:咖"
+  ],
+  "smallSerif": [],
+  "smallTap": [],
+  "amtNoTnum": [],
+  "asciiMinus": 0,
+  "zoom130Overflow": []
+ },
+ {
+  "file": "03-categories.html",
+  "shot": "3d-sealpicker",
+  "zhu": 2,
+  "zhuWhat": [
+   "bigseal:余",
+   "I:余"
+  ],
+  "smallSerif": [],
+  "smallTap": [],
+  "amtNoTnum": [],
+  "asciiMinus": 0,
+  "zoom130Overflow": []
+ },
+ {
+  "file": "03-categories.html",
+  "shot": "3e-edit-error",
+  "zhu": 4,
+  "zhuWhat": [
+   "bigseal:礼",
+   "input bad:购物2 / 6",
+   "err:已有“购物”",
+   "delete-link:删除分类"
+  ],
+  "smallSerif": [],
+  "smallTap": [],
+  "amtNoTnum": [],
+  "asciiMinus": 0,
+  "zoom130Overflow": []
+ },
+ {
+  "file": "03-categories.html",
+  "shot": "3f-delete-confirm",
+  "zhu": 1,
+  "zhuWhat": [
+   "btn danger:删除分类"
+  ],
+  "smallSerif": [],
+  "smallTap": [],
+  "amtNoTnum": [],
+  "asciiMinus": 0,
+  "zoom130Overflow": []
+ },
+ {
+  "file": "03-categories.html",
+  "shot": "3g-after-delete",
+  "zhu": 1,
+  "zhuWhat": [
+   "rec:记"
+  ],
+  "smallSerif": [],
+  "smallTap": [],
+  "amtNoTnum": [],
+  "asciiMinus": 0,
+  "zoom130Overflow": []
+ },
+ {
+  "file": "04-month.html",
+  "shot": "4a-header",
+  "zhu": 2,
+  "zhuWhat": [
+   "in:¥12,000.",
+   "rec:记"
+  ],
+  "smallSerif": [],
+  "smallTap": [],
+  "amtNoTnum": [],
+  "asciiMinus": 0,
+  "zoom130Overflow": []
+ },
+ {
+  "file": "04-month.html",
+  "shot": "4b-panel",
+  "zhu": 1,
+  "zhuWhat": [
+   "mc sel:10月¥4,02"
+  ],
+  "smallSerif": [],
+  "smallTap": [],
+  "amtNoTnum": [],
+  "asciiMinus": 0,
+  "zoom130Overflow": []
+ },
+ {
+  "file": "04-month.html",
+  "shot": "4c-past",
+  "zhu": 2,
+  "zhuWhat": [
+   "in:¥12,000.",
+   "rec:记"
+  ],
+  "smallSerif": [],
+  "smallTap": [],
+  "amtNoTnum": [],
+  "asciiMinus": 0,
+  "zoom130Overflow": []
+ },
+ {
+  "file": "04-month.html",
+  "shot": "4d-empty",
+  "zhu": 1,
+  "zhuWhat": [
+   "rec:记"
+  ],
+  "smallSerif": [],
+  "smallTap": [],
+  "amtNoTnum": [],
+  "asciiMinus": 0,
+  "zoom130Overflow": []
+ },
+ {
+  "file": "05-export.html",
+  "shot": "5a-choose",
+  "zhu": 1,
+  "zhuWhat": [
+   "btn zhu:生成 CSV 文"
+  ],
+  "smallSerif": [],
+  "smallTap": [],
+  "amtNoTnum": [],
+  "asciiMinus": 0,
+  "zoom130Overflow": []
+ },
+ {
+  "file": "05-export.html",
+  "shot": "5b-generating",
+  "zhu": 0,
+  "zhuWhat": [],
+  "smallSerif": [],
+  "smallTap": [],
+  "amtNoTnum": [],
+  "asciiMinus": 0,
+  "zoom130Overflow": []
+ },
+ {
+  "file": "05-export.html",
+  "shot": "5c-ready",
+  "zhu": 1,
+  "zhuWhat": [
+   "btn zhu:分享…"
+  ],
+  "smallSerif": [],
+  "smallTap": [],
+  "amtNoTnum": [],
+  "asciiMinus": 0,
+  "zoom130Overflow": []
+ },
+ {
+  "file": "05-export.html",
+  "shot": "5d-share-sheet",
+  "zhu": 0,
+  "zhuWhat": [],
+  "smallSerif": [],
+  "smallTap": [],
+  "amtNoTnum": [],
+  "asciiMinus": 0,
+  "zoom130Overflow": []
+ },
+ {
+  "file": "05-export.html",
+  "shot": "5e-fallback",
+  "zhu": 1,
+  "zhuWhat": [
+   "notice:分享面板没有打开"
+  ],
+  "smallSerif": [],
+  "smallTap": [],
+  "amtNoTnum": [],
+  "asciiMinus": 0,
+  "zoom130Overflow": []
+ }
+]

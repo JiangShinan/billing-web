@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>05 导出 · 迭代 1 高保真</title>
+<link rel="stylesheet" href="shared/hifi.css">
+<style>
+  .opt-row { display: flex; align-items: center; gap: var(--s-3); min-height: 56px; padding: var(--s-2) 0; border-bottom: 1px dashed var(--rule); }
+  .opt-row .m { flex: 1; }
+  .opt-row .n { font-size: var(--t-body); font-weight: 600; }
+  .opt-row .s { font-size: var(--t-cap); color: var(--ink-2); }
+  .radio { width: 20px; height: 20px; border: 1.5px solid var(--ink); border-radius: 50%; flex: none; display: grid; place-items: center; }
+  .radio.on::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--ink); }
+  .dis-sec { opacity: 1; }
+  .dis-sec .chip { border-color: var(--ink-3); color: var(--ink-3); }
+  .chips { display: flex; gap: var(--s-2); padding: var(--s-3) 0; flex-wrap: wrap; }
+  .chips .chip { min-height: 40px; padding: 0 14px; }
+  .meta-line { font-size: var(--t-sub); color: var(--ink-2); padding: var(--s-3) 0; border-bottom: 1px dashed var(--rule); display: flex; justify-content: space-between; }
+  .meta-line b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .foot { position: absolute; z-index: 40; left: 0; right: 0; bottom: 0; background: var(--paper); border-top: 1px solid var(--ink); padding: var(--s-3) var(--s-6) calc(var(--safe-b) + var(--s-2)); }
+  .foot .btn:first-child { margin-top: 0; }
+  .prog { height: 2px; background: var(--paper-3); border-radius: 0; overflow: hidden; margin: var(--s-2) 0 var(--s-1); }
+  .prog i { display: block; height: 100%; width: 60%; background: var(--ink); }
+  .prog-t { display: flex; justify-content: space-between; font-size: var(--t-sub); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .prog-t b { color: var(--ink); font-weight: 600; }
+  .file { display: flex; gap: var(--s-3); align-items: center; padding: var(--s-4) 0; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); margin-top: var(--s-4); }
+  .file .ic { width: 36px; height: 36px; color: var(--ink); }
+  .file .m { flex: 1; min-width: 0; }
+  .file .n { font-size: var(--t-body); font-weight: 600; word-break: break-all; }
+  .file .s { font-size: var(--t-cap); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+  .ph1 + .file { border-top: 0; margin-top: 0; }
+  .ok-line { display: flex; align-items: center; gap: 6px; font-size: var(--t-sub); color: var(--ink); margin-top: var(--s-4); }
+  .ok-line .ic { width: 18px; height: 18px; }
+  .notice { margin-top: var(--s-4); padding: var(--s-3) var(--s-4); border-left: 3px solid var(--zhu); background: var(--zhu-wash); font-size: var(--t-sub); line-height: 1.6; }
+  .notice { color: var(--zhu); }
+  .notice b { font-weight: 600; }
+  .steps { font-size: var(--t-sub); color: var(--ink-2); line-height: 1.7; margin-top: var(--s-3); padding-left: 1.2em; }
+  /* iOS 系统分享表示意（系统绘制，不属于本 App 视觉） */
+  .ios-share { position: absolute; z-index: 120; left: 8px; right: 8px; bottom: 8px; background: #F2F2F7; border-radius: 14px; padding: 14px 16px 26px; font-family: -apple-system, "PingFang SC", "Noto Sans CJK SC", sans-serif; color: #000; }
+  .ios-share .hd2 { display: flex; gap: 10px; align-items: center; padding-bottom: 12px; border-bottom: .5px solid #C6C6C8; }
+  .ios-share .hd2 .f { width: 40px; height: 48px; background: #fff; border-radius: 4px; display: grid; place-items: center; font-size: 10px; color: #3C3C43; border: .5px solid #C6C6C8; }
+  .ios-share .hd2 .n { font-size: 14px; font-weight: 600; }
+  .ios-share .hd2 .s { font-size: 12px; color: #6C6C70; }
+  .ios-share .apps { display: flex; gap: 18px; padding: 14px 2px; border-bottom: .5px solid #C6C6C8; }
+  .ios-share .apps span { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px; color: #3C3C43; }
+  .ios-share .apps i { width: 56px; height: 56px; border-radius: 13px; background: #D1D1D6; display: block; }
+  .ios-share .rows { background: #fff; border-radius: 10px; margin-top: 14px; }
+  .ios-share .rows div { padding: 13px 14px; font-size: 16px; border-bottom: .5px solid #C6C6C8; }
+  .ios-share .rows div:last-child { border-bottom: 0; }
+  .ios-label { position: absolute; z-index: 121; left: 16px; top: 440px; font: 600 11px/1.3 var(--f-sans); color: var(--spec); }
+</style>
+</head>
+<body>
+<div class="board">
+<h1>05 导出 <small>US-28 CSV（P0）· US-29 JSON（P0）· FR-7.1 · 先生成文件，再由用户点按触发分享</small></h1>
+
+<!-- ========== 5a 选择 ========== -->
+<figure>
+<figcaption>5a 选格式与范围<span>默认 CSV + 全部记录；JSON 是完整备份，选中时范围锁定为“全部”</span></figcaption>
+<div class="phone" data-shot="5a-choose">
+  <div class="scroll">
+    <div class="nav"><span class="back"><i data-i="chevron-left"></i>我的</span><span></span></div>
+    <div class="ph1">导出</div>
+    <div class="sec">格式</div>
+    <div class="opt-row" role="radio" aria-checked="true"><span class="radio on"></span><span class="m"><div class="n">CSV 表格</div><div class="s">用 Excel / Numbers 打开，自己分析或留档</div></span></div>
+    <div class="opt-row" role="radio" aria-checked="false"><span class="radio"></span><span class="m"><div class="n">JSON 完整备份</div><div class="s">含记录、分类、预算、规则、导入批次，可在本 App 恢复</div></span></div>
+    <div class="sec">范围<small>仅 CSV</small></div>
+    <div class="chips"><span class="chip on">全部记录</span><span class="chip">本月</span><span class="chip">选月份…</span></div>
+    <div class="meta-line"><span>将导出</span><b>1,248 条记录</b></div>
+    <div class="meta-line"><span>时间跨度</span><b>2026年6月1日 – 11月30日</b></div>
+    <p class="hint">已删除的记录不导出。文件名 jizhang-export-20261130.csv，UTF-8，Excel 打开中文不乱码。</p>
+  </div>
+  <div class="foot"><span class="btn zhu">生成 CSV 文件</span></div>
+</div>
+</figure>
+
+<!-- ========== 5b 生成中 ========== -->
+<figure>
+<figcaption>5b 生成中<span>按 v1.1 §3A.3：文字进度 + 2px 墨线，右侧“取消”；300ms 内不显示；选项锁定。生成不需要用户手势，可以 await</span></figcaption>
+<div class="phone" data-shot="5b-generating">
+  <div class="scroll">
+    <div class="nav"><span class="back" style="color:var(--ink-3)"><i data-i="chevron-left"></i>我的</span><span></span></div>
+    <div class="ph1">导出</div>
+    <div class="sec">格式</div>
+    <div class="opt-row" style="color:var(--ink-2)"><span class="radio on" style="border-color:var(--ink-3)"></span><span class="m"><div class="n">CSV 表格</div><div class="s">用 Excel / Numbers 打开，自己分析或留档</div></span></div>
+    <div class="opt-row" style="color:var(--ink-2)"><span class="radio" style="border-color:var(--ink-3)"></span><span class="m"><div class="n">JSON 完整备份</div><div class="s">含记录、分类、预算、规则、导入批次，可在本 App 恢复</div></span></div>
+    <div class="sec">范围<small>仅 CSV</small></div>
+    <div class="chips dis-sec"><span class="chip" style="background:var(--ink-3);color:var(--paper);border-color:var(--ink-3)">全部记录</span><span class="chip">本月</span><span class="chip">选月份…</span></div>
+  </div>
+  <div class="foot" role="status" aria-live="polite">
+    <div class="prog-t" style="align-items:center"><span><b>正在生成 CSV</b> · 已处理 750 / 1,248 条</span><span class="linkbtn" style="color:var(--ink);font-size:var(--t-body)">取消</span></div>
+    <div class="prog" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100"><i></i></div>
+    <div style="height:48px"></div>
+  </div>
+</div>
+</figure>
+
+<!-- ========== 5c 已生成 ========== -->
+<figure>
+<figcaption>5c 文件已生成<span>文件放在内存里；“分享…”的点击回调里同步调用 navigator.share，中间不 await</span></figcaption>
+<div class="phone" data-shot="5c-ready">
+  <div class="scroll">
+    <div class="nav"><span class="back"><i data-i="chevron-left"></i>我的</span><span></span></div>
+    <div class="ph1">导出</div>
+    <div class="ok-line"><i data-i="check"></i>文件已生成，可以分享或保存</div>
+    <div class="file">
+      <i data-i="file-text"></i>
+      <span class="m"><div class="n">jizhang-export-20261130.csv</div><div class="s">312 KB · 1,248 条 · 11:22 生成</div></span>
+    </div>
+    <ol class="steps">
+      <li>点“分享…”，打开系统分享面板</li>
+      <li>选“存储到‘文件’”存到 iPhone，或用隔空投送发到 Mac</li>
+    </ol>
+    <p class="hint" style="margin-top:var(--s-4)">数据有新改动时，文件会标“已过期”，需要重新生成。</p>
+  </div>
+  <div class="foot">
+    <span class="btn zhu"><i data-i="share"></i>分享…</span>
+    <span class="btn">重新选择</span>
+  </div>
+</div>
+</figure>
+
+<!-- ========== 5d 系统分享表 ========== -->
+<figure>
+<figcaption>5d 系统分享表（iOS 绘制）<span>取消分享（AbortError）不算失败，回到 5c 不提示；完成后 toast“已导出 CSV”</span></figcaption>
+<div class="phone dim" data-shot="5d-share-sheet">
+  <div class="scroll">
+    <div class="nav"><span class="back"><i data-i="chevron-left"></i>我的</span><span></span></div>
+    <div class="ph1">导出</div>
+    <div class="ok-line"><i data-i="check"></i>文件已生成，可以分享或保存</div>
+    <div class="file">
+      <i data-i="file-text"></i>
+      <span class="m"><div class="n">jizhang-export-20261130.csv</div><div class="s">312 KB · 1,248 条 · 11:22 生成</div></span>
+    </div>
+  </div>
+  <div class="scrim"></div>
+  <div class="ios-label">↓ 系统 UI 示意，样式不由本 App 控制</div>
+  <div class="ios-share" aria-hidden="true">
+    <div class="hd2"><span class="f">CSV</span><span><div class="n">jizhang-export-20261130.csv</div><div class="s">逗号分隔值 · 312 KB</div></span></div>
+    <div class="apps"><span><i></i>隔空投送</span><span><i></i>邮件</span><span><i></i>Numbers</span><span><i></i>微信</span></div>
+    <div class="rows"><div>拷贝</div><div>存储到“文件”</div><div>添加标签</div></div>
+  </div>
+</div>
+</figure>
+
+<!-- ========== 5e 分享失败 / 不支持 ========== -->
+<figure>
+<figcaption>5e 分享失败或不支持 → 下载<span>NotAllowedError：可再点一次（文件已在内存，第二次点按是新手势）；不支持文件分享：直接给“下载文件”</span></figcaption>
+<div class="phone" data-shot="5e-fallback">
+  <div class="scroll">
+    <div class="nav"><span class="back"><i data-i="chevron-left"></i>我的</span><span></span></div>
+    <div class="ph1">导出</div>
+    <div class="file">
+      <i data-i="file-text"></i>
+      <span class="m"><div class="n">jizhang-export-20261130.csv</div><div class="s">312 KB · 1,248 条 · 11:22 生成</div></span>
+    </div>
+    <div class="notice" role="alert"><b>分享面板没有打开。</b>可以再点一次“分享…”，或者改用下载。</div>
+    <ol class="steps">
+      <li>iPhone：下载后在“文件”App →“下载”里找到</li>
+      <li>Mac：在“下载”文件夹里</li>
+    </ol>
+  </div>
+  <div class="foot">
+    <span class="btn primary"><i data-i="download"></i>下载文件</span>
+    <span class="btn"><i data-i="share"></i>再试一次分享</span>
+  </div>
+</div>
+</figure>
+
+</div>
+<script src="shared/icons.js"></script>
+</body>
+</html>
