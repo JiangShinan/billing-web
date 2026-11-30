@@ -2,12 +2,14 @@
 # 1. 最小权限：permissions 只给 contents: read，不为 CI 开写仓库或密钥以外的权限。
 # 2. 并发控制：同一 ref 取消进行中的旧 CI，避免排队浪费与结果错乱。
 # 3. 依赖可复现：pnpm + lockfile --frozen-lockfile，Node 用 LTS，缓存锁文件路径。
-# 4. 质量门禁分层：app/ 必跑 lint 与 format:check → typecheck → unit test → build → 体积门禁；失败即阻断合并。
+# 4. 质量门禁分层：app/ 必跑 lint 与 format:check → typecheck → unit test → build → 体积门禁；
+#    api/ 必跑 typecheck → unit test（本地 Miniflare，不读 secrets）→ OpenAPI 契约校验；失败即阻断合并。
 # 5. 体积门禁与产品约定一致：复用 app/scripts/check-size.mjs，首包 JS gzip ≤ 200KB。
 # 6. 重 E2E 不阻塞主路径：Playwright 作为独立可选 job，主门禁失败时自动跳过。
 # 7. 路径约定：根 monorepo 为 app/（PWA）与 api/（Worker）。用 APP_PATH / API_PATH 变量；playbook 第 2 节已同步（见 ADR-0011）。
-# 8. 不在日志里打印密钥：只使用官方 action 与 pnpm 脚本，不 echo secrets。
-# 9. 工作区仅读应用代码：checkout 后只在 APP_PATH 安装依赖，避免扫到无关目录。
+# 8. 不在日志里打印密钥：只使用官方 action 与 pnpm 脚本，不 echo secrets。quality-api 不读取任何 secrets。
+# 9. 工作区按 job 隔离安装：quality 只在 APP_PATH 安装，quality-api 只在 API_PATH 安装。
+# 10. 契约校验版本锁死：@redocly/cli 使用 REDOCLY_CLI_VERSION（不用 @latest），npx --yes 保证非交互。
 name: ci
 
 on:
@@ -28,6 +30,8 @@ env:
   APP_PATH: app
   API_PATH: api
   PNPM_VERSION: 10
+  # npm dist-tag latest as of 2026-11-26; pin, do not use @latest
+  REDOCLY_CLI_VERSION: "2.84.0"
 
 jobs:
   quality:
@@ -88,7 +92,7 @@ jobs:
           retention-days: 7
 
   quality-api:
-    name: api-typecheck-test
+    name: api-typecheck-test-openapi
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -123,6 +127,11 @@ jobs:
       - name: Unit tests
         working-directory: ${{ env.API_PATH }}
         run: pnpm test
+
+      # 契约文件 api/openapi.yaml 归后端维护。本步只校验、不修改。
+      # 不引入 redocly.yaml 关闭规则。本步不读取 secrets，也不需要 Cloudflare 账号。
+      - name: Lint OpenAPI contract
+        run: npx --yes @redocly/cli@${REDOCLY_CLI_VERSION} lint api/openapi.yaml
 
   playwright:
     name: playwright-smoke
