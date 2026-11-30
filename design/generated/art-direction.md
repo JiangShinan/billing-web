@@ -37,7 +37,7 @@
 - 体积和尺寸达标。迭代 1 不做深色，本期不按反相验收。
 
 ## 文件约定（存放位置）
-- **定稿图是产品资源**，放在 `app/public/art/`（例如 `empty-ledger-v1.webp`、启动屏 PNG），**由前端在接入时提交**。设计不直接改 app 目录。
+- **定稿图是产品资源**，放在 `app/src/assets/art/`（例如 `empty-ledger-v1.webp`；启动屏 PNG 若用固定 URL 引用则放 `app/public/`），**由前端在接入时提交**。设计不直接改 app 目录。
 - **`design/generated/` 只放原图和预览图，不进 git**。原图在 `design/generated/raw/`，预览放在 `design/generated/` 下；`.gitignore` 已忽略该目录里的位图。
 - 提示词：`design/generated/prompts/S1.txt` 等（每次生成都记录 seed 和参数）。
-- 没经设计拍板的素材，不能放进 `app/public/art/`。
+- 没经设计拍板的素材，不能放进 `app/src/assets/art/`。
