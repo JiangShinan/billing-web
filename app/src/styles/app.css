@@ -542,6 +542,7 @@ button {
   gap: var(--s-2) 0;
   padding: var(--s-3) 0 var(--s-2);
   flex: none;
+  margin-top: auto; /* 留白上移，分类贴键盘，落进拇指热区（D-03 / v1.1 §4.1） */
 }
 .cat {
   display: flex;
