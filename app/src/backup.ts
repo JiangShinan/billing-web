@@ -8,11 +8,12 @@
  *      不支持分享（或在 Mac 上）时回退为 Blob 下载。
  */
 import { db, deviceId } from './db';
-import type { Budget, Category, CategoryRule, ImportBatch, Transaction } from './core/types';
+import type { Budget, Category, CategoryRule, ImportBatch, SyncFields, Transaction } from './core/types';
 import { dayKey } from './core/time';
 import { toCsv } from './core/csv';
 import { normalizeSeed } from './core/categories';
 import type { SyncTable } from './core/sync';
+import { wins } from './core/clock';
 
 /** 2：在 schema 1（transactions / categories / budgets）之外新增 category_rules、import_batches（与 api/src/backup.ts 一致） */
 export const BACKUP_SCHEMA = 2;
@@ -133,12 +134,18 @@ export async function restoreBackup(data: unknown): Promise<RestoreResult> {
         // F1：旧版本导出的“从未改过的种子分类”带着安装时间戳，先还原成标准种子，免得它在 LWW 里压过别处的修改
         if (table === db.categories) Object.assign(r, normalizeSeed(r as unknown as Category));
         const cur = existing.get(r.id);
+        // F7：服务器备份（api/src/backup.ts）的交易没有 raw（B1），合并时保留本机 raw，不用 null / 缺省覆盖
+        const row =
+          table === db.transactions
+            ? withLocalRaw(r as unknown as Record<string, unknown>, cur as unknown as Record<string, unknown>)
+            : r;
         if (!cur) {
           res.added++;
-          put.push(r);
-        } else if (r.updated_at > cur.updated_at) {
+          put.push(row);
+        } else if (wins(r as unknown as SyncFields, cur as unknown as SyncFields)) {
+          // 与服务端同一 LWW 规则：updated_at 新者胜，相等时 device_id 字典序大者胜
           res.updated++;
-          put.push(r);
+          put.push(row);
         } else res.skipped++;
       }
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -154,6 +161,12 @@ export async function restoreBackup(data: unknown): Promise<RestoreResult> {
     }
   });
   return res;
+}
+
+/** 备份里的交易没带 raw（或为 null）时，沿用本机已有的 raw */
+function withLocalRaw<T extends Record<string, unknown>>(incoming: T, local: Record<string, unknown> | undefined): T {
+  if (incoming.raw != null || local?.raw == null) return incoming;
+  return { ...incoming, raw: local.raw };
 }
 
 export const exportFileName = (ext: 'json' | 'csv', now = Date.now()) =>

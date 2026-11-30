@@ -216,3 +216,53 @@ function stubDom(click: () => void) {
   vi.stubGlobal('document', { createElement: () => a, body: { appendChild: () => {} } });
   vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:x', revokeObjectURL: () => {} }));
 }
+
+describe('F7：恢复服务器备份（schema 2，无 raw）', () => {
+  const srv = (p: object) => ({
+    id: 'T1',
+    type: 'expense',
+    amount_cents: 100,
+    category_id: 'cat_exp_food',
+    occurred_at: 1,
+    note: '服务器版',
+    channel: null,
+    exclude_from_stats: 0,
+    source: 'wechat',
+    external_id: 'W1',
+    counterparty: null,
+    raw_channel: null,
+    refund_of: null,
+    import_batch_id: null,
+    created_at: 1,
+    updated_at: 10,
+    deleted_at: null,
+    device_id: 'server-backup',
+    ...p,
+  });
+  it('服务器版本更新时覆盖字段，但保留本机 raw（B1）', async () => {
+    await db.transactions.put({ ...srv({ note: '本机', updated_at: 5, device_id: 'ME' }), raw: '原始行' } as never);
+    const r = await restoreBackup({
+      app: 'jizhang',
+      schema: 2,
+      origin: 'cron',
+      server: { seq: 9 },
+      transactions: [srv({})],
+    });
+    expect(r.updated).toBe(1);
+    expect(await db.transactions.get('T1')).toMatchObject({ note: '服务器版', raw: '原始行' });
+  });
+  it('本机没有这条：写入，raw 为空', async () => {
+    await restoreBackup({ app: 'jizhang', schema: 2, transactions: [srv({})] });
+    expect((await db.transactions.get('T1'))?.raw ?? null).toBeNull();
+  });
+  it('LWW 平局：updated_at 相同按 device_id 字典序（与服务端一致）', async () => {
+    await db.transactions.put({ ...srv({ note: '本机', device_id: 'AAA' }), raw: null } as never);
+    expect(
+      (await restoreBackup({ app: 'jizhang', schema: 2, transactions: [srv({ device_id: 'ZZZ' })] })).updated,
+    ).toBe(1);
+    expect(
+      (await restoreBackup({ app: 'jizhang', schema: 2, transactions: [srv({ device_id: 'BBB', note: 'x' })] }))
+        .skipped,
+    ).toBe(1);
+  });
+});
