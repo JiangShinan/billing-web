@@ -7,6 +7,7 @@
  * - 名字（name）、排序（sort_order）、图标（icon）、颜色（color）可改；
  * - 一律按固定 id 判断，不看本机现状（本机缺失时也能拦住"写回成普通分类"）；
  * - 非系统 id 不得声称 is_system = 1。
+ * 补充裁定（2026-11-30）：所有分类（含普通分类）创建后都不能改 type → checkCategoryChange（已包含系统分类规则）。
  *
  * id 与 type 来自前端种子（app/src/core/categories.ts，F1 / e9ce9f4）与 PRD 第 9 节；后端不建种子。
  */
@@ -103,6 +104,48 @@ export function checkSystemCategoryChange(before: CategoryLike | undefined, afte
   return v.length ? { ok: false, code: 'SYSTEM_CATEGORY', violations: v } : { ok: true };
 }
 
+/** 通用分类修改检查的规则码：普通分类与系统分类都适用的 type 不可改，以及系统分类规则 */
+export type CategoryRuleCode = 'CATEGORY_TYPE_IMMUTABLE' | 'SYSTEM_CATEGORY';
+
+export interface CategoryViolation {
+  /** 违反的规则；服务端 rejected.code 用它 */
+  rule: CategoryRuleCode;
+  field: SystemCategoryField;
+  reason: SystemCategoryReason;
+}
+
+export type CategoryChangeCheck =
+  | { ok: true }
+  | {
+      ok: false;
+      /** 主拒绝码（单条拒绝时用）：有系统分类违规时为 'SYSTEM_CATEGORY'，否则 'CATEGORY_TYPE_IMMUTABLE' */
+      code: CategoryRuleCode;
+      /** 涉及的全部规则码（去重，按 SYSTEM_CATEGORY、CATEGORY_TYPE_IMMUTABLE 的顺序） */
+      codes: CategoryRuleCode[];
+      violations: CategoryViolation[];
+    };
+
+/**
+ * 通用分类修改检查（PM 补充裁定 2026-11-30：**所有分类创建后都不能改 type**，想换类型就新建分类）。
+ * 前端编辑、恢复、同步合并和服务端 push 都应调用它；系统分类规则已包含在内（内部调用 checkSystemCategoryChange）。
+ *
+ * - before 存在、id 相同、before.type !== after.type → 违规 { rule: 'CATEGORY_TYPE_IMMUTABLE', field: 'type', reason: 'TYPE_CHANGED' }，对任何分类都成立；
+ * - before 为 undefined（新建，或本机 / 服务端缺失）→ 不比较 type；
+ * - before.id !== after.id → 视为两条不同的分类，不比较 type；只有涉及系统 id 时由系统分类规则报 ID_CHANGED；
+ * - 系统分类改 type 会同时报两条：SYSTEM_CATEGORY / TYPE_CHANGED（与固定清单不符）和 CATEGORY_TYPE_IMMUTABLE / TYPE_CHANGED。
+ */
+export function checkCategoryChange(before: CategoryLike | undefined, after: CategoryLike): CategoryChangeCheck {
+  const violations: CategoryViolation[] = [];
+  const sys = checkSystemCategoryChange(before, after);
+  if (!sys.ok) for (const x of sys.violations) violations.push({ rule: 'SYSTEM_CATEGORY', ...x });
+  if (before && before.id === after.id && before.type !== after.type) {
+    violations.push({ rule: 'CATEGORY_TYPE_IMMUTABLE', field: 'type', reason: 'TYPE_CHANGED' });
+  }
+  if (!violations.length) return { ok: true };
+  const codes = (['SYSTEM_CATEGORY', 'CATEGORY_TYPE_IMMUTABLE'] as const).filter((c) => violations.some((x) => x.rule === c));
+  return { ok: false, code: codes[0]!, codes, violations };
+}
+
 /**
  * 客户端修复用（可选）：把一条分类改成符合规则的样子，其余字段（name、sort_order、icon、color、时间戳等）原样保留。
  * - 系统 id：is_system = 1、type 按清单、deleted_at = null、hidden = 0；
@@ -119,7 +162,7 @@ export function normalizeSystemCategory<T extends CategoryLike>(c: T): T {
   return c.is_system === 1 ? { ...c, is_system: 0 } : c;
 }
 
-/** 分类引用问题（引用完整性由客户端保证，服务端不加硬外键，见 08 文档 2.5 / ADR-0018） */
+/** 分类引用问题（用于处理历史脏数据：新数据已由 checkCategoryChange 禁止改 type；引用完整性由客户端保证，服务端不加硬外键，见 08 文档 2.5 / ADR-0018） */
 export type CategoryRefProblem = 'MISSING' | 'DELETED' | 'TYPE_MISMATCH';
 
 /**

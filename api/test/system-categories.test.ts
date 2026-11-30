@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  FALLBACK_CATEGORY_ID_BY_TYPE, SYSTEM_CATEGORIES, SYSTEM_CATEGORY_IDS, checkCategoryRef, checkSystemCategoryChange, fallbackCategoryId,
+  FALLBACK_CATEGORY_ID_BY_TYPE, SYSTEM_CATEGORIES, checkCategoryChange, SYSTEM_CATEGORY_IDS, checkCategoryRef, checkSystemCategoryChange, fallbackCategoryId,
   isSystemCategoryId, normalizeSystemCategory, type CategoryLike,
 } from '../../shared/schema/src/system-categories';
 import * as main from '@jizhang/schema';
@@ -124,4 +124,49 @@ describe('「其他收入」cat_inc_other 与「待分类」同样受保护（PM
   it('改 id：拒绝', () => {
     expect(reasons(checkSystemCategoryChange(inc(), inc({ id: 'cat_inc_misc', is_system: 0 })))).toEqual(['id:ID_CHANGED']);
   });
+});
+
+describe('checkCategoryChange：所有分类创建后不能改 type（PM 补充裁定）', () => {
+  const rules = (r: ReturnType<typeof checkCategoryChange>) => (r.ok ? [] : r.violations.map((v) => `${v.rule}/${v.field}:${v.reason}`));
+  it('普通分类改 type：拒绝 CATEGORY_TYPE_IMMUTABLE', () => {
+    const r = checkCategoryChange(plain(), plain({ type: 'income' }));
+    expect(r).toEqual({
+      ok: false, code: 'CATEGORY_TYPE_IMMUTABLE', codes: ['CATEGORY_TYPE_IMMUTABLE'],
+      violations: [{ rule: 'CATEGORY_TYPE_IMMUTABLE', field: 'type', reason: 'TYPE_CHANGED' }],
+    });
+  });
+  it.each([
+    ['改名', { name: '吃饭' }], ['改排序', { sort_order: 99 }], ['改图标', { icon: '饭' }], ['改颜色', { color: '#0a0' }],
+    ['删除', { deleted_at: 5 }], ['隐藏', { hidden: 1 }],
+  ])('普通分类%s：通过', (_n, o) => {
+    expect(checkCategoryChange(plain(), plain(o))).toEqual({ ok: true });
+  });
+  it('新建（before 为 undefined）：不比较 type，任意类型都通过', () => {
+    expect(checkCategoryChange(undefined, plain({ id: 'cat_new', type: 'income' }))).toEqual({ ok: true });
+  });
+  it('系统分类改 type：两类违规都报，主码 SYSTEM_CATEGORY', () => {
+    const r = checkCategoryChange(sys(), sys({ type: 'income' }));
+    expect(!r.ok && r.code).toBe('SYSTEM_CATEGORY');
+    expect(!r.ok && r.codes).toEqual(['SYSTEM_CATEGORY', 'CATEGORY_TYPE_IMMUTABLE']);
+    expect(rules(r)).toEqual(['SYSTEM_CATEGORY/type:TYPE_CHANGED', 'CATEGORY_TYPE_IMMUTABLE/type:TYPE_CHANGED']);
+  });
+  it('系统分类其他违规照样带出（软删 + 隐藏），改名通过', () => {
+    expect(rules(checkCategoryChange(sys(), sys({ deleted_at: 1, hidden: 1 })))).toEqual(['SYSTEM_CATEGORY/deleted_at:DELETED', 'SYSTEM_CATEGORY/hidden:HIDDEN']);
+    expect(checkCategoryChange(sys(), sys({ name: '未分类' }))).toEqual({ ok: true });
+  });
+  it('本机缺失系统分类：不比较 type，但系统规则仍按固定清单拦', () => {
+    expect(rules(checkCategoryChange(undefined, sys({ type: 'income' })))).toEqual(['SYSTEM_CATEGORY/type:TYPE_CHANGED']);
+  });
+  it('id 不同：视为两条分类，不比较 type；涉及系统 id 时只报 ID_CHANGED', () => {
+    expect(checkCategoryChange(plain(), plain({ id: 'cat_other_plain', type: 'income' }))).toEqual({ ok: true });
+    expect(rules(checkCategoryChange(sys(), plain({ id: 'cat_new', type: 'income' })))).toEqual(['SYSTEM_CATEGORY/id:ID_CHANGED']);
+  });
+  it('非系统 id 冒充系统 + 改 type：两类都报', () => {
+    expect(rules(checkCategoryChange(plain(), plain({ is_system: 1, type: 'income' }))))
+      .toEqual(['SYSTEM_CATEGORY/is_system:FAKE_SYSTEM', 'CATEGORY_TYPE_IMMUTABLE/type:TYPE_CHANGED']);
+  });
+  it('checkSystemCategoryChange 语义不变：普通分类改 type 它不管', () => {
+    expect(checkSystemCategoryChange(plain(), plain({ type: 'income' }))).toEqual({ ok: true });
+  });
+  it('主入口转出', () => expect(main.checkCategoryChange).toBe(checkCategoryChange));
 });

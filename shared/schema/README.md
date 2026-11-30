@@ -13,7 +13,7 @@
 | 导入路径 | 内容 | 是否带 zod |
 |---|---|---|
 | `@jizhang/schema/limits` | `MAX_AMOUNT_CENTS`、`MAX_CLOCK_SKEW_MS`、`MAX_RAW_LENGTH`、`MAX_BACKUP_FILE_BYTES`、`BACKUP_SCHEMA`、`SYNC_TABLES`、`SyncTable` 等常量 | 否（全部常量约 0.3 KB gzip） |
-| `@jizhang/schema/system-categories` | 系统分类固定清单与纯函数：`SYSTEM_CATEGORIES`、`SYSTEM_CATEGORY_IDS`、`FALLBACK_CATEGORY_ID_BY_TYPE`、`isSystemCategoryId()`、`fallbackCategoryId()`、`checkSystemCategoryChange()`、`normalizeSystemCategory()`、`checkCategoryRef()` | 否（全部约 0.67 KB gzip） |
+| `@jizhang/schema/system-categories` | 系统分类固定清单与纯函数：`SYSTEM_CATEGORIES`、`SYSTEM_CATEGORY_IDS`、`FALLBACK_CATEGORY_ID_BY_TYPE`、`isSystemCategoryId()`、`fallbackCategoryId()`、`checkCategoryChange()`、`checkSystemCategoryChange()`、`normalizeSystemCategory()`、`checkCategoryRef()` | 否（全部约 0.8 KB gzip） |
 | `@jizhang/schema` | 上面两个子入口的全部内容，加上：`transactionSchema`（服务端口径，无 raw）、`localTransactionSchema`（本机口径，有 raw）、`categorySchema`、`budgetSchema`、`categoryRuleSchema`、`importBatchSchema`、`RECORD_SCHEMAS`、`LOCAL_RECORD_SCHEMAS`、`pushEnvelopeSchema`、`backupEnvelopeSchema`、`parseBackupFile()`，以及各记录类型 | 是 |
 
 zod/mini 的用法是函数式：`z.safeParse(schema, data)`、`z.parse(schema, data)`，不是 `schema.safeParse()`。最常用的是 `parseBackupFile`，不需要直接碰 zod。
@@ -33,9 +33,10 @@ zod/mini 的用法是函数式：`z.safeParse(schema, data)`、`z.parse(schema, 
 | 只引入 `@jizhang/schema/limits` 的两个常量 | 0.14 KB | 0.15 KB |
 | `@jizhang/schema/limits` 全部常量（esbuild 0.28.2，含 `MAX_BACKUP_FILE_BYTES`，2026-11-30 12:05 复测） | 0.40 KB | 0.29 KB |
 | CI 体积门禁口径复测（`.github/scripts/check-schema-size.mjs`，esbuild 0.28.2，上限 12 KB） | 27.4 KB | 9.1 KB |
-| `@jizhang/schema/system-categories` 全部导出（esbuild 0.28.2，2026-11-30 12:10） | 1.5 KB | 0.67 KB |
+| `@jizhang/schema/system-categories` 全部导出（esbuild 0.28.2，2026-11-30 12:15，含 `checkCategoryChange`） | 1.9 KB | 0.80 KB |
+| `/system-categories` 只引 `checkCategoryChange` | 1.2 KB | 0.56 KB |
 | `/system-categories` 只引 `SYSTEM_CATEGORY_IDS` + `isSystemCategoryId` | 0.33 KB | 0.24 KB |
-| `/limits` + `/system-categories` 全部 | 1.8 KB | 0.90 KB |
+| `/limits` + `/system-categories` 全部 | 2.2 KB | 1.03 KB |
 
 `/limits`、`/system-categories` 的产物里 `$ZodType`、`_zod`、`zod` 都是 0 次（不含 zod）。主入口加了系统分类转出以后，门禁口径（只引 `parseBackupFile`）仍是 9354 B，没有被拖大。
 
@@ -122,6 +123,7 @@ PM 裁定（2026-11-30，review a749e5c (a)(b)，ADR-0018）：
 - 系统分类的 `id`、`type`、`is_system` 不可改，不可删（`deleted_at` 非空也算），不可隐藏（字段名 `hidden`）。`name`、`sort_order`、`icon`、`color` 可改。
 - 一律**按固定 id 判断**，不看本机现状；非系统 id 不得声称 `is_system = 1`。
 - 兜底分类：支出 → 待分类，收入 → 其他收入（`FALLBACK_CATEGORY_ID_BY_TYPE`）。
+- **补充裁定（2026-11-30）：所有分类（含普通分类）创建后都不能改 `type`**，想换类型就新建分类。规则在 `checkCategoryChange` 里，它已经包含系统分类规则。
 
 ### 签名
 ```ts
@@ -141,6 +143,16 @@ type SystemCategoryCheck =
                     reason: 'ID_CHANGED' | 'TYPE_CHANGED' | 'NOT_SYSTEM' | 'DELETED' | 'HIDDEN' | 'FAKE_SYSTEM' }[] };
 function checkSystemCategoryChange(before: CategoryLike | undefined, after: CategoryLike): SystemCategoryCheck;
 
+/** 通用检查（推荐调用这个）：所有分类 type 不可改 + 系统分类规则 */
+type CategoryRuleCode = 'CATEGORY_TYPE_IMMUTABLE' | 'SYSTEM_CATEGORY';
+type CategoryChangeCheck =
+  | { ok: true }
+  | { ok: false;
+      code: CategoryRuleCode;      // 主码：有系统分类违规时为 SYSTEM_CATEGORY，否则 CATEGORY_TYPE_IMMUTABLE
+      codes: CategoryRuleCode[];   // 涉及的全部规则码
+      violations: { rule: CategoryRuleCode; field: ...; reason: ... }[] };  // field / reason 同上
+function checkCategoryChange(before: CategoryLike | undefined, after: CategoryLike): CategoryChangeCheck;
+
 /** 客户端修复用：系统 id 修回 is_system=1 / 正确 type / 未删除 / 未隐藏；非系统 id 去掉 is_system。不改时间戳 */
 function normalizeSystemCategory<T extends CategoryLike>(c: T): T;
 
@@ -149,19 +161,27 @@ function checkCategoryRef(category: { type: string; deleted_at: number | null } 
   { ok: true } | { ok: false; problem: 'MISSING' | 'DELETED' | 'TYPE_MISMATCH'; fallback: SystemCategoryId };
 ```
 
-### 前端怎么调用（由前端改 app/）
-- **分类管理页（首包）**：`isSystemCategoryId(c.id)` 为真时隐藏"删除""隐藏"按钮，类型不可选；名字、排序、图标照常可改。
-- **恢复**（`backup.ts` 的 categories 分支）：把现在的 `cur?.is_system === 1` 判断换成 `checkSystemCategoryChange(cur, r)`，不 ok 就跳过并写进 `rejected`，原因用 `violations` 的 reason。本机缺失系统分类时，规则照样生效（修 review P2-1）。
-- **同步合并**（`core/sync.ts` 的 `mergePulled` / `mergeConflict`，**迭代 2 打开同步前必须接上**）：对 categories 写入前调用 `checkSystemCategoryChange(local, server)`。不 ok 时有两种做法：
-  1. 不写入，丢弃 outbox 项，记日志；
-  2. 写入 `normalizeSystemCategory(server)` 修复后的版本（保留对方改的名字、排序）。
+`checkCategoryChange` 的判定：
+- before 存在、id 相同、`type` 不同：任何分类都拒，违反项为 `{ rule: 'CATEGORY_TYPE_IMMUTABLE', field: 'type', reason: 'TYPE_CHANGED' }`。
+- before 为 undefined（新建，或本机 / 服务端缺失）：不比较 type，但系统分类规则仍按固定清单检查。
+- before 与 after 的 id 不同：视为两条不同的分类，不比较 type；涉及系统 id 时只报 `SYSTEM_CATEGORY / ID_CHANGED`。
+- 系统分类改 type：两条都报，即 `SYSTEM_CATEGORY / TYPE_CHANGED` 和 `CATEGORY_TYPE_IMMUTABLE / TYPE_CHANGED`，主码 `SYSTEM_CATEGORY`。
+- `checkSystemCategoryChange` 签名和语义不变：它只管系统分类，普通分类改 type 它不拦。
 
-  建议用第 2 种，本机缺失系统分类时也能补回来。
-- **引用完整性**：恢复、导入、合并交易 / 规则 / 预算时，用 `checkCategoryRef(cats.get(row.category_id), row.type)` 检查，不 ok 就把 `category_id` 改成 `fallback`，并计数提示"N 条改为待分类 / 其他收入"。
+### 前端怎么调用（由前端改 app/）
+**编辑分类、恢复、同步合并都改调 `checkCategoryChange`**（系统分类规则已包含在内），不要只调 `checkSystemCategoryChange`。分类编辑界面不提供类型切换（设计已确认）。
+- **分类管理页（首包）**：`isSystemCategoryId(c.id)` 为真时隐藏"删除""隐藏"按钮，类型不可选；名字、排序、图标照常可改。
+- **恢复**（`backup.ts` 的 categories 分支）：把现在的 `cur?.is_system === 1` 判断换成 `checkCategoryChange(cur, r)`，不 ok 就跳过并写进 `rejected`，原因用 `violations` 的 reason。本机缺失系统分类时，规则照样生效（修 review P2-1）。
+- **同步合并**（`core/sync.ts` 的 `mergePulled` / `mergeConflict`，**迭代 2 打开同步前必须接上**）：对 categories 写入前调用 `checkCategoryChange(local, server)`。不 ok 时有两种做法：
+  1. 不写入，丢弃 outbox 项，记日志；
+  2. 写入 `normalizeSystemCategory(server)` 修复后的版本（保留对方改的名字、排序）。只对 `SYSTEM_CATEGORY` 适用；`CATEGORY_TYPE_IMMUTABLE` 就保留本地版本、不写入。
+
+  系统分类违规建议用第 2 种，本机缺失系统分类时也能补回来。
+- **引用完整性（只用于历史脏数据）**：新数据已经不可能改 type。`checkCategoryRef` 保留下来，处理旧备份、旧设备上已有的失配引用：恢复、导入、合并交易 / 规则 / 预算时，用 `checkCategoryRef(cats.get(row.category_id), row.type)` 检查，不 ok 就把 `category_id` 改成 `fallback`，并计数提示"N 条改为待分类 / 其他收入"。
 - **种子修复**：本机缺失系统分类（旧数据或被写坏）时，用种子补回，再过一遍 `normalizeSystemCategory`。
 
 ### 服务端怎么用（迭代 2，打开同步的门槛）
-`api/src/sync.ts` push 时，对 categories 的每条记录在字段校验之后、写库之前调用 `checkSystemCategoryChange(现有记录 | undefined, 新记录)`。不 ok 的单条拒绝：`rejected[] = { table: 'categories', id, code: 'SYSTEM_CATEGORY', message: violations 列表 }`，其他记录照常处理。同时在 `api/openapi.yaml` 的拒绝码枚举里加 `SYSTEM_CATEGORY`。服务端**不做**交易 / 规则对分类的外键检查（理由见 08 文档 2.5）。
+`api/src/sync.ts` push 时，对 categories 的每条记录在字段校验之后、写库之前调用 `checkCategoryChange(现有记录 | undefined, 新记录)`。不 ok 的单条拒绝：`rejected[] = { table: 'categories', id, code: 结果的 code（SYSTEM_CATEGORY 或 CATEGORY_TYPE_IMMUTABLE）, message: violations 列表 }`，其他记录照常处理。同时在 `api/openapi.yaml` 的拒绝码枚举里加 `SYSTEM_CATEGORY` 和 `CATEGORY_TYPE_IMMUTABLE`。服务端**不做**交易 / 规则对分类的外键检查（理由见 08 文档 2.5）。
 
 ## 后端怎么引用（已完成）
 - `api/src/schema.ts` 只有一行 `export * from '@jizhang/schema'`，其他文件照旧 `from './schema'`。
