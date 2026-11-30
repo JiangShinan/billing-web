@@ -3,6 +3,7 @@
 > 状态：提议（待 PM 复核）｜ 作者：后端 bot（兼安全负责人）｜ 日期：2026-11-30（UTC+8）
 > 关联：PRD 7.7 / 7.8 / 7.9 / 8 / 9；团队规范 3.3；前端 `app/src`（Dexie v1）与 `docs/09-iter1-frontend-plan.md`（Dexie v2 计划）
 > 代码：`api/`（Wrangler + Hono + zod + jose）｜ 接口契约：`api/openapi.yaml`（OpenAPI 3.1）｜ ADR：0013（同步，原规范 0002）/ 0014（Worker 验 JWT 与 PWA 登录，原 PRD/规范 ADR-0003）/ 0015（备份，原规范 0006）/ 0016（后端框架）
+> 2026-11-30 12:15（UTC+8）更新：新增 2.5 系统分类保护与引用完整性（PM 裁定，ADR-0018）；SYSTEM_CATEGORY 拒绝码列为迭代 2 门槛。
 > 2026-11-30 12:05（UTC+8）更新：4.8 节加 N4 冲突备份保留最近 5 份（PM 裁定）。
 > 2026-11-30 11:45（UTC+8）更新：按 PM 裁定 N3 / N4 细化 4.8 节 CURSOR_RESET 流程（冲突备份、同步暂停）。
 > 2026-11-30 11:36（UTC+8）更新：按 PM 裁定 B1（raw 不上云）、B2（CURSOR_RESET 先导出再丢弃）、F8（settings / budget_alerts 只存本机，budgets 同步）修订，见 2.4、4.4、4.8、11、12 节与迁移 0003。
@@ -243,6 +244,35 @@ ALTER TABLE transactions DROP COLUMN raw;
 | F9 | 客户端时钟可能不准 | LWW 依赖 `updated_at`；手机时间被调快会"永远胜出" | 服务端拒绝 `updated_at > 服务器时间 + 5 分钟` 的记录（`CLOCK_SKEW`）；每个同步响应带 `server_time`，前端算偏移 `offset = server_time − Date.now()`，打戳用 `max(Date.now() + offset, prev + 1)`，偏移 > 2 分钟时在"我的"页提示 | P1 |
 | F10 | 同一设备同一毫秒对同一记录写两次不同内容 | 服务端视为重放（不改动）但会返回 accepted，两端内容分叉 | 由 F5 的单调打戳保证同一记录每次修改 `updated_at` 严格递增即可 | P0（随 F5） |
 
+### 2.5 系统分类保护与引用完整性（PM 裁定 2026-11-30，ADR-0018）
+
+**系统分类**（固定 id，与前端 F1 种子一致，代码见 `shared/schema/src/system-categories.ts`，子入口 `@jizhang/schema/system-categories`，不含 zod）：
+
+| id | 名称（种子） | type | 用途 |
+|---|---|---|---|
+| `cat_exp_uncategorized` | 待分类 | expense | 支出兜底 |
+| `cat_inc_other` | 其他收入 | income | 收入兜底（PM 裁定列入，设计规范 §11.5 同口径） |
+
+规则：
+- 系统分类的 `id`、`type`、`is_system` 不可改，不可删（`deleted_at` 非空即删除），不可隐藏（`hidden = 1`）；`name`、`sort_order`、`icon`、`color` 可改。
+- 一律**按固定 id 判断**，不看本机或服务端现有记录（现有记录缺失时也照样检查）；非系统 id 不得 `is_system = 1`。
+- 兜底：支出 → 待分类，收入 → 其他收入（`FALLBACK_CATEGORY_ID_BY_TYPE`）。
+- 前后端共用 `checkSystemCategoryChange(before | undefined, after)`，结果为 ok，或 `code = 'SYSTEM_CATEGORY'` 加违反项（`ID_CHANGED`、`TYPE_CHANGED`、`NOT_SYSTEM`、`DELETED`、`HIDDEN`、`FAKE_SYSTEM`）。
+
+落地与排期：
+- 共享模块、测试：已完成（迭代 1）。
+- 前端恢复路径改用该函数（修 review P2-1）：迭代 1 收尾，前端负责。
+- **迭代 2 打开同步的门槛**，两项都完成才能打开同步：
+  1. 服务端 push 对 categories 逐条调用，违反的**单条拒绝**，`rejected.code = 'SYSTEM_CATEGORY'`，其余记录照常；`api/openapi.yaml` 的 rejected `code` 枚举加 `SYSTEM_CATEGORY`，并补测试。
+  2. 前端 `core/sync.ts` 的 `mergePulled` / `mergeConflict` 写入前调用。建议写入 `normalizeSystemCategory` 修复后的版本。
+
+**引用完整性由客户端保证，服务端不加硬外键**：交易 → 分类、规则 → 分类、预算 → 分类，以及交易类型与分类类型是否匹配，都由客户端检查。理由：
+1. 离线优先，push 是分批（≤200 条）、可乱序、可重试的。新分类和引用它的交易可能落在不同批次，甚至另一台设备先推了交易；服务端做强外键会误拒正常数据，而被拒的记录只能留在 outbox 里反复失败。
+2. 软删除分类后，历史交易仍要引用它（PRD FR-3.2"显示原分类名并标注已删除"），所以"引用已删除分类"本身是合法状态，外键约束表达不了。
+3. LWW 下两端最终收敛到同一份数据，客户端在落库前统一修正（改挂兜底分类）就能收敛；服务端只保证单条记录合法、系统分类不被破坏。
+
+客户端做法：恢复、导入、合并时用 `checkCategoryRef(分类 | undefined, 交易类型)` 检查，引用不存在、已删除（新建交易时）或类型不符时，改挂 `fallback`（同类型兜底），并提示条数。服务端只拒系统分类违规，不检查引用。
+
 ## 3. 迁移方案（wrangler d1 migrations）
 
 ### 3.1 流程
@@ -334,7 +364,7 @@ D1 免费版：每日 500 万行读、10 万行写、5 GB。按每天 20 笔、�
 
 ### 4.6 批量上限与单条拒绝
 - 单次 push ≤ **200** 条（所有表合计），请求体 ≤ **1 MB**；超出 → 413。pull `limit` 1–1000，默认 500。
-- 单条校验失败不影响整批：`rejected[]` 带 `code`：`INVALID_RECORD`、`CLOCK_SKEW`、`DUPLICATE_IN_BATCH`（同批同 id 保留较新）、`DUPLICATE_EXTERNAL_ID`（附 `existing_id`，前端应把本地重复记录合并/软删除）。
+- 单条校验失败不影响整批：`rejected[]` 带 `code`：`INVALID_RECORD`、`CLOCK_SKEW`、`DUPLICATE_IN_BATCH`（同批同 id 保留较新）、`DUPLICATE_EXTERNAL_ID`（附 `existing_id`，前端应把本地重复记录合并/软删除）。**迭代 2 门槛（待办）**：新增 `SYSTEM_CATEGORY`（违反系统分类规则，2.5）。
 - 信封不合法（非 JSON、未知表名、字段类型错）→ 400 整批拒绝。
 
 ### 4.7 时钟偏差
@@ -607,12 +637,13 @@ test/*.test.ts           37 个用例（本地自生成 RSA 密钥模拟 Access 
 6. **错误码**：见第 5 节表格；401 → AUTH_REQUIRED（不清数据、显示"重新登录"）；`opaqueredirect` 同 401；409 `CURSOR_RESET` → 先把本地数据（含 `raw`）存进 App 内「冲突备份」，成功后丢弃 outbox 与游标、清空同步表全量重拉，并提示可在「冲突备份」点「存到文件」；备份失败则不丢弃、不重拉，状态为「同步暂停」并提示（4.8，N3/N4）；409 `SYNC_CONFLICT_RETRY` → 同键重试；5xx/断网 → 指数退避（如 5s、30s、2min、10min）。
 7. **401 处理**：用户点击后 `location.assign('/api/v1/auth/login?return=' + encodeURIComponent(location.pathname + location.search))`；SW `navigateFallbackDenylist: [/^\/api\//]`（F2）。
 8. **登录归属**：首次同步前 `GET /api/v1/me`，把 `user_id` 存 settings（`server_user_id`），不一致则暂停同步。
-9. **前端需改**：F1 种子时间戳为 0、F2 SW 排除 /api、F3 outbox、F4 重新导入复活原记录、F5 统一 stamp、F7 备份 schema 2、F9 时钟偏移；F6（B1）合并时保留本地 `raw`；B2 / N3 / N4 的「冲突备份」、同步暂停状态与提示文案。
+9. **前端需改**：系统分类保护与引用修正（2.5：恢复路径迭代 1 收尾；`mergePulled` / `mergeConflict` 是迭代 2 开同步的门槛）；F1 种子时间戳为 0、F2 SW 排除 /api、F3 outbox、F4 重新导入复活原记录、F5 统一 stamp、F7 备份 schema 2、F9 时钟偏移；F6（B1）合并时保留本地 `raw`；B2 / N3 / N4 的「冲突备份」、同步暂停状态与提示文案。
 
 ## 12. 待决问题（请 PM 决定或转 Jason）
 - ✅ B1（F6）**已裁定**：`raw` 不上云，只留本地（隐私最小化，去重只靠 `external_id`）。已落地：迁移 0003、zod、OpenAPI、恢复脚本、测试。
 - ✅ B2 **已裁定**：`CURSOR_RESET` 时先自动导出本地数据，再丢弃未推送修改并全量重拉，界面告诉用户导出文件位置（4.8、OpenAPI 409 说明；已由下条 N3 / N4 细化）。
 - ✅ N3 / N4 **已裁定**（细化 B2）：备份存在 App 内「冲突备份」（含本地 `raw`，保留最近 5 份，先写后删），由用户点「存到文件」导出，不再自动弹出文件位置；备份失败时不丢弃、不重拉，状态为「同步暂停」并提示。
 - ✅ F8 **已裁定**：v1 中 settings、budget_alerts 只存本机不同步；budgets 同步。
+- ✅ 系统分类 **已裁定**（review a749e5c (a)(b)）：待分类、其他收入的 id / type / is_system 不可改，不可删、不可隐藏，名字 / 排序 / 图标可改；引用完整性归客户端；服务端 `SYSTEM_CATEGORY` 单条拒绝 + 前端合并调用是迭代 2 开同步的门槛（2.5、ADR-0018）。
 - 🔵 B3：Access 登录方式除邮箱验证码外是否加 GitHub / Google IdP（降低 iPhone 上取码的麻烦）。
 - 🔶 B4：仓库结构规范写的是 `apps/api`，当前项目实际为 `app/`、`api/` 平级；本次按任务单放在 `/workspace/jizhang/api`，待建 GitHub 仓库时统一。

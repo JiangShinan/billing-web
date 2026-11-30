@@ -161,7 +161,7 @@ function checkCategoryRef(category: { type: string; deleted_at: number | null } 
 - **种子修复**：本机缺失系统分类（旧数据或被写坏）时，用种子补回，再过一遍 `normalizeSystemCategory`。
 
 ### 服务端怎么用（迭代 2，打开同步的门槛）
-`api/src/sync.ts` push 时，对 categories 的每条记录在字段校验之后、写库之前调用 `checkSystemCategoryChange(现有记录 | undefined, 新记录)`。不 ok 的单条拒绝：`rejected[] = { table: 'categories', id, code: 'SYSTEM_CATEGORY', message: violations 列表 }`，其他记录照常处理。同时在 `api/openapi.yaml` 的拒绝码枚举里加 `SYSTEM_CATEGORY`。服务端**不做**交易 / 规则对分类的外键检查（理由见 08 文档 2.6）。
+`api/src/sync.ts` push 时，对 categories 的每条记录在字段校验之后、写库之前调用 `checkSystemCategoryChange(现有记录 | undefined, 新记录)`。不 ok 的单条拒绝：`rejected[] = { table: 'categories', id, code: 'SYSTEM_CATEGORY', message: violations 列表 }`，其他记录照常处理。同时在 `api/openapi.yaml` 的拒绝码枚举里加 `SYSTEM_CATEGORY`。服务端**不做**交易 / 规则对分类的外键检查（理由见 08 文档 2.5）。
 
 ## 后端怎么引用（已完成）
 - `api/src/schema.ts` 只有一行 `export * from '@jizhang/schema'`，其他文件照旧 `from './schema'`。

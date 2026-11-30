@@ -119,7 +119,7 @@ export function normalizeSystemCategory<T extends CategoryLike>(c: T): T {
   return c.is_system === 1 ? { ...c, is_system: 0 } : c;
 }
 
-/** 分类引用问题（引用完整性由客户端保证，服务端不加硬外键，见 08 文档 2.6 / ADR-0018） */
+/** 分类引用问题（引用完整性由客户端保证，服务端不加硬外键，见 08 文档 2.5 / ADR-0018） */
 export type CategoryRefProblem = 'MISSING' | 'DELETED' | 'TYPE_MISMATCH';
 
 /**
