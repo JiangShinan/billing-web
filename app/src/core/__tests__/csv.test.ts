@@ -48,3 +48,21 @@ describe('toCsv（US-28）', () => {
     expect(toCsv([tx({ category_id: 'gone' })], cats)).toContain(',gone,');
   });
 });
+
+describe('SEC-03：渠道和 id 列也防公式注入', () => {
+  const last = (csv: string) => csv.trim().split('\r\n').at(-1)!;
+  it('未知渠道输出“其他”，不回显原值', () => {
+    const row = last(toCsv([tx({ id: 'A', channel: '=HYPERLINK("http://x")' as never })], cats));
+    expect(row).not.toContain('HYPERLINK');
+    expect(row.split(',')[6]).toBe('其他');
+  });
+  it("id 以 = + - @ 开头时加 ' 前缀", () => {
+    expect(last(toCsv([tx({ id: '=HYPERLINK("http://x")' })], cats))).toMatch(/,"'=HYPERLINK\(""http:\/\/x""\)"$/);
+    expect(last(toCsv([tx({ id: '@SUM(A1)' })], cats))).toMatch(/,'@SUM\(A1\)$/);
+  });
+  it('已知渠道和普通 ULID 不变', () => {
+    expect(last(toCsv([tx({ id: '01JDQ0000000000000000000AB', channel: 'alipay' })], cats))).toMatch(
+      /,支付宝,,01JDQ0000000000000000000AB$/,
+    );
+  });
+});
