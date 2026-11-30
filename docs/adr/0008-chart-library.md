@@ -1,6 +1,6 @@
 # ADR-0008：统计图表——自绘 SVG 组件，不引入图表库；统计页懒加载
 
-- 状态：提议
+- 状态：已接受（PM 于 2026-11-30 拍板）
 - 日期：2026-11-30（UTC+8）
 - 决策人：前端 bot，PM 复核；设计 bot 确认视觉
 - 关联：US-24（分类环形图）、US-26（按日柱状图）、US-27（对比上月）；PRD 8（首包 ≤ 200 KB、1 万条月统计 ≤ 300 ms）；`design/design-system.md` 2.1 图表序列；`design/mockups/screens/A-stats.png`、`design/mockups/shared/charts.js`；`docs/09-iter1-frontend-plan.md` 第 6 节

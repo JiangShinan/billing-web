@@ -1,8 +1,8 @@
 # 迭代 1 前端技术方案（US-08 ~ US-29）
 
-> 作者：前端 bot ｜ 日期：2026-11-30（UTC+8）｜ 状态：提议，待 PM 复核
+> 作者：前端 bot ｜ 日期：2026-11-30（UTC+8）｜ 状态：已由 PM 拍板（2026-11-30）
 > 关联：`02-prd.md`（5.1、7.1~7.8、8、9）、`03-user-stories.md`（迭代 1）、`04-team-playbook.md`（3.2、4）、`design/design-system.md`、`design/mockups/screens/A-stats.png`、`A-budget.png`
-> ADR：[ADR-0007 状态管理](adr/0007-frontend-state-management.md)（提议）、[ADR-0008 图表方案](adr/0008-chart-library.md)（提议）
+> ADR：[ADR-0007 状态管理](adr/0007-frontend-state-management.md)（已接受）、[ADR-0008 图表方案](adr/0008-chart-library.md)（已接受）
 > 本文只是方案，没有改功能代码。
 
 ---
@@ -163,7 +163,7 @@ this.version(2).stores({
 
 ---
 
-## 5. 状态管理（详见 ADR-0007，提议）
+## 5. 状态管理（详见 ADR-0007，已接受）
 
 | 方案 | 实测 Δgzip | 结论 |
 |---|---|---|
@@ -179,7 +179,7 @@ this.version(2).stores({
 
 ---
 
-## 6. 图表库选型（详见 ADR-0008，提议）
+## 6. 图表库选型（详见 ADR-0008，已接受）
 
 ### 6.1 体积数据（真实测量，不是估算）
 
