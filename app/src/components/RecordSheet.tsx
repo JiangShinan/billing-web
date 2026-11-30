@@ -250,7 +250,7 @@ export function RecordSheet({ ranked, lastChannel, onSave, onClose, saveError, o
             </button>
           )}
         </div>
-        <div className="meta">
+        <div className="meta" data-toast-anchor>
           <label className="chip">
             {channel ? CHANNEL_LABEL[channel] : '渠道'}
             <select

@@ -1,4 +1,6 @@
 import { useEffect } from 'react';
+import { subscribeToastAnchor } from '../core/toast-anchor';
+
 export interface ToastData {
   id: number;
   text: string;
@@ -6,7 +8,8 @@ export interface ToastData {
   sticky?: boolean;
 }
 
-export function Toast({ toast, onDone, raised }: { toast: ToastData | null; onDone: () => void; raised: boolean }) {
+export function Toast({ toast, onDone }: { toast: ToastData | null; onDone: () => void }) {
+  useEffect(() => subscribeToastAnchor(), []);
   useEffect(() => {
     if (!toast || toast.sticky) return;
     const t = setTimeout(onDone, 5000);
@@ -14,13 +17,7 @@ export function Toast({ toast, onDone, raised }: { toast: ToastData | null; onDo
   }, [toast, onDone]);
   if (!toast) return null;
   return (
-    <div
-      className={`toast${raised ? ' over-sheet' : ''}`}
-      role="status"
-      aria-live="polite"
-      key={toast.id}
-      data-testid="toast"
-    >
+    <div className="toast" role="status" aria-live="polite" key={toast.id} data-testid="toast">
       <span>{toast.text}</span>
       {toast.action && (
         <button

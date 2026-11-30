@@ -166,7 +166,7 @@ export function App() {
       {rowTx && (
         <RowActions tx={rowTx} cat={cats.get(rowTx.category_id)} onDelete={onDelete} onClose={() => setRowTx(null)} />
       )}
-      <Toast toast={toast} onDone={() => setToast(null)} raised={sheet} />
+      <Toast toast={toast} onDone={() => setToast(null)} />
     </div>
   );
 }

@@ -358,7 +358,7 @@ button {
   z-index: 80;
   left: var(--s-6);
   right: var(--s-6);
-  bottom: calc(var(--tab-h) + var(--safe-b) + 28px);
+  bottom: var(--toast-bottom, calc(var(--tab-h) + var(--safe-b) + 28px));
   background: var(--ink);
   color: var(--paper);
   border-radius: var(--r-2);
@@ -379,9 +379,6 @@ button {
   min-height: 40px;
   min-width: 56px;
   padding: 0 var(--s-3);
-}
-.toast.over-sheet {
-  bottom: calc(var(--safe-b) + 292px);
 }
 @keyframes rise {
   from {

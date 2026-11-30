@@ -15,7 +15,14 @@ export function RowActions({ tx, cat, onDelete, onClose }: Props) {
   return (
     <>
       <div className="scrim" onClick={onClose} aria-hidden />
-      <div className="action" role="dialog" aria-modal="true" aria-label="这笔记录">
+      <div
+        className="action"
+        role="dialog"
+        aria-modal="true"
+        aria-label="这笔记录"
+        data-toast-anchor
+        data-testid="row-actions"
+      >
         <div className="what">
           <span className={`seal${income ? ' in' : ''}`} aria-hidden>
             {cat?.icon ?? '？'}
