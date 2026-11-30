@@ -3,6 +3,7 @@
 > 状态：提议（待 PM 复核）｜ 作者：后端 bot（兼安全负责人）｜ 日期：2026-11-30（UTC+8）
 > 关联：PRD 7.7 / 7.8 / 7.9 / 8 / 9；团队规范 3.3；前端 `app/src`（Dexie v1）与 `docs/09-iter1-frontend-plan.md`（Dexie v2 计划）
 > 代码：`api/`（Wrangler + Hono + zod + jose）｜ 接口契约：`api/openapi.yaml`（OpenAPI 3.1）｜ ADR：0013（同步，原规范 0002）/ 0014（Worker 验 JWT 与 PWA 登录，原 PRD/规范 ADR-0003）/ 0015（备份，原规范 0006）/ 0016（后端框架）
+> 2026-11-30 11:45（UTC+8）更新：按 PM 裁定 N3 / N4 细化 4.8 节 CURSOR_RESET 流程（冲突备份、同步暂停）。
 > 2026-11-30 11:36（UTC+8）更新：按 PM 裁定 B1（raw 不上云）、B2（CURSOR_RESET 先导出再丢弃）、F8（settings / budget_alerts 只存本机，budgets 同步）修订，见 2.4、4.4、4.8、11、12 节与迁移 0003。
 > 约束：Cloudflare Workers + D1 + R2 免费层；不买服务器、不注册账号、不碰真实 Cloudflare 账号；本文所有验证均在本地 Miniflare（workerd）完成。
 
@@ -341,11 +342,12 @@ D1 免费版：每日 500 万行读、10 万行写、5 GB。按每天 20 笔、�
 - 每个同步响应带 `server_time`，前端据此修正打戳（见 F9）。
 
 ### 4.8 覆盖式恢复与 epoch
-`replace` 模式恢复后 `epoch + 1`：旧游标 pull / 带旧游标的 push 一律 `409 CURSOR_RESET`。客户端处理（**PM 已裁定 B2**，必须按顺序）：
-1. **先自动导出**一份完整本地数据（与"导出 JSON"同格式，含未推送修改、软删除记录和只存本机的 `raw`），文件名如 `jizhang-before-reset-YYYYMMDD-HHmm.json`；iPhone 走分享面板存到"文件"App，Mac 存到下载文件夹。
-2. **导出成功后**再丢弃未推送的修改（清空 outbox）和本地游标，清空本地同步表（保留 settings、budget_alerts 等只存本机的数据），然后全量重拉。导出失败或被用户取消则中止重置、暂停同步并提示，不丢弃任何数据。
-3. **界面明确告诉用户导出文件在哪**，例如"云端数据已恢复到备份时刻。恢复前的本机数据已导出：文件 App › 我的 iPhone › jizhang-before-reset-20261130-1136.json"；需要时可在"我的 → 从 JSON 恢复"里合并回来。
-4. 全量重拉后，被清空的交易记录上的 `raw` 会消失（服务器不存 `raw`），只能从第 1 步的导出文件找回。这是 B1 的已知代价，提示文案里要写明。
+`replace` 模式恢复后 `epoch + 1`：旧游标 pull / 带旧游标的 push 一律 `409 CURSOR_RESET`。客户端处理（**PM 裁定 B2，按 N3 / N4 细化**，必须按顺序）：
+1. **先做冲突备份**：把完整本地数据（与"导出 JSON"同格式，含未推送修改、软删除记录，**含只存本机的 `raw`**）保存到 App 内的「冲突备份」（本地 IndexedDB，带时间与原因"服务端已整体恢复"）。不再要求自动弹出文件位置。
+2. **备份成功后**再丢弃未推送的修改（清空 outbox）和本地游标，清空本地同步表（settings、budget_alerts、冲突备份等只存本机的数据保留），然后全量重拉。
+3. **N3：备份失败时不丢弃、不重拉**：中止重置，保持本地数据和 outbox 原样，同步状态置为「同步暂停」，提示用户（例如"云端数据已整体恢复，但本机备份失败，同步已暂停。请先在『我的 → 冲突备份』或『导出 JSON』手动备份后重试"）；在用户手动重试成功前不再发起 push / pull。
+4. **N4：用户自己决定是否存成文件**：提示"云端数据已恢复到备份时刻，恢复前的本机数据已保存在『我的 → 冲突备份』"，用户在那里点「存到文件」导出（iPhone 走分享面板，Mac 下载）。PM 裁定这样即满足 B2"告诉用户导出在哪"。
+5. 全量重拉后，被清空的交易记录上的 `raw` 会消失（服务器不存 `raw`），只能从冲突备份里找回，需要时可"从 JSON 恢复"合并回来。这是 B1 的已知代价，提示文案里要写明。
 
 ## 5. Workers API 规格（摘要，完整见 `api/openapi.yaml`）
 
@@ -364,7 +366,7 @@ D1 免费版：每日 500 万行读、10 万行写、5 GB。按每天 20 笔、�
 | 400 | `VALIDATION_FAILED` / `CURSOR_INVALID` / `IDEMPOTENCY_KEY_REQUIRED` | 程序错误，记录并上报；`CURSOR_INVALID` → 清游标全量拉 |
 | 401 | `UNAUTHENTICATED` | 进入"需要重新登录"状态（见 6.3），**不清本地数据** |
 | 403 | `FORBIDDEN` | 账号无权限 / 跨站请求，提示联系管理员（即 Jason 本人检查 Access 策略） |
-| 409 | `CURSOR_RESET` | 先自动导出本地数据 → 再丢弃未推送修改并全量重拉 → 界面告知导出文件位置（4.8，PM 裁定 B2） |
+| 409 | `CURSOR_RESET` | 先存「冲突备份」（含本地 `raw`）→ 成功后丢弃未推送修改并全量重拉，提示可在「冲突备份」里「存到文件」；备份失败则不丢弃、不重拉，进入「同步暂停」并提示（4.8，PM 裁定 B2 / N3 / N4） |
 | 409 | `SYNC_CONFLICT_RETRY` | 退避后用**同一** Idempotency-Key 原样重试 |
 | 413 | `PAYLOAD_TOO_LARGE` | 减小批次（≤ 200 条） |
 | 415 | `UNSUPPORTED_MEDIA_TYPE` | 程序错误 |
@@ -583,14 +585,15 @@ test/*.test.ts           37 个用例（本地自生成 RSA 密钥模拟 Access 
 3. **push 响应**：`accepted[{table,id,updated_at}]` → 清 outbox（updated_at 相同时）；`conflicts[{table,id,server_record}]` → 覆盖本地；`rejected[{table,id,code,message,existing_id?}]` → 保留并显示。
 4. **pull**：`GET /api/v1/sync/pull?cursor=<不透明字符串>&limit=500`；响应 `{server_time, changes:{五张表}, next_cursor, has_more}`；游标原样存 settings（`sync_cursor`），与本页数据同一事务落库；`has_more` 为真继续拉。应用记录时**保留本地 `raw`**（4.4）。
 5. **LWW 与打戳**：`updated_at = max(Date.now() + 时钟偏移, prev.updated_at + 1)`，`device_id = 本机`；删除/撤销/编辑都重新打戳；平局 `device_id` 字典序大者胜（前端合并时用同一规则）。
-6. **错误码**：见第 5 节表格；401 → AUTH_REQUIRED（不清数据、显示"重新登录"）；`opaqueredirect` 同 401；409 `CURSOR_RESET` → 先自动导出本地数据（失败则中止），再丢弃 outbox 与游标、清空同步表全量重拉，并在界面告诉用户导出文件在哪（4.8）；409 `SYNC_CONFLICT_RETRY` → 同键重试；5xx/断网 → 指数退避（如 5s、30s、2min、10min）。
+6. **错误码**：见第 5 节表格；401 → AUTH_REQUIRED（不清数据、显示"重新登录"）；`opaqueredirect` 同 401；409 `CURSOR_RESET` → 先把本地数据（含 `raw`）存进 App 内「冲突备份」，成功后丢弃 outbox 与游标、清空同步表全量重拉，并提示可在「冲突备份」点「存到文件」；备份失败则不丢弃、不重拉，状态为「同步暂停」并提示（4.8，N3/N4）；409 `SYNC_CONFLICT_RETRY` → 同键重试；5xx/断网 → 指数退避（如 5s、30s、2min、10min）。
 7. **401 处理**：用户点击后 `location.assign('/api/v1/auth/login?return=' + encodeURIComponent(location.pathname + location.search))`；SW `navigateFallbackDenylist: [/^\/api\//]`（F2）。
 8. **登录归属**：首次同步前 `GET /api/v1/me`，把 `user_id` 存 settings（`server_user_id`），不一致则暂停同步。
-9. **前端需改**：F1 种子时间戳为 0、F2 SW 排除 /api、F3 outbox、F4 重新导入复活原记录、F5 统一 stamp、F7 备份 schema 2、F9 时钟偏移；F6（B1）合并时保留本地 `raw`；B2 的重置前自动导出与提示文案。
+9. **前端需改**：F1 种子时间戳为 0、F2 SW 排除 /api、F3 outbox、F4 重新导入复活原记录、F5 统一 stamp、F7 备份 schema 2、F9 时钟偏移；F6（B1）合并时保留本地 `raw`；B2 / N3 / N4 的「冲突备份」、同步暂停状态与提示文案。
 
 ## 12. 待决问题（请 PM 决定或转 Jason）
 - ✅ B1（F6）**已裁定**：`raw` 不上云，只留本地（隐私最小化，去重只靠 `external_id`）。已落地：迁移 0003、zod、OpenAPI、恢复脚本、测试。
-- ✅ B2 **已裁定**：`CURSOR_RESET` 时先自动导出本地数据，再丢弃未推送修改并全量重拉，界面告诉用户导出文件位置（4.8、OpenAPI 409 说明）。
+- ✅ B2 **已裁定**：`CURSOR_RESET` 时先自动导出本地数据，再丢弃未推送修改并全量重拉，界面告诉用户导出文件位置（4.8、OpenAPI 409 说明；已由下条 N3 / N4 细化）。
+- ✅ N3 / N4 **已裁定**（细化 B2）：备份存在 App 内「冲突备份」（含本地 `raw`），由用户点「存到文件」导出，不再自动弹出文件位置；备份失败时不丢弃、不重拉，状态为「同步暂停」并提示。
 - ✅ F8 **已裁定**：v1 中 settings、budget_alerts 只存本机不同步；budgets 同步。
 - 🔵 B3：Access 登录方式除邮箱验证码外是否加 GitHub / Google IdP（降低 iPhone 上取码的麻烦）。
 - 🔶 B4：仓库结构规范写的是 `apps/api`，当前项目实际为 `app/`、`api/` 平级；本次按任务单放在 `/workspace/jizhang/api`，待建 GitHub 仓库时统一。

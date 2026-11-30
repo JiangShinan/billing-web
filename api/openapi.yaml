@@ -146,7 +146,7 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '409':
           description: |
-            CURSOR_RESET：服务端做过覆盖式恢复。按 PM 裁定 B2 处理——先自动导出本地数据，再丢弃未推送修改并全量重拉，界面告诉用户导出文件在哪（详见 components.responses.CursorReset）。
+            CURSOR_RESET：服务端做过覆盖式恢复。先存 App 内「冲突备份」（含本地 raw），成功后丢弃未推送修改并全量重拉；备份失败则不丢弃、不重拉，进入「同步暂停」（B2 / N3 / N4，详见 components.responses.CursorReset）。
             SYNC_CONFLICT_RETRY：并发撞唯一约束，退避后用同一 Idempotency-Key 原样重试。
           content:
             application/json:
@@ -189,10 +189,11 @@ components:
           schema: { $ref: '#/components/schemas/Error' }
     CursorReset:
       description: |
-        CURSOR_RESET：服务端做过覆盖式恢复（epoch 变化），本地游标与未推送修改已失效。客户端必须按顺序处理（PM 裁定 B2）：
-        1. 先自动导出一份完整本地数据（与"导出 JSON"同格式，含未推送修改与软删除记录，文件名如 `jizhang-before-reset-YYYYMMDD-HHmm.json`）；
-        2. 导出成功后，丢弃未推送的修改（清空 outbox）与本地游标，清空本地同步表后全量重拉；导出失败则中止，不丢弃任何数据；
-        3. 界面明确告诉用户导出文件在哪（例如 iPhone：已通过分享面板存到"文件"App 的位置；Mac：下载文件夹中的文件名）。
+        CURSOR_RESET：服务端做过覆盖式恢复（epoch 变化），本地游标与未推送修改已失效。客户端必须按顺序处理（PM 裁定 B2，按 N3/N4 细化）：
+        1. 先把完整本地数据（与"导出 JSON"同格式，含未推送修改、软删除记录和只存本机的 raw）保存到 App 内的「冲突备份」；
+        2. 备份成功后，丢弃未推送的修改（清空 outbox）与本地游标，清空本地同步表后全量重拉；
+        3. N3：备份失败时不丢弃、不重拉，中止后状态为「同步暂停」并提示用户，用户手动重试成功前不再 push / pull；
+        4. N4：提示用户恢复前的数据在「我的 → 冲突备份」，由用户点「存到文件」导出（不自动弹出文件位置），视为满足 B2。
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
