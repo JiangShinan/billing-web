@@ -1,0 +1,34 @@
+# deps / build output
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+*.tsbuildinfo
+.wrangler/
+# secrets — never commit
+.env*
+!.env.example
+ops/secrets/*
+!ops/secrets/.gitignore
+*.pem
+*.key
+# terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+*.tfvars
+!*.tfvars.example
+# ops runtime / binaries
+ops/logs/
+ops/bin/
+ops/tmole/
+ops/m3-mac.tar.gz
+# logs / OS
+*.log
+.DS_Store
+# skill libraries (not project code)
+pm-skills/
+skills-ext/
