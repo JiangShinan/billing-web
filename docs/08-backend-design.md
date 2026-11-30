@@ -359,7 +359,21 @@ D1 免费版：每日 500 万行读、10 万行写、5 GB。按每天 20 笔、�
 | `GET /api/v1/sync/pull?cursor&limit` | 是 | `{server_time, changes:{transactions,categories,budgets,category_rules,import_batches}, next_cursor, has_more}` |
 | `POST /api/v1/sync/push` | 是 | 头 `Idempotency-Key`、`Content-Type: application/json`；体 `{device_id, cursor, changes:{…}}`；回 `{server_time, accepted[], conflicts[], rejected[]}` |
 
-**错误格式**：`{"error":{"code":"…","message":"中文说明","details":…}}`。所有响应 `Cache-Control: no-store`、`X-Content-Type-Options: nosniff`、`Referrer-Policy: no-referrer`。
+**错误格式**：`{"error":{"code":"…","message":"中文说明","details":…}}`。所有响应（含 302 登录重定向、401/403/404/4xx 与兜底 500）都在 Worker 出口统一加安全头（`src/security-headers.ts`，SEC-08，`test/headers.test.ts` 逐状态码验证）：
+
+| 响应头 | 值 | 作用 |
+|---|---|---|
+| `Content-Security-Policy` | `default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'` | API 只返回 JSON，就算被当成文档打开也不能加载或执行任何东西 |
+| `X-Frame-Options` | `DENY` | 老浏览器的防嵌入 |
+| `X-Content-Type-Options` | `nosniff` | 禁止 MIME 嗅探 |
+| `Referrer-Policy` | `no-referrer` | 不外泄 URL |
+| `Cache-Control` | `no-store` | SW / CDN / 共享设备都不缓存账本数据 |
+| `Cross-Origin-Resource-Policy` | `same-origin` | 别的站不能用 `<img>`/`<script>` 等跨站读取 |
+| `Cross-Origin-Opener-Policy` | `same-origin` | 隔离窗口 |
+| `Permissions-Policy` | `camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()` | 关掉用不到的能力 |
+| `X-Permitted-Cross-Domain-Policies` | `none` | 旧插件跨域策略 |
+
+HSTS 不由 Worker 加，在 Cloudflare 域名级统一开（上线清单项）。
 
 | HTTP | code | 前端处理 |
 |---|---|---|
@@ -436,6 +450,7 @@ D1 免费版：每日 500 万行读、10 万行写、5 GB。按每天 20 笔、�
 | **I** 信息泄露 | 日志泄露金额/备注 | 日志只记事件、计数、耗时、错误码 | 代码审查（`src/log.ts`） |
 | I | 原始账单行（商品明细、对方信息）在云端泄露 | `raw` 不上云（B1）：服务端无此列、校验时剥离、push_log 不存请求体、备份不含 | 测试：推送带 raw 后表结构、拉取、冲突结果均无 raw |
 | I | 响应被缓存（SW / CDN / 共享设备） | 全部 `Cache-Control: no-store`；SW 不缓存 `/api/`（F2） | 测试：响应头 |
+| T/I | API 响应被嵌入或当文档渲染（点击劫持、MIME 嗅探） | 出口统一加 CSP `default-src 'none'; frame-ancestors 'none'`、XFO DENY、nosniff、CORP/COOP（SEC-08，含 302） | `test/headers.test.ts` |
 | I | 错误信息泄露内部细节 | 统一错误体，不带堆栈；JWT 失败只给原因类别；health 不返回配置 | 测试：health 不含 AUD |
 | I | 跨站读取 | 不返回任何 CORS 头；同源部署 | — |
 | I | 备份泄露 | R2 私有；对象 key 用 user_id（不含邮箱）；Token 最小权限 | 运维 Terraform |
@@ -478,7 +493,8 @@ D1 免费版：每日 500 万行读、10 万行写、5 GB。按每天 20 笔、�
 wrangler.toml            占位 ID / 占位 Access 配置；workers_dev=false；Cron 0 19 * * *
 migrations/0001_init.sql, 0002_rules_and_batches.sql, 0003_drop_transactions_raw.sql
 openapi.yaml             OpenAPI 3.1（Redocly lint：valid，0 error）
-src/index.ts             Hono 路由、安全头、错误处理、scheduled()
+src/index.ts             Hono 路由、错误处理、出口加安全头、scheduled()
+src/security-headers.ts  安全响应头常量与 withSecurityHeaders()（SEC-08）
 src/auth.ts              Access JWT 校验（jose + 远程 JWKS 缓存）
 src/sync.ts              pull / push（LWW、游标、幂等、去重）
 src/tables.ts            列定义 + json_each 批量 upsert SQL 生成

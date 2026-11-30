@@ -28,7 +28,7 @@
 | SEC-05 | P2 | 恢复文件没有大小上限，整文件读入后再 `JSON.parse` |
 | SEC-06 | P2 | 安全头可以再加固：COOP/CORP、Permissions-Policy 范围、HSTS 策略 |
 | SEC-07 | P2 | 两份 CSP（meta 和 `_headers`）需手工同步，容易漂移 |
-| SEC-08 | P2 | `/api/*` 由 Worker 响应，`_headers` 管不到，API 需要自带安全头（后端负责） |
+| SEC-08 | P2 | `/api/*` 由 Worker 响应，`_headers` 管不到，API 需要自带安全头（后端负责）——**已修复** |
 | SEC-09 | P2（提示） | `Icon.tsx` 用 `dangerouslySetInnerHTML`，内容是常量，目前安全 |
 | SEC-10 | P2（提示） | 本机存储没有令牌或密钥；迭代 2 需守住"不存 JWT"，并注意本地 `raw` 的敏感性 |
 | SEC-11 | P2（提示） | dist / 源码 / git 历史里没有密钥；MiniMax key 在 box 的 `ops/secrets`（700/600，git 已忽略），建议加 CI 密钥扫描 |
@@ -109,6 +109,8 @@
 - **位置**：`app/public/_headers:4` 的 `/*` 只作用于 Pages 返回的静态资源；同源 `/api/*` 由 Worker 路由接管（08 文档第 1 节）。
 - **现状**：`api/src/index.ts` 已对所有 API 响应加了 `Cache-Control: no-store`、`X-Content-Type-Options: nosniff`、`Referrer-Policy: no-referrer`。
 - **修复建议（后端自己跟进）**：再加 `Content-Security-Policy: default-src 'none'; frame-ancestors 'none'` 和 `X-Frame-Options: DENY`。即使 JSON 被当成文档直接打开，也不能执行或被嵌入。
+- **状态：已修复（2026-11-30，后端）**。新增 `api/src/security-headers.ts`，在 Worker 的 `fetch` 出口对**每个**响应统一加：`Content-Security-Policy: default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'`、`X-Frame-Options: DENY`、`X-Content-Type-Options: nosniff`、`Referrer-Policy: no-referrer`、`Cache-Control: no-store`、`Cross-Origin-Resource-Policy: same-origin`、`Cross-Origin-Opener-Policy: same-origin`、`Permissions-Policy`、`X-Permitted-Cross-Domain-Policies: none`。路由外抛出的异常也兜底成 500 再加头。
+- **验证**：`api/test/headers.test.ts` 覆盖 200（health、/me）、302（`/auth/login` 正常与开放重定向被拦截两种）、401、403（跨站）、404（API 内与 basePath 外）、400、415、500（配置缺失）；`pnpm test` 43/43 通过。HSTS 仍按 SEC-06 在域名级决定。
 
 ### SEC-09 `dangerouslySetInnerHTML`【P2，提示】
 - **位置**：`app/src/components/Icon.tsx:20`。
@@ -136,5 +138,5 @@
 
 ## 4. 建议的处理顺序
 1. 迭代 2 联调前：SEC-01（一行配置）、SEC-02 + SEC-03（恢复校验与 CSV 输出防护，建议和后端共用校验规则）。
-2. 迭代 2 期间：SEC-04、SEC-05、SEC-07、SEC-08（后端）。
+2. 迭代 2 期间：SEC-04、SEC-05、SEC-07（SEC-08 后端已修复）。
 3. 上线前：SEC-06、SEC-09、SEC-11 的 CI 扫描与 key 轮换。

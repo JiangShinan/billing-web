@@ -6,18 +6,11 @@ import { log } from './log';
 import { MAX_BODY_BYTES } from './schema';
 import { pull, push } from './sync';
 import { runDailyBackup } from './backup';
+import { withSecurityHeaders } from './security-headers';
 
 const API_VERSION = '0.1.0';
 
 const app = new Hono<{ Bindings: Env; Variables: { user: AuthUser } }>().basePath('/api/v1');
-
-// 安全响应头：API 响应一律不缓存（Service Worker / CDN 都不能缓存账本数据）
-app.use('*', async (c, next) => {
-  await next();
-  c.res.headers.set('cache-control', 'no-store');
-  c.res.headers.set('x-content-type-options', 'nosniff');
-  c.res.headers.set('referrer-policy', 'no-referrer');
-});
 
 // 健康检查：不需要令牌，不返回任何数据或配置
 app.get('/health', (c) => c.json({ status: 'ok', version: API_VERSION, server_time: Date.now() }));
@@ -73,7 +66,17 @@ app.onError((err) => {
 });
 
 export default {
-  fetch: (req: Request, env: Env, ctx: ExecutionContext) => app.fetch(req, env, ctx),
+  // 安全头在出口统一加（SEC-08）：覆盖所有状态码，包括 302 登录重定向和兜底 500
+  async fetch(req: Request, env: Env, ctx: ExecutionContext) {
+    let res: Response;
+    try {
+      res = await app.fetch(req, env, ctx);
+    } catch (err) {
+      log('api.error', { code: 'INTERNAL', error: String(err).slice(0, 200) });
+      res = errorResponse(500, 'INTERNAL', '服务器内部错误');
+    }
+    return withSecurityHeaders(res);
+  },
   async scheduled(_controller: ScheduledController, env: Env, ctx: ExecutionContext) {
     // 直接 await：失败会让本次 Cron 记为失败，便于在 Workers Logs / 告警中发现
     void ctx;
