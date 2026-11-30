@@ -7,7 +7,7 @@
  *   2. 交付：用户点按钮时，在点击回调里同步构造 File 并立刻调用 navigator.share（deliverFile），前面没有任何 await；
  *      不支持分享（或在 Mac 上）时回退为 Blob 下载。
  */
-import { BACKUP_SCHEMA, SYNC_TABLES } from '@jizhang/schema/limits';
+import { BACKUP_SCHEMA, MAX_BACKUP_FILE_BYTES, SYNC_TABLES } from '@jizhang/schema/limits';
 import { db, deviceId, nowMs, table } from './db';
 import type { Budget, Category, CategoryRule, ImportBatch, SyncFields, Transaction } from './core/types';
 import { dayKey } from './core/time';
@@ -197,15 +197,18 @@ function withLocalRaw<T extends Record<string, unknown>>(incoming: T, local: Rec
   return { ...incoming, raw: local.raw };
 }
 
-/** 导入 / 恢复文件的大小上限（PM 定 5 MB；SEC-05 建议的 20 MB 以 PM 为准）。1 万条完整备份约 3 MB */
-export const MAX_RESTORE_BYTES = 5 * 1024 * 1024;
+/**
+ * 导入 / 恢复文件的大小上限：5 MiB（5,242,880 字节，PM 定 5 MB；SEC-05）。与后端共用 @jizhang/schema/limits 的
+ * MAX_BACKUP_FILE_BYTES（d156590），size > 上限才拒绝，正好等于上限允许。/limits 入口不含 zod，可以进首包。
+ */
+export const MAX_RESTORE_BYTES = MAX_BACKUP_FILE_BYTES;
 
 /**
  * 读取用户选的备份文件：**先看 file.size 再读**，不把几百 MB 的文件整个读进内存（iPhone 会卡死）。
  * 错误都是可读的中文。
  */
 export async function readBackupFile(file: Blob): Promise<unknown> {
-  if (file.size > MAX_RESTORE_BYTES) throw new Error('文件超过 5 MB，不像是本 App 的备份');
+  if (file.size > MAX_BACKUP_FILE_BYTES) throw new Error('文件超过 5 MB，不像是本 App 的备份');
   const text = await file.text();
   try {
     return JSON.parse(text) as unknown;

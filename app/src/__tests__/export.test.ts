@@ -308,7 +308,24 @@ describe('恢复文件大小上限 5 MB（SEC-05 / PM）', () => {
     await expect(readBackupFile(big)).rejects.toThrow('文件超过 5 MB');
     expect(text).not.toHaveBeenCalled();
   });
-  it('正好 5 MB 以内照常解析；不是 JSON 给中文错误', async () => {
+  it('上限与共享常量一致：5,242,880 字节（@jizhang/schema/limits）', async () => {
+    const { MAX_BACKUP_FILE_BYTES } = await import('@jizhang/schema/limits');
+    expect(MAX_RESTORE_BYTES).toBe(MAX_BACKUP_FILE_BYTES);
+    expect(MAX_RESTORE_BYTES).toBe(5_242_880);
+  });
+  it('边界：正好 5,242,880 字节的文件通过，多 1 字节就拒绝且不读取', async () => {
+    const json = '{"app":"jizhang","schema":2}';
+    // 真实大小的 Blob：合法 JSON 后面用空白补到正好上限（JSON.parse 允许尾部空白）
+    const exact = new Blob([json, ' '.repeat(MAX_RESTORE_BYTES - json.length)]);
+    expect(exact.size).toBe(5_242_880);
+    await expect(readBackupFile(exact)).resolves.toEqual({ app: 'jizhang', schema: 2 });
+    const over = new Blob([json, ' '.repeat(MAX_RESTORE_BYTES - json.length + 1)]);
+    expect(over.size).toBe(5_242_881);
+    const text = vi.spyOn(over, 'text');
+    await expect(readBackupFile(over)).rejects.toThrow('文件超过 5 MB');
+    expect(text).not.toHaveBeenCalled();
+  });
+  it('小文件照常解析；不是 JSON 给中文错误', async () => {
     await expect(readBackupFile(new Blob(['{"app":"jizhang","schema":2}']))).resolves.toEqual({
       app: 'jizhang',
       schema: 2,
