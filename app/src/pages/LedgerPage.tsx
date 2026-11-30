@@ -6,8 +6,12 @@ import { dayTitle, monthTitle, relativeDay, weekday } from '../core/time';
 import { TxRow } from '../components/TxRow';
 
 interface Props {
-  month: string; now: number; txs: Transaction[] | undefined; cats: Map<string, Category>;
-  freshId: string | null; onRowTap: (t: Transaction) => void;
+  month: string;
+  now: number;
+  txs: Transaction[] | undefined;
+  cats: Map<string, Category>;
+  freshId: string | null;
+  onRowTap: (t: Transaction) => void;
 }
 
 export function LedgerPage({ month, now, txs, cats, freshId, onRowTap }: Props) {
@@ -16,19 +20,37 @@ export function LedgerPage({ month, now, txs, cats, freshId, onRowTap }: Props) 
   return (
     <main className="scroll" aria-labelledby="ledger-title">
       <header className="hd">
-        <h1 id="ledger-title">{monthTitle(month)}<small>{month.slice(0, 4)}</small></h1>
+        <h1 id="ledger-title">
+          {monthTitle(month)}
+          <small>{month.slice(0, 4)}</small>
+        </h1>
       </header>
       <section className="sum" aria-label="本月合计" data-testid="summary">
         <div className="lb">本月支出</div>
-        <div className="big num" data-testid="sum-expense"><span className="yen">¥</span>{formatYuan(totals.expense)}</div>
+        <div className="big num" data-testid="sum-expense">
+          <span className="yen">¥</span>
+          {formatYuan(totals.expense)}
+        </div>
         <div className="row">
-          <span>收入<b className={`num${totals.income > 0 ? " in" : ""}`} data-testid="sum-income">{formatMoney(totals.income)}</b></span>
-          <span>结余<b className="num" data-testid="sum-balance">{formatMoney(totals.balance)}</b></span>
+          <span>
+            收入
+            <b className={`num${totals.income > 0 ? ' in' : ''}`} data-testid="sum-income">
+              {formatMoney(totals.income)}
+            </b>
+          </span>
+          <span>
+            结余
+            <b className="num" data-testid="sum-balance">
+              {formatMoney(totals.balance)}
+            </b>
+          </span>
         </div>
       </section>
       {txs && groups.length === 0 && (
         <div className="empty" data-testid="empty">
-          <div className="seal" aria-hidden>空</div>
+          <div className="seal" aria-hidden>
+            空
+          </div>
           <h2>这个月还没有记录</h2>
           <p>点下方「记」，记下第一笔</p>
         </div>
@@ -38,7 +60,13 @@ export function LedgerPage({ month, now, txs, cats, freshId, onRowTap }: Props) 
         return (
           <section className="day" key={g.day} aria-label={dayTitle(g.day)} data-testid="day-group">
             <h2 className="day-h">
-              <span className="d">{dayTitle(g.day)}<span>{weekday(g.day)}{rel && `　${rel}`}</span></span>
+              <span className="d">
+                {dayTitle(g.day)}
+                <span>
+                  {weekday(g.day)}
+                  {rel && `　${rel}`}
+                </span>
+              </span>
               <span className="t num">
                 {g.expense !== 0 && `支出 ${formatMoney(g.expense)}`}
                 {g.expense !== 0 && g.income !== 0 && '　'}

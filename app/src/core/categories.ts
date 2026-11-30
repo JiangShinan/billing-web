@@ -27,7 +27,17 @@ const SEEDS: Seed[] = [
 
 export function defaultCategories(now: number, deviceId: string): Category[] {
   return SEEDS.map(([id, type, name, icon, sys], i) => ({
-    id, type, name, icon, color: null, sort_order: i, hidden: 0, is_system: sys ?? 0,
-    created_at: now, updated_at: now, deleted_at: null, device_id: deviceId,
+    id,
+    type,
+    name,
+    icon,
+    color: null,
+    sort_order: i,
+    hidden: 0,
+    is_system: sys ?? 0,
+    created_at: now,
+    updated_at: now,
+    deleted_at: null,
+    device_id: deviceId,
   }));
 }

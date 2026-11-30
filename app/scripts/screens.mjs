@@ -5,7 +5,14 @@ const out = process.argv[2] ?? '../design/m3-screens';
 const base = process.argv[3] ?? 'http://127.0.0.1:4173';
 mkdirSync(out, { recursive: true });
 const browser = await webkit.launch();
-const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'zh-CN', timezoneId: 'Asia/Shanghai' });
+const ctx = await browser.newContext({
+  viewport: { width: 390, height: 844 },
+  deviceScaleFactor: 2,
+  isMobile: true,
+  hasTouch: true,
+  locale: 'zh-CN',
+  timezoneId: 'Asia/Shanghai',
+});
 const page = await ctx.newPage();
 await page.clock.setFixedTime(new Date('2026-11-30T12:40:00+08:00'));
 await page.goto(base);

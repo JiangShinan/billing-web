@@ -3,7 +3,15 @@ import type { Category, Channel, Transaction, TxType } from './core/types';
 import { monthKey } from './core/time';
 import { formatMoney } from './core/money';
 import { rankCategories } from './core/summary';
-import { addTransaction, allCategories, getSetting, monthTransactions, recentTransactions, setDeleted, type NewTx } from './db';
+import {
+  addTransaction,
+  allCategories,
+  getSetting,
+  monthTransactions,
+  recentTransactions,
+  setDeleted,
+  type NewTx,
+} from './db';
 import { useLive, useNow } from './hooks';
 import { LedgerPage } from './pages/LedgerPage';
 import { MePage } from './pages/MePage';
@@ -14,8 +22,11 @@ import { Toast, type ToastData } from './components/Toast';
 
 type Tab = 'ledger' | 'stats' | 'budget' | 'me';
 const TABS: { id: Tab | 'rec'; label: string }[] = [
-  { id: 'ledger', label: '明细' }, { id: 'stats', label: '统计' }, { id: 'rec', label: '记' },
-  { id: 'budget', label: '预算' }, { id: 'me', label: '我的' },
+  { id: 'ledger', label: '明细' },
+  { id: 'stats', label: '统计' },
+  { id: 'rec', label: '记' },
+  { id: 'budget', label: '预算' },
+  { id: 'me', label: '我的' },
 ];
 let toastSeq = 0;
 
@@ -33,18 +44,31 @@ export function App() {
     console.error(what, e);
     setError(`${what}失败：${e instanceof Error ? e.message : String(e)}`);
   }, []);
-  const notify = useCallback((text: string, action?: ToastData['action'], sticky = false) =>
-    setToast({ id: ++toastSeq, text, action, sticky }), []);
+  const notify = useCallback(
+    (text: string, action?: ToastData['action'], sticky = false) => setToast({ id: ++toastSeq, text, action, sticky }),
+    [],
+  );
 
-  const txs = useLive(() => monthTransactions(month), [month], (e) => fail(e, '读取流水'));
+  const txs = useLive(
+    () => monthTransactions(month),
+    [month],
+    (e) => fail(e, '读取流水'),
+  );
   const catList = useLive(allCategories, [], (e) => fail(e, '读取分类'));
-  const recent = useLive(() => recentTransactions(now - 30 * 86_400_000), [sheet], (e) => fail(e, '读取常用分类'));
+  const recent = useLive(
+    () => recentTransactions(now - 30 * 86_400_000),
+    [sheet],
+    (e) => fail(e, '读取常用分类'),
+  );
   const lastChannel = useLive(() => getSetting<Channel | null>('last_channel', 'wechat'), [sheet]);
   const cats = useMemo(() => new Map((catList ?? []).map((c) => [c.id, c])), [catList]);
-  const ranked = useMemo<Record<TxType, Category[]>>(() => ({
-    expense: rankCategories(catList ?? [], recent ?? [], 'expense', now),
-    income: rankCategories(catList ?? [], recent ?? [], 'income', now),
-  }), [catList, recent, now]);
+  const ranked = useMemo<Record<TxType, Category[]>>(
+    () => ({
+      expense: rankCategories(catList ?? [], recent ?? [], 'expense', now),
+      income: rankCategories(catList ?? [], recent ?? [], 'income', now),
+    }),
+    [catList, recent, now],
+  );
 
   // 新版本就绪 → 提示刷新（main.tsx 派发）
   useEffect(() => {
@@ -53,51 +77,89 @@ export function App() {
     return () => window.removeEventListener('jz:need-refresh', on);
   }, [notify]);
 
-  const onSave = useCallback(async (input: NewTx, keepOpen: boolean) => {
-    try {
-      const t = await addTransaction(input);
-      setFreshId(t.id);
-      const catName = cats.get(t.category_id)?.name ?? '';
-      notify(`已记 ${catName} ${formatMoney(t.amount_cents)}`, {
-        label: '撤销', run: () => setDeleted(t.id, true).catch((e) => fail(e, '撤销')),
-      });
-      if (!keepOpen) setTab('ledger');
-      void navigator.storage?.persist?.(); // 尽量申请持久存储，降低被系统清理的风险
-      return true;
-    } catch (e) { fail(e, '保存'); return false; }
-  }, [cats, notify, fail]);
+  const onSave = useCallback(
+    async (input: NewTx, keepOpen: boolean) => {
+      try {
+        const t = await addTransaction(input);
+        setFreshId(t.id);
+        const catName = cats.get(t.category_id)?.name ?? '';
+        notify(`已记 ${catName} ${formatMoney(t.amount_cents)}`, {
+          label: '撤销',
+          run: () => setDeleted(t.id, true).catch((e) => fail(e, '撤销')),
+        });
+        if (!keepOpen) setTab('ledger');
+        void navigator.storage?.persist?.(); // 尽量申请持久存储，降低被系统清理的风险
+        return true;
+      } catch (e) {
+        fail(e, '保存');
+        return false;
+      }
+    },
+    [cats, notify, fail],
+  );
 
   const onDelete = useCallback(async () => {
-    const t = rowTx; setRowTx(null);
+    const t = rowTx;
+    setRowTx(null);
     if (!t) return;
     try {
       await setDeleted(t.id, true);
       notify('已删除', { label: '撤销', run: () => setDeleted(t.id, false).catch((e) => fail(e, '撤销')) });
-    } catch (e) { fail(e, '删除'); }
+    } catch (e) {
+      fail(e, '删除');
+    }
   }, [rowTx, notify, fail]);
 
   const ready = catList !== undefined && lastChannel !== undefined;
   return (
     <div className="app">
       {error && (
-        <div className="errbar" role="alert"><span>{error}</span><button type="button" onClick={() => setError(null)}>知道了</button></div>
+        <div className="errbar" role="alert">
+          <span>{error}</span>
+          <button type="button" onClick={() => setError(null)}>
+            知道了
+          </button>
+        </div>
       )}
-      {tab === 'ledger' && <LedgerPage month={month} now={now} txs={txs} cats={cats} freshId={freshId} onRowTap={setRowTx} />}
+      {tab === 'ledger' && (
+        <LedgerPage month={month} now={now} txs={txs} cats={cats} freshId={freshId} onRowTap={setRowTx} />
+      )}
       {tab === 'stats' && <ComingSoon title="统计" glyph="统" desc="分类占比、按日趋势、和上月对比" />}
       {tab === 'budget' && <ComingSoon title="预算" glyph="预" desc="总预算、分类预算、超支提醒" />}
       {tab === 'me' && <MePage notify={notify} fail={fail} />}
       <div className="fade" aria-hidden />
       <nav className="tab" aria-label="主导航">
-        {TABS.map((t) => t.id === 'rec' ? (
-          <button type="button" key="rec" className="rec" aria-label="记一笔" onClick={() => ready && setSheet(true)} data-testid="fab">记</button>
-        ) : (
-          <button type="button" key={t.id} aria-current={tab === t.id ? 'page' : undefined} onClick={() => setTab(t.id as Tab)}>{t.label}</button>
-        ))}
+        {TABS.map((t) =>
+          t.id === 'rec' ? (
+            <button
+              type="button"
+              key="rec"
+              className="rec"
+              aria-label="记一笔"
+              onClick={() => ready && setSheet(true)}
+              data-testid="fab"
+            >
+              记
+            </button>
+          ) : (
+            <button
+              type="button"
+              key={t.id}
+              aria-current={tab === t.id ? 'page' : undefined}
+              onClick={() => setTab(t.id as Tab)}
+            >
+              {t.label}
+            </button>
+          ),
+        )}
       </nav>
-      {sheet && ready && <RecordSheet ranked={ranked} lastChannel={lastChannel} onSave={onSave} onClose={() => setSheet(false)} />}
-      {rowTx && <RowActions tx={rowTx} cat={cats.get(rowTx.category_id)} onDelete={onDelete} onClose={() => setRowTx(null)} />}
+      {sheet && ready && (
+        <RecordSheet ranked={ranked} lastChannel={lastChannel} onSave={onSave} onClose={() => setSheet(false)} />
+      )}
+      {rowTx && (
+        <RowActions tx={rowTx} cat={cats.get(rowTx.category_id)} onDelete={onDelete} onClose={() => setRowTx(null)} />
+      )}
       <Toast toast={toast} onDone={() => setToast(null)} raised={sheet} />
     </div>
   );
 }
-

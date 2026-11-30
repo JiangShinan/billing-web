@@ -2,7 +2,9 @@ import { expect, test } from '@playwright/test';
 
 test('US-02 离线可用：断网后打开 App、记一笔、重启后仍在', async ({ page, context }) => {
   await page.goto('/');
-  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
   await page.reload(); // 让 SW 接管页面
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
   await context.setOffline(true);

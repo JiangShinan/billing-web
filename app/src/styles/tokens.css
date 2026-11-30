@@ -1,31 +1,61 @@
 /* 设计 Token：A 纸本手账（与 design/design-system.md 同步，本文件为唯一可信来源） */
 @font-face {
-  font-family: "JZ Serif";
-  src: url("/fonts/jz-serif.woff2") format("woff2");
+  font-family: 'JZ Serif';
+  src: url('/fonts/jz-serif.woff2') format('woff2');
   font-weight: 700;
   font-display: swap;
 }
 :root {
-  --paper: #F6F1E4; --paper-2: #ECE4D0; --paper-3: #E3D9C1;
-  --ink: #1E1B16; --ink-2: #5C5547; --ink-3: #8A8273; --rule: #DCD2BC;
-  --zhu: #B3261E; --zhu-press: #8F1E18; --zhu-wash: #B3261E14; --warn: #8C5A2B; --on-zhu: #F6F1E4;
-  --scrim: rgba(30, 27, 22, .32);
+  --paper: #f6f1e4;
+  --paper-2: #ece4d0;
+  --paper-3: #e3d9c1;
+  --ink: #1e1b16;
+  --ink-2: #5c5547;
+  --ink-3: #8a8273;
+  --rule: #dcd2bc;
+  --zhu: #b3261e;
+  --zhu-press: #8f1e18;
+  --zhu-wash: #b3261e14;
+  --warn: #8c5a2b;
+  --on-zhu: #f6f1e4;
+  --scrim: rgba(30, 27, 22, 0.32);
 
-  --f-serif: "JZ Serif", "Songti SC", "STSong", "Noto Serif CJK SC", "Noto Serif SC", serif;
-  --f-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", "Helvetica Neue", sans-serif;
+  --f-serif: 'JZ Serif', 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Noto Serif SC', serif;
+  --f-sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
 
-  --t-hero: 2.75rem; --t-h1: 1.875rem; --t-h2: 1.25rem; --t-amt: 1.125rem;
-  --t-body: 1rem; --t-sub: .875rem; --t-cap: .75rem;
+  --t-hero: 2.75rem;
+  --t-h1: 1.875rem;
+  --t-h2: 1.25rem;
+  --t-amt: 1.125rem;
+  --t-body: 1rem;
+  --t-sub: 0.875rem;
+  --t-cap: 0.75rem;
 
-  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-8: 32px;
-  --r-0: 0; --r-1: 2px; --r-2: 4px; --r-seal: 6px; --r-pill: 999px;
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --r-0: 0;
+  --r-1: 2px;
+  --r-2: 4px;
+  --r-seal: 6px;
+  --r-pill: 999px;
 
-  --d-fast: 120ms; --d-base: 220ms; --ease: cubic-bezier(.2, .8, .2, 1);
+  --d-fast: 120ms;
+  --d-base: 220ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 
-  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
   --tab-h: 56px;
   color-scheme: light;
 }
 @media (prefers-reduced-motion: reduce) {
-  :root { --d-fast: 0ms; --d-base: 0ms; }
+  :root {
+    --d-fast: 0ms;
+    --d-base: 0ms;
+  }
 }

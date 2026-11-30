@@ -5,7 +5,13 @@ const type = (keys: string) => [...keys].reduce((e, k) => applyKey(e, (k === '<'
 
 describe('operandToCents', () => {
   it.each([
-    ['35', 3500], ['35.', 3500], ['35.5', 3550], ['35.50', 3550], ['0.01', 1], ['0.1', 10], ['007', 700],
+    ['35', 3500],
+    ['35.', 3500],
+    ['35.5', 3550],
+    ['35.50', 3550],
+    ['0.01', 1],
+    ['0.1', 10],
+    ['007', 700],
   ])('%s → %i', (s, c) => expect(operandToCents(s)).toBe(c));
   it.each(['', '.', '1.234', 'a', '1..2', '12345678'])('rejects %j', (s) => expect(operandToCents(s)).toBeNull());
   it('avoids float error: 0.1+0.2 is exactly 30 cents', () => {
@@ -15,12 +21,25 @@ describe('operandToCents', () => {
 
 describe('parseAmountExpr', () => {
   it.each([
-    ['35', 3500], ['12+8.5', 2050], ['100-0.01', 9999], ['28+8.5-1', 3550], ['35+', 3500],
-    ['12\u22122', 1000], ['9999999.99', 999_999_999], ['1+2+3+4', 1000],
+    ['35', 3500],
+    ['12+8.5', 2050],
+    ['100-0.01', 9999],
+    ['28+8.5-1', 3550],
+    ['35+', 3500],
+    ['12\u22122', 1000],
+    ['9999999.99', 999_999_999],
+    ['1+2+3+4', 1000],
   ])('%s = %i 分', (s, c) => expect(parseAmountExpr(s)).toEqual({ ok: true, cents: c }));
   it.each([
-    ['', 'empty'], ['+', 'empty'], ['-5', 'format'], ['1.234', 'format'], ['1++2', 'format'], ['abc', 'format'],
-    ['0', 'nonpositive'], ['5-5', 'nonpositive'], ['5-10', 'nonpositive'],
+    ['', 'empty'],
+    ['+', 'empty'],
+    ['-5', 'format'],
+    ['1.234', 'format'],
+    ['1++2', 'format'],
+    ['abc', 'format'],
+    ['0', 'nonpositive'],
+    ['5-5', 'nonpositive'],
+    ['5-10', 'nonpositive'],
     ['9999999.99+0.01', 'too_large'],
   ])('%j → %s', (s, e) => expect(parseAmountExpr(s)).toEqual({ ok: false, error: e }));
 });
@@ -41,8 +60,12 @@ describe('applyKey (keypad)', () => {
 });
 
 describe('format', () => {
-  it.each([[0, '0.00'], [1, '0.01'], [123450, '1,234.50'], [999_999_999, '9,999,999.99']])('%i → %s', (c, s) =>
-    expect(formatYuan(c)).toBe(s));
+  it.each([
+    [0, '0.00'],
+    [1, '0.01'],
+    [123450, '1,234.50'],
+    [999_999_999, '9,999,999.99'],
+  ])('%i → %s', (c, s) => expect(formatYuan(c)).toBe(s));
   it('negative uses U+2212', () => expect(formatMoney(-113450)).toBe('\u2212¥1,134.50'));
   it('always sign', () => expect(formatMoney(10000, { sign: 'always' })).toBe('+¥100.00'));
   it('displayExpr', () => expect(displayExpr('28+8.5-1')).toBe('28 + 8.5 \u2212 1'));

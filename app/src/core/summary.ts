@@ -3,11 +3,18 @@ import { dayKey } from './time';
 
 const counts = (t: Transaction) => t.deleted_at === null && t.exclude_from_stats === 0;
 
-export interface MonthTotals { expense: number; income: number; balance: number; count: number }
+export interface MonthTotals {
+  expense: number;
+  income: number;
+  balance: number;
+  count: number;
+}
 
 /** 本月合计（US-07）：排除软删除与“不计入统计”；退款冲减（负数）自然抵扣。 */
 export function monthTotals(txs: readonly Transaction[]): MonthTotals {
-  let expense = 0, income = 0, count = 0;
+  let expense = 0,
+    income = 0,
+    count = 0;
   for (const t of txs) {
     if (!counts(t)) continue;
     count++;
@@ -17,7 +24,12 @@ export function monthTotals(txs: readonly Transaction[]): MonthTotals {
   return { expense, income, balance: income - expense, count };
 }
 
-export interface DayGroup { day: string; items: Transaction[]; expense: number; income: number }
+export interface DayGroup {
+  day: string;
+  items: Transaction[];
+  expense: number;
+  income: number;
+}
 
 /** 按日分组（US-06）：组倒序，组内按发生时间倒序（同一时间按创建时间倒序）。 */
 export function groupByDay(txs: readonly Transaction[]): DayGroup[] {
@@ -34,12 +46,17 @@ export function groupByDay(txs: readonly Transaction[]): DayGroup[] {
     }
   }
   const groups = [...map.values()].sort((a, b) => (a.day < b.day ? 1 : -1));
-  for (const g of groups) g.items.sort((a, b) => b.occurred_at - a.occurred_at || (b.created_at - a.created_at));
+  for (const g of groups) g.items.sort((a, b) => b.occurred_at - a.occurred_at || b.created_at - a.created_at);
   return groups;
 }
 
 /** 常用分类置顶（US-05 / FR-1.3）：最近 30 天使用次数降序，次数相同按默认顺序。 */
-export function rankCategories(cats: readonly Category[], txs: readonly Transaction[], type: TxType, now: number): Category[] {
+export function rankCategories(
+  cats: readonly Category[],
+  txs: readonly Transaction[],
+  type: TxType,
+  now: number,
+): Category[] {
   const since = now - 30 * 86_400_000;
   const freq = new Map<string, number>();
   for (const t of txs) {

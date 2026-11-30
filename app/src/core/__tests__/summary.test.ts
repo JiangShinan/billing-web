@@ -1,17 +1,43 @@
 import { describe, expect, it } from 'vitest';
 import { groupByDay, monthTotals, rankCategories } from '../summary';
 import { defaultCategories } from '../categories';
-import { clock, dayKey, dayTitle, fromLocalInput, monthRange, monthTitle, relativeDay, toLocalInput, weekday } from '../time';
+import {
+  clock,
+  dayKey,
+  dayTitle,
+  fromLocalInput,
+  monthRange,
+  monthTitle,
+  relativeDay,
+  toLocalInput,
+  weekday,
+} from '../time';
 import type { Transaction } from '../types';
 
 /** 上海时间 → UTC 毫秒 */
 const at = (s: string) => Date.parse(s + '+08:00');
 let n = 0;
 const tx = (p: Partial<Transaction>): Transaction => ({
-  id: `t${n++}`, type: 'expense', amount_cents: 100, category_id: 'cat_exp_food', occurred_at: at('2026-11-30T12:00:00'),
-  note: '', channel: null, exclude_from_stats: 0, source: 'manual', external_id: null, counterparty: null,
-  raw_channel: null, refund_of: null, import_batch_id: null, raw: null,
-  created_at: 0, updated_at: 0, deleted_at: null, device_id: 'd', ...p,
+  id: `t${n++}`,
+  type: 'expense',
+  amount_cents: 100,
+  category_id: 'cat_exp_food',
+  occurred_at: at('2026-11-30T12:00:00'),
+  note: '',
+  channel: null,
+  exclude_from_stats: 0,
+  source: 'manual',
+  external_id: null,
+  counterparty: null,
+  raw_channel: null,
+  refund_of: null,
+  import_batch_id: null,
+  raw: null,
+  created_at: 0,
+  updated_at: 0,
+  deleted_at: null,
+  device_id: 'd',
+  ...p,
 });
 
 describe('time (Asia/Shanghai)', () => {
@@ -42,15 +68,18 @@ describe('time (Asia/Shanghai)', () => {
 describe('monthTotals (US-07)', () => {
   it('支出 1,234.50、收入 100.00 → 结余 −1,134.50', () => {
     const t = monthTotals([
-      tx({ amount_cents: 100000 }), tx({ amount_cents: 23450 }),
+      tx({ amount_cents: 100000 }),
+      tx({ amount_cents: 23450 }),
       tx({ type: 'income', amount_cents: 10000, category_id: 'cat_inc_reimburse' }),
     ]);
     expect(t).toEqual({ expense: 123450, income: 10000, balance: -113450, count: 3 });
   });
   it('排除软删除与不计入统计；退款负数冲减', () => {
     const t = monthTotals([
-      tx({ amount_cents: 5000 }), tx({ amount_cents: 9999, deleted_at: 1 }),
-      tx({ amount_cents: 8888, exclude_from_stats: 1 }), tx({ amount_cents: -1000 }),
+      tx({ amount_cents: 5000 }),
+      tx({ amount_cents: 9999, deleted_at: 1 }),
+      tx({ amount_cents: 8888, exclude_from_stats: 1 }),
+      tx({ amount_cents: -1000 }),
     ]);
     expect(t.expense).toBe(4000);
   });
@@ -63,7 +92,10 @@ describe('groupByDay (US-06)', () => {
     const b = tx({ amount_cents: 1500, occurred_at: at('2026-11-29T19:00:00') });
     const c = tx({ amount_cents: 3500, occurred_at: at('2026-11-30T12:00:00') });
     const g = groupByDay([a, b, c]);
-    expect(g.map((x) => [x.day, x.expense])).toEqual([['2026-11-30', 3500], ['2026-11-29', 3500]]);
+    expect(g.map((x) => [x.day, x.expense])).toEqual([
+      ['2026-11-30', 3500],
+      ['2026-11-29', 3500],
+    ]);
     expect(g[1]!.items.map((x) => x.id)).toEqual([b.id, a.id]);
   });
   it('收入单独计、软删除不显示', () => {
@@ -87,7 +119,9 @@ describe('rankCategories (US-05)', () => {
     expect(r.slice(0, 3)).toEqual(['交通', '餐饮', '购物']);
   });
   it('30 天前的记录不计；无记录时按默认顺序', () => {
-    const old = Array.from({ length: 9 }, () => tx({ category_id: 'cat_exp_learning', occurred_at: now - 31 * 86_400_000 }));
+    const old = Array.from({ length: 9 }, () =>
+      tx({ category_id: 'cat_exp_learning', occurred_at: now - 31 * 86_400_000 }),
+    );
     expect(rankCategories(cats, old, 'expense', now)[0]!.name).toBe('餐饮');
   });
   it('只返回对应类型', () => {

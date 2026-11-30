@@ -34,7 +34,12 @@ for (const f of readdirSync('dist/assets').filter((f) => f.endsWith('.js') && !f
   if (over) errors.push(`懒加载 chunk ${f} ${kb(n)} KB > 20 KB`);
 }
 const growth = total - BASE;
-console.log(`首包 JS gzip 合计 ${kb(total)} KB / 上限 ${LIMIT_TOTAL / KB} KB；相对基线 ${baseline.entry_gzip_kb} KB 增量 ${growth >= 0 ? '+' : ''}${kb(growth)} KB / 上限 +${LIMIT_GROWTH / KB} KB`);
+console.log(
+  `首包 JS gzip 合计 ${kb(total)} KB / 上限 ${LIMIT_TOTAL / KB} KB；相对基线 ${baseline.entry_gzip_kb} KB 增量 ${growth >= 0 ? '+' : ''}${kb(growth)} KB / 上限 +${LIMIT_GROWTH / KB} KB`,
+);
 if (total > LIMIT_TOTAL) errors.push(`首包 ${kb(total)} KB > 200 KB`);
 if (growth > LIMIT_GROWTH) errors.push(`首包增量 +${kb(growth)} KB > 25 KB`);
-if (errors.length) { for (const e of errors) console.error('超出包体积预算：' + e); process.exit(1); }
+if (errors.length) {
+  for (const e of errors) console.error('超出包体积预算：' + e);
+  process.exit(1);
+}

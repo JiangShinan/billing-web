@@ -83,7 +83,10 @@ export function formatYuan(cents: number): string {
 }
 
 /** 带 ¥ 和符号：负数用真减号 U+2212。sign='always' 时正数加 “+”。 */
-export function formatMoney(cents: number, opts: { sign?: 'auto' | 'always' | 'never'; symbol?: boolean } = {}): string {
+export function formatMoney(
+  cents: number,
+  opts: { sign?: 'auto' | 'always' | 'never'; symbol?: boolean } = {},
+): string {
   const { sign = 'auto', symbol = true } = opts;
   const s = cents < 0 ? (sign === 'never' ? '' : '\u2212') : sign === 'always' && cents > 0 ? '+' : '';
   return `${s}${symbol ? '¥' : ''}${formatYuan(cents)}`;
