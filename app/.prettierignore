@@ -1,0 +1,11 @@
+dist/
+coverage/
+test-results/
+playwright-report/
+pnpm-lock.yaml
+public/
+tests/fixtures/
+# QA 维护的文件由 QA 自己决定何时格式化，前端不改动
+tests/qa/
+src/**/*.qa.test.ts
+playwright.qa.config.ts
