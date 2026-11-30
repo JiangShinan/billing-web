@@ -95,6 +95,7 @@ def main() -> None:
     font = next(f for f in coll.fonts if 'SC' in f['name'].getDebugName(1))
     opts = subset.Options()
     opts.flavor = 'woff2'
+    opts.hinting = False  # N6：关掉 CFF hinting，28 个补字才能装进 20 KB；iOS/macOS 本来就不用 CFF hint
     opts.layout_features = ['kern', 'tnum', 'lnum', 'palt']
     opts.name_IDs = [0, 1, 2, 3, 4, 5, 6, 13, 14]  # 保留版权与 OFL 许可信息
     opts.notdef_outline = True
