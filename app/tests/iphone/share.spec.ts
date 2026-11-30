@@ -35,11 +35,4 @@ test('分享被拒（NotAllowedError）→ 改为下载，并给「重试分享�
   await expect(app.getByTestId('toast')).toContainText('分享未完成，已改为下载 JSON');
   await expect(app.getByTestId('export-retry')).toHaveText('重试分享 JSON');
 });
-
-test('导出入口只有一个「全部导出」（备忘：导出只有「全部导出」）', async ({ app }) => {
-  // 当前是「导出 JSON」「导出 CSV」两个按钮；负责人：前端（以设计稿为准，若设计不改则删掉本条）
-  test.fail(true, '「全部导出」未实现（前端）');
-  await tab(app, '我的');
-  await expect(app.getByRole('button', { name: '全部导出' })).toHaveCount(1, { timeout: 1000 });
-  await expect(app.getByRole('button', { name: /^导出 / })).toHaveCount(0);
-});
+// 「只有一个『全部导出』入口」已移到 export-fallback.spec.ts（和 5f/5g 放在一起）
