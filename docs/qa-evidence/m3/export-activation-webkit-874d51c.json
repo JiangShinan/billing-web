@@ -1,0 +1,62 @@
+{
+ "env": {
+  "share": "undefined",
+  "canShare": "undefined",
+  "userActivation": "object",
+  "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1"
+ },
+ "control": [
+  {
+   "api": "share",
+   "active": true,
+   "ms": 0
+  }
+ ],
+ "json-5": {
+  "calls": [
+   {
+    "api": "canShare",
+    "active": true,
+    "ms": 1
+   },
+   {
+    "api": "share",
+    "active": true,
+    "ms": 1
+   }
+  ],
+  "toast": "已导出 JSON",
+  "err": ""
+ },
+ "json-5000": {
+  "calls": [
+   {
+    "api": "canShare",
+    "active": true,
+    "ms": 8
+   },
+   {
+    "api": "share",
+    "active": true,
+    "ms": 8
+   }
+  ],
+  "toast": "已导出 JSON",
+  "err": ""
+ },
+ "csv-5000": {
+  "calls": [
+   {
+    "api": "canShare",
+    "active": true,
+    "ms": 1
+   },
+   {
+    "api": "share",
+    "active": true,
+    "ms": 1
+   }
+  ],
+  "toast": "已导出 CSV"
+ }
+}
