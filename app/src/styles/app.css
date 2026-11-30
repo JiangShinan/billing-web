@@ -93,10 +93,10 @@ button {
   letter-spacing: 0;
 }
 
-/* 错误条：写入失败必须可见 */
+/* 错误条：写入失败必须可见；sticky 进文档流，不盖住面板退出路径（D-02） */
 .errbar {
-  position: fixed;
-  z-index: 90;
+  position: sticky;
+  z-index: 10;
   left: 0;
   right: 0;
   top: 0;
@@ -367,6 +367,30 @@ button {
     transform: translateY(12px);
     opacity: 0;
   }
+}
+
+/* 面板内联错误：顶栏下方，不挡住“取消”（D-02 / v1.1 §3A.5） */
+.sheet-err {
+  flex: none;
+  display: flex;
+  gap: var(--s-3);
+  align-items: center;
+  background: var(--zhu-wash);
+  border-left: 3px solid var(--zhu);
+  color: var(--zhu);
+  font-size: var(--t-sub);
+  padding: 8px 12px;
+}
+.sheet-err span {
+  flex: 1;
+  min-width: 0;
+}
+.sheet-err button {
+  font-weight: 600;
+  min-height: 44px;
+  min-width: 44px;
+  white-space: nowrap;
+  flex: none;
 }
 
 /* 记一笔面板 */

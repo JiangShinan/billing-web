@@ -113,8 +113,8 @@ export function App() {
   const ready = catList !== undefined && lastChannel !== undefined;
   return (
     <div className="app">
-      {error && (
-        <div className="errbar" role="alert">
+      {error && !sheet && (
+        <div className="errbar" role="alert" data-testid="errbar">
           <span>{error}</span>
           <button type="button" onClick={() => setError(null)}>
             知道了
@@ -154,7 +154,14 @@ export function App() {
         )}
       </nav>
       {sheet && ready && (
-        <RecordSheet ranked={ranked} lastChannel={lastChannel} onSave={onSave} onClose={() => setSheet(false)} />
+        <RecordSheet
+          ranked={ranked}
+          lastChannel={lastChannel}
+          onSave={onSave}
+          onClose={() => setSheet(false)}
+          saveError={error}
+          onDismissError={() => setError(null)}
+        />
       )}
       {rowTx && (
         <RowActions tx={rowTx} cat={cats.get(rowTx.category_id)} onDelete={onDelete} onClose={() => setRowTx(null)} />

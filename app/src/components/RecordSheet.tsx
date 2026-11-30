@@ -19,6 +19,8 @@ interface Props {
   lastChannel: Channel | null;
   onSave: (t: NewTx, keepOpen: boolean) => Promise<boolean>;
   onClose: () => void;
+  saveError?: string | null;
+  onDismissError?: () => void;
 }
 
 const ERR: Record<ParseError, string> = {
@@ -47,7 +49,7 @@ const KEYS: { k: Key | 'again' | 'done'; label: string; cls?: string }[] = [
 ];
 const VISIBLE = 8;
 
-export function RecordSheet({ ranked, lastChannel, onSave, onClose }: Props) {
+export function RecordSheet({ ranked, lastChannel, onSave, onClose, saveError, onDismissError }: Props) {
   const [type, setType] = useState<TxType>('expense');
   const [expr, setExpr] = useState('');
   const [catId, setCatId] = useState<string | null>(null);
@@ -57,6 +59,7 @@ export function RecordSheet({ ranked, lastChannel, onSave, onClose }: Props) {
   const [occurredAt, setOccurredAt] = useState<number | null>(null); // null = 保存时取“现在”
   const [closing, setClosing] = useState(false);
   const saving = useRef(false);
+  const lastKeepOpen = useRef(false);
 
   const cats = ranked[type];
   const parsed = useMemo(() => parseAmountExpr(expr), [expr]);
@@ -74,6 +77,7 @@ export function RecordSheet({ ranked, lastChannel, onSave, onClose }: Props) {
     async (categoryId: string, keepOpen: boolean) => {
       if (!parsed.ok || saving.current) return;
       saving.current = true;
+      lastKeepOpen.current = keepOpen;
       const ok = await onSave(
         {
           type,
@@ -172,6 +176,19 @@ export function RecordSheet({ ranked, lastChannel, onSave, onClose }: Props) {
             />
           </label>
         </div>
+        {saveError ? (
+          <div className="sheet-err" role="alert" data-testid="sheet-error">
+            <span>{saveError}</span>
+            {saveError.startsWith('保存失败') && selected && parsed.ok ? (
+              <button type="button" onClick={() => void save(selected.id, lastKeepOpen.current)}>
+                重试
+              </button>
+            ) : null}
+            <button type="button" onClick={() => onDismissError?.()}>
+              知道了
+            </button>
+          </div>
+        ) : null}
         <div className="amt">
           <span className="lbl">{selected ? <b>{selected.name}</b> : '选分类'}</span>
           <output
