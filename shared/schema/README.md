@@ -13,7 +13,8 @@
 | 导入路径 | 内容 | 是否带 zod |
 |---|---|---|
 | `@jizhang/schema/limits` | `MAX_AMOUNT_CENTS`、`MAX_CLOCK_SKEW_MS`、`MAX_RAW_LENGTH`、`MAX_BACKUP_FILE_BYTES`、`BACKUP_SCHEMA`、`SYNC_TABLES`、`SyncTable` 等常量 | 否（全部常量约 0.3 KB gzip） |
-| `@jizhang/schema` | 上面全部常量，加上：`transactionSchema`（服务端口径，无 raw）、`localTransactionSchema`（本机口径，有 raw）、`categorySchema`、`budgetSchema`、`categoryRuleSchema`、`importBatchSchema`、`RECORD_SCHEMAS`、`LOCAL_RECORD_SCHEMAS`、`pushEnvelopeSchema`、`backupEnvelopeSchema`、`parseBackupFile()`，以及各记录类型 | 是 |
+| `@jizhang/schema/system-categories` | 系统分类固定清单与纯函数：`SYSTEM_CATEGORIES`、`SYSTEM_CATEGORY_IDS`、`FALLBACK_CATEGORY_ID_BY_TYPE`、`isSystemCategoryId()`、`fallbackCategoryId()`、`checkSystemCategoryChange()`、`normalizeSystemCategory()`、`checkCategoryRef()` | 否（全部约 0.67 KB gzip） |
+| `@jizhang/schema` | 上面两个子入口的全部内容，加上：`transactionSchema`（服务端口径，无 raw）、`localTransactionSchema`（本机口径，有 raw）、`categorySchema`、`budgetSchema`、`categoryRuleSchema`、`importBatchSchema`、`RECORD_SCHEMAS`、`LOCAL_RECORD_SCHEMAS`、`pushEnvelopeSchema`、`backupEnvelopeSchema`、`parseBackupFile()`，以及各记录类型 | 是 |
 
 zod/mini 的用法是函数式：`z.safeParse(schema, data)`、`z.parse(schema, data)`，不是 `schema.safeParse()`。最常用的是 `parseBackupFile`，不需要直接碰 zod。
 
@@ -32,11 +33,16 @@ zod/mini 的用法是函数式：`z.safeParse(schema, data)`、`z.parse(schema, 
 | 只引入 `@jizhang/schema/limits` 的两个常量 | 0.14 KB | 0.15 KB |
 | `@jizhang/schema/limits` 全部常量（esbuild 0.28.2，含 `MAX_BACKUP_FILE_BYTES`，2026-11-30 12:05 复测） | 0.40 KB | 0.29 KB |
 | CI 体积门禁口径复测（`.github/scripts/check-schema-size.mjs`，esbuild 0.28.2，上限 12 KB） | 27.4 KB | 9.1 KB |
+| `@jizhang/schema/system-categories` 全部导出（esbuild 0.28.2，2026-11-30 12:10） | 1.5 KB | 0.67 KB |
+| `/system-categories` 只引 `SYSTEM_CATEGORY_IDS` + `isSystemCategoryId` | 0.33 KB | 0.24 KB |
+| `/limits` + `/system-categories` 全部 | 1.8 KB | 0.90 KB |
+
+`/limits`、`/system-categories` 的产物里 `$ZodType`、`_zod`、`zod` 都是 0 次（不含 zod）。主入口加了系统分类转出以后，门禁口径（只引 `parseBackupFile`）仍是 9354 B，没有被拖大。
 
 结论：
 - 经典 zod 超过 PM 定的懒加载块 ≤ 20 KB（gzip），所以共享模块直接用 **zod/mini**，约 9 KB，即使加上中文错误信息也只有约 10.3 KB。
 - Vite 实测里首包没有任何 zod 代码，全部在懒加载块里。
-- 模块内的 schema 是在模块顶层创建的，**从 `@jizhang/schema` 引用任何一个名字都会带上整套规则（约 9 KB）**，所以按名字 tree-shake 省不了多少（全部导出也只多 0.2 KB）。首包要用常量时，一律从 `@jizhang/schema/limits` 引用。
+- 模块内的 schema 是在模块顶层创建的，**从 `@jizhang/schema` 引用任何一个名字都会带上整套规则（约 9 KB）**，所以按名字 tree-shake 省不了多少（全部导出也只多 0.2 KB）。**首包只能从 `@jizhang/schema/limits` 和 `@jizhang/schema/system-categories` 引用**，这两个子入口不含 zod。
 
 ## 前端接入说明（由前端自己改 app/）
 
@@ -52,6 +58,7 @@ export default defineConfig({
   resolve: {
     alias: [
       { find: /^@jizhang\/schema\/limits$/, replacement: shared('limits.ts') },
+      { find: /^@jizhang\/schema\/system-categories$/, replacement: shared('system-categories.ts') },
       { find: /^@jizhang\/schema$/, replacement: shared('index.ts') },
     ],
     // shared/ 在 app/ 之外（它自己的 node_modules 只用于独立类型检查）；让它的 `zod/mini` 从 app 的依赖解析，只打一份 zod
@@ -70,6 +77,7 @@ export default defineConfig({
     "paths": {
       "@jizhang/schema": ["../shared/schema/src/index.ts"],
       "@jizhang/schema/limits": ["../shared/schema/src/limits.ts"],
+      "@jizhang/schema/system-categories": ["../shared/schema/src/system-categories.ts"],
       // shared/ 里的 `import 'zod/mini'` 要能找到 app 的 zod
       "zod": ["./node_modules/zod"],
       "zod/*": ["./node_modules/zod/*"]
@@ -86,7 +94,7 @@ export default defineConfig({
 const { parseBackupFile } = await import('@jizhang/schema');
 ```
 - 首包里的任何模块都**不要**静态 `import … from '@jizhang/schema'`（`import type` 可以，编译后会删掉）。
-- 首包要用常量时，从 `@jizhang/schema/limits` 引用。
+- 首包只能从 `@jizhang/schema/limits`（常量）和 `@jizhang/schema/system-categories`（系统分类清单与纯函数）引用，两个都不含 zod。
 - 建议在 `scripts/check-size.mjs` 里加一条检查：首包产物里不能出现 zod 的特征字符串（如 `$ZodType`）。
 
 ### 5. 恢复文件对 raw 的处理（PM 裁定 B1、N4）
@@ -107,10 +115,58 @@ const { parseBackupFile } = await import('@jizhang/schema');
 - 把 `rejected` 的条数告诉用户。
 - 错误信息语言：共享模块不设置 zod 全局语言。前端可以在懒加载块里 `import { zhCN } from 'zod/locales'; z.config(zhCN())`（约多 1.1 KB gzip），也可以只用 `parseBackupFile` 返回的中文 `message` / `reason`。后端在 `api/src/zod-locale.ts` 里设成了中文。
 
+## 系统分类保护与引用检查（`@jizhang/schema/system-categories`）
+
+PM 裁定（2026-11-30，review a749e5c (a)(b)，ADR-0018）：
+- **系统分类**：`cat_exp_uncategorized`（待分类，expense）和 `cat_inc_other`（其他收入，income），与前端 F1 种子（`app/src/core/categories.ts`，两条都是 `is_system = 1`）一致。
+- 系统分类的 `id`、`type`、`is_system` 不可改，不可删（`deleted_at` 非空也算），不可隐藏（字段名 `hidden`）。`name`、`sort_order`、`icon`、`color` 可改。
+- 一律**按固定 id 判断**，不看本机现状；非系统 id 不得声称 `is_system = 1`。
+- 兜底分类：支出 → 待分类，收入 → 其他收入（`FALLBACK_CATEGORY_ID_BY_TYPE`）。
+
+### 签名
+```ts
+const SYSTEM_CATEGORIES: Readonly<{ cat_exp_uncategorized: 'expense'; cat_inc_other: 'income' }>;
+type SystemCategoryId = 'cat_exp_uncategorized' | 'cat_inc_other';
+const SYSTEM_CATEGORY_IDS: readonly SystemCategoryId[];
+const FALLBACK_CATEGORY_ID_BY_TYPE: Readonly<Record<'expense' | 'income', SystemCategoryId>>;
+
+function isSystemCategoryId(id: unknown): id is SystemCategoryId;
+function fallbackCategoryId(type: 'expense' | 'income'): SystemCategoryId;
+
+interface CategoryLike { id: string; type: string; is_system: number; hidden: number; deleted_at: number | null }
+type SystemCategoryCheck =
+  | { ok: true }
+  | { ok: false; code: 'SYSTEM_CATEGORY';
+      violations: { field: 'id' | 'type' | 'is_system' | 'deleted_at' | 'hidden';
+                    reason: 'ID_CHANGED' | 'TYPE_CHANGED' | 'NOT_SYSTEM' | 'DELETED' | 'HIDDEN' | 'FAKE_SYSTEM' }[] };
+function checkSystemCategoryChange(before: CategoryLike | undefined, after: CategoryLike): SystemCategoryCheck;
+
+/** 客户端修复用：系统 id 修回 is_system=1 / 正确 type / 未删除 / 未隐藏；非系统 id 去掉 is_system。不改时间戳 */
+function normalizeSystemCategory<T extends CategoryLike>(c: T): T;
+
+/** 引用完整性（客户端用）：不 ok 时给出同类型兜底 */
+function checkCategoryRef(category: { type: string; deleted_at: number | null } | undefined, type?: 'expense' | 'income'):
+  { ok: true } | { ok: false; problem: 'MISSING' | 'DELETED' | 'TYPE_MISMATCH'; fallback: SystemCategoryId };
+```
+
+### 前端怎么调用（由前端改 app/）
+- **分类管理页（首包）**：`isSystemCategoryId(c.id)` 为真时隐藏"删除""隐藏"按钮，类型不可选；名字、排序、图标照常可改。
+- **恢复**（`backup.ts` 的 categories 分支）：把现在的 `cur?.is_system === 1` 判断换成 `checkSystemCategoryChange(cur, r)`，不 ok 就跳过并写进 `rejected`，原因用 `violations` 的 reason。本机缺失系统分类时，规则照样生效（修 review P2-1）。
+- **同步合并**（`core/sync.ts` 的 `mergePulled` / `mergeConflict`，**迭代 2 打开同步前必须接上**）：对 categories 写入前调用 `checkSystemCategoryChange(local, server)`。不 ok 时有两种做法：
+  1. 不写入，丢弃 outbox 项，记日志；
+  2. 写入 `normalizeSystemCategory(server)` 修复后的版本（保留对方改的名字、排序）。
+
+  建议用第 2 种，本机缺失系统分类时也能补回来。
+- **引用完整性**：恢复、导入、合并交易 / 规则 / 预算时，用 `checkCategoryRef(cats.get(row.category_id), row.type)` 检查，不 ok 就把 `category_id` 改成 `fallback`，并计数提示"N 条改为待分类 / 其他收入"。
+- **种子修复**：本机缺失系统分类（旧数据或被写坏）时，用种子补回，再过一遍 `normalizeSystemCategory`。
+
+### 服务端怎么用（迭代 2，打开同步的门槛）
+`api/src/sync.ts` push 时，对 categories 的每条记录在字段校验之后、写库之前调用 `checkSystemCategoryChange(现有记录 | undefined, 新记录)`。不 ok 的单条拒绝：`rejected[] = { table: 'categories', id, code: 'SYSTEM_CATEGORY', message: violations 列表 }`，其他记录照常处理。同时在 `api/openapi.yaml` 的拒绝码枚举里加 `SYSTEM_CATEGORY`。服务端**不做**交易 / 规则对分类的外键检查（理由见 08 文档 2.6）。
+
 ## 后端怎么引用（已完成）
 - `api/src/schema.ts` 只有一行 `export * from '@jizhang/schema'`，其他文件照旧 `from './schema'`。
 - 解析配置：`api/tsconfig.json` 的 `paths`、`api/vitest.config.ts` 的 `resolve.alias`、`api/wrangler.toml` 的 `[alias]`（`@jizhang/schema`、`zod/mini`）。
 - `wrangler deploy --dry-run` 本地打包验证：Worker 里只有一份 zod（mini + core）。
 
 ## 修改规则时
-改这里等于同时改前后端。改完要跑 `cd api && pnpm test`，并同步 `api/openapi.yaml` 里对应的字段约束和 `docs/08-backend-design.md`。如果改了备份格式，`BACKUP_SCHEMA` 要加 1。
+改这里等于同时改前后端。新增系统分类时：在 `src/system-categories.ts` 的 `SYSTEM_CATEGORIES` 加一行 `id: type`，同步前端种子（`is_system = 1`），再补测试。改完要跑 `cd api && pnpm test`，并同步 `api/openapi.yaml` 里对应的字段约束和 `docs/08-backend-design.md`。如果改了备份格式，`BACKUP_SCHEMA` 要加 1。

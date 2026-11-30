@@ -10,6 +10,7 @@
 import * as z from 'zod/mini';
 
 export * from './limits';
+export * from './system-categories';
 import { BACKUP_SCHEMA, MAX_AMOUNT_CENTS, MAX_BACKUP_ROWS_PER_TABLE, MAX_CLOCK_SKEW_MS, MAX_RAW_LENGTH, SYNC_TABLES, type SyncTable } from './limits';
 
 // ───────────── 基础类型 ─────────────
