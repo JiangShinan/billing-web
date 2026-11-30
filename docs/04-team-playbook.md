@@ -48,17 +48,20 @@ Jason ⇄ PM bot（唯一接口：需求、决策、验收、汇报）
 
 | 项 | 约定 |
 |---|---|
-| 仓库 | GitHub 私有单仓（monorepo）：`apps/web`（PWA）、`apps/api`（Worker）、`packages/core`（金额、预算、导入解析等纯函数，前后端共享）、`infra/`（Terraform）、`docs/` |
+| 仓库 | GitHub 私有单仓（monorepo）：`app/`（PWA）、`api/`（Worker）、`ops/terraform/`（Terraform）、`docs/`。`packages/core` 为规划中的共享纯函数包（金额、预算、导入解析等），目前实现位于 `app/src/core`，抽出后再前后端共用。 |
 | 语言 | TypeScript（strict），Node LTS；包管理 pnpm |
 | 分支 | trunk-based：`main` 受保护；功能分支 `feat/US-xx-*`；PR 必须 CI 绿 + 自查清单 |
 | 提交 | Conventional Commits（`feat:`、`fix:`、`chore:` …），PR 标题引用故事 ID |
-| 金额 | 整数“分”，禁止浮点运算；格式化统一走 `packages/core/money` |
+| 共享暂存区 | 本仓库多人共用一个暂存区。一律用 `git commit -m "..." -- <自己的路径>` 提交；提交前先 `git diff --cached --name-only` 检查暂存列表里没有别人的文件；不要留下已暂存未提交的文件。禁止裸 `git commit`（不带路径），以免把他人已暂存的改动一并提交。 |
+| 金额 | 整数“分”，禁止浮点运算；格式化统一走 `packages/core/money`（规划路径；当前实现位于 `app/src/core`） |
 | 时间 | 存 UTC 毫秒，展示 Asia/Shanghai |
 | ID | ULID，客户端生成 |
 | 测试 | 纯逻辑 Vitest 单测；E2E Playwright（含 WebKit 引擎模拟 iPhone）；导入规则用脱敏样例文件做快照测试 |
 | 质量门禁 | lint（ESLint）+ format（Prettier）+ typecheck + 单测 + E2E 冒烟 + 包体积检查，全部在 GitHub Actions。**包体积门禁（2026-11-30 PM 拍板加严）**：首包 JS gzip ≤ 200 KB；且相对基线 105.7 KB（M3 收尾，`app/size-baseline.json`）增量 ≤ 25 KB；单个懒加载 chunk gzip ≤ 20 KB。由 `app/scripts/check-size.mjs`（`pnpm size`）执行，更新基线需 PM 同意 |
 | 依赖 | 新增依赖需在 PR 说明理由与体积；Dependabot 每周 |
 | 秘密 | 只放 GitHub Actions Secrets / Wrangler secrets；`.env*` 进 `.gitignore` |
+| 各角色端口分配 | 服务只绑 `127.0.0.1`。端口：试用静态服务 **4321**（运维，当前 pid 250376 在跑，勿占）；QA 独立工作区 `/workspace/jizhang-qa`（git worktree）**4300**，只在该目录构建 `dist`；前端 vite dev **5173**、vite preview **4173**；后端 wrangler dev / miniflare **8787**（inspector 默认 9229，可改）；设计走查脚本 **4400**；运维临时验证 **4500**。禁止使用 box 系统占用端口：1337–1340、2375、5900、6080–6081、8790、13xxx/14xxx、26500、50052。启动前用 `ss -ltn \| grep :<port>` 检查。 |
+| git worktree 约定 | 独立工作区放 `/workspace/jizhang-<角色>`。不在 worktree 里改共享 `docs/` 后再从主目录重复提交。用完执行 `git worktree remove`。 |
 
 ## 3. 各角色规范
 
@@ -92,7 +95,7 @@ Jason ⇄ PM bot（唯一接口：需求、决策、验收、汇报）
 1. 本地优先：IndexedDB（建议 Dexie）为唯一读写源，UI 永远不等网络；写入失败必须可见。
 2. 性能预算先行：首包 JS（gzip）≤ 200 KB 且相对基线 105.7 KB 增量 ≤ 25 KB、单个懒加载 chunk ≤ 20 KB（gzip）、冷启动 ≤ 1.5 s，CI 中检查包体积（`pnpm size`）；图表用自绘 SVG（ADR-0008），重页面按路由懒加载。
 3. PWA 做完整：manifest、图标（含 apple-touch-icon）、Service Worker 预缓存、更新提示、`display: standalone`、iOS 安全区与状态栏样式。
-4. 业务规则放在 `packages/core` 纯函数中并先写测试（TDD）：金额解析与格式化、预算计算、跨阈值判断、导入解析 R1–R7、去重。
+4. 业务规则放在 `packages/core`（规划；当前为 `app/src/core`）纯函数中并先写测试（TDD）：金额解析与格式化、预算计算、跨阈值判断、导入解析 R1–R7、去重。
 5. 输入体验：自定义数字键盘避免系统键盘遮挡；保存后乐观更新；所有操作可撤销。
 6. 无障碍：语义化标签、可聚焦、读屏标签、系统字号放大不破版。
 7. 状态管理保持简单（本地数据库 + 轻量状态），避免过度抽象。
@@ -104,9 +107,9 @@ Jason ⇄ PM bot（唯一接口：需求、决策、验收、汇报）
 
 **要加载的 skills**：addyosmani/agent-skills `frontend-ui-engineering`、`performance-optimization`、`test-driven-development`、`incremental-implementation`；vercel-labs/agent-skills `react-best-practices`、`composition-patterns`；obra/superpowers `writing-plans`、`test-driven-development`、`verification-before-completion`；cloudflare/skills `web-perf`。
 
-**交付物**：`apps/web`、`packages/core` 代码与单测；每个故事一个 PR；ADR：前端框架与状态、本地存储方案、PWA 更新策略、xlsx 解析库选择。
+**交付物**：`app/`、`packages/core`（规划，当前 `app/src/core`）代码与单测；每个故事一个 PR；ADR：前端框架与状态、本地存储方案、PWA 更新策略、xlsx 解析库选择。
 
-**DoD**：对应故事 Gherkin 通过；单测覆盖 `packages/core` 核心规则 ≥ 90% 分支；Lighthouse PWA 可安装、性能 ≥ 90（移动）；包体积门禁通过；iPhone 实机或 WebKit E2E 冒烟通过；PM 复核通过。
+**DoD**：对应故事 Gherkin 通过；单测覆盖 `packages/core`（当前 `app/src/core`）核心规则 ≥ 90% 分支；Lighthouse PWA 可安装、性能 ≥ 90（移动）；包体积门禁通过；iPhone 实机或 WebKit E2E 冒烟通过；PM 复核通过。
 
 ### 3.3 后端 bot
 
@@ -124,7 +127,7 @@ Jason ⇄ PM bot（唯一接口：需求、决策、验收、汇报）
 
 **要加载的 skills**：cloudflare/skills `workers-best-practices`、`workers-development`、`wrangler`；addyosmani/agent-skills `api-and-interface-design`、`security-and-hardening`、`documentation-and-adrs`；trailofbits/skills（安全自查）；obra/superpowers `systematic-debugging`。
 
-**交付物**：`apps/api` 代码、迁移、OpenAPI 文档、集成测试；ADR：同步协议与冲突策略、Access 集成方式（含 iOS standalone PWA 登录方案）、备份格式。
+**交付物**：`api/` 代码、迁移、OpenAPI 文档、集成测试；ADR：同步协议与冲突策略、Access 集成方式（含 iOS standalone PWA 登录方案）、备份格式。
 
 **DoD**：契约测试与集成测试通过；未授权请求被拒（自动化测试）；D1 查询均有索引（附 EXPLAIN）；备份与恢复脚本演练成功；PM 复核通过。
 
@@ -142,7 +145,7 @@ Jason ⇄ PM bot（唯一接口：需求、决策、验收、汇报）
 
 **要加载的 skills**：antonbabenko/terraform-skill；hashicorp/agent-skills；addyosmani/agent-skills `ci-cd-and-automation`、`observability-and-instrumentation`、`shipping-and-launch`、`git-workflow-and-versioning`；cloudflare/skills `wrangler`、`cloudflare`。
 
-**交付物**：`infra/` Terraform、`.github/workflows/*`、`docs/ops/runbook.md`、ADR（Terraform 状态存放、部署策略、Access 策略）。
+**交付物**：`ops/terraform/` Terraform、`.github/workflows/*`、`docs/ops/runbook.md`、ADR（Terraform 状态存放、部署策略、Access 策略；见 `docs/adr/README.md`）。
 
 **DoD**：`terraform plan` 零漂移；CI/CD 全绿且可回滚（演练过）；Access 策略生效（未授权访问被拒）；备份每日生成且恢复演练成功；云账单为 ¥0；PM 复核通过。需要 Jason 提供域名、在 Cloudflare 登录或授权时，通过 PM 申请。
 
@@ -151,7 +154,7 @@ Jason ⇄ PM bot（唯一接口：需求、决策、验收、汇报）
 **顶尖从业者会怎么做**
 1. 测试从需求开始：把每条 Gherkin 转为测试用例，建立“故事 ↔ 用例 ↔ 自动化脚本”追踪表。
 2. 风险驱动：最高风险是“钱算错”和“数据丢”，所以金额、预算、导入口径、去重、同步、备份恢复测得最深。
-3. 测试金字塔：大量单测（`packages/core`），适量集成，少量关键路径 E2E。
+3. 测试金字塔：大量单测（`packages/core`，当前为 `app/src/core`），适量集成，少量关键路径 E2E。
 4. 导入专项：准备样例集（微信 xlsx、微信旧 csv、带多余制表符的 csv、支付宝 GBK、支付宝 UTF-8 BOM、网页版旧格式、含退款/部分退款/全额退款/转账红包/中性交易/关闭交易的行），用“账单 App 汇总 vs 导入汇总”对账。
 5. 离线与同步专项：飞行模式记账、两端同时编辑、长时间离线后同步、同步中断。
 6. iPhone 实机清单：主屏安装、安全区、键盘遮挡、深浅色、字号放大、旋转、杀进程后数据仍在。

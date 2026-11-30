@@ -1,4 +1,4 @@
-# ADR-0003：Access 访问策略
+# ADR-0012：Access 访问策略
 
 ## 顶尖 SRE / 平台工程师会怎么做（检查清单）
 
@@ -11,7 +11,7 @@
 7. **预览与生产同一套邮箱名单，资源分开。** 本次：preview 单独一个 Access 应用，避免改生产策略时误伤。
 8. **最小权限运维。** 本次：改 Access 策略用 Terraform Token，不把该权限发给 Pages 部署 Token。
 
-- 状态：提议
+- 状态：已接受（2026-11-30 PM 验收；本版修订编号为 0012；保护范围仍可由 Jason 确认）
 - 日期：2026-11-30（UTC+8）
 - 决策人：运维 bot，PM 复核；保护范围（仅 API vs 整站）和放行邮箱需 Jason 确认
 - 关联：PRD FR-9.1 / FR-9.2，立项 D2，playbook §3.4，`api/wrangler.toml` 中 `ACCESS_AUD` / `ACCESS_TEAM_DOMAIN`，`ops/terraform/modules/access`
@@ -24,7 +24,7 @@
 - `*.pages.dev` 与自定义域是不同主机，只保护自定义域会留下公开入口。
 - `api/wrangler.toml` 已预留 `ACCESS_TEAM_DOMAIN` 与 `ACCESS_AUD`，并关闭 `workers_dev`。
 
-playbook 首批 ADR 曾把「认证方式（Access + JWT + iOS standalone）」列为 ADR-0003，与本次任务文件名一致，本文件同时覆盖该主题。
+规范仍把 ADR-0003 预留给「认证方式」总述，本文件只覆盖 Access 资源与邮箱策略（运维）。Worker 侧 JWT 校验与 iOS 主屏登录体验见后端 ADR-0014（对应原规划 0003），不再另建 ADR-0003 文件。索引见 `docs/adr/README.md`。
 
 ## 备选方案
 
