@@ -365,7 +365,7 @@ button {
   display: flex;
   align-items: center;
   gap: var(--s-3);
-  padding: 4px 4px 4px var(--s-4);
+  padding: 2px 4px 2px var(--s-4);
   font-size: var(--t-sub);
   min-height: 48px;
   animation: rise var(--d-base) var(--ease);
@@ -376,7 +376,7 @@ button {
 .toast button {
   color: #f08a7e;
   font-weight: 600;
-  min-height: 40px;
+  min-height: 44px;
   min-width: 56px;
   padding: 0 var(--s-3);
 }
@@ -466,6 +466,7 @@ button {
   color: var(--ink-2);
   border-bottom: 2px solid transparent;
   min-height: 44px;
+  min-width: 44px;
 }
 .seg button[aria-pressed='true'] {
   color: var(--ink);
@@ -616,19 +617,34 @@ button {
   display: flex;
   align-items: center;
 }
+/* 视觉保持 36，用绝对定位把可点范围扩到 44（§2 / QA P2） */
+.chip::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 44px;
+  transform: translateY(-50%);
+}
 .chip select {
   position: absolute;
-  inset: 0;
-  opacity: 0;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 44px;
   width: 100%;
+  transform: translateY(-50%);
+  opacity: 0;
   font-size: 16px;
 }
 .note {
   flex: 1;
   min-width: 0;
+  min-height: 44px;
   font-size: 16px;
   border-bottom: 1px solid var(--ink);
-  padding: 6px 2px;
+  padding: 0 2px;
   border-radius: 0;
 }
 .note::placeholder {
