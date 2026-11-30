@@ -65,13 +65,15 @@ curl -sS -o /dev/null -w "%{http_code}\n" http://127.0.0.1:4321/
 
 ## 3. Mac 上的临时方案（免 Cloudflare 账号，链接会变）
 
-若 Jason 只想先在自己电脑上用 trycloudflare 看一眼，包已经打好：
+日常更新请走一键脚本，不要再手工覆盖解压目录。操作步骤见 **`docs/ops/mac-trial-update.md`**，决策见 ADR-0017：把新包交给 `m3-update.sh`，它会校验 sha256、切换到 `releases/<版本>`，健康检查失败则自动回滚。回滚用 `m3-rollback.sh`。最终交付包等 PM 通知后再打，现有 `ops/m3-mac.tar.gz` 仍是旧式扁平包。
 
-- 归档：`ops/m3-mac.tar.gz`
-- 用法见 `docs/05-m3-trial-guide.md` 方案 A：解压后跑 `./m3-up-mac.sh`，用 `caffeinate -dims` 避免 Mac 睡眠。
+若只用 quick tunnel 看一眼：
+
+- 旧归档：`ops/m3-mac.tar.gz`（已被 gitignore；新版本改走上面的一键更新）
+- 用法见 `docs/05-m3-trial-guide.md` 方案 A。新的试用根目录下用 `./m3-up-mac.sh --tunnel`，并用 `caffeinate -dims` 避免 Mac 睡眠。
 - 风险：每次重启 quick tunnel **域名都会变**；手机上的记录按域名隔离，换链接前必须在「我的」里导出 JSON。trycloudflare **没有 SLA**，大陆网络可达性不稳定、未在此保证。
 
-这只适合运维自己调试，不适合 3 天试用。
+这只适合运维自己调试，不适合 3 天试用。需要固定链接时仍走第 4 节的 Cloudflare Pages。
 
 ## 4. 推荐：Cloudflare Pages 固定链接
 

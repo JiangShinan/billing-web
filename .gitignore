@@ -26,6 +26,7 @@ ops/logs/
 ops/bin/
 ops/tmole/
 ops/m3-mac.tar.gz
+ops/mac-trial/out/
 # logs / OS
 *.log
 .DS_Store

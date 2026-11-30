@@ -40,5 +40,6 @@
 | 0014 | Worker 端 Access JWT 校验与 iOS 主屏 PWA 登录体验 | 提议（待 M4 实机验证） | 后端 | `0014-jwt-verify-and-pwa-login.md` |
 | 0015 | 备份格式、保留期与恢复流程 | 提议 | 后端 | `0015-backup-and-restore.md` |
 | 0016 | 后端框架与库——Hono + zod + jose | 提议 | 后端 | `0016-backend-framework.md` |
+| 0017 | Mac 局域网试用版的一键更新与回滚 | 提议 | 运维 | `0017-mac试用版一键更新与回滚.md` |
 
-下一个可分配编号：**0017**。
+下一个可分配编号：**0018**。
