@@ -2,7 +2,7 @@ import { expect, type Page } from '@playwright/test';
 import path from 'node:path';
 
 export const NOW = new Date('2026-11-30T12:30:00+08:00');
-export const EVID = path.resolve(import.meta.dirname, '../../../docs/qa-evidence/m3');
+export const EVID = process.env.QA_EVID ?? path.resolve(import.meta.dirname, '../../../docs/qa-evidence/m3');
 export const FIX = (f: string) => path.join(import.meta.dirname, 'fixtures', f);
 
 export async function open(page: Page, fixed = true) {
