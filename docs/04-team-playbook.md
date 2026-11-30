@@ -56,7 +56,7 @@ Jason ⇄ PM bot（唯一接口：需求、决策、验收、汇报）
 | 时间 | 存 UTC 毫秒，展示 Asia/Shanghai |
 | ID | ULID，客户端生成 |
 | 测试 | 纯逻辑 Vitest 单测；E2E Playwright（含 WebKit 引擎模拟 iPhone）；导入规则用脱敏样例文件做快照测试 |
-| 质量门禁 | lint（ESLint）+ format（Prettier）+ typecheck + 单测 + E2E 冒烟 + 包体积检查，全部在 GitHub Actions |
+| 质量门禁 | lint（ESLint）+ format（Prettier）+ typecheck + 单测 + E2E 冒烟 + 包体积检查，全部在 GitHub Actions。**包体积门禁（2026-11-30 PM 拍板加严）**：首包 JS gzip ≤ 200 KB；且相对基线 105.7 KB（M3 收尾，`app/size-baseline.json`）增量 ≤ 25 KB；单个懒加载 chunk gzip ≤ 20 KB。由 `app/scripts/check-size.mjs`（`pnpm size`）执行，更新基线需 PM 同意 |
 | 依赖 | 新增依赖需在 PR 说明理由与体积；Dependabot 每周 |
 | 秘密 | 只放 GitHub Actions Secrets / Wrangler secrets；`.env*` 进 `.gitignore` |
 
@@ -90,7 +90,7 @@ Jason ⇄ PM bot（唯一接口：需求、决策、验收、汇报）
 
 **顶尖从业者会怎么做**
 1. 本地优先：IndexedDB（建议 Dexie）为唯一读写源，UI 永远不等网络；写入失败必须可见。
-2. 性能预算先行：首包 JS（gzip）≤ 200 KB、冷启动 ≤ 1.5 s，CI 中检查包体积；图表库按需加载。
+2. 性能预算先行：首包 JS（gzip）≤ 200 KB 且相对基线 105.7 KB 增量 ≤ 25 KB、单个懒加载 chunk ≤ 20 KB（gzip）、冷启动 ≤ 1.5 s，CI 中检查包体积（`pnpm size`）；图表用自绘 SVG（ADR-0008），重页面按路由懒加载。
 3. PWA 做完整：manifest、图标（含 apple-touch-icon）、Service Worker 预缓存、更新提示、`display: standalone`、iOS 安全区与状态栏样式。
 4. 业务规则放在 `packages/core` 纯函数中并先写测试（TDD）：金额解析与格式化、预算计算、跨阈值判断、导入解析 R1–R7、去重。
 5. 输入体验：自定义数字键盘避免系统键盘遮挡；保存后乐观更新；所有操作可撤销。
