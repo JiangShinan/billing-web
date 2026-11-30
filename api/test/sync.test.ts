@@ -30,6 +30,17 @@ describe('/sync push & pull', () => {
     expect(p.changes.transactions[0]).not.toHaveProperty('server_seq');
   });
 
+  it('分类规则与导入批次（迁移 0002 新表）可同步', async () => {
+    const t = 1_764_480_000_000;
+    const rule = { id: 'R1', keyword: '瑞幸', match_field: 'counterparty', category_id: 'cat_exp_food', priority: 10, hit_count: 3, created_at: t, updated_at: t, deleted_at: null, device_id: 'DEV_A' };
+    const batch = { id: 'IB1', source: 'alipay', file_name: 'alipay_2026-11.csv', period_start: t - 1, period_end: t, count_new: 10, count_dup: 2, count_skipped: 1, count_pending: 0, imported_at: t, reverted_at: null, created_at: t, updated_at: t, deleted_at: null, device_id: 'DEV_A' };
+    const r = await (await push(jwt, { category_rules: [rule], import_batches: [batch] })).json<PushBody>();
+    expect(r.accepted).toHaveLength(2);
+    const p = await pullAll(jwt) as unknown as { changes: Record<string, unknown[]> };
+    expect(p.changes.category_rules).toEqual([rule]);
+    expect(p.changes.import_batches).toEqual([batch]);
+  });
+
   it('用户隔离：A 的数据 B 拉不到，B 也无法覆盖 A 的同 id 记录', async () => {
     const jwtB = await token(key, { sub: `other-${uid++}` });
     await push(jwt, { transactions: [tx('SAME', { note: 'A的' })] });

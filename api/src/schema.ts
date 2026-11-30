@@ -63,10 +63,36 @@ export const budgetSchema = z.object({
   effective_from: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
 });
 
+const count = z.number().int().min(0).max(1_000_000_000);
+export const categoryRuleSchema = z.object({
+  ...common,
+  keyword: z.string().min(1).max(64),
+  match_field: z.enum(['counterparty', 'product', 'any']).default('any'),
+  category_id: id,
+  priority: z.number().int().min(-1_000_000).max(1_000_000).default(0),
+  hit_count: count.default(0),
+});
+
+export const importBatchSchema = z.object({
+  ...common,
+  source: z.enum(['wechat', 'alipay']),
+  file_name: z.string().max(255).default(''),
+  period_start: ms.nullable().default(null),
+  period_end: ms.nullable().default(null),
+  count_new: count.default(0),
+  count_dup: count.default(0),
+  count_skipped: count.default(0),
+  count_pending: count.default(0),
+  imported_at: ms,
+  reverted_at: ms.nullable().default(null),
+});
+
 export const RECORD_SCHEMAS: Record<SyncTable, z.ZodType<Record<string, unknown> & { id: string; updated_at: number; device_id: string; deleted_at: number | null }>> = {
   transactions: transactionSchema as never,
   categories: categorySchema as never,
   budgets: budgetSchema as never,
+  category_rules: categoryRuleSchema as never,
+  import_batches: importBatchSchema as never,
 };
 
 export const pushEnvelopeSchema = z.object({
@@ -78,6 +104,8 @@ export const pushEnvelopeSchema = z.object({
       transactions: z.array(z.unknown()).optional(),
       categories: z.array(z.unknown()).optional(),
       budgets: z.array(z.unknown()).optional(),
+      category_rules: z.array(z.unknown()).optional(),
+      import_batches: z.array(z.unknown()).optional(),
     })
     .strict(),
 });

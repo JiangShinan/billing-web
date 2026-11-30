@@ -32,3 +32,8 @@ ops/m3-mac.tar.gz
 # skill libraries (not project code)
 pm-skills/
 skills-ext/
+
+# generated art: raw originals stay local, only compressed webp/avif committed
+design/generated/**/*.png
+design/generated/**/*.jpg
+design/generated/**/*.jpeg

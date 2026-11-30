@@ -2,7 +2,8 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { env, createExecutionContext, createScheduledController } from 'cloudflare:test';
 import worker from '../src/index';
 import { backupKey, gunzip, runDailyBackup } from '../src/backup';
-import { buildRestoreSql } from '../src/restore';
+import { COLS, buildRestoreSql } from '../src/restore';
+import { COLUMNS } from '../src/tables';
 import { makeKey, mockJwks, pullReq, pushReq, token, tx, type KeySet } from './helpers';
 
 let key: KeySet;
@@ -19,9 +20,9 @@ describe('R2 每日备份与恢复', () => {
     await worker.scheduled(createScheduledController({ scheduledTime: now, cron: '0 19 * * *' }), env, createExecutionContext());
     const obj = await env.BACKUPS.get(backupKey(SUB, now));
     expect(obj).not.toBeNull();
-    expect(obj!.customMetadata).toMatchObject({ schema: '1', transactions: '2' });
+    expect(obj!.customMetadata).toMatchObject({ schema: '2', transactions: '2', category_rules: '0', import_batches: '0' });
     const backup = JSON.parse(await gunzip(await obj!.arrayBuffer()));
-    expect(backup).toMatchObject({ app: 'jizhang', schema: 1, server: { user_id: SUB } });
+    expect(backup).toMatchObject({ app: 'jizhang', schema: 2, server: { user_id: SUB }, category_rules: [], import_batches: [] });
     expect(backup.transactions.map((t: { id: string }) => t.id).sort()).toEqual(['T1', 'T2']);
     expect(backup.transactions.find((t: { id: string }) => t.id === 'T2').deleted_at).toBe(1);
     expect(backup.transactions[0]).not.toHaveProperty('user_id');
@@ -67,6 +68,10 @@ describe('R2 每日备份与恢复', () => {
     await env.DB.batch(buildRestoreSql(backup, SUB, 'merge').map((s) => env.DB.prepare(s)));
     const inc = await (await pullReq(jwt, cursor)).json<{ changes: { transactions: Record<string, unknown>[] } }>();
     expect(inc.changes.transactions.map((t) => t.id)).toEqual(['LOST']);
+  });
+
+  it('恢复脚本的列清单与 Worker 列定义一致', () => {
+    expect(COLS).toEqual(Object.fromEntries(Object.entries(COLUMNS).map(([k, v]) => [k, [...v]])));
   });
 
   it('恢复 SQL 对恶意字符串安全转义', () => {

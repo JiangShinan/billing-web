@@ -1,5 +1,5 @@
 /** 可同步实体的列定义（顺序即 SQL 列顺序）。字段名与前端 app/src/core/types.ts 一致。 */
-export const SYNC_TABLES = ['transactions', 'categories', 'budgets'] as const;
+export const SYNC_TABLES = ['transactions', 'categories', 'budgets', 'category_rules', 'import_batches'] as const;
 export type SyncTable = (typeof SYNC_TABLES)[number];
 
 const COMMON = ['id', 'created_at', 'updated_at', 'deleted_at', 'device_id'] as const;
@@ -12,7 +12,14 @@ export const COLUMNS: Record<SyncTable, readonly string[]> = {
   ],
   categories: [...COMMON, 'type', 'name', 'icon', 'color', 'sort_order', 'hidden', 'is_system'],
   budgets: [...COMMON, 'category_id', 'amount_cents', 'effective_from'],
+  category_rules: [...COMMON, 'keyword', 'match_field', 'category_id', 'priority', 'hit_count'],
+  import_batches: [
+    ...COMMON,
+    'source', 'file_name', 'period_start', 'period_end', 'count_new', 'count_dup', 'count_skipped', 'count_pending', 'imported_at', 'reverted_at',
+  ],
 };
+
+export const emptyByTable = <T>(): Record<SyncTable, T[]> => ({ transactions: [], categories: [], budgets: [], category_rules: [], import_batches: [] });
 
 /** 冲突时不覆盖的列（创建时间不可变） */
 const IMMUTABLE = new Set(['id', 'created_at']);

@@ -5,7 +5,7 @@ import { log } from './log';
 import {
   DEFAULT_PULL_LIMIT, MAX_CLOCK_SKEW_MS, MAX_PULL_LIMIT, MAX_PUSH_RECORDS, RECORD_SCHEMAS, pushEnvelopeSchema,
 } from './schema';
-import { COLUMNS, SYNC_TABLES, selectCols, upsertSql, type SyncTable } from './tables';
+import { COLUMNS, SYNC_TABLES, emptyByTable, selectCols, upsertSql, type SyncTable } from './tables';
 
 type Row = Record<string, unknown> & { id: string; updated_at: number; device_id: string; deleted_at: number | null };
 interface UserState { seq: number; epoch: number }
@@ -72,7 +72,7 @@ export async function pull(env: Env, user: AuthUser, url: URL): Promise<Response
   const hasMore = merged.length > limit;
   const nextSeq = hasMore ? page[page.length - 1]!.seq : Math.max(state.seq, cursor.seq);
 
-  const changes: Record<SyncTable, Row[]> = { transactions: [], categories: [], budgets: [] };
+  const changes = emptyByTable<Row>();
   for (const p of page) changes[p.table].push(toRecord(p.table, p.row));
 
   log('sync.pull', { user: user.id, count: page.length, has_more: hasMore });
@@ -126,7 +126,7 @@ export async function push(env: Env, user: AuthUser, bodyText: string, idemKey: 
   // 4) 单条校验、批内去重、时钟偏差
   const now = Date.now();
   const res: PushResponse = { server_time: now, accepted: [], conflicts: [], rejected: [] };
-  const valid: Record<SyncTable, Row[]> = { transactions: [], categories: [], budgets: [] };
+  const valid = emptyByTable<Row>();
   for (const t of SYNC_TABLES) {
     const byId = new Map<string, Row>();
     for (const raw of envelope.changes[t] ?? []) {

@@ -1,0 +1,371 @@
+openapi: 3.1.0
+info:
+  title: 记账 App 同步 API
+  version: 0.1.0
+  license:
+    name: 私有（个人自用）
+    identifier: LicenseRef-Proprietary
+  description: |
+    单用户、本地优先 PWA 的云同步接口（Cloudflare Workers + D1 + R2）。
+    - 部署：与 PWA 同源，Worker 只接管 `/api/*`；Cloudflare Access 只保护 `/api/*`。
+    - 认证：Access 在边缘完成登录并注入 `Cf-Access-Jwt-Assertion`；Worker 再校验签名（JWKS）、iss、aud、exp。
+      浏览器端无需也不能自己带令牌：同源 `fetch(..., { credentials: 'same-origin' })` 即可（Access 会读 `CF_Authorization` Cookie）。
+    - 所有时间为 UTC 毫秒；金额为整数分；字段名与前端 Dexie（app/src/core/types.ts）一致。
+    - 所有响应 `Cache-Control: no-store`。设计说明见 docs/08-backend-design.md。
+servers:
+  - url: https://jz.example.com/api/v1
+    description: 生产（占位域名，待 Jason 提供自有域名）
+  - url: http://localhost:8787/api/v1
+    description: 本地 wrangler dev
+security:
+  - cfAccess: []
+tags:
+  - name: system
+    description: 运维探针
+  - name: sync
+    description: 增量同步
+  - name: auth
+    description: 身份与重新登录
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      tags: [system]
+      summary: 健康检查（无需令牌，不返回数据与配置）
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, version, server_time]
+                properties:
+                  status: { const: ok }
+                  version: { type: string }
+                  server_time: { $ref: '#/components/schemas/Millis' }
+  /me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: 当前登录身份（前端用来探测登录是否有效）
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [user_id, server_time]
+                properties:
+                  user_id: { type: string, description: Access JWT 的 sub }
+                  email: { type: [string, 'null'] }
+                  server_time: { $ref: '#/components/schemas/Millis' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /auth/login:
+    get:
+      operationId: login
+      tags: [auth]
+      summary: 重新登录入口（整页跳转用，不要用 fetch 调）
+      description: |
+        该路径受 Access 保护。会话过期时 PWA 执行 `location.assign('/api/v1/auth/login?return=/')`：
+        Access 先完成登录（一次性验证码），再回到此处，由 Worker 302 回到 `return`（仅允许站内相对路径）。
+      parameters:
+        - name: return
+          in: query
+          schema: { type: string, default: '/' }
+      responses:
+        '302':
+          description: 跳回 App
+          headers:
+            Location: { schema: { type: string } }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+  /sync/pull:
+    get:
+      operationId: syncPull
+      tags: [sync]
+      summary: 增量拉取（按服务端单调游标）
+      description: |
+        返回 `cursor` 之后的全部变更（含墓碑），按服务端写入顺序。`has_more=true` 时用 `next_cursor` 继续拉。
+        不带 `cursor` 表示全量。客户端应用规则：若本地该记录有未推送的修改且本地 (updated_at, device_id) 更大，则保留本地；否则以服务端为准。
+      parameters:
+        - name: cursor
+          in: query
+          required: false
+          schema: { $ref: '#/components/schemas/Cursor' }
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 1000, default: 500 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PullResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/CursorReset' }
+  /sync/push:
+    post:
+      operationId: syncPush
+      tags: [sync]
+      summary: 批量推送本地变更（LWW upsert，幂等）
+      description: |
+        每条记录独立判定：
+        - `accepted`：服务端现在就是这条版本（新写入或重放），客户端可清除“待同步”；
+        - `conflicts`：服务端已有更新的版本（LWW 落败），客户端用 `server_record` 覆盖本地；
+        - `rejected`：单条被拒（校验失败、时钟超前、导入单号重复…），其余记录不受影响。
+        LWW 规则：`updated_at` 大者胜；相等时 `device_id` 字典序大者胜；二者都相等视为重放、不改动。
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: 每次“逻辑推送”生成一个 ULID；网络重试时必须复用同一个键与同一请求体。服务端保留 7 天。
+          schema: { type: string, pattern: '^[0-9A-Za-z_-]{8,64}$' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PushRequest' }
+      responses:
+        '200':
+          description: '处理完成（逐条结果见响应体）。重放时带响应头 Idempotent-Replayed=true。'
+          headers:
+            Idempotent-Replayed:
+              schema: { type: string, enum: ['true'] }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PushResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409':
+          description: CURSOR_RESET（须先全量拉取）或 SYNC_CONFLICT_RETRY（并发撞唯一约束，用同一键原样重试）
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '413': { $ref: '#/components/responses/TooLarge' }
+        '415':
+          description: Content-Type 不是 application/json
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          description: IDEMPOTENCY_KEY_REUSED
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+components:
+  securitySchemes:
+    cfAccess:
+      type: apiKey
+      in: header
+      name: Cf-Access-Jwt-Assertion
+      description: 由 Cloudflare Access 在边缘注入（RS256，JWKS = https://<team>.cloudflareaccess.com/cdn-cgi/access/certs）。浏览器不需要手动设置。
+  responses:
+    BadRequest:
+      description: VALIDATION_FAILED / CURSOR_INVALID / IDEMPOTENCY_KEY_REQUIRED
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Unauthenticated:
+      description: UNAUTHENTICATED（缺少、伪造、过期、aud/iss 不符的令牌）。前端应提示重新登录。
+      headers:
+        WWW-Authenticate: { schema: { type: string } }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Forbidden:
+      description: FORBIDDEN（邮箱不在白名单，或写请求 Origin 跨站）
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    CursorReset:
+      description: CURSOR_RESET：服务端做过覆盖式恢复（epoch 变化）。客户端清空游标并全量拉取。
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    TooLarge:
+      description: PAYLOAD_TOO_LARGE（请求体 > 1 MB 或单次 > 200 条）
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  schemas:
+    Millis:
+      type: integer
+      minimum: 0
+      description: UTC 毫秒时间戳
+    Id:
+      type: string
+      pattern: '^[0-9A-Za-z_-]{1,64}$'
+      description: ULID（客户端生成）或默认分类的固定 id（如 cat_exp_food）
+    Cursor:
+      type: string
+      description: 不透明游标（内部为 epoch + 服务端序号），原样保存、原样回传。
+    ErrorCode:
+      type: string
+      enum: [UNAUTHENTICATED, FORBIDDEN, VALIDATION_FAILED, IDEMPOTENCY_KEY_REQUIRED, CURSOR_INVALID, CURSOR_RESET, SYNC_CONFLICT_RETRY, IDEMPOTENCY_KEY_REUSED, PAYLOAD_TOO_LARGE, UNSUPPORTED_MEDIA_TYPE, NOT_FOUND, CONFIG_ERROR, INTERNAL]
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { $ref: '#/components/schemas/ErrorCode' }
+            message: { type: string }
+            details: {}
+    SyncFields:
+      type: object
+      required: [id, created_at, updated_at, deleted_at, device_id]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        created_at: { $ref: '#/components/schemas/Millis' }
+        updated_at:
+          $ref: '#/components/schemas/Millis'
+          description: 客户端打戳，同一记录每次修改必须严格递增（max(now, prev+1)）；比服务器快 >5 分钟会被拒（CLOCK_SKEW）
+        deleted_at:
+          type: [integer, 'null']
+          description: 软删除时间；null = 未删除。撤销删除 = 置回 null 并重新打戳
+        device_id: { type: string, minLength: 1, maxLength: 64 }
+    Transaction:
+      allOf:
+        - $ref: '#/components/schemas/SyncFields'
+        - type: object
+          required: [type, amount_cents, category_id, occurred_at]
+          properties:
+            type: { enum: [expense, income] }
+            amount_cents:
+              type: integer
+              description: 非 0；|值| ≤ 999999999；负数只允许 type=expense（退款冲减）
+            category_id: { $ref: '#/components/schemas/Id' }
+            occurred_at: { $ref: '#/components/schemas/Millis' }
+            note: { type: string, maxLength: 200, default: '' }
+            channel: { enum: [wechat, alipay, bank, cash, other, null], default: null }
+            exclude_from_stats: { enum: [0, 1], default: 0 }
+            source: { enum: [manual, wechat, alipay], default: manual }
+            external_id: { type: [string, 'null'], maxLength: 128, description: '同用户同 source 下未删除记录唯一' }
+            counterparty: { type: [string, 'null'], maxLength: 200 }
+            raw_channel: { type: [string, 'null'], maxLength: 64 }
+            refund_of: { oneOf: [{ $ref: '#/components/schemas/Id' }, { type: 'null' }] }
+            import_batch_id: { oneOf: [{ $ref: '#/components/schemas/Id' }, { type: 'null' }] }
+            raw: { type: [string, 'null'], maxLength: 4096, description: '原始账单行 JSON（待 PM 决定是否上云，见设计文档 2.4）' }
+    Category:
+      allOf:
+        - $ref: '#/components/schemas/SyncFields'
+        - type: object
+          required: [type, name, icon, sort_order]
+          properties:
+            type: { enum: [expense, income] }
+            name: { type: string, minLength: 1, maxLength: 32 }
+            icon: { type: string, minLength: 1, maxLength: 16 }
+            color: { type: [string, 'null'], maxLength: 32 }
+            sort_order: { type: integer }
+            hidden: { enum: [0, 1], default: 0 }
+            is_system: { enum: [0, 1], default: 0 }
+    Budget:
+      allOf:
+        - $ref: '#/components/schemas/SyncFields'
+        - type: object
+          required: [category_id, amount_cents, effective_from]
+          properties:
+            category_id: { oneOf: [{ $ref: '#/components/schemas/Id' }, { type: 'null' }], description: null = 总预算 }
+            amount_cents: { type: integer, minimum: 0, maximum: 999999999 }
+            effective_from: { type: string, pattern: '^\d{4}-(0[1-9]|1[0-2])$' }
+    CategoryRule:
+      allOf:
+        - $ref: '#/components/schemas/SyncFields'
+        - type: object
+          required: [keyword, category_id]
+          properties:
+            keyword: { type: string, minLength: 1, maxLength: 64 }
+            match_field: { enum: [counterparty, product, any], default: any }
+            category_id: { $ref: '#/components/schemas/Id' }
+            priority: { type: integer, default: 0 }
+            hit_count: { type: integer, minimum: 0, default: 0 }
+    ImportBatch:
+      allOf:
+        - $ref: '#/components/schemas/SyncFields'
+        - type: object
+          required: [source, imported_at]
+          properties:
+            source: { enum: [wechat, alipay] }
+            file_name: { type: string, maxLength: 255, default: '' }
+            period_start: { type: [integer, 'null'] }
+            period_end: { type: [integer, 'null'] }
+            count_new: { type: integer, minimum: 0 }
+            count_dup: { type: integer, minimum: 0 }
+            count_skipped: { type: integer, minimum: 0 }
+            count_pending: { type: integer, minimum: 0 }
+            imported_at: { $ref: '#/components/schemas/Millis' }
+            reverted_at: { type: [integer, 'null'] }
+    Changes:
+      type: object
+      additionalProperties: false
+      properties:
+        transactions: { type: array, items: { $ref: '#/components/schemas/Transaction' } }
+        categories: { type: array, items: { $ref: '#/components/schemas/Category' } }
+        budgets: { type: array, items: { $ref: '#/components/schemas/Budget' } }
+        category_rules: { type: array, items: { $ref: '#/components/schemas/CategoryRule' } }
+        import_batches: { type: array, items: { $ref: '#/components/schemas/ImportBatch' } }
+    PullResponse:
+      type: object
+      required: [server_time, changes, next_cursor, has_more]
+      properties:
+        server_time: { $ref: '#/components/schemas/Millis' }
+        changes: { $ref: '#/components/schemas/Changes' }
+        next_cursor: { $ref: '#/components/schemas/Cursor' }
+        has_more: { type: boolean }
+    PushRequest:
+      type: object
+      required: [device_id, changes]
+      additionalProperties: false
+      properties:
+        device_id: { type: string, minLength: 1, maxLength: 64 }
+        cursor:
+          oneOf: [{ $ref: '#/components/schemas/Cursor' }, { type: 'null' }]
+          description: 客户端当前持有的拉取游标；首次同步为 null。用于检测服务端覆盖式恢复。
+        changes:
+          $ref: '#/components/schemas/Changes'
+          description: 所有表合计 ≤ 200 条；请求体 ≤ 1 MB
+    TableName:
+      enum: [transactions, categories, budgets, category_rules, import_batches]
+    PushResponse:
+      type: object
+      required: [server_time, accepted, conflicts, rejected]
+      properties:
+        server_time: { $ref: '#/components/schemas/Millis' }
+        accepted:
+          type: array
+          items:
+            type: object
+            required: [table, id, updated_at]
+            properties:
+              table: { $ref: '#/components/schemas/TableName' }
+              id: { type: string }
+              updated_at: { $ref: '#/components/schemas/Millis' }
+        conflicts:
+          type: array
+          items:
+            type: object
+            required: [table, id, server_record]
+            properties:
+              table: { $ref: '#/components/schemas/TableName' }
+              id: { type: string }
+              server_record: { type: object, description: 与该表记录结构相同 }
+        rejected:
+          type: array
+          items:
+            type: object
+            required: [table, id, code, message]
+            properties:
+              table: { $ref: '#/components/schemas/TableName' }
+              id: { type: [string, 'null'] }
+              code: { enum: [INVALID_RECORD, CLOCK_SKEW, DUPLICATE_IN_BATCH, DUPLICATE_EXTERNAL_ID] }
+              message: { type: string }
+              existing_id: { type: string, description: DUPLICATE_EXTERNAL_ID 时，服务端已有的那条记录 id }

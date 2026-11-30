@@ -7,10 +7,19 @@
  */
 export type RestoreMode = 'merge' | 'replace';
 
-const COLS: Record<string, string[]> = {
+// 与 src/tables.ts 的 COLUMNS 保持一致（本文件需零依赖以便 Node 脚本直接运行；test/restore 用例会校验二者一致）
+export const COLS: Record<string, string[]> = {
   transactions: ['id', 'created_at', 'updated_at', 'deleted_at', 'device_id', 'type', 'amount_cents', 'category_id', 'occurred_at', 'note', 'channel', 'exclude_from_stats', 'source', 'external_id', 'counterparty', 'raw_channel', 'refund_of', 'import_batch_id', 'raw'],
   categories: ['id', 'created_at', 'updated_at', 'deleted_at', 'device_id', 'type', 'name', 'icon', 'color', 'sort_order', 'hidden', 'is_system'],
   budgets: ['id', 'created_at', 'updated_at', 'deleted_at', 'device_id', 'category_id', 'amount_cents', 'effective_from'],
+  category_rules: ['id', 'created_at', 'updated_at', 'deleted_at', 'device_id', 'keyword', 'match_field', 'category_id', 'priority', 'hit_count'],
+  import_batches: ['id', 'created_at', 'updated_at', 'deleted_at', 'device_id', 'source', 'file_name', 'period_start', 'period_end', 'count_new', 'count_dup', 'count_skipped', 'count_pending', 'imported_at', 'reverted_at'],
+};
+
+/** 旧备份缺字段时使用与 D1 列默认值一致的值 */
+const DEFAULTS: Record<string, unknown> = {
+  note: '', exclude_from_stats: 0, source: 'manual', sort_order: 0, hidden: 0, is_system: 0,
+  match_field: 'any', priority: 0, hit_count: 0, file_name: '', count_new: 0, count_dup: 0, count_skipped: 0, count_pending: 0,
 };
 
 function lit(v: unknown): string {
@@ -27,7 +36,7 @@ export interface BackupLike { app?: string; schema?: number; [k: string]: unknow
 
 export function buildRestoreSql(backup: BackupLike, userId: string, mode: RestoreMode, now = Date.now()): string[] {
   if (backup.app !== 'jizhang' || typeof backup.schema !== 'number') throw new Error('不是记账 App 备份文件');
-  if (backup.schema > 1) throw new Error('备份 schema 比本脚本新');
+  if (backup.schema > 2) throw new Error('备份 schema 比本脚本新');
   if (!/^[0-9A-Za-z_-]{1,128}$/.test(userId)) throw new Error('user_id 非法');
   const u = lit(userId);
   const out: string[] = [
@@ -39,7 +48,7 @@ export function buildRestoreSql(backup: BackupLike, userId: string, mode: Restor
     const rows = Array.isArray(backup[t]) ? (backup[t] as Record<string, unknown>[]) : [];
     for (const r of rows) {
       n++;
-      const values = cols.map((c) => lit(r[c] ?? (c === 'note' ? '' : null))).join(', ');
+      const values = cols.map((c) => lit(r[c] ?? DEFAULTS[c] ?? null)).join(', ');
       const seq = `(SELECT seq FROM user_state WHERE user_id = ${u}) + ${n}`;
       let sql = `INSERT INTO ${t} (user_id, ${cols.join(', ')}, server_seq, server_updated_at) VALUES (${u}, ${values}, ${seq}, ${now})`;
       if (mode === 'merge') {

@@ -1,9 +1,13 @@
 import type { Env } from './env';
 import { log } from './log';
-import { SYNC_TABLES, selectCols, type SyncTable } from './tables';
+import { SYNC_TABLES, emptyByTable, selectCols } from './tables';
 
-/** 与前端 app/src/backup.ts 的 Backup 结构兼容（app/schema/transactions/categories/budgets），App 内“从 JSON 恢复”可直接导入。 */
-export const BACKUP_SCHEMA = 1;
+/**
+ * 与前端备份格式兼容（app/src/backup.ts；schema 2 见 docs/09-iter1-frontend-plan.md 4.4：
+ * 在 schema 1 的 transactions/categories/budgets 之外新增 category_rules、import_batches）。
+ * App 内“从 JSON 恢复”可直接导入（需前端已支持 schema 2）。
+ */
+export const BACKUP_SCHEMA = 2;
 const PAGE = 2000;
 const DAY = 86_400_000;
 const TZ = 8 * 3600_000;
@@ -29,7 +33,7 @@ export async function gunzip(data: ArrayBuffer | Uint8Array): Promise<string> {
 
 export async function exportUser(env: Env, userId: string, now: number) {
   const state = (await env.DB.prepare('SELECT seq, epoch FROM user_state WHERE user_id = ?').bind(userId).first<{ seq: number; epoch: number }>()) ?? { seq: 0, epoch: 1 };
-  const data: Record<SyncTable, Record<string, unknown>[]> = { transactions: [], categories: [], budgets: [] };
+  const data = emptyByTable<Record<string, unknown>>();
   for (const t of SYNC_TABLES) {
     let after = 0;
     for (;;) {
@@ -71,7 +75,7 @@ export async function runDailyBackup(env: Env, now = Date.now()): Promise<Backup
         httpMetadata: { contentType: 'application/gzip' },
         customMetadata: {
           schema: String(BACKUP_SCHEMA), sha256, seq: String(backup.server.seq), epoch: String(backup.server.epoch),
-          transactions: String(backup.transactions.length), categories: String(backup.categories.length), budgets: String(backup.budgets.length),
+          ...Object.fromEntries(SYNC_TABLES.map((t) => [t, String(backup[t].length)])),
         },
       });
       const head = await env.BACKUPS.head(key);
