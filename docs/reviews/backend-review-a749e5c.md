@@ -111,15 +111,16 @@
   - `id`、`type`、`is_system` 不可改，不可删（含 `deleted_at` 软删），不可隐藏（`hidden`）；`name`、`sort_order`、`icon`、`color` 可改。
   - 一律按固定 id 判断。
   - 兜底：支出 → 待分类，收入 → 其他收入。
-- (b) 引用完整性由客户端保证，服务端不加硬外键（理由见 08 文档 2.5）。普通分类的 `type` 能不能改，这次没有裁定，暂不限制。客户端靠 `checkCategoryRef` 发现类型失配并改挂兜底分类。
+- (b) 引用完整性由客户端保证，服务端不加硬外键（理由见 08 文档 2.5）。
+- (c) 补充裁定（2026-11-30）：**所有分类创建后都不能改 type**，普通分类也一样；想换类型就新建分类，设计不放类型切换。共享函数 `checkCategoryChange`（已包含系统分类规则）拒绝码为 `CATEGORY_TYPE_IMMUTABLE`。`checkCategoryRef` 只用于处理历史脏数据。
 
 ### 4.2 归属与排期
 | 项 | 内容 | 归属 | 时间 | 状态 |
 |---|---|---|---|---|
-| 共享模块 | `@jizhang/schema/system-categories`（不含 zod，0.67 KB gzip）：清单、`isSystemCategoryId`、`checkSystemCategoryChange`、`normalizeSystemCategory`、`checkCategoryRef`、`FALLBACK_CATEGORY_ID_BY_TYPE`；测试 `api/test/system-categories.test.ts` | 后端 | 现在 | ✅ 4a755ef |
-| P1-1 服务端 | push 对 categories 逐条调用 `checkSystemCategoryChange`，违反的单条拒绝 `SYSTEM_CATEGORY`；`api/openapi.yaml` 拒绝码枚举加 `SYSTEM_CATEGORY`；集成测试 | 后端 | **迭代 2 打开同步前（门槛）** | 待办 |
-| P1-1 前端 | `core/sync.ts` 的 `mergePulled` / `mergeConflict` 写入前调用（建议写入 `normalizeSystemCategory` 修复后的版本） | 前端 | **迭代 2 打开同步前（门槛）** | 待办 |
-| P2-1 | 恢复路径改用 `checkSystemCategoryChange(cur, r)`；本机缺失时用种子补回 | 前端 | 迭代 1 收尾 | 待办 |
+| 共享模块 | `@jizhang/schema/system-categories`（不含 zod，全部 0.8 KB gzip）：清单、`isSystemCategoryId`、`checkCategoryChange`（补充裁定）、`checkSystemCategoryChange`、`normalizeSystemCategory`、`checkCategoryRef`、`FALLBACK_CATEGORY_ID_BY_TYPE`；测试 `api/test/system-categories.test.ts` | 后端 | 现在 | ✅ 4a755ef |
+| P1-1 服务端 | push 对 categories 逐条调用 `checkCategoryChange`，违反的单条拒绝 `SYSTEM_CATEGORY` / `CATEGORY_TYPE_IMMUTABLE`（普通分类改 type 也拒）；`api/openapi.yaml` 拒绝码枚举加这两个码；集成测试 | 后端 | **迭代 2 打开同步前（门槛）** | 待办 |
+| P1-1 前端 | `core/sync.ts` 的 `mergePulled` / `mergeConflict` 写入前调用 `checkCategoryChange`（系统分类违规建议写入 `normalizeSystemCategory` 修复后的版本，type 违规保留本地） | 前端 | **迭代 2 打开同步前（门槛）** | 待办 |
+| P2-1 | 恢复路径改用 `checkCategoryChange(cur, r)`；本机缺失时用种子补回 | 前端 | 迭代 1 收尾 | 待办 |
 | P2-2 | 恢复、导入、合并时用 `checkCategoryRef` 改挂兜底分类并提示条数 | 前端（共享函数已由后端提供） | 迭代 1 收尾 | 待办 |
 | P2-3 | `check-size` 加正向对照和多个特征串 | 前端 / 运维 | 迭代 1 收尾 | 待办 |
 | P2-4 | 正好 5 MB 的边界测试；改用共享常量 | 前端 | 迭代 1 收尾 | ✅ 54bf70e（前端已提交） |
@@ -127,7 +128,7 @@
 | 分类管理页 | `isSystemCategoryId` 为真时隐藏"删除""隐藏"按钮、锁定类型 | 前端 | 有分类管理页时 | 待办 |
 
 ### 4.3 QA 可直接用的规则与反例清单
-记法：`before → after`；"拒"表示 `checkSystemCategoryChange` 返回 `SYSTEM_CATEGORY`，括号里是违反项。前 12 条在恢复、同步合并、服务端 push（迭代 2）三条路径上都应得到同样结果。
+记法：`before → after`；"拒"表示 `checkCategoryChange` 不通过，括号里是违反项（未写规则的都是 `SYSTEM_CATEGORY`）。前 12 条在恢复、同步合并、服务端 push（迭代 2）三条路径上都应得到同样结果。
 
 | # | 场景 | 期望 |
 |---|---|---|
@@ -143,13 +144,16 @@
 | 10 | 本机缺失其他收入，收到 `type: expense` 或已删除 / 隐藏的版本 | 拒（对应违反项） |
 | 11 | 新增非系统 id 且 `is_system: 1`（如 `cat_fake_sys`） | 拒（is_system:FAKE_SYSTEM） |
 | 12 | 已有普通分类改成 `is_system: 1` | 拒（is_system:FAKE_SYSTEM） |
-| 13 | 普通分类删除 / 隐藏 / 改 type | 通过（不归系统分类规则管） |
+| 13 | 普通分类删除 / 隐藏 / 改名 / 改排序 / 改图标 | 通过 |
+| 13a | **普通分类改 type**（如餐饮 expense → income） | 拒（`CATEGORY_TYPE_IMMUTABLE` / type:TYPE_CHANGED）；编辑界面不提供切换，恢复 / 合并 / 服务端 push 都要拒 |
+| 13b | 系统分类改 type | 拒，两条都报（`SYSTEM_CATEGORY` / TYPE_CHANGED + `CATEGORY_TYPE_IMMUTABLE` / TYPE_CHANGED），主码 `SYSTEM_CATEGORY` |
+| 13c | 新建分类（本机没有这个 id），任意 type | 通过（不比较 type） |
 | 14 | 交易引用不存在的分类 | 客户端改挂同类型兜底（`MISSING`），提示条数；服务端照收 |
-| 15 | 交易引用类型不符的分类（支出挂收入分类） | 客户端改挂（`TYPE_MISMATCH`）；服务端照收 |
+| 15 | 交易引用类型不符的分类（支出挂收入分类，**历史脏数据**） | 客户端改挂（`TYPE_MISMATCH`）；服务端照收 |
 | 16 | 新建交易引用已删除分类 | 客户端改挂（`DELETED`）；历史交易保留原引用（PRD FR-3.2） |
 | 17 | 规则 / 预算引用不存在的分类 | 客户端改挂（`MISSING`）；服务端照收 |
 | 18 | `__proto__` / `constructor` 作为分类 id | 不算系统分类 |
 | 19 | 恢复写库中途失败 | 整体回滚，0 条写入 |
 | 20 | 恢复文件正好 5 MiB / 多 1 字节 | 允许 / 读之前拒绝 |
 
-后端单测已覆盖 1–13、18（`api/test/system-categories.test.ts`，以及 `shared-schema.test.ts` 里的 5 MiB 常量）。14–17、19–20 需要在前端路径上做集成测试。
+后端单测已覆盖 1–13c、18（`api/test/system-categories.test.ts`，以及 `shared-schema.test.ts` 里的 5 MiB 常量）。14–17、19–20 需要在前端路径上做集成测试。

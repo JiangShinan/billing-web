@@ -3,6 +3,7 @@
 > 状态：提议（待 PM 复核）｜ 作者：后端 bot（兼安全负责人）｜ 日期：2026-11-30（UTC+8）
 > 关联：PRD 7.7 / 7.8 / 7.9 / 8 / 9；团队规范 3.3；前端 `app/src`（Dexie v1）与 `docs/09-iter1-frontend-plan.md`（Dexie v2 计划）
 > 代码：`api/`（Wrangler + Hono + zod + jose）｜ 接口契约：`api/openapi.yaml`（OpenAPI 3.1）｜ ADR：0013（同步，原规范 0002）/ 0014（Worker 验 JWT 与 PWA 登录，原 PRD/规范 ADR-0003）/ 0015（备份，原规范 0006）/ 0016（后端框架）
+> 2026-11-30 12:20（UTC+8）更新：2.5 加补充裁定——所有分类创建后不能改 type（checkCategoryChange，拒绝码 CATEGORY_TYPE_IMMUTABLE，迭代 2 门槛）。
 > 2026-11-30 12:15（UTC+8）更新：新增 2.5 系统分类保护与引用完整性（PM 裁定，ADR-0018）；SYSTEM_CATEGORY 拒绝码列为迭代 2 门槛。
 > 2026-11-30 12:05（UTC+8）更新：4.8 节加 N4 冲突备份保留最近 5 份（PM 裁定）。
 > 2026-11-30 11:45（UTC+8）更新：按 PM 裁定 N3 / N4 细化 4.8 节 CURSOR_RESET 流程（冲突备份、同步暂停）。
@@ -259,19 +260,21 @@ ALTER TABLE transactions DROP COLUMN raw;
 - 兜底：支出 → 待分类，收入 → 其他收入（`FALLBACK_CATEGORY_ID_BY_TYPE`）。
 - 前后端共用 `checkSystemCategoryChange(before | undefined, after)`，结果为 ok，或 `code = 'SYSTEM_CATEGORY'` 加违反项（`ID_CHANGED`、`TYPE_CHANGED`、`NOT_SYSTEM`、`DELETED`、`HIDDEN`、`FAKE_SYSTEM`）。
 
+**补充裁定（2026-11-30）：所有分类（含普通分类）创建后都不能改 `type`**，想换类型就新建分类，设计不提供类型切换。共享函数 `checkCategoryChange(before | undefined, after)` 包含这条和上面的系统分类规则，返回主码 `code`（有系统分类违规时为 `SYSTEM_CATEGORY`，否则 `CATEGORY_TYPE_IMMUTABLE`）、`codes` 和 `violations[{ rule, field, reason }]`。before 为 undefined（新建 / 缺失）时不比较 type；id 不同视为两条分类。
+
 落地与排期：
 - 共享模块、测试：已完成（迭代 1）。
 - 前端恢复路径改用该函数（修 review P2-1）：迭代 1 收尾，前端负责。
 - **迭代 2 打开同步的门槛**，两项都完成才能打开同步：
-  1. 服务端 push 对 categories 逐条调用，违反的**单条拒绝**，`rejected.code = 'SYSTEM_CATEGORY'`，其余记录照常；`api/openapi.yaml` 的 rejected `code` 枚举加 `SYSTEM_CATEGORY`，并补测试。
-  2. 前端 `core/sync.ts` 的 `mergePulled` / `mergeConflict` 写入前调用。建议写入 `normalizeSystemCategory` 修复后的版本。
+  1. 服务端 push 对 categories 逐条调用 `checkCategoryChange(现有记录 | undefined, 新记录)`，违反的**单条拒绝**，`rejected.code` 取结果的 `code`（`SYSTEM_CATEGORY` 或 `CATEGORY_TYPE_IMMUTABLE`，**普通分类改 type 也要拒**），其余记录照常；`api/openapi.yaml` 的 rejected `code` 枚举加 `SYSTEM_CATEGORY`、`CATEGORY_TYPE_IMMUTABLE`，并补测试。
+  2. 前端 `core/sync.ts` 的 `mergePulled` / `mergeConflict` 写入前调用 `checkCategoryChange`。系统分类违规建议写入 `normalizeSystemCategory` 修复后的版本；type 违规保留本地版本。
 
 **引用完整性由客户端保证，服务端不加硬外键**：交易 → 分类、规则 → 分类、预算 → 分类，以及交易类型与分类类型是否匹配，都由客户端检查。理由：
 1. 离线优先，push 是分批（≤200 条）、可乱序、可重试的。新分类和引用它的交易可能落在不同批次，甚至另一台设备先推了交易；服务端做强外键会误拒正常数据，而被拒的记录只能留在 outbox 里反复失败。
 2. 软删除分类后，历史交易仍要引用它（PRD FR-3.2"显示原分类名并标注已删除"），所以"引用已删除分类"本身是合法状态，外键约束表达不了。
 3. LWW 下两端最终收敛到同一份数据，客户端在落库前统一修正（改挂兜底分类）就能收敛；服务端只保证单条记录合法、系统分类不被破坏。
 
-客户端做法：恢复、导入、合并时用 `checkCategoryRef(分类 | undefined, 交易类型)` 检查，引用不存在、已删除（新建交易时）或类型不符时，改挂 `fallback`（同类型兜底），并提示条数。服务端只拒系统分类违规，不检查引用。
+客户端做法：新数据已由 `checkCategoryChange` 禁止改 type。`checkCategoryRef` 用于处理历史脏数据：恢复、导入、合并时用 `checkCategoryRef(分类 | undefined, 交易类型)` 检查，引用不存在、已删除（新建交易时）或类型不符时，改挂 `fallback`（同类型兜底），并提示条数。服务端只拒系统分类违规，不检查引用。
 
 ## 3. 迁移方案（wrangler d1 migrations）
 
@@ -364,7 +367,7 @@ D1 免费版：每日 500 万行读、10 万行写、5 GB。按每天 20 笔、�
 
 ### 4.6 批量上限与单条拒绝
 - 单次 push ≤ **200** 条（所有表合计），请求体 ≤ **1 MB**；超出 → 413。pull `limit` 1–1000，默认 500。
-- 单条校验失败不影响整批：`rejected[]` 带 `code`：`INVALID_RECORD`、`CLOCK_SKEW`、`DUPLICATE_IN_BATCH`（同批同 id 保留较新）、`DUPLICATE_EXTERNAL_ID`（附 `existing_id`，前端应把本地重复记录合并/软删除）。**迭代 2 门槛（待办）**：新增 `SYSTEM_CATEGORY`（违反系统分类规则，2.5）。
+- 单条校验失败不影响整批：`rejected[]` 带 `code`：`INVALID_RECORD`、`CLOCK_SKEW`、`DUPLICATE_IN_BATCH`（同批同 id 保留较新）、`DUPLICATE_EXTERNAL_ID`（附 `existing_id`，前端应把本地重复记录合并/软删除）。**迭代 2 门槛（待办）**：新增 `SYSTEM_CATEGORY`（违反系统分类规则）、`CATEGORY_TYPE_IMMUTABLE`（任何分类改 type），见 2.5。
 - 信封不合法（非 JSON、未知表名、字段类型错）→ 400 整批拒绝。
 
 ### 4.7 时钟偏差
@@ -644,6 +647,6 @@ test/*.test.ts           37 个用例（本地自生成 RSA 密钥模拟 Access 
 - ✅ B2 **已裁定**：`CURSOR_RESET` 时先自动导出本地数据，再丢弃未推送修改并全量重拉，界面告诉用户导出文件位置（4.8、OpenAPI 409 说明；已由下条 N3 / N4 细化）。
 - ✅ N3 / N4 **已裁定**（细化 B2）：备份存在 App 内「冲突备份」（含本地 `raw`，保留最近 5 份，先写后删），由用户点「存到文件」导出，不再自动弹出文件位置；备份失败时不丢弃、不重拉，状态为「同步暂停」并提示。
 - ✅ F8 **已裁定**：v1 中 settings、budget_alerts 只存本机不同步；budgets 同步。
-- ✅ 系统分类 **已裁定**（review a749e5c (a)(b)）：待分类、其他收入的 id / type / is_system 不可改，不可删、不可隐藏，名字 / 排序 / 图标可改；引用完整性归客户端；服务端 `SYSTEM_CATEGORY` 单条拒绝 + 前端合并调用是迭代 2 开同步的门槛（2.5、ADR-0018）。
+- ✅ 系统分类 **已裁定**（review a749e5c (a)(b)）：待分类、其他收入的 id / type / is_system 不可改，不可删、不可隐藏，名字 / 排序 / 图标可改；引用完整性归客户端；补充裁定：所有分类创建后不能改 type；服务端 `SYSTEM_CATEGORY` / `CATEGORY_TYPE_IMMUTABLE` 单条拒绝 + 前端合并调用 `checkCategoryChange` 是迭代 2 开同步的门槛（2.5、ADR-0018）。
 - 🔵 B3：Access 登录方式除邮箱验证码外是否加 GitHub / Google IdP（降低 iPhone 上取码的麻烦）。
 - 🔶 B4：仓库结构规范写的是 `apps/api`，当前项目实际为 `app/`、`api/` 平级；本次按任务单放在 `/workspace/jizhang/api`，待建 GitHub 仓库时统一。
