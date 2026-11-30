@@ -37,8 +37,10 @@ export function RecordSheet({ ranked, lastChannel, onSave, onClose }: Props) {
 
   const cats = ranked[type];
   const parsed = useMemo(() => parseAmountExpr(expr), [expr]);
-  const selected = cats.find((c) => c.id === catId) ?? null;
-  const shown = expanded ? cats : cats.slice(0, VISIBLE);
+  // 默认选中排第一的分类（最常用），点“完成”就记到它上面；界面上要看得见
+  const selected = cats.find((c) => c.id === catId) ?? cats[0] ?? null;
+  const overflow = cats.length > VISIBLE;
+  const shown = expanded || !overflow ? cats : cats.slice(0, VISIBLE - 1);
 
   const close = useCallback(() => { setClosing(true); setTimeout(onClose, 180); }, [onClose]);
 
@@ -53,8 +55,7 @@ export function RecordSheet({ ranked, lastChannel, onSave, onClose }: Props) {
 
   const press = (k: (typeof KEYS)[number]['k']) => {
     if (k === 'done' || k === 'again') {
-      const id = catId ?? cats[0]?.id;
-      if (id) void save(id, k === 'again');
+      if (selected) void save(selected.id, k === 'again');
       return;
     }
     setExpr((e) => applyKey(e, k));
@@ -109,11 +110,11 @@ export function RecordSheet({ ranked, lastChannel, onSave, onClose }: Props) {
         <div className={`expr${err ? ' err' : ''}`} data-testid="expr">{err || (hasOperator(expr) ? displayExpr(expr) : '')}</div>
         <div className="cats" role="group" aria-label="分类（金额已输入时，点分类直接保存）">
           {shown.map((c) => (
-            <button type="button" key={c.id} className="cat" aria-pressed={c.id === catId} onClick={() => tapCategory(c)}>
+            <button type="button" key={c.id} className="cat" aria-pressed={c.id === selected?.id} onClick={() => tapCategory(c)}>
               <span className="seal" aria-hidden>{c.icon}</span>{c.name}
             </button>
           ))}
-          {cats.length > VISIBLE && (
+          {overflow && (
             <button type="button" className="cat more" onClick={() => setExpanded((v) => !v)} aria-expanded={expanded}>
               <span className="seal" aria-hidden>{expanded ? '−' : '⋯'}</span>{expanded ? '收起' : '更多'}
             </button>

@@ -22,7 +22,7 @@ export function LedgerPage({ month, now, txs, cats, freshId, onRowTap }: Props) 
         <div className="lb">本月支出</div>
         <div className="big num" data-testid="sum-expense"><span className="yen">¥</span>{formatYuan(totals.expense)}</div>
         <div className="row">
-          <span>收入<b className="num in" data-testid="sum-income">{formatMoney(totals.income)}</b></span>
+          <span>收入<b className={`num${totals.income > 0 ? " in" : ""}`} data-testid="sum-income">{formatMoney(totals.income)}</b></span>
           <span>结余<b className="num" data-testid="sum-balance">{formatMoney(totals.balance)}</b></span>
         </div>
       </section>

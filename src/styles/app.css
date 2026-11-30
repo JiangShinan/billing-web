@@ -64,7 +64,7 @@ button { cursor: pointer; touch-action: manipulation; -webkit-user-select: none;
 .tab > button[aria-current="page"] { color: var(--ink); font-weight: 700; }
 .tab > button[aria-current="page"]::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--zhu); }
 .tab > button:not([aria-current="page"])::after { content: ""; width: 5px; height: 5px; }
-.tab .rec { flex: none; width: 64px; height: 64px; margin-top: -20px; border-radius: 50%; background: var(--zhu); color: var(--on-zhu); font: 900 1.625rem/1 var(--f-serif); display: grid; place-items: center; box-shadow: 0 0 0 5px var(--paper); transition: transform var(--d-fast), background var(--d-fast); }
+.tab .rec { flex: none; width: 64px; height: 64px; margin-top: -20px; border-radius: 50%; background: var(--zhu); color: var(--on-zhu); font: 900 1.625rem/1 var(--f-serif); display: grid; place-items: center; box-shadow: 0 0 0 5px var(--paper); padding-top: 5px; transition: transform var(--d-fast), background var(--d-fast); }
 .tab .rec:active { background: var(--zhu-press); transform: scale(.96); }
 .fade { position: fixed; z-index: 30; left: 0; right: 0; bottom: calc(var(--tab-h) + var(--safe-b)); height: 32px; background: linear-gradient(#F6F1E400, var(--paper)); pointer-events: none; }
 
