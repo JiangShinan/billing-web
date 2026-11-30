@@ -424,6 +424,14 @@ button {
 .sheet.closing {
   animation: down 180ms var(--ease) forwards;
 }
+.sheet.kb-open {
+  top: var(--vv-top, 0px);
+  height: var(--vv-height, 100%);
+  bottom: auto;
+}
+.sheet.kb-open .keys {
+  display: none;
+}
 @keyframes up {
   from {
     transform: translateY(100%);
@@ -602,9 +610,10 @@ button {
   display: flex;
   gap: var(--s-2);
   align-items: center;
-  padding: var(--s-3) 0 var(--s-2);
+  padding: var(--s-3) var(--s-6) var(--s-2);
   border-top: 1px dashed var(--rule);
   flex: none;
+  background: var(--paper);
 }
 .chip {
   position: relative;

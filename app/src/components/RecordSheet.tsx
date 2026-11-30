@@ -13,6 +13,7 @@ import { clock, dayKey, fromLocalInput, relativeDay, toLocalInput, dayTitle } fr
 import { CHANNELS, CHANNEL_LABEL } from '../labels';
 import type { NewTx } from '../db';
 import { resolveSave, tryBeginSave, type SheetSavePhase } from '../core/sheet-save-gate';
+import { KEYBOARD_INSET_THRESHOLD, subscribeVisualViewport } from '../core/visual-viewport';
 import { Icon } from './Icon';
 
 interface Props {
@@ -63,6 +64,17 @@ export function RecordSheet({ ranked, lastChannel, onSave, onClose, saveError, o
   const phaseRef = useRef<SheetSavePhase>('idle');
   const lastKeepOpen = useRef(false);
   const locked = busy || closing;
+  const [kbOpen, setKbOpen] = useState(false);
+
+  useEffect(
+    () =>
+      subscribeVisualViewport((inset, vv) => {
+        document.documentElement.style.setProperty('--vv-top', `${vv.top}px`);
+        document.documentElement.style.setProperty('--vv-height', `${vv.height}px`);
+        setKbOpen(inset >= KEYBOARD_INSET_THRESHOLD);
+      }),
+    [],
+  );
 
   const cats = ranked[type];
   const parsed = useMemo(() => parseAmountExpr(expr), [expr]);
@@ -160,7 +172,7 @@ export function RecordSheet({ ranked, lastChannel, onSave, onClose, saveError, o
 
   return (
     <div
-      className={`sheet${closing ? ' closing' : ''}`}
+      className={`sheet${closing ? ' closing' : ''}${kbOpen ? ' kb-open' : ''}`}
       role="dialog"
       aria-modal="true"
       aria-label="记一笔"
@@ -250,34 +262,34 @@ export function RecordSheet({ ranked, lastChannel, onSave, onClose, saveError, o
             </button>
           )}
         </div>
-        <div className="meta" data-toast-anchor>
-          <label className="chip">
-            {channel ? CHANNEL_LABEL[channel] : '渠道'}
-            <select
-              aria-label="支付渠道"
-              value={channel ?? ''}
-              onChange={(e) => setChannel((e.target.value || null) as Channel | null)}
-            >
-              <option value="">不填</option>
-              {CHANNELS.map((c) => (
-                <option key={c} value={c}>
-                  {CHANNEL_LABEL[c]}
-                </option>
-              ))}
-            </select>
-          </label>
-          <input
-            className="note"
-            type="text"
-            placeholder="备注（可不填）"
-            maxLength={200}
-            value={note}
-            enterKeyHint="done"
-            aria-label="备注"
-            onChange={(e) => setNote(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
-          />
-        </div>
+      </div>
+      <div className="meta" data-toast-anchor>
+        <label className="chip">
+          {channel ? CHANNEL_LABEL[channel] : '渠道'}
+          <select
+            aria-label="支付渠道"
+            value={channel ?? ''}
+            onChange={(e) => setChannel((e.target.value || null) as Channel | null)}
+          >
+            <option value="">不填</option>
+            {CHANNELS.map((c) => (
+              <option key={c} value={c}>
+                {CHANNEL_LABEL[c]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <input
+          className="note"
+          type="text"
+          placeholder="备注（可不填）"
+          maxLength={200}
+          value={note}
+          enterKeyHint="done"
+          aria-label="备注"
+          onChange={(e) => setNote(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
+        />
       </div>
       <div className="keys" role="group" aria-label="数字键盘">
         {KEYS.map(({ k, label, cls }) => (
