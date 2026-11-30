@@ -12,6 +12,7 @@ import {
 import { clock, dayKey, fromLocalInput, relativeDay, toLocalInput, dayTitle } from '../core/time';
 import { CHANNELS, CHANNEL_LABEL } from '../labels';
 import type { NewTx } from '../db';
+import { resolveSave, tryBeginSave, type SheetSavePhase } from '../core/sheet-save-gate';
 import { Icon } from './Icon';
 
 interface Props {
@@ -58,8 +59,10 @@ export function RecordSheet({ ranked, lastChannel, onSave, onClose, saveError, o
   const [channel, setChannel] = useState<Channel | null>(lastChannel);
   const [occurredAt, setOccurredAt] = useState<number | null>(null); // null = 保存时取“现在”
   const [closing, setClosing] = useState(false);
-  const saving = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const phaseRef = useRef<SheetSavePhase>('idle');
   const lastKeepOpen = useRef(false);
+  const locked = busy || closing;
 
   const cats = ranked[type];
   const parsed = useMemo(() => parseAmountExpr(expr), [expr]);
@@ -69,14 +72,18 @@ export function RecordSheet({ ranked, lastChannel, onSave, onClose, saveError, o
   const shown = expanded || !overflow ? cats : cats.slice(0, VISIBLE - 1);
 
   const close = useCallback(() => {
+    phaseRef.current = 'closing';
     setClosing(true);
     setTimeout(onClose, 180);
   }, [onClose]);
 
   const save = useCallback(
     async (categoryId: string, keepOpen: boolean) => {
-      if (!parsed.ok || saving.current) return;
-      saving.current = true;
+      if (!parsed.ok) return;
+      const begun = tryBeginSave(phaseRef.current);
+      if (!begun) return;
+      phaseRef.current = begun;
+      setBusy(true);
       lastKeepOpen.current = keepOpen;
       const ok = await onSave(
         {
@@ -89,7 +96,9 @@ export function RecordSheet({ ranked, lastChannel, onSave, onClose, saveError, o
         },
         keepOpen,
       );
-      saving.current = false;
+      const next = resolveSave(!ok ? 'fail' : keepOpen ? 'again' : 'close');
+      phaseRef.current = next;
+      if (next === 'idle') setBusy(false);
       if (!ok) return;
       if (keepOpen) {
         setExpr('');
@@ -111,16 +120,21 @@ export function RecordSheet({ ranked, lastChannel, onSave, onClose, saveError, o
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).tagName === 'INPUT') return;
+      if (e.key === 'Escape') {
+        if (phaseRef.current !== 'busy') close();
+        return;
+      }
+      if (phaseRef.current !== 'idle') return;
       if (/^[0-9.+-]$/.test(e.key)) setExpr((x) => applyKey(x, e.key as Key));
       else if (e.key === 'Backspace') setExpr((x) => applyKey(x, 'back'));
       else if (e.key === 'Enter') press('done');
-      else if (e.key === 'Escape') close();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   });
 
   const tapCategory = (c: Category) => {
+    if (phaseRef.current !== 'idle') return;
     setCatId(c.id);
     if (parsed.ok) void save(c.id, false); // US-03：金额合法时，点分类即保存
   };
@@ -151,10 +165,11 @@ export function RecordSheet({ ranked, lastChannel, onSave, onClose, saveError, o
       aria-modal="true"
       aria-label="记一笔"
       data-testid="sheet"
+      aria-busy={locked || undefined}
     >
       <div className="sheet-body">
         <div className="top">
-          <button type="button" className="x" onClick={close}>
+          <button type="button" className="x" onClick={close} disabled={busy}>
             取消
           </button>
           <div className="seg" role="group" aria-label="类型">
@@ -212,6 +227,7 @@ export function RecordSheet({ ranked, lastChannel, onSave, onClose, saveError, o
               className="cat"
               aria-pressed={c.id === selected?.id}
               onClick={() => tapCategory(c)}
+              disabled={locked}
             >
               <span className="seal" aria-hidden>
                 {c.icon}
@@ -220,7 +236,13 @@ export function RecordSheet({ ranked, lastChannel, onSave, onClose, saveError, o
             </button>
           ))}
           {overflow && (
-            <button type="button" className="cat more" onClick={() => setExpanded((v) => !v)} aria-expanded={expanded}>
+            <button
+              type="button"
+              className="cat more"
+              onClick={() => setExpanded((v) => !v)}
+              aria-expanded={expanded}
+              disabled={locked}
+            >
               <span className="seal" aria-hidden>
                 {expanded ? '−' : '⋯'}
               </span>
@@ -264,11 +286,11 @@ export function RecordSheet({ ranked, lastChannel, onSave, onClose, saveError, o
             key={k}
             className={`k${cls ? ' ' + cls : ''}`}
             onClick={() => press(k)}
-            disabled={(k === 'done' || k === 'again') && !parsed.ok}
+            disabled={locked || ((k === 'done' || k === 'again') && !parsed.ok)}
             aria-label={k === 'back' ? '退格' : label}
             data-key={k}
           >
-            {k === 'back' ? <Icon name="delete" /> : label}
+            {k === 'back' ? <Icon name="delete" /> : k === 'done' && busy ? '保存中' : label}
           </button>
         ))}
       </div>
