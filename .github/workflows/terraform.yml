@@ -3,7 +3,7 @@
 # 2. 复用已评审的 plan 产物：apply job 下载 artifact，执行 terraform apply tfplan，不在 apply 阶段重新 plan。
 # 3. 最小权限：PR 作业 contents: read；apply 仍不写仓库。Token 只用 CLOUDFLARE_API_TOKEN_TF。
 # 4. 两个环境显式矩阵：prod 与 preview 分别 plan，state key 隔离，避免计划打到错误后端。
-# 5. 锁版本：使用哈希icorp/setup-terraform 钉住 1.9.8（与当前 box 一致）；启用 R2 use_lockfile 后再升 1.10+。
+# 5. 锁版本：hashicorp/setup-terraform 钉住 1.17.2（与 box 一致）；required_version >= 1.10.0，支持 R2 use_lockfile。
 # 6. 无 backend 时失败要可读：在远程 backend 启用前，validate 仍可跑；plan/apply 会因缺凭证或 backend 而失败，这是预期。
 # 7. 不把 plan 里的敏感值打印到日志：Terraform 已对 sensitive 变量脱敏；禁止 cat tfvars。
 # 8. 路径过滤：仅 ops/terraform/** 或手动触发时运行，减少无关 PR 的云 API 调用。
@@ -33,7 +33,7 @@ permissions:
 env:
   TF_IN_AUTOMATION: "true"
   TF_INPUT: "false"
-  TF_VERSION: "1.9.8"
+  TF_VERSION: "1.17.2"
 
 jobs:
   validate:

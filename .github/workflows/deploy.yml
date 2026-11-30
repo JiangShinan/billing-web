@@ -2,10 +2,10 @@
 # 1. 部署与构建分离：先复用 ci 的质量门禁思路在本流程内再 build，不部署未把关的产物。
 # 2. 环境保护：production 使用 GitHub Environment 保护（必需审批人由 Jason 在仓库设置），preview 用独立 environment。
 # 3. 不重复发明上传逻辑：Pages 部署委托 ops/pages-deploy.sh（说明见 docs/ops/pages-deploy.md）。
-# 4. 最小权限 token：本流程只注入 CLOUDFLARE_API_TOKEN_PAGES；Worker/D1 使用单独的 CLOUDFLARE_API_TOKEN_WORKERS。
+# 4. 最小权限 token：Pages 只用 CLOUDFLARE_API_TOKEN_PAGES（Token B，必须独立）；Worker/D1 使用 CLOUDFLARE_API_TOKEN_TF（Token A，Terraform+后端合并）。
 # 5. 生产并发不取消：concurrency.cancel-in-progress 对生产关闭，避免两个 job 互相打断导致半发布。
-# 6. 回滚是一等公民：job 摘要写明 Pages / Worker 回滚命令，细节见 ADR-0002 与 docs/ops/runbook.md。
-# 7. 路径约定：APP_PATH=app，API_PATH=api（根 monorepo 实际布局；见 ADR-0002）。
+# 6. 回滚是一等公民：job 摘要写明 Pages / Worker 回滚命令，细节见 ADR-0011 与 docs/ops/runbook.md。
+# 7. 路径约定：APP_PATH=app，API_PATH=api（根 monorepo 实际布局；见 ADR-0011）。
 # 8. Worker 与 D1 migration 仍是占位：命令按 api/wrangler.toml 写出，但默认不自动 apply，以免在未评审 migration 时伤数据。
 # 9. 失败通知走 environment 配置的通知邮箱 / GitHub 邮件，不在仓库里写死个人地址。
 name: deploy
@@ -156,11 +156,11 @@ jobs:
 
       - name: Placeholder for Worker deploy and D1 migrations
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_WORKERS }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN_TF }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           set -euo pipefail
-          echo "Worker / D1 部署占位。最终步骤以后端 docs/08-backend-design.md 为准，可与 Terraform Token 合并的取舍见 docs/ops/launch-prereqs.md。"
+          echo "Worker / D1 部署占位。最终步骤以后端 docs/08-backend-design.md 为准；Token 用 A（与 Terraform 合并），见 docs/ops/launch-prereqs.md。"
           if [ ! -f "$API_PATH/wrangler.toml" ]; then
             echo "未找到 $API_PATH/wrangler.toml，跳过。"
             exit 0

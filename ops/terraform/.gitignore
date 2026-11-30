@@ -19,5 +19,7 @@ override.tf.json
 terraform.rc
 *.tfvars
 !*.tfvars.example
+backend.r2.hcl
+
 .env
 .env.*

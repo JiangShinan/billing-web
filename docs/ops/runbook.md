@@ -8,7 +8,7 @@
 1. **手册只写「会在凌晨被叫醒时真正执行」的步骤。** 本次：部署、回滚、备份恢复、密钥轮换、额度超限都给出命令、谁来做、证据留存位置。
 2. **不复制已有脚本文档。** 本次：Pages 发布 / 回滚指向 `ops/pages-deploy.sh` 与 `docs/ops/pages-deploy.md`。
 3. **先数据后计算。** 本次：任何 D1 变更或恢复之前先确认 R2 备份或 Time Travel 点；禁止盲目 down migration。
-4. **密钥轮换是常规操作，不是事故。** 本次：三枚 Cloudflare Token 与 R2 state 凭证都有「先发新、再切、再废旧」的步骤。
+4. **密钥轮换是常规操作，不是事故。** 本次：两枚 Cloudflare Token（A = Terraform+后端，B = 仅 Pages）与 R2 state 凭证都有「先发新、再切、再废旧」的步骤。
 5. **免费层超限要降级，不要开通付费。** 本次：额度表 + 超限现象（如 Workers 1027）+ 处理顺序；不开启 Workers Paid。
 6. **生产变更要可审计。** 本次：走 GitHub Actions Environment 审批或本地有 plan 文件再 apply。
 7. **时间统一按 Asia/Shanghai（UTC+8）记录。** 备份 Cron 在 wrangler 中为 `0 19 * * *`（UTC），即北京时间 03:00。
@@ -31,6 +31,41 @@ CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... PAGES_PROJECT=jizhang \
 脚本会校验 Token、按需创建项目、上传 `app/dist`，并 curl 检查首页、manifest、`/sw.js`。当前脚本固定 `--branch=main`，因此 preview 必须使用独立项目（`PAGES_PROJECT=jizhang-preview`），不要对生产项目手工改 branch。
 
 谁操作：运维 bot 或 Jason（经 PM）。证据：脚本末尾的 HTTP 200 记录、Pages Deployments 列表中的 Deployment ID、对应 git SHA。
+
+### 1.1.1 切换时防覆盖（preview / 正式 / jizhang-trial）
+
+三个 Cloudflare Pages 项目必须分开，互不覆盖：
+
+| 用途 | 项目名（`PAGES_PROJECT`） | 谁在用 | 典型 URL |
+|---|---|---|---|
+| 试用（M3 手感验证） | `jizhang-trial` | `ops/pages-deploy.sh` 的脚本默认值；试用手册 | `https://jizhang-trial.pages.dev` |
+| 预览（PR / 手动 preview） | `jizhang-preview`（`vars.PAGES_PROJECT_PREVIEW`） | `deploy.yml` 的 preview job | `https://jizhang-preview.pages.dev` |
+| 正式生产 | `jizhang`（`vars.PAGES_PROJECT_PROD`） | `deploy.yml` 的 production job | `https://jizhang.pages.dev` 或自定义域 |
+
+`ops/pages-deploy.sh` 固定 `--branch=main`，并且项目不存在时会创建。因此：**部署前必须先核对项目名、Account ID 和分支，绝不能靠脚本默认值往正式或试用项目上推。**
+
+检查步骤（每次手动发布都做，命令在仓库根目录）：
+
+1. 打印将要使用的变量（不打印 Token）：
+   ```bash
+   echo "ACCOUNT=${CLOUDFLARE_ACCOUNT_ID:0:4}…（只核对角）"
+   echo "PAGES_PROJECT=${PAGES_PROJECT:-<unset, 脚本将默认 jizhang-trial>}"
+   ```
+   若 `PAGES_PROJECT` 为空，**立即停止**，先显式导出正确项目名。默认值是试用项目 `jizhang-trial`，不是生产。
+2. 对照上表：本次目标若是正式，必须是 `jizhang`；若是预览，必须是 `jizhang-preview`；只有做 M3 试用才用 `jizhang-trial`。三者不要混用同一条命令。
+3. 确认 `app/dist` 是刚为该目标构建的产物（不要把未把门禁的本地改动发到生产）。
+4. 再执行脚本：
+   ```bash
+   # 正式
+   PAGES_PROJECT=jizhang ./ops/pages-deploy.sh
+   # 预览
+   PAGES_PROJECT=jizhang-preview ./ops/pages-deploy.sh
+   # 仅试用（保持与 docs/ops/pages-deploy.md 一致）
+   PAGES_PROJECT=jizhang-trial ./ops/pages-deploy.sh
+   ```
+5. 发布后核对脚本打印的 `https://<project>.pages.dev` 是否就是上表中的目标主机，再做首页 / manifest / `sw.js` 的 200 检查。
+
+GitHub Actions 通过 `vars.PAGES_PROJECT_PROD` / `PAGES_PROJECT_PREVIEW` 注入，不要把试用默认值写进仓库 Variables。切正式前如果试用项目还在用，保留 `jizhang-trial`，不要在生产项目上“重跑试用脚本”。
 
 ### 1.2 Worker 与 D1 迁移（尚未自动执行）
 
@@ -134,8 +169,7 @@ wrangler d1 time-travel info jizhang --config api/wrangler.toml
 | 密钥 | 存在哪 | 轮换周期（建议） |
 |---|---|---|
 | `CLOUDFLARE_API_TOKEN_PAGES` | GitHub Secret；box 上若有，仅 `ops/secrets/cloudflare.env`（已 gitignore） | 90 天，或人员/设备变更时立即 |
-| `CLOUDFLARE_API_TOKEN_TF` | GitHub Secret | 90 天 |
-| `CLOUDFLARE_API_TOKEN_WORKERS` | GitHub Secret | 90 天 |
+| `CLOUDFLARE_API_TOKEN_TF`（Token A，Terraform + 后端） | GitHub Secret | 90 天 |
 | R2 state 用 Access Key | GitHub Secret `TF_STATE_*` | 90 天 |
 | Access 会话 | Cloudflare Access | 怀疑泄露时撤销 |
 
@@ -143,7 +177,7 @@ wrangler d1 time-travel info jizhang --config api/wrangler.toml
 
 1. Jason 在 Dashboard 创建**新** Token（权限与旧的相同，见 `docs/ops/launch-prereqs.md`），不要先删旧的。
 2. 由 PM 把新值交给运维，写入 GitHub Secrets（及必要时更新 `ops/secrets/cloudflare.env`，权限 600）。
-3. 跑一次只读验证：Pages Token 用 `GET /user/tokens/verify` 再做一个 `pages-deploy` 到 preview；Terraform Token 跑 `terraform plan`；Worker Token 跑 `wrangler whoami` 或一次 preview 部署。
+3. 跑一次只读验证：Token B（Pages）用 `GET /user/tokens/verify` 再把 preview 项目跑一次 `pages-deploy`；Token A 跑 `terraform plan`（凭证允许时）以及 `wrangler whoami` 或一次 Worker 预览发布。
 4. 确认成功后，Jason 删除或过期旧 Token。
 5. 在手册或变更记录里写下轮换日期（UTC+8），**不要**写下 Token 值。
 
@@ -201,5 +235,5 @@ wrangler d1 time-travel info jizhang --config api/wrangler.toml
 | Pages 脚本与说明 | `ops/pages-deploy.sh`、`docs/ops/pages-deploy.md` |
 | 试用环境 | `docs/ops/trial-env.md`（不要与正式发布混用） |
 | 上线前置 | `docs/ops/launch-prereqs.md` |
-| ADR | `docs/adr/0001-terraform-state-存放.md`、`0002-部署与回滚策略.md`、`0003-access-访问策略.md` |
+| ADR | 索引 `docs/adr/README.md`；运维：`0010-terraform-state-存放.md`、`0011-部署与回滚策略.md`、`0012-access-访问策略.md` |
 | Worker 配置 | `api/wrangler.toml` |

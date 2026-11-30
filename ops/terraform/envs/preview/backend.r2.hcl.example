@@ -1,0 +1,26 @@
+# R2（S3 兼容）远程 backend 的部分配置。
+# 凭证与独立桶 jizhang-tfstate 就绪前不要启用，保持默认本地 state。
+#
+# 切换步骤（在本目录）：
+#   1. cp backend.r2.hcl.example backend.r2.hcl
+#      backend.r2.hcl 已被 gitignore，把 <ACCOUNT_ID> 换成 32 位 Account ID。
+#   2. 在同目录 backend.tf 中取消 `terraform { backend "s3" {} }` 的注释
+#      （只打开空 backend 块，具体参数走本文件，以免把账号写进仓库）。
+#   3. export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
+#      （R2 API Token，权限仅限 jizhang-tfstate 桶，不要用业务备份桶的钥匙）。
+#   4. terraform init -backend-config=backend.r2.hcl -migrate-state
+#   5. 确认本地 terraform.tfstate 已迁移后再删除本地副本（不要提交）。
+#
+# 在此之前校验只用：terraform init -backend=false && terraform validate
+
+bucket                      = "jizhang-tfstate"
+key                         = "preview/terraform.tfstate"
+region                      = "auto"
+endpoints                   = { s3 = "https://<ACCOUNT_ID>.r2.cloudflarestorage.com" }
+skip_credentials_validation = true
+skip_region_validation      = true
+skip_requesting_account_id  = true
+skip_metadata_api_check     = true
+skip_s3_checksum            = true
+use_lockfile                = true
+encrypt                     = true

@@ -93,7 +93,7 @@ variable "access_application_name" {
 }
 
 variable "protected_uris" {
-  description = "Access 保护的公共 URI（不含协议）。建议 API 主机或 path，例如 api.example.com 或 example.com/api；同时应覆盖 *.pages.dev 后门路径。详见 docs/adr/0003-access-访问策略.md。"
+  description = "Access 保护的公共 URI（不含协议）。建议 API 主机或 path，例如 api.example.com 或 example.com/api；同时应覆盖 *.pages.dev 后门路径。详见 docs/adr/0012-access-访问策略.md。"
   type        = list(string)
 }
 

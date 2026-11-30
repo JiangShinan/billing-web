@@ -2,10 +2,10 @@
 # 1. 最小权限：permissions 只给 contents: read，不为 CI 开写仓库或密钥以外的权限。
 # 2. 并发控制：同一 ref 取消进行中的旧 CI，避免排队浪费与结果错乱。
 # 3. 依赖可复现：pnpm + lockfile --frozen-lockfile，Node 用 LTS，缓存锁文件路径。
-# 4. 质量门禁分层：lint/format（若脚本已存在）→ typecheck → unit test → build → 体积门禁；失败即阻断合并。
+# 4. 质量门禁分层：app/ 必跑 lint 与 format:check → typecheck → unit test → build → 体积门禁；失败即阻断合并。
 # 5. 体积门禁与产品约定一致：复用 app/scripts/check-size.mjs，首包 JS gzip ≤ 200KB。
 # 6. 重 E2E 不阻塞主路径：Playwright 作为独立可选 job，主门禁失败时自动跳过。
-# 7. 路径约定：根 monorepo 为 app/（PWA）与 api/（Worker）。用 APP_PATH / API_PATH 变量，避免写死；playbook 曾写 apps/web，以仓库实际布局为准（见 ADR-0002）。
+# 7. 路径约定：根 monorepo 为 app/（PWA）与 api/（Worker）。用 APP_PATH / API_PATH 变量；playbook 第 2 节已同步（见 ADR-0011）。
 # 8. 不在日志里打印密钥：只使用官方 action 与 pnpm 脚本，不 echo secrets。
 # 9. 工作区仅读应用代码：checkout 后只在 APP_PATH 安装依赖，避免扫到无关目录。
 name: ci
@@ -24,8 +24,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  # 当前仓库布局是试用版代码在 app/；playbook 约定 monorepo 为 apps/web。
-  # 迁移时改此变量（以及 cache-dependency-path），不要复制一份 workflow。
+  # 根 monorepo 实际布局：APP_PATH=app，API_PATH=api。
   APP_PATH: app
   API_PATH: api
   PNPM_VERSION: 10
@@ -56,13 +55,13 @@ jobs:
         working-directory: ${{ env.APP_PATH }}
         run: pnpm install --frozen-lockfile
 
-      - name: Lint (if present)
+      - name: Lint
         working-directory: ${{ env.APP_PATH }}
-        run: pnpm run lint --if-present
+        run: pnpm lint
 
-      - name: Format check (if present)
+      - name: Format check
         working-directory: ${{ env.APP_PATH }}
-        run: pnpm run format:check --if-present
+        run: pnpm format:check
 
       - name: Typecheck
         working-directory: ${{ env.APP_PATH }}
