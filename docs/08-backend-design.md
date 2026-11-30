@@ -2,7 +2,7 @@
 
 > 状态：提议（待 PM 复核）｜ 作者：后端 bot（兼安全负责人）｜ 日期：2026-11-30（UTC+8）
 > 关联：PRD 7.7 / 7.8 / 7.9 / 8 / 9；团队规范 3.3；前端 `app/src`（Dexie v1）与 `docs/09-iter1-frontend-plan.md`（Dexie v2 计划）
-> 代码：`api/`（Wrangler + Hono + zod + jose）｜ 接口契约：`api/openapi.yaml`（OpenAPI 3.1）｜ ADR：0010（同步）/ 0011（Worker 验 JWT 与 PWA 登录）/ 0006（备份）/ 0012（框架）；配合运维 ADR-0001/0002/0003
+> 代码：`api/`（Wrangler + Hono + zod + jose）｜ 接口契约：`api/openapi.yaml`（OpenAPI 3.1）｜ ADR：0013（同步，原规范 0002）/ 0014（Worker 验 JWT 与 PWA 登录，原 PRD/规范 ADR-0003）/ 0015（备份，原规范 0006）/ 0016（后端框架）
 > 约束：Cloudflare Workers + D1 + R2 免费层；不买服务器、不注册账号、不碰真实 Cloudflare 账号；本文所有验证均在本地 Miniflare（workerd）完成。
 
 ---
@@ -24,7 +24,7 @@
 | 11 | **本地可完整运行、零账号** | `wrangler dev --local` 冒烟通过；`vitest` + `@cloudflare/vitest-plugin` 跑 35 个用例；JWKS 用本地生成的 RSA 密钥模拟 | ✅ |
 | 12 | **不越权**：花钱、建云资源、对外发送都先报批 | 未登录任何账号；`wrangler.toml` 全为占位值；所需账号/密钥只列清单（第 10 节） | ✅ |
 
-> 说明：任务单原文写"写 ADR-0004 同步协议"。团队规范把 0004 预留给账单解析；且写作期间 `docs/adr/` 已出现运维的 0001（Terraform state）、0002（部署与回滚）、0003（Access 访问策略）和前端的 0007–0009。为免撞号，本次新增 **ADR-0010（同步协议）/ ADR-0011（Worker 端 JWT 校验与 PWA 登录体验，补充运维 ADR-0003）/ ADR-0012（后端框架与校验库）**，备份沿用规范预留的 **ADR-0006**。运维 ADR-0003 的结论（静态壳公开、只保护 `/api/*`、720h、精确邮箱、OTP）与本文一致。
+> ADR 编号说明：团队规范原预留 0002（同步）、0003（认证与 iOS PWA 登录）、0006（备份）。现 `docs/adr/` 中 0001–0003 属运维（正改号为 0010–0012）、0007–0009 属前端，按 PM 要求后端从 0013 起编：**ADR-0013 同步协议（原 0002）/ ADR-0014 Worker 端 JWT 校验与 PWA 登录体验（即 PRD 第 7.9、11 节所说的 ADR-0003 风险方案）/ ADR-0015 备份与恢复（原 0006）/ ADR-0016 后端框架与校验库**。运维的 Access 访问策略 ADR 结论（静态壳公开、只保护 `/api/*`、720h、精确邮箱、OTP）与本文一致。
 
 ---
 
@@ -352,7 +352,7 @@ D1 免费版：每日 500 万行读、10 万行写、5 GB。按每天 20 笔、�
 | 500 | `CONFIG_ERROR` / `INTERNAL` | 指数退避重试，显示"同步失败"，本地照常可用 |
 | 503 / 网络错误 | — | 同上（D1 免费额度用尽时会报错而不是扣费） |
 
-## 6. 认证：Access JWT 校验与 PWA 登录体验（ADR-0011，配合运维 ADR-0003）
+## 6. 认证：Access JWT 校验与 PWA 登录体验（ADR-0014，即原 ADR-0003 方案）
 
 ### 6.1 Worker 校验流程
 
@@ -373,7 +373,7 @@ D1 免费版：每日 500 万行读、10 万行写、5 GB。按每天 20 笔、�
 
 `user_id` 选 `sub` 而不是 email：sub 是 Access 内该身份的稳定 ID，不含个人信息、不随邮箱大小写变化。🔶 如果 Jason 将来换登录方式（例如从邮箱验证码换到 GitHub），sub 可能变化，届时用一条 SQL 迁移 user_id（runbook 记录）。
 
-### 6.2 ADR-0003 风险（PRD 第 11 节）：iOS 主屏 PWA + Access 登录
+### 6.2 原 ADR-0003 风险（PRD 7.9 / 第 11 节）：iOS 主屏 PWA + Access 登录
 
 **风险拆解**
 1. Access 保护整站时，PWA 冷启动/Service Worker 更新请求可能被 302 到 `<team>.cloudflareaccess.com`，离线优先被破坏，iOS standalone 窗口里跨域跳转体验差。
@@ -384,7 +384,7 @@ D1 免费版：每日 500 万行读、10 万行写、5 GB。按每天 20 笔、�
 **方案（推荐，已在 API 侧实现）**
 | 要点 | 做法 |
 |---|---|
-| 同源 + 只保护 API | Pages 静态壳公开（不含数据），Access 应用路径只配 `jz.<域名>/api/*`（运维 ADR-0003 方案 A；推荐同源路径而非独立 `api.` 子域，避免 CORS 和跨站 Cookie）；PWA 安装、启动、离线完全不经过 Access |
+| 同源 + 只保护 API | Pages 静态壳公开（不含数据），Access 应用路径只配 `jz.<域名>/api/*`（与运维 Access 访问策略 ADR 方案 A 一致；推荐同源路径而非独立 `api.` 子域，避免 CORS 和跨站 Cookie）；PWA 安装、启动、离线完全不经过 Access |
 | 离线优先 | 所有读写走 IndexedDB，登录过期只影响同步，不影响记账；状态栏显示"同步暂停：需要重新登录" |
 | 识别过期 | 前端所有 API 调用 `fetch(url, { credentials: 'same-origin', redirect: 'manual' })`；`res.type === 'opaqueredirect'` 或 `status === 401` → 视为 AUTH_REQUIRED（Worker 校验失败时返回带 `WWW-Authenticate` 的 401 JSON）；`TypeError`（断网）→ 视为离线，不提示登录 |
 | 重新登录 | 用户点"重新登录" → `location.assign('/api/v1/auth/login?return=' + encodeURIComponent(当前路径))`：**顶层导航**，在 PWA 自己的窗口里走完 Access 登录，Cookie 落在 PWA 自己的 Cookie 罐里，最后 302 回 App。前提是 F2（SW 排除 `/api/`） |
@@ -424,7 +424,7 @@ D1 免费版：每日 500 万行读、10 万行写、5 GB。按每天 20 笔、�
 | E | 恢复/管理功能被滥用 | 不提供任何管理 HTTP 接口；恢复只能由持有 D1 权限的运维通过 wrangler 执行，生产恢复须经 PM/Jason 批准 | — |
 | E | 供应链（依赖被投毒） | 依赖仅 hono / zod / jose 三个运行时库；lockfile；Dependabot 每周（运维） | — |
 
-## 8. R2 每日备份与恢复（ADR-0006）
+## 8. R2 每日备份与恢复（ADR-0015，原规范 ADR-0006）
 
 ### 8.1 备份
 - **触发**：Cron `0 19 * * *`（UTC）= 每日 03:00（UTC+8），PRD FR-7.2。`scheduled()` 直接 `await`，失败会让本次 Cron 记为失败，便于在 Workers Logs / 告警看到。
@@ -536,7 +536,7 @@ test/*.test.ts           35 个用例（本地自生成 RSA 密钥模拟 Access 
 
 本迭代**不需要任何 Worker secret**：Access 公钥来自公开 JWKS。
 
-### 10.1 Cloudflare API Token 最小权限（给运维；未在真实账号验证，以官方文档与运维实测为准）
+### 10.1 附录：Cloudflare API Token 最小权限（仅文档备查；当前决定先本地完善、不上 Cloudflare，不申请、不使用任何令牌；未在真实账号验证）
 
 按"谁用、做什么"拆成两枚，都限定 **Specific account = Jason 的账号**、Zone 限定为该自有域名，不设 IP 白名单（CI 出口不固定），存 GitHub Actions Secrets，同时设 `CLOUDFLARE_ACCOUNT_ID`（这样 wrangler 不需要 Memberships/User Details 权限）。
 
