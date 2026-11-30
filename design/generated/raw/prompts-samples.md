@@ -3,6 +3,34 @@
 > 作者：前端 ｜ 2026-11-30（Asia/Shanghai）｜ 用途：给设计评审，尚未接入界面、未批量
 > 依据：`design/generated/art-direction.md` v0.1、`design/design-system.md` v1.1
 
+## 修订（2026-11-30 12:05，Asia/Shanghai）
+
+设计评审通过题材和线条后，只做本地后处理，没有再次调用 MiniMax。定稿位置按 789343f（设计规范 v1.2.5）：
+
+| 素材 | 定稿路径 | 尺寸 | 体积 | 内容占画布 | 朱红（ΔE<10 vs #B3261E，不透明像素） |
+|---|---|---|---|---|---|
+| S1 | `app/src/assets/art/s1-ledger-empty.webp` | 480×480 RGBA | 33.85 KB | 墨线像素 9.5%；内容包围盒 84.2%×62.9%（长边外侧边距约 8%） | 0%（最近像素 ΔE ≈ 54） |
+| S2 | `app/src/assets/art/s2-abacus-empty.webp` | 480×480 RGBA | 58.73 KB | 墨线像素 13.6%；内容包围盒 60.2%×84.0%（长边外侧边距约 8%） | 0%（最近像素 ΔE ≈ 59） |
+| S3 | `app/public/splash/s3-splash-paper-v1.png` | 472×1024 调色板 PNG | 46.60 KB | 铺满纸面，显示时 `object-fit: cover` | 0% |
+
+后处理要点：
+
+1. 去掉 S1、S2 插画里的方印，原位置用邻域纸色填平后重新抠底，无杂色、无残边。空状态不再补画方印。
+2. 按内容包围盒裁切，长边两侧各留约 8% 边距，再输出 480×480。S1 把偏淡的毛笔线条往 `--ink-2 #5C5547` 拉了一点。
+3. S3 按 N5 交 PNG。原图 944×2048 用 pngquant 压不进 60 KB，按约定缩到 472×1024 后再压（quality 68–92），46.60 KB。文件名带 `v1`，避免以后换图被 SW 旧缓存卡住。
+4. `d08d0c5` 放在 `design/generated/` 下的 3 个 WebP 和 1 个 AVIF 已从仓库删除。`design/generated/raw/` 里的原图和 390×844 浅色预览不入库。
+5. 尚未接入页面，代码里没有 import，也没有改 `index.html`。
+
+浅色预览（不入库）：
+
+- `design/generated/raw/preview-s1-light.png`
+- `design/generated/raw/preview-s2-light.png`
+- `design/generated/raw/preview-s3-light.png`
+
+S2 体积 58.73 KB，低于 60 KB 上限，但高于美术指导建议的 40 KB（线密度较高，有损压到 40 KB 会发糊，故保持现状）。
+
+下面是首次生成时的提示词、候选和选择记录，路径以本节为准。
+
 ## 调用参数
 
 | 项 | 值 |
