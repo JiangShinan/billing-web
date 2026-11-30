@@ -177,6 +177,6 @@
   "screen": "05-export",
   "id": "5g-copied",
   "file": "05-export--5g-copied.png",
-  "caption": "5g 复制成功 — toast「已复制 1,248 条」，约 2 秒后消失，没有撤销。toast 浮在底栏上方，不挡住「复制全部」"
+  "caption": "5g 复制成功 — toast「已复制全部（1,248 条）」，约 2 秒后消失，没有撤销。toast 浮在底栏上方，不挡住「复制全部」"
  }
 ]
