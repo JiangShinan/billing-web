@@ -1,0 +1,4 @@
+# Cloudflare Pages 会先找静态文件；找不到且没有顶层 404.html 时，自动回退到 /index.html。
+# 本文件有意不写「/* /index.html 200」：在 Pages 上这条规则会无条件生效，打穿真实的 JS/CSS/SW/manifest。
+# 也不要在 dist 根目录放 404.html，否则会关掉上述 SPA 回退。
+# 本文件保留为空规则，只是让构建产物里有 _redirects，部署脚本的存在性检查可以通过。
