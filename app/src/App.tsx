@@ -19,6 +19,7 @@ import { ComingSoon } from './pages/ComingSoon';
 import { RecordSheet } from './components/RecordSheet';
 import { RowActions } from './components/RowActions';
 import { Toast, type ToastData } from './components/Toast';
+import { userFacingError } from './core/user-errors';
 
 type Tab = 'ledger' | 'stats' | 'budget' | 'me';
 const TABS: { id: Tab | 'rec'; label: string }[] = [
@@ -42,7 +43,7 @@ export function App() {
 
   const fail = useCallback((e: unknown, what: string) => {
     console.error(what, e);
-    setError(`${what}失败：${e instanceof Error ? e.message : String(e)}`);
+    setError(userFacingError(what, e));
   }, []);
   const notify = useCallback(
     (text: string, action?: ToastData['action'], sticky = false) => setToast({ id: ++toastSeq, text, action, sticky }),
