@@ -13,21 +13,22 @@
  figcaption { font: 400 12px/1.45 var(--f-sans); color: var(--ink-2); margin-top: 8px; min-height: 0; }
  figcaption b { color: var(--ink); display: block; font-size: 13px; }
 </style></head><body><main>
-<header><h1>迭代 1 高保真稿</h1><p>编辑 · 左滑删除 · 分类管理 · 月份选择 · 导出｜WebKit 390×844 @3x｜交互规格见 README.md，Q1~Q12 结论见 ../iter1-q-decisions.md｜生成于 2026/11/30 11:40:59（UTC+8）</p></header>
+<header><h1>迭代 1 高保真稿</h1><p>编辑 · 左滑删除 · 分类管理 · 月份选择 · 导出｜WebKit 390×844 @3x｜交互规格见 README.md，Q1~Q12 结论见 ../iter1-q-decisions.md｜生成于 2026/11/30 11:52:39（UTC+8）</p></header>
 <section><h2>01 编辑记录 <small>US-09 · US-11 · US-12 · US-14　<a href="01-edit.html">打开源稿 01-edit.html</a></small></h2><div class="row">
-<figure><a href="png/01-edit--1a-prefill.png"><img src="png/01-edit--1a-prefill.png" alt="1a 打开即预填" loading="lazy"></a><figcaption><b>1a 打开即预填</b>点流水行 → 修改。金额整段选中（纸色底），直接按数字即整段替换</figcaption></figure>
+<figure><a href="png/01-edit--1-entry.png"><img src="png/01-edit--1-entry.png" alt="1 点行进入编辑" loading="lazy"></a><figcaption><b>1 点行进入编辑</b>点流水行直接打开「改一笔」，不再经过操作单。删除走左滑，或面板底部的「删除这笔」</figcaption></figure>
+<figure><a href="png/01-edit--1a-prefill.png"><img src="png/01-edit--1a-prefill.png" alt="1a 打开即预填" loading="lazy"></a><figcaption><b>1a 打开即预填</b>点流水行直接进入。金额整段选中（纸色底），直接按数字即整段替换。底部「删除这笔」是弱化文字按钮，给不会左滑的人用（P0）</figcaption></figure>
 <figure><a href="png/01-edit--1b-dirty.png"><img src="png/01-edit--1b-dirty.png" alt="1b 改了金额和时间" loading="lazy"></a><figcaption><b>1b 改了金额和时间</b>按 3、8 → ¥38；时间改到昨天 19:05（加粗表示已改）。算式行显示原值</figcaption></figure>
 <figure><a href="png/01-edit--1c-invalid.png"><img src="png/01-edit--1c-invalid.png" alt="1c 金额无效" loading="lazy"></a><figcaption><b>1c 金额无效</b>清空或算式结果 ≤ 0：金额转灰、算式行朱红提示、“保存”不可点</figcaption></figure>
 <figure><a href="png/01-edit--1d-discard.png"><img src="png/01-edit--1d-discard.png" alt="1d 有改动时点“取消”" loading="lazy"></a><figcaption><b>1d 有改动时点“取消”</b>确认单：破坏性在上、“继续修改”在下且默认获焦；没改动时“取消”直接关闭</figcaption></figure>
 <figure><a href="png/01-edit--1e-saved.png"><img src="png/01-edit--1e-saved.png" alt="1e 保存后回到明细" loading="lazy"></a><figcaption><b>1e 保存后回到明细</b>记录移到 11月29日组并“盖章”闪一次；两天合计、本月合计同步更新；toast 可撤销</figcaption></figure>
+<figure><a href="png/01-edit--1f-deleted.png"><img src="png/01-edit--1f-deleted.png" alt="1f 点「删除这笔」" loading="lazy"></a><figcaption><b>1f 点「删除这笔」</b>面板底部弱化文字按钮（ink-2，不是朱红）。点后直接删（L1，不确认），关闭面板回明细，toast 5 秒可撤销。此为 P0 验收项</figcaption></figure>
 </div></section>
-<section><h2>02 左滑删除 <small>US-10 · 边缘返回让位 · 操作单备用路径　<a href="02-swipe-delete.html">打开源稿 02-swipe-delete.html</a></small></h2><div class="row">
+<section><h2>02 左滑删除 <small>US-10 · P0 · 边缘返回让位 · 5 秒撤销　<a href="02-swipe-delete.html">打开源稿 02-swipe-delete.html</a></small></h2><div class="row">
 <figure><a href="png/02-swipe-delete--2a-zones.png"><img src="png/02-swipe-delete--2a-zones.png" alt="2a 手势区标注" loading="lazy"></a><figcaption><b>2a 手势区标注</b>蓝色为标注层。左 20pt 让给系统边缘返回；只在行内容区起滑</figcaption></figure>
 <figure><a href="png/02-swipe-delete--2b-dragging.png"><img src="png/02-swipe-delete--2b-dragging.png" alt="2b 跟手滑动中" loading="lazy"></a><figcaption><b>2b 跟手滑动中</b>行内容跟手左移，朱红删除键从右缘露出，文字随位移淡入</figcaption></figure>
 <figure><a href="png/02-swipe-delete--2c-open.png"><img src="png/02-swipe-delete--2c-open.png" alt="2c 滑开停驻" loading="lazy"></a><figcaption><b>2c 滑开停驻</b>删除键 72×行高。点删除键才删；点别处/滚动/右滑任一动作即收起。同一时间只开一行</figcaption></figure>
 <figure><a href="png/02-swipe-delete--2c2-full-swipe.png"><img src="png/02-swipe-delete--2c2-full-swipe.png" alt="2c′ 滑过一半" loading="lazy"></a><figcaption><b>2c′ 滑过一半</b>超过行宽 50%：删除键铺满整行，“删除”二字跟着手指，松手即删；退回 50% 以内则恢复成 2c</figcaption></figure>
 <figure><a href="png/02-swipe-delete--2d-undo.png"><img src="png/02-swipe-delete--2d-undo.png" alt="2d 删除后" loading="lazy"></a><figcaption><b>2d 删除后</b>行高 220ms 收起，合计即时更新；toast 5 秒，底部细条倒计时；撤销后回原位并盖章闪一次</figcaption></figure>
-<figure><a href="png/02-swipe-delete--2e-actions.png"><img src="png/02-swipe-delete--2e-actions.png" alt="2e 备用路径：点行 / 长按 → 操作单" loading="lazy"></a><figcaption><b>2e 备用路径：点行 / 长按 → 操作单</b>读屏、单手、不会左滑的人都能删；“修改”进 01 编辑面板</figcaption></figure>
 </div></section>
 <section><h2>03 分类管理 <small>US-16 · US-17 · US-18　<a href="03-categories.html">打开源稿 03-categories.html</a></small></h2><div class="row">
 <figure><a href="png/03-categories--3a-list.png"><img src="png/03-categories--3a-list.png" alt="3a 列表（自动排序时）" loading="lazy"></a><figcaption><b>3a 列表（自动排序时）</b>点行编辑；按住右侧 ≡ 拖动；顶部一行说明记一笔用哪种顺序（Q8）；末尾“新增分类”；已隐藏默认收起</figcaption></figure>
@@ -38,17 +39,19 @@
 <figure><a href="png/03-categories--3f-delete-confirm.png"><img src="png/03-categories--3f-delete-confirm.png" alt="3f 删除确认（Q9 软删除）" loading="lazy"></a><figcaption><b>3f 删除确认（Q9 软删除）</b>写清影响几笔账、几条规则、预算怎样；破坏性按钮在上、取消在下，焦点默认落在“取消”</figcaption></figure>
 <figure><a href="png/03-categories--3g-after-delete.png"><img src="png/03-categories--3g-after-delete.png" alt="3g 删除后的旧账（明细）" loading="lazy"></a><figcaption><b>3g 删除后的旧账（明细）</b>旧账保留原分类名和印章，次行加“已删除”小标；分类页本身移除该行并出 toast“已删除 人情　撤销”（5 秒）</figcaption></figure>
 </div></section>
-<section><h2>04 月份选择 <small>US-15　<a href="04-month.html">打开源稿 04-month.html</a></small></h2><div class="row">
+<section><h2>04 月份选择 <small>US-15 · P1 · 年月网格　<a href="04-month.html">打开源稿 04-month.html</a></small></h2><div class="row">
 <figure><a href="png/04-month--4a-header.png"><img src="png/04-month--4a-header.png" alt="4a 明细页头部（本月）" loading="lazy"></a><figcaption><b>4a 明细页头部（本月）</b>点“十一月 2026 ▾”打开月份面板；‹ › 切上/下月；本月时 › 置灰。列表不做左右滑切月（会和左滑删除冲突）</figcaption></figure>
 <figure><a href="png/04-month--4b-panel.png"><img src="png/04-month--4b-panel.png" alt="4b 月份面板（底部）" loading="lazy"></a><figcaption><b>4b 月份面板（底部）</b>年份 ‹ › + 4×3 网格；当前查看月朱红实底，本月角标；无记录月虚线框；未来月不可选</figcaption></figure>
 <figure><a href="png/04-month--4c-past.png"><img src="png/04-month--4c-past.png" alt="4c 查看十月" loading="lazy"></a><figcaption><b>4c 查看十月</b>标题和概览卡标签跟着变（“十月支出”）；头部出现“回到本月”，切回本月后消失</figcaption></figure>
 <figure><a href="png/04-month--4d-empty.png"><img src="png/04-month--4d-empty.png" alt="4d 无记录的月份（九月）" loading="lazy"></a><figcaption><b>4d 无记录的月份（九月）</b>按 v1.1 §3A.4：只有印章 + “9 月没有记录”，不加说明和按钮；出口是头部“回到本月”</figcaption></figure>
 </div></section>
-<section><h2>05 导出 <small>US-28 · US-29 · 先生成后分享　<a href="05-export.html">打开源稿 05-export.html</a></small></h2><div class="row">
-<figure><a href="png/05-export--5a-choose.png"><img src="png/05-export--5a-choose.png" alt="5a 选格式与范围" loading="lazy"></a><figcaption><b>5a 选格式与范围</b>默认 CSV + 全部记录；JSON 是完整备份，选中时范围锁定为“全部”</figcaption></figure>
+<section><h2>05 导出 <small>US-28 · US-29 · 分享 → 下载 → 全屏复制兜底　<a href="05-export.html">打开源稿 05-export.html</a></small></h2><div class="row">
+<figure><a href="png/05-export--5a-choose.png"><img src="png/05-export--5a-choose.png" alt="5a 选格式" loading="lazy"></a><figcaption><b>5a 选格式</b>默认 CSV。迭代 1 只导出全部记录，不再提供“本月 / 选月份”</figcaption></figure>
 <figure><a href="png/05-export--5b-generating.png"><img src="png/05-export--5b-generating.png" alt="5b 生成中" loading="lazy"></a><figcaption><b>5b 生成中</b>按 v1.1 §3A.3：文字进度 + 2px 墨线，右侧“取消”；300ms 内不显示；选项锁定。生成不需要用户手势，可以 await</figcaption></figure>
 <figure><a href="png/05-export--5c-ready.png"><img src="png/05-export--5c-ready.png" alt="5c 文件已生成" loading="lazy"></a><figcaption><b>5c 文件已生成</b>文件放在内存里；“分享…”的点击回调里同步调用 navigator.share，中间不 await</figcaption></figure>
 <figure><a href="png/05-export--5d-share-sheet.png"><img src="png/05-export--5d-share-sheet.png" alt="5d 系统分享表（iOS 绘制）" loading="lazy"></a><figcaption><b>5d 系统分享表（iOS 绘制）</b>取消分享（AbortError）不算失败，回到 5c 不提示；完成后 toast“已导出 CSV”</figcaption></figure>
-<figure><a href="png/05-export--5e-fallback.png"><img src="png/05-export--5e-fallback.png" alt="5e 分享失败或不支持 → 下载" loading="lazy"></a><figcaption><b>5e 分享失败或不支持 → 下载</b>NotAllowedError：可再点一次（文件已在内存，第二次点按是新手势）；不支持文件分享：直接给“下载文件”</figcaption></figure>
+<figure><a href="png/05-export--5e-fallback.png"><img src="png/05-export--5e-fallback.png" alt="5e 分享失败或不支持 → 下载" loading="lazy"></a><figcaption><b>5e 分享失败或不支持 → 下载</b>不支持或报错时改用 &lt;a download&gt;。NotAllowedError：可再点一次分享（第二次点按是新手势）。主屏模式下下载仍失败则进入 5f</figcaption></figure>
+<figure><a href="png/05-export--5f-preview.png"><img src="png/05-export--5f-preview.png" alt="5f 主屏下载失败 → 全屏预览" loading="lazy"></a><figcaption><b>5f 主屏下载失败 → 全屏预览</b>等宽 11px 可滚动。内容很长时预览区单独滚动，底部「复制全部」始终固定。JSON 同样用等宽预览</figcaption></figure>
+<figure><a href="png/05-export--5g-copied.png"><img src="png/05-export--5g-copied.png" alt="5g 复制成功" loading="lazy"></a><figcaption><b>5g 复制成功</b>toast「已复制全部」，约 2 秒后消失，没有撤销。toast 浮在底栏上方，不挡住「复制全部」</figcaption></figure>
 </div></section>
 </main></body></html>

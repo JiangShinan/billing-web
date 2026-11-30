@@ -1,6 +1,20 @@
 [
  {
   "file": "01-edit.html",
+  "shot": "1-entry",
+  "zhu": 2,
+  "zhuWhat": [
+   "in:¥12,000.",
+   "rec:记"
+  ],
+  "smallSerif": [],
+  "smallTap": [],
+  "amtNoTnum": [],
+  "asciiMinus": 0,
+  "zoom130Overflow": []
+ },
+ {
+  "file": "01-edit.html",
   "shot": "1a-prefill",
   "zhu": 2,
   "zhuWhat": [
@@ -59,6 +73,20 @@
  {
   "file": "01-edit.html",
   "shot": "1e-saved",
+  "zhu": 2,
+  "zhuWhat": [
+   "in:¥12,000.",
+   "rec:记"
+  ],
+  "smallSerif": [],
+  "smallTap": [],
+  "amtNoTnum": [],
+  "asciiMinus": 0,
+  "zoom130Overflow": []
+ },
+ {
+  "file": "01-edit.html",
+  "shot": "1f-deleted",
   "zhu": 2,
   "zhuWhat": [
    "in:¥12,000.",
@@ -136,19 +164,6 @@
   "zhuWhat": [
    "in:¥12,000.",
    "rec:记"
-  ],
-  "smallSerif": [],
-  "smallTap": [],
-  "amtNoTnum": [],
-  "asciiMinus": 0,
-  "zoom130Overflow": []
- },
- {
-  "file": "02-swipe-delete.html",
-  "shot": "2e-actions",
-  "zhu": 1,
-  "zhuWhat": [
-   "btn danger:删除这笔"
   ],
   "smallSerif": [],
   "smallTap": [],
@@ -356,6 +371,28 @@
   "zhuWhat": [
    "notice:分享面板没有打开"
   ],
+  "smallSerif": [],
+  "smallTap": [],
+  "amtNoTnum": [],
+  "asciiMinus": 0,
+  "zoom130Overflow": []
+ },
+ {
+  "file": "05-export.html",
+  "shot": "5f-preview",
+  "zhu": 0,
+  "zhuWhat": [],
+  "smallSerif": [],
+  "smallTap": [],
+  "amtNoTnum": [],
+  "asciiMinus": 0,
+  "zoom130Overflow": []
+ },
+ {
+  "file": "05-export.html",
+  "shot": "5g-copied",
+  "zhu": 0,
+  "zhuWhat": [],
   "smallSerif": [],
   "smallTap": [],
   "amtNoTnum": [],

@@ -49,15 +49,28 @@
   .ios-share .rows div { padding: 13px 14px; font-size: 16px; border-bottom: .5px solid #C6C6C8; }
   .ios-share .rows div:last-child { border-bottom: 0; }
   .ios-label { position: absolute; z-index: 121; left: 16px; top: 440px; font: 600 11px/1.3 var(--f-sans); color: var(--spec); }
+
+  /* 5f 全屏兜底：等宽预览，内容区独立滚动，底栏固定 */
+  .preview-wrap { position: absolute; inset: 0; display: flex; flex-direction: column; padding: calc(var(--safe-t) + var(--s-3)) 0 calc(48px + var(--s-3) + var(--safe-b) + var(--s-2)); }
+  .preview-wrap .nav { margin: 0; }
+  .preview-wrap .nav, .preview-wrap .ph1, .preview-wrap .hint, .preview-wrap .meta-line, .preview-wrap .more-hint { padding-left: var(--s-6); padding-right: var(--s-6); }
+  .preview-wrap .ph1 { padding-bottom: var(--s-3); }
+  .preview-frame { position: relative; flex: 1; min-height: 0; margin: var(--s-3) var(--s-6) 0; border: 1px solid var(--ink); background: var(--paper-2); display: flex; flex-direction: column; }
+  .preview-body { flex: 1; min-height: 0; overflow: auto; }
+  .preview-body pre { margin: 0; padding: var(--s-3); font: 400 11px/1.55 ui-monospace, "SF Mono", Menlo, "Cascadia Mono", "Noto Sans Mono", monospace; font-variant-numeric: tabular-nums; color: var(--ink); white-space: pre; }
+  .preview-fade { position: absolute; left: 0; right: 0; bottom: 0; height: 36px; background: linear-gradient(transparent, var(--paper-2)); pointer-events: none; }
+  .more-hint { font-size: var(--t-cap); color: var(--ink-2); text-align: center; padding: 8px var(--s-6) 0; font-variant-numeric: tabular-nums; }
+  .toast.above-foot { bottom: calc(48px + var(--s-3) + var(--safe-b) + var(--s-2) + 16px); }
+  .toast.above-foot:not(:has(button)) { padding-right: var(--s-4); }
 </style>
 </head>
 <body>
 <div class="board">
-<h1>05 导出 <small>US-28 CSV（P0）· US-29 JSON（P0）· FR-7.1 · 先生成文件，再由用户点按触发分享</small></h1>
+<h1>05 导出 <small>US-28 CSV（P0）· US-29 JSON（P0）· FR-7.1 · 分享 → 下载 → 全屏复制兜底</small></h1>
 
 <!-- ========== 5a 选择 ========== -->
 <figure>
-<figcaption>5a 选格式与范围<span>默认 CSV + 全部记录；JSON 是完整备份，选中时范围锁定为“全部”</span></figcaption>
+<figcaption>5a 选格式<span>默认 CSV。迭代 1 只导出全部记录，不再提供“本月 / 选月份”</span></figcaption>
 <div class="phone" data-shot="5a-choose">
   <div class="scroll">
     <div class="nav"><span class="back"><i data-i="chevron-left"></i>我的</span><span></span></div>
@@ -65,9 +78,7 @@
     <div class="sec">格式</div>
     <div class="opt-row" role="radio" aria-checked="true"><span class="radio on"></span><span class="m"><div class="n">CSV 表格</div><div class="s">用 Excel / Numbers 打开，自己分析或留档</div></span></div>
     <div class="opt-row" role="radio" aria-checked="false"><span class="radio"></span><span class="m"><div class="n">JSON 完整备份</div><div class="s">含记录、分类、预算、规则、导入批次，可在本 App 恢复</div></span></div>
-    <div class="sec">范围<small>仅 CSV</small></div>
-    <div class="chips"><span class="chip on">全部记录</span><span class="chip">本月</span><span class="chip">选月份…</span></div>
-    <div class="meta-line"><span>将导出</span><b>1,248 条记录</b></div>
+    <div class="meta-line"><span>将导出</span><b>全部记录 · 1,248 条</b></div>
     <div class="meta-line"><span>时间跨度</span><b>2026年6月1日 – 11月30日</b></div>
     <p class="hint">已删除的记录不导出。文件名 jizhang-export-20261130.csv，UTF-8，Excel 打开中文不乱码。</p>
   </div>
@@ -85,8 +96,7 @@
     <div class="sec">格式</div>
     <div class="opt-row" style="color:var(--ink-2)"><span class="radio on" style="border-color:var(--ink-3)"></span><span class="m"><div class="n">CSV 表格</div><div class="s">用 Excel / Numbers 打开，自己分析或留档</div></span></div>
     <div class="opt-row" style="color:var(--ink-2)"><span class="radio" style="border-color:var(--ink-3)"></span><span class="m"><div class="n">JSON 完整备份</div><div class="s">含记录、分类、预算、规则、导入批次，可在本 App 恢复</div></span></div>
-    <div class="sec">范围<small>仅 CSV</small></div>
-    <div class="chips dis-sec"><span class="chip" style="background:var(--ink-3);color:var(--paper);border-color:var(--ink-3)">全部记录</span><span class="chip">本月</span><span class="chip">选月份…</span></div>
+    <div class="meta-line" style="color:var(--ink-3)"><span>将导出</span><b style="color:var(--ink-3)">全部记录 · 1,248 条</b></div>
   </div>
   <div class="foot" role="status" aria-live="polite">
     <div class="prog-t" style="align-items:center"><span><b>正在生成 CSV</b> · 已处理 750 / 1,248 条</span><span class="linkbtn" style="color:var(--ink);font-size:var(--t-body)">取消</span></div>
@@ -146,7 +156,7 @@
 
 <!-- ========== 5e 分享失败 / 不支持 ========== -->
 <figure>
-<figcaption>5e 分享失败或不支持 → 下载<span>NotAllowedError：可再点一次（文件已在内存，第二次点按是新手势）；不支持文件分享：直接给“下载文件”</span></figcaption>
+<figcaption>5e 分享失败或不支持 → 下载<span>不支持或报错时改用 &lt;a download&gt;。NotAllowedError：可再点一次分享（第二次点按是新手势）。主屏模式下下载仍失败则进入 5f</span></figcaption>
 <div class="phone" data-shot="5e-fallback">
   <div class="scroll">
     <div class="nav"><span class="back"><i data-i="chevron-left"></i>我的</span><span></span></div>
@@ -168,6 +178,122 @@
 </div>
 </figure>
 
+
+<!-- ========== 5f-preview ========== -->
+<figure>
+<figcaption>5f 主屏下载失败 → 全屏预览<span>等宽 11px 可滚动。内容很长时预览区单独滚动，底部「复制全部」始终固定。JSON 同样用等宽预览</span></figcaption>
+<div class="phone" data-shot="5f-preview">
+  <div class="preview-wrap">
+    <div class="nav"><span class="back"><i data-i="chevron-left"></i>导出</span><span></span></div>
+    <div class="ph1">导出内容</div>
+    <p class="hint" style="margin-top:var(--s-3)">主屏里无法下载时，可以复制下面的内容，或在 Safari 中打开可下载。</p>
+    <div class="meta-line"><span>CSV · UTF-8</span><b>1,248 条 · 312 KB</b></div>
+    <div class="preview-frame">
+    <div class="preview-body">
+      <pre>日期,时间,类型,分类,金额,备注,渠道,不计入统计,id
+2026-11-30,12:31,支出,餐饮,-35.00,楼下兰州拉面,微信,否,tx_1001
+2026-11-30,08:52,支出,交通,-4.00,地铁通勤,支付宝,否,tx_1002
+2026-11-30,08:40,支出,餐饮,-18.00,美式咖啡,微信,否,tx_1003
+2026-11-29,22:47,支出,交通,-32.60,打车回家,支付宝,否,tx_1004
+2026-11-29,19:05,支出,餐饮,-46.50,晚饭 黄焖鸡,支付宝,否,tx_1005
+2026-11-29,14:10,支出,购物,-129.00,键盘轴体,银行卡,否,tx_1006
+2026-11-28,12:04,支出,餐饮,-28.00,公司楼下盒饭,支付宝,否,tx_1007
+2026-11-28,08:41,支出,餐饮,-18.00,美式咖啡,微信,否,tx_1008
+2026-11-27,21:16,支出,娱乐,-68.00,电影 两张,微信,否,tx_1009
+2026-11-27,08:50,支出,交通,-4.00,地铁通勤,支付宝,否,tx_1010
+2026-11-26,19:32,支出,餐饮,-126.00,同事聚餐（AA 先垫）,微信,是,tx_1011
+2026-11-26,08:38,支出,餐饮,-22.00,豆浆油条,支付宝,否,tx_1012
+2026-11-25,15:03,支出,日用,-45.80,超市 纸巾洗衣液,微信,否,tx_1013
+2026-11-25,08:47,支出,交通,-4.00,地铁通勤,支付宝,否,tx_1014
+2026-11-24,20:11,支出,订阅,-18.00,云笔记 月费,银行卡,否,tx_1015
+2026-11-24,12:30,支出,餐饮,-32.00,麻辣烫,支付宝,否,tx_1016
+2026-11-23,18:05,收入,工资,12000.00,十一月工资,银行卡,否,tx_1017
+2026-11-23,08:40,支出,餐饮,-18.00,美式咖啡,微信,否,tx_1018
+2026-11-22,21:44,支出,娱乐,-158.00,剧本杀 尾款,微信,否,tx_1019
+2026-11-22,13:12,支出,购物,-79.00,插座 两只,支付宝,否,tx_1020
+2026-11-21,09:00,支出,居住,-1200.00,十一月房租分摊,银行卡,否,tx_1021
+2026-11-21,08:36,支出,交通,-4.00,地铁通勤,支付宝,否,tx_1022
+2026-11-20,19:18,支出,餐饮,-56.00,日料 午饭,支付宝,否,tx_1023
+2026-11-20,12:05,支出,餐饮,-26.00,公司楼下盒饭,支付宝,否,tx_1024
+2026-11-19,21:03,支出,订阅,-15.00,音乐 App 月费,银行卡,否,tx_1025
+2026-11-19,08:42,支出,交通,-4.00,地铁通勤,支付宝,否,tx_1026
+2026-11-18,19:40,支出,餐饮,-88.00,火锅 AA,微信,是,tx_1027
+2026-11-18,08:39,支出,餐饮,-18.00,美式咖啡,微信,否,tx_1028
+2026-11-17,13:22,支出,日用,-23.50,药店 创可贴,微信,否,tx_1029
+2026-11-17,08:51,支出,交通,-4.00,地铁通勤,支付宝,否,tx_1030
+2026-11-16,20:08,支出,娱乐,-42.00,展览门票,微信,否,tx_1031
+2026-11-16,12:18,支出,餐饮,-31.00,拉面,支付宝,否,tx_1032
+2026-11-15,09:16,支出,购物,-59.00,插座转换头,支付宝,否,tx_1033
+</pre>
+    </div>
+      <div class="preview-fade"></div>
+    </div>
+    <div class="more-hint">共 1,248 条，预览区可上下左右滚动</div>
+  </div>
+  <div class="foot">
+    <span class="btn primary"><i data-i="copy"></i>复制全部</span>
+  </div>
+  
+</div>
+</figure>
+
+<!-- ========== 5g-copied ========== -->
+<figure>
+<figcaption>5g 复制成功<span>toast「已复制全部」，约 2 秒后消失，没有撤销。toast 浮在底栏上方，不挡住「复制全部」</span></figcaption>
+<div class="phone" data-shot="5g-copied">
+  <div class="preview-wrap">
+    <div class="nav"><span class="back"><i data-i="chevron-left"></i>导出</span><span></span></div>
+    <div class="ph1">导出内容</div>
+    <p class="hint" style="margin-top:var(--s-3)">主屏里无法下载时，可以复制下面的内容，或在 Safari 中打开可下载。</p>
+    <div class="meta-line"><span>CSV · UTF-8</span><b>1,248 条 · 312 KB</b></div>
+    <div class="preview-frame">
+    <div class="preview-body">
+      <pre>日期,时间,类型,分类,金额,备注,渠道,不计入统计,id
+2026-11-30,12:31,支出,餐饮,-35.00,楼下兰州拉面,微信,否,tx_1001
+2026-11-30,08:52,支出,交通,-4.00,地铁通勤,支付宝,否,tx_1002
+2026-11-30,08:40,支出,餐饮,-18.00,美式咖啡,微信,否,tx_1003
+2026-11-29,22:47,支出,交通,-32.60,打车回家,支付宝,否,tx_1004
+2026-11-29,19:05,支出,餐饮,-46.50,晚饭 黄焖鸡,支付宝,否,tx_1005
+2026-11-29,14:10,支出,购物,-129.00,键盘轴体,银行卡,否,tx_1006
+2026-11-28,12:04,支出,餐饮,-28.00,公司楼下盒饭,支付宝,否,tx_1007
+2026-11-28,08:41,支出,餐饮,-18.00,美式咖啡,微信,否,tx_1008
+2026-11-27,21:16,支出,娱乐,-68.00,电影 两张,微信,否,tx_1009
+2026-11-27,08:50,支出,交通,-4.00,地铁通勤,支付宝,否,tx_1010
+2026-11-26,19:32,支出,餐饮,-126.00,同事聚餐（AA 先垫）,微信,是,tx_1011
+2026-11-26,08:38,支出,餐饮,-22.00,豆浆油条,支付宝,否,tx_1012
+2026-11-25,15:03,支出,日用,-45.80,超市 纸巾洗衣液,微信,否,tx_1013
+2026-11-25,08:47,支出,交通,-4.00,地铁通勤,支付宝,否,tx_1014
+2026-11-24,20:11,支出,订阅,-18.00,云笔记 月费,银行卡,否,tx_1015
+2026-11-24,12:30,支出,餐饮,-32.00,麻辣烫,支付宝,否,tx_1016
+2026-11-23,18:05,收入,工资,12000.00,十一月工资,银行卡,否,tx_1017
+2026-11-23,08:40,支出,餐饮,-18.00,美式咖啡,微信,否,tx_1018
+2026-11-22,21:44,支出,娱乐,-158.00,剧本杀 尾款,微信,否,tx_1019
+2026-11-22,13:12,支出,购物,-79.00,插座 两只,支付宝,否,tx_1020
+2026-11-21,09:00,支出,居住,-1200.00,十一月房租分摊,银行卡,否,tx_1021
+2026-11-21,08:36,支出,交通,-4.00,地铁通勤,支付宝,否,tx_1022
+2026-11-20,19:18,支出,餐饮,-56.00,日料 午饭,支付宝,否,tx_1023
+2026-11-20,12:05,支出,餐饮,-26.00,公司楼下盒饭,支付宝,否,tx_1024
+2026-11-19,21:03,支出,订阅,-15.00,音乐 App 月费,银行卡,否,tx_1025
+2026-11-19,08:42,支出,交通,-4.00,地铁通勤,支付宝,否,tx_1026
+2026-11-18,19:40,支出,餐饮,-88.00,火锅 AA,微信,是,tx_1027
+2026-11-18,08:39,支出,餐饮,-18.00,美式咖啡,微信,否,tx_1028
+2026-11-17,13:22,支出,日用,-23.50,药店 创可贴,微信,否,tx_1029
+2026-11-17,08:51,支出,交通,-4.00,地铁通勤,支付宝,否,tx_1030
+2026-11-16,20:08,支出,娱乐,-42.00,展览门票,微信,否,tx_1031
+2026-11-16,12:18,支出,餐饮,-31.00,拉面,支付宝,否,tx_1032
+2026-11-15,09:16,支出,购物,-59.00,插座转换头,支付宝,否,tx_1033
+</pre>
+    </div>
+      <div class="preview-fade"></div>
+    </div>
+    <div class="more-hint">共 1,248 条，预览区可上下左右滚动</div>
+  </div>
+  <div class="foot">
+    <span class="btn primary"><i data-i="copy"></i>复制全部</span>
+  </div>
+  <div class="toast above-foot" role="status"><span>已复制全部</span></div>
+</div>
+</figure>
 </div>
 <script src="shared/icons.js"></script>
 </body>

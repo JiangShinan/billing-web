@@ -39,10 +39,10 @@ await browser.close();
 // 总览页：按屏分组列出全部 PNG（静态 HTML，file:// 直接打开）
 const titles = {
   '01-edit': ['01 编辑记录', 'US-09 · US-11 · US-12 · US-14'],
-  '02-swipe-delete': ['02 左滑删除', 'US-10 · 边缘返回让位 · 操作单备用路径'],
+  '02-swipe-delete': ['02 左滑删除', 'US-10 · P0 · 边缘返回让位 · 5 秒撤销'],
   '03-categories': ['03 分类管理', 'US-16 · US-17 · US-18'],
-  '04-month': ['04 月份选择', 'US-15'],
-  '05-export': ['05 导出', 'US-28 · US-29 · 先生成后分享'],
+  '04-month': ['04 月份选择', 'US-15 · P1 · 年月网格'],
+  '05-export': ['05 导出', 'US-28 · US-29 · 分享 → 下载 → 全屏复制兜底'],
 };
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const groups = [...new Set(manifest.map((m) => m.screen))];

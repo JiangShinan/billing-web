@@ -1,9 +1,15 @@
 [
  {
   "screen": "01-edit",
+  "id": "1-entry",
+  "file": "01-edit--1-entry.png",
+  "caption": "1 点行进入编辑 — 点流水行直接打开「改一笔」，不再经过操作单。删除走左滑，或面板底部的「删除这笔」"
+ },
+ {
+  "screen": "01-edit",
   "id": "1a-prefill",
   "file": "01-edit--1a-prefill.png",
-  "caption": "1a 打开即预填 — 点流水行 → 修改。金额整段选中（纸色底），直接按数字即整段替换"
+  "caption": "1a 打开即预填 — 点流水行直接进入。金额整段选中（纸色底），直接按数字即整段替换。底部「删除这笔」是弱化文字按钮，给不会左滑的人用（P0）"
  },
  {
   "screen": "01-edit",
@@ -28,6 +34,12 @@
   "id": "1e-saved",
   "file": "01-edit--1e-saved.png",
   "caption": "1e 保存后回到明细 — 记录移到 11月29日组并“盖章”闪一次；两天合计、本月合计同步更新；toast 可撤销"
+ },
+ {
+  "screen": "01-edit",
+  "id": "1f-deleted",
+  "file": "01-edit--1f-deleted.png",
+  "caption": "1f 点「删除这笔」 — 面板底部弱化文字按钮（ink-2，不是朱红）。点后直接删（L1，不确认），关闭面板回明细，toast 5 秒可撤销。此为 P0 验收项"
  },
  {
   "screen": "02-swipe-delete",
@@ -58,12 +70,6 @@
   "id": "2d-undo",
   "file": "02-swipe-delete--2d-undo.png",
   "caption": "2d 删除后 — 行高 220ms 收起，合计即时更新；toast 5 秒，底部细条倒计时；撤销后回原位并盖章闪一次"
- },
- {
-  "screen": "02-swipe-delete",
-  "id": "2e-actions",
-  "file": "02-swipe-delete--2e-actions.png",
-  "caption": "2e 备用路径：点行 / 长按 → 操作单 — 读屏、单手、不会左滑的人都能删；“修改”进 01 编辑面板"
  },
  {
   "screen": "03-categories",
@@ -135,7 +141,7 @@
   "screen": "05-export",
   "id": "5a-choose",
   "file": "05-export--5a-choose.png",
-  "caption": "5a 选格式与范围 — 默认 CSV + 全部记录；JSON 是完整备份，选中时范围锁定为“全部”"
+  "caption": "5a 选格式 — 默认 CSV。迭代 1 只导出全部记录，不再提供“本月 / 选月份”"
  },
  {
   "screen": "05-export",
@@ -159,6 +165,18 @@
   "screen": "05-export",
   "id": "5e-fallback",
   "file": "05-export--5e-fallback.png",
-  "caption": "5e 分享失败或不支持 → 下载 — NotAllowedError：可再点一次（文件已在内存，第二次点按是新手势）；不支持文件分享：直接给“下载文件”"
+  "caption": "5e 分享失败或不支持 → 下载 — 不支持或报错时改用 <a download>。NotAllowedError：可再点一次分享（第二次点按是新手势）。主屏模式下下载仍失败则进入 5f"
+ },
+ {
+  "screen": "05-export",
+  "id": "5f-preview",
+  "file": "05-export--5f-preview.png",
+  "caption": "5f 主屏下载失败 → 全屏预览 — 等宽 11px 可滚动。内容很长时预览区单独滚动，底部「复制全部」始终固定。JSON 同样用等宽预览"
+ },
+ {
+  "screen": "05-export",
+  "id": "5g-copied",
+  "file": "05-export--5g-copied.png",
+  "caption": "5g 复制成功 — toast「已复制全部」，约 2 秒后消失，没有撤销。toast 浮在底栏上方，不挡住「复制全部」"
  }
 ]
