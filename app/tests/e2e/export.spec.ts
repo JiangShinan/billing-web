@@ -1,0 +1,107 @@
+// US-28 / US-29 导出：先生成、再分享。
+// Playwright 的 Linux WebKit 没有 navigator.share，所以分享路径用注入的探针验证“share 在点击的激活期内被同步调用”；
+// 下载回退路径用真实下载事件验证文件内容。iOS 分享面板本身需要实机检查。
+import { expect, test, type Page } from '@playwright/test';
+
+const NOW = new Date('2026-11-30T12:30:00+08:00');
+
+async function seed(page: Page, n: number) {
+  await page.evaluate(async (count) => {
+    const db = await new Promise<IDBDatabase>((res) => {
+      const r = indexedDB.open('jizhang');
+      r.onsuccess = () => res(r.result);
+    });
+    const tx = db.transaction('transactions', 'readwrite');
+    const st = tx.objectStore('transactions');
+    const base = Date.parse('2026-11-01T00:00:00+08:00');
+    for (let i = 0; i < count; i++)
+      st.put({
+        id: `01E2EEXP${String(i).padStart(18, '0')}`,
+        type: 'expense',
+        amount_cents: 100 + i,
+        category_id: 'cat_exp_food',
+        occurred_at: base + i * 60_000,
+        note: i === 0 ? '=HYPERLINK("x")' : '合成',
+        channel: null,
+        exclude_from_stats: 0,
+        source: 'manual',
+        external_id: null,
+        counterparty: null,
+        raw_channel: null,
+        refund_of: null,
+        import_batch_id: null,
+        raw: null,
+        created_at: base,
+        updated_at: base,
+        deleted_at: null,
+        device_id: 'E2E',
+      });
+    await new Promise((res) => (tx.oncomplete = res));
+    db.close();
+  }, n);
+}
+
+async function openMe(page: Page, n: number) {
+  await page.clock.setFixedTime(NOW);
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: /十一月/ })).toBeVisible();
+  await seed(page, n);
+  await page.getByRole('button', { name: '我的' }).click();
+  await expect(page.getByTestId('export-status')).toHaveText(`导出文件已准备好（${n} 条记录）`);
+}
+
+test('分享路径：点击后同步调用 navigator.share（5000 条，不在 await 之后）', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __calls: { active: boolean | null; ms: number; name: string }[]; __t0: number };
+    w.__calls = [];
+    addEventListener('click', () => (w.__t0 = performance.now()), true);
+    const ua = () =>
+      (navigator as Navigator & { userActivation?: { isActive: boolean } }).userActivation?.isActive ?? null;
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      value: async (d: ShareData) => {
+        w.__calls.push({ active: ua(), ms: performance.now() - w.__t0, name: d.files?.[0]?.name ?? '' });
+      },
+    });
+  });
+  await openMe(page, 5000);
+  await page.getByTestId('export-json').click();
+  await expect(page.getByTestId('toast')).toHaveText(/已导出 JSON/);
+  const calls = await page.evaluate(
+    () => (window as unknown as { __calls: { active: boolean | null; ms: number; name: string }[] }).__calls,
+  );
+  expect(calls).toHaveLength(1);
+  expect(calls[0]!.name).toBe('jizhang-export-20261130.json');
+  expect(calls[0]!.active).not.toBe(false); // WebKit 有 userActivation 时必须为 true
+  expect(calls[0]!.ms).toBeLessThan(50); // 点击到调用 share 之间没有读库等耗时操作
+});
+
+test('下载回退：没有 navigator.share 时下载 CSV（BOM、行数、公式注入防护）', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: undefined });
+  });
+  await openMe(page, 100);
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('export-csv').click()]);
+  expect(dl.suggestedFilename()).toBe('jizhang-export-20261130.csv');
+  const text = await (await dl.createReadStream()).toArray().then((c) => Buffer.concat(c).toString('utf8'));
+  expect(text.charCodeAt(0)).toBe(0xfeff);
+  expect(text.trim().split('\r\n')).toHaveLength(101);
+  expect(text).toContain(`"'=HYPERLINK(""x"")"`);
+  await expect(page.getByTestId('toast')).toHaveText(/已下载 CSV/);
+});
+
+test('下载回退：JSON 为 schema 2，含全部 5 类数据', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
+    Object.defineProperty(navigator, 'canShare', { configurable: true, value: undefined });
+  });
+  await openMe(page, 3);
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('export-json').click()]);
+  const json = JSON.parse(await (await dl.createReadStream()).toArray().then((c) => Buffer.concat(c).toString('utf8')));
+  expect(json.schema).toBe(2);
+  for (const k of ['transactions', 'categories', 'budgets', 'category_rules', 'import_batches'])
+    expect(Array.isArray(json[k]), k).toBe(true);
+  expect(json.transactions).toHaveLength(3);
+});

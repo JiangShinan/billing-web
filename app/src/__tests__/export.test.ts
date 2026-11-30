@@ -1,0 +1,218 @@
+import 'fake-indexeddb/auto';
+import Dexie from 'dexie';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { JizhangDB, addTransaction, db, useDatabase } from '../db';
+import {
+  BACKUP_SCHEMA,
+  BACKUP_TABLES,
+  buildBackup,
+  deliverFile,
+  exportFile,
+  exportFileName,
+  makeExportFiles,
+  readSnapshot,
+  restoreBackup,
+} from '../backup';
+import type { CategoryRule, ImportBatch } from '../core/types';
+
+const at = (s: string) => Date.parse(s + '+08:00');
+let i = 0;
+beforeEach(async () => {
+  useDatabase(new JizhangDB(`exp${i++}`));
+  await db.open();
+});
+
+const rule = (id: string, updated_at = 1): CategoryRule => ({
+  id,
+  keyword: '星巴克',
+  match_field: 'counterparty',
+  category_id: 'cat_exp_food',
+  priority: 0,
+  hit_count: 3,
+  created_at: 1,
+  updated_at,
+  deleted_at: null,
+  device_id: 'dev',
+});
+const batch = (id: string): ImportBatch => ({
+  id,
+  source: 'wechat',
+  file_name: '微信支付账单.xlsx',
+  period_start: null,
+  period_end: null,
+  count_new: 10,
+  count_dup: 1,
+  count_skipped: 2,
+  count_pending: 0,
+  imported_at: 1,
+  reverted_at: null,
+  created_at: 1,
+  updated_at: 1,
+  deleted_at: null,
+  device_id: 'dev',
+});
+
+describe('Dexie v2 升级（只加表）', () => {
+  it('v1 库里的数据升级到 v2 后完整保留，新表存在且为空', async () => {
+    const name = `upgrade${i++}`;
+    const v1 = new Dexie(name);
+    v1.version(1).stores({
+      transactions: 'id, occurred_at, [category_id+occurred_at], updated_at, &[source+external_id]',
+      categories: 'id, type, sort_order, updated_at',
+      budgets: 'id, category_id, effective_from, updated_at',
+      settings: 'key',
+    });
+    await v1
+      .table('transactions')
+      .put({ id: 'T1', occurred_at: 1, category_id: 'c', updated_at: 1, source: 'manual', external_id: 'x' });
+    await v1.table('settings').put({ key: 'device_id', value: 'OLD', updated_at: 1 });
+    v1.close();
+
+    const v2 = new JizhangDB(name);
+    await v2.open();
+    expect(v2.verno).toBe(2);
+    expect((await v2.transactions.get('T1'))?.id).toBe('T1');
+    expect((await v2.settings.get('device_id'))?.value).toBe('OLD');
+    expect(await v2.category_rules.count()).toBe(0);
+    expect(await v2.import_batches.count()).toBe(0);
+    await v2.budget_alerts.put({ month: '2026-11', budget_key: 'total', threshold: 80, shown_at: 1 });
+    expect(await v2.budget_alerts.get(['2026-11', 'total', 80])).toBeTruthy();
+    v2.close();
+  });
+});
+
+describe('JSON schema 2（US-29）', () => {
+  it('包含 schema 版本与全部 5 类数据', async () => {
+    await addTransaction({
+      type: 'expense',
+      amount_cents: 100,
+      category_id: 'cat_exp_food',
+      occurred_at: at('2026-11-30T12:00:00'),
+    });
+    await db.budgets.put({
+      id: 'B1',
+      category_id: null,
+      amount_cents: 500000,
+      effective_from: '2026-11',
+      created_at: 1,
+      updated_at: 1,
+      deleted_at: null,
+      device_id: 'dev',
+    });
+    await db.category_rules.put(rule('R1'));
+    await db.import_batches.put(batch('I1'));
+    const b = await buildBackup();
+    expect(b.schema).toBe(2);
+    expect(BACKUP_SCHEMA).toBe(2);
+    for (const t of BACKUP_TABLES) expect(Array.isArray(b[t]), t).toBe(true);
+    expect([
+      b.transactions.length,
+      b.categories.length,
+      b.budgets.length,
+      b.category_rules.length,
+      b.import_batches.length,
+    ]).toEqual([1, 18, 1, 1, 1]);
+    expect(b).not.toHaveProperty('budget_alerts');
+  });
+  it('往返：导出 → 新库恢复，5 类数据一致', async () => {
+    await addTransaction({ type: 'expense', amount_cents: 100, category_id: 'cat_exp_food', occurred_at: 1 });
+    await db.category_rules.put(rule('R1'));
+    await db.import_batches.put(batch('I1'));
+    const json = makeExportFiles(await readSnapshot()).json;
+    useDatabase(new JizhangDB(`exp${i++}`));
+    await db.open();
+    await restoreBackup(JSON.parse(json));
+    expect(await db.transactions.count()).toBe(1);
+    expect(await db.category_rules.get('R1')).toEqual(rule('R1'));
+    expect(await db.import_batches.get('I1')).toEqual(batch('I1'));
+  });
+  it('兼容 schema 1：没有 category_rules / import_batches 也能恢复', async () => {
+    const r = await restoreBackup({
+      app: 'jizhang',
+      schema: 1,
+      transactions: [
+        { id: 'T9', updated_at: 5, occurred_at: 1, category_id: 'cat_exp_food', source: 'manual', external_id: null },
+      ],
+      categories: [],
+      budgets: [],
+    });
+    expect(r.added).toBe(1);
+    expect(await db.category_rules.count()).toBe(0);
+  });
+  it('规则也按 updated_at 做 LWW 合并', async () => {
+    await db.category_rules.put(rule('R1', 10));
+    const r = await restoreBackup({ app: 'jizhang', schema: 2, category_rules: [rule('R1', 5), rule('R2', 1)] });
+    expect(r).toEqual({ added: 1, updated: 0, skipped: 1 });
+    expect((await db.category_rules.get('R1'))?.updated_at).toBe(10);
+  });
+  it('服务器备份（带 server 字段）可以恢复；schema 3 拒绝', async () => {
+    await expect(
+      restoreBackup({ app: 'jizhang', schema: 2, server: { seq: 1 }, transactions: [] }),
+    ).resolves.toBeTruthy();
+    await expect(restoreBackup({ app: 'jizhang', schema: 3 })).rejects.toThrow('版本比 App 新');
+  });
+});
+
+describe('先生成、再分享（iOS 用户手势）', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const files = { json: '{}', csv: '\uFEFFa\r\n', count: 0, prepared_at: 0 };
+
+  it('makeExportFiles 是同步计算；文件名按上海日期', async () => {
+    const f = makeExportFiles(await readSnapshot(), at('2026-11-30T23:59:00'));
+    expect(JSON.parse(f.json).schema).toBe(2);
+    expect(f.csv.startsWith('\uFEFF日期')).toBe(true);
+    expect(exportFileName('csv', at('2026-12-01T00:10:00'))).toBe('jizhang-export-20261201.csv');
+    expect(exportFile(f, 'json', at('2026-11-30T23:59:00')).name).toBe('jizhang-export-20261130.json');
+  });
+
+  it('deliverFile 在返回前就同步调用了 navigator.share（中间没有 await）', () => {
+    const share = vi.fn(() => Promise.resolve());
+    vi.stubGlobal('navigator', { share, canShare: () => true, maxTouchPoints: 5 });
+    const p = deliverFile(exportFile(files, 'csv'), 'share');
+    expect(share).toHaveBeenCalledTimes(1); // 同步断言：还没 await p
+    const arg = (share.mock.calls[0] as unknown as [ShareData])[0];
+    expect(arg.files?.[0]?.name).toMatch(/^jizhang-export-\d{8}\.csv$/);
+    return expect(p).resolves.toBe('shared');
+  });
+
+  it('用户取消分享 → cancelled，不下载', async () => {
+    const click = vi.fn();
+    stubDom(click);
+    vi.stubGlobal('navigator', {
+      share: () => Promise.reject(new DOMException('cancel', 'AbortError')),
+      canShare: () => true,
+    });
+    await expect(deliverFile(exportFile(files, 'json'), 'share')).resolves.toBe('cancelled');
+    expect(click).not.toHaveBeenCalled();
+  });
+
+  it('分享被拒（NotAllowedError）或不支持分享文件 → 回退下载', async () => {
+    const click = vi.fn();
+    stubDom(click);
+    vi.stubGlobal('navigator', {
+      share: () => Promise.reject(new DOMException('no', 'NotAllowedError')),
+      canShare: () => true,
+    });
+    await expect(deliverFile(exportFile(files, 'json'), 'share')).resolves.toBe('downloaded');
+    vi.stubGlobal('navigator', { canShare: () => false });
+    await expect(deliverFile(exportFile(files, 'json'), 'share')).resolves.toBe('downloaded');
+    expect(click).toHaveBeenCalledTimes(2);
+  });
+
+  it("mode = 'download'（Mac）不调用 share", async () => {
+    const click = vi.fn();
+    stubDom(click);
+    const share = vi.fn();
+    vi.stubGlobal('navigator', { share, canShare: () => true });
+    await expect(deliverFile(exportFile(files, 'csv'), 'download')).resolves.toBe('downloaded');
+    expect(share).not.toHaveBeenCalled();
+    expect(click).toHaveBeenCalledTimes(1);
+  });
+});
+
+/** Node 环境里没有 DOM：给 downloadFile 用的最小桩 */
+function stubDom(click: () => void) {
+  const a = { click, remove: () => {}, href: '', download: '' };
+  vi.stubGlobal('document', { createElement: () => a, body: { appendChild: () => {} } });
+  vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:x', revokeObjectURL: () => {} }));
+}

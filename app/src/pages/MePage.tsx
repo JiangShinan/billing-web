@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { buildBackup, buildCsv, exportFileName, restoreBackup, saveFile } from '../backup';
+import { useEffect, useMemo, useState } from 'react';
+import { deliverFile, exportFile, makeExportFiles, readSnapshot, restoreBackup } from '../backup';
 import { db } from '../db';
 import { useLive } from '../hooks';
 
@@ -10,6 +10,10 @@ interface Props {
 
 export function MePage({ notify, fail }: Props) {
   const count = useLive(() => db.transactions.filter((t) => t.deleted_at === null).count(), []);
+  // 导出第 1 步“准备”：进入本页就异步读库生成文件内容；数据有变化（liveQuery）会自动重新生成。
+  // 这样点按钮时不用再 await，navigator.share 能在用户手势的激活期内调用（iOS 要求）。
+  const snapshot = useLive(readSnapshot, [], (e) => fail(e, '准备导出文件'));
+  const files = useMemo(() => (snapshot ? makeExportFiles(snapshot) : null), [snapshot]);
   const [persisted, setPersisted] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
@@ -27,20 +31,25 @@ export function MePage({ notify, fail }: Props) {
       setBusy(false);
     }
   };
-  const exportJson = () =>
-    run('导出 JSON', async () => {
-      const r = await saveFile(
-        exportFileName('json'),
-        JSON.stringify(await buildBackup(), null, 1),
-        'application/json',
-      );
-      if (r !== 'cancelled') notify(r === 'shared' ? '已导出 JSON' : '已下载 JSON');
-    });
-  const exportCsv = () =>
-    run('导出 CSV', async () => {
-      const r = await saveFile(exportFileName('csv'), await buildCsv(), 'text/csv');
-      if (r !== 'cancelled') notify(r === 'shared' ? '已导出 CSV' : '已下载 CSV');
-    });
+  // 导出第 2 步“交付”：点击回调里同步构造 File 并调用 deliverFile（内部第一步就是 navigator.share）
+  const exportAs = (ext: 'json' | 'csv') => {
+    if (!files || busy) return;
+    const label = ext === 'json' ? 'JSON' : 'CSV';
+    let pending: Promise<'shared' | 'downloaded' | 'cancelled'>;
+    try {
+      pending = deliverFile(exportFile(files, ext));
+    } catch (e) {
+      fail(e, `导出 ${label}`);
+      return;
+    }
+    setBusy(true);
+    pending
+      .then((r) => {
+        if (r !== 'cancelled') notify(r === 'shared' ? `已导出 ${label}` : `已下载 ${label}`);
+      })
+      .catch((e: unknown) => fail(e, `导出 ${label}`))
+      .finally(() => setBusy(false));
+  };
   const importJson = (file: File | undefined) =>
     file &&
     run('从 JSON 恢复', async () => {
@@ -76,12 +85,29 @@ export function MePage({ notify, fail }: Props) {
         试用版的数据只存在这台手机上，并且按网址隔离。试用链接一变，新链接里就看不到旧数据。换链接前请先导出
         JSON，再到新链接里恢复。
       </div>
-      <button type="button" className="btn primary" onClick={exportJson} disabled={busy} data-testid="export-json">
+      <button
+        type="button"
+        className="btn primary"
+        onClick={() => exportAs('json')}
+        disabled={busy || !files}
+        aria-busy={!files}
+        data-testid="export-json"
+      >
         导出 JSON（完整备份）
       </button>
-      <button type="button" className="btn" onClick={exportCsv} disabled={busy}>
+      <button
+        type="button"
+        className="btn"
+        onClick={() => exportAs('csv')}
+        disabled={busy || !files}
+        aria-busy={!files}
+        data-testid="export-csv"
+      >
         导出 CSV（Excel 可打开）
       </button>
+      <p className="hint" aria-live="polite" data-testid="export-status">
+        {files ? `导出文件已准备好（${files.count} 条记录）` : '正在准备导出文件…'}
+      </p>
       <label className="btn file-btn">
         从 JSON 恢复（合并，不覆盖）
         <input

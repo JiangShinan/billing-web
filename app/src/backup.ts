@@ -1,9 +1,19 @@
+/**
+ * 导出与恢复（FR-7.1、7.3；US-28、US-29）。
+ *
+ * 导出分两步，解决 iOS 上 navigator.share 必须在用户手势的短暂激活期内调用的问题
+ * （WebKit “The User Activation API”、MDN Navigator.share；docs/09-iter1-frontend-plan.md 7.2）：
+ *   1. 准备：异步读 IndexedDB，生成 JSON / CSV 文本（readSnapshot + makeExportFiles，界面进入“我的”时就做）。
+ *   2. 交付：用户点按钮时，在点击回调里同步构造 File 并立刻调用 navigator.share（deliverFile），前面没有任何 await；
+ *      不支持分享（或在 Mac 上）时回退为 Blob 下载。
+ */
 import { db, deviceId } from './db';
-import type { Budget, Category, Transaction } from './core/types';
-import { clock, dayKey } from './core/time';
-import { formatYuan } from './core/money';
+import type { Budget, Category, CategoryRule, ImportBatch, Transaction } from './core/types';
+import { dayKey } from './core/time';
+import { toCsv } from './core/csv';
 
-export const BACKUP_SCHEMA = 1;
+/** 2：在 schema 1（transactions / categories / budgets）之外新增 category_rules、import_batches（与 api/src/backup.ts 一致） */
+export const BACKUP_SCHEMA = 2;
 export interface Backup {
   app: 'jizhang';
   schema: number;
@@ -13,24 +23,74 @@ export interface Backup {
   transactions: Transaction[];
   categories: Category[];
   budgets: Budget[];
+  category_rules: CategoryRule[];
+  import_batches: ImportBatch[];
+}
+/** 备份里的数据类别（US-29 的“全部 5 类”）；budget_alerts 只在本地，不导出 */
+export const BACKUP_TABLES = ['transactions', 'categories', 'budgets', 'category_rules', 'import_batches'] as const;
+export type BackupTable = (typeof BACKUP_TABLES)[number];
+
+export type Snapshot = Pick<Backup, BackupTable> & { device_id: string };
+
+/** 在一个只读事务里读出全部可导出数据（同一时刻的一致快照，含软删除记录） */
+export async function readSnapshot(): Promise<Snapshot> {
+  const device_id = await deviceId(); // 可能写 settings，必须在只读事务之外
+  return db.transaction(
+    'r',
+    [db.transactions, db.categories, db.budgets, db.category_rules, db.import_batches],
+    async () => {
+      const [transactions, categories, budgets, category_rules, import_batches] = await Promise.all([
+        db.transactions.toArray(),
+        db.categories.toArray(),
+        db.budgets.toArray(),
+        db.category_rules.toArray(),
+        db.import_batches.toArray(),
+      ]);
+      return { device_id, transactions, categories, budgets, category_rules, import_batches };
+    },
+  );
+}
+
+export function snapshotToBackup(s: Snapshot, now = Date.now()): Backup {
+  return {
+    app: 'jizhang',
+    schema: BACKUP_SCHEMA,
+    exported_at: now,
+    device_id: s.device_id,
+    origin: typeof location === 'undefined' ? '' : location.origin,
+    transactions: s.transactions,
+    categories: s.categories,
+    budgets: s.budgets,
+    category_rules: s.category_rules,
+    import_batches: s.import_batches,
+  };
 }
 
 /** 完整 JSON（含软删除记录，便于同步与恢复） */
 export async function buildBackup(): Promise<Backup> {
-  const [transactions, categories, budgets] = await Promise.all([
-    db.transactions.toArray(),
-    db.categories.toArray(),
-    db.budgets.toArray(),
-  ]);
+  return snapshotToBackup(await readSnapshot());
+}
+
+/** CSV（UTF-8 with BOM，Excel 可直接打开；只含未删除记录） */
+export async function buildCsv(): Promise<string> {
+  const s = await readSnapshot();
+  return toCsv(s.transactions, s.categories);
+}
+
+export interface ExportFiles {
+  json: string;
+  csv: string;
+  /** 未删除的记录数 */
+  count: number;
+  prepared_at: number;
+}
+/** 从快照生成两个导出文件的内容（纯计算，同步） */
+export function makeExportFiles(s: Snapshot, now = Date.now()): ExportFiles {
   return {
-    app: 'jizhang',
-    schema: BACKUP_SCHEMA,
-    exported_at: Date.now(),
-    device_id: await deviceId(),
-    origin: typeof location === 'undefined' ? '' : location.origin,
-    transactions,
-    categories,
-    budgets,
+    json: JSON.stringify(snapshotToBackup(s, now), null, 1),
+    csv: toCsv(s.transactions, s.categories),
+    count: s.transactions.filter((t) => t.deleted_at === null).length,
+    prepared_at: now,
   };
 }
 
@@ -40,22 +100,30 @@ export interface RestoreResult {
   skipped: number;
 }
 
-/** 合并恢复：按 id 合并，updated_at 新者胜（last-write-wins，与迭代 2 同步口径一致）。 */
+/**
+ * 合并恢复：按 id 合并，updated_at 新者胜（last-write-wins，与迭代 2 同步口径一致）。
+ * 接受 schema 1（缺 category_rules / import_batches）和 schema 2；服务器备份多出的字段（如 server）忽略。
+ */
 export async function restoreBackup(data: unknown): Promise<RestoreResult> {
   const b = data as Partial<Backup>;
   if (!b || b.app !== 'jizhang' || typeof b.schema !== 'number') throw new Error('不是记账 App 导出的 JSON 文件');
   if (b.schema > BACKUP_SCHEMA) throw new Error('备份文件版本比 App 新，请先更新 App');
   const res: RestoreResult = { added: 0, updated: 0, skipped: 0 };
-  await db.transaction('rw', db.transactions, db.categories, db.budgets, async () => {
+  const tables = [db.transactions, db.categories, db.budgets, db.category_rules, db.import_batches];
+  await db.transaction('rw', tables, async () => {
     for (const [table, rows] of [
       [db.transactions, b.transactions],
       [db.categories, b.categories],
       [db.budgets, b.budgets],
+      [db.category_rules, b.category_rules],
+      [db.import_batches, b.import_batches],
     ] as const) {
       if (!Array.isArray(rows)) continue;
-      const existing = new Map((await table.bulkGet(rows.map((r) => r.id))).map((r, i) => [rows[i]!.id, r]));
+      const existing = new Map(
+        (await table.bulkGet(rows.map((r: { id: string }) => r.id))).map((r, i) => [rows[i]!.id, r]),
+      );
       const put = [];
-      for (const r of rows) {
+      for (const r of rows as { id: unknown; updated_at: unknown }[]) {
         if (typeof r?.id !== 'string' || typeof r.updated_at !== 'number') {
           res.skipped++;
           continue;
@@ -76,60 +144,49 @@ export async function restoreBackup(data: unknown): Promise<RestoreResult> {
   return res;
 }
 
-const CHANNEL: Record<string, string> = {
-  wechat: '微信',
-  alipay: '支付宝',
-  bank: '银行卡',
-  cash: '现金',
-  other: '其他',
-};
-const csvCell = (v: string) => (/[",\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
-
-/** CSV（UTF-8 with BOM，Excel 可直接打开；FR-7.1） */
-export async function buildCsv(): Promise<string> {
-  const [txs, cats] = await Promise.all([db.transactions.orderBy('occurred_at').toArray(), db.categories.toArray()]);
-  const name = new Map(cats.map((c) => [c.id, c.name]));
-  const rows = [['日期', '时间', '类型', '分类', '金额', '备注', '渠道', '不计入统计', 'id']];
-  for (const t of txs) {
-    if (t.deleted_at !== null) continue;
-    rows.push([
-      dayKey(t.occurred_at),
-      clock(t.occurred_at),
-      t.type === 'expense' ? '支出' : '收入',
-      name.get(t.category_id) ?? t.category_id,
-      (t.amount_cents < 0 ? '-' : '') + formatYuan(t.amount_cents).replace(/,/g, ''),
-      t.note,
-      t.channel ? (CHANNEL[t.channel] ?? t.channel) : '',
-      t.exclude_from_stats ? '是' : '',
-      t.id,
-    ]);
-  }
-  return '\uFEFF' + rows.map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
-}
-
 export const exportFileName = (ext: 'json' | 'csv', now = Date.now()) =>
   `jizhang-export-${dayKey(now).replace(/-/g, '')}.${ext}`;
 
-/** iOS 主屏 PWA 里 <a download> 体验差：优先走系统分享面板（可存到“文件”、隔空投送、发邮件），不支持再回退下载。 */
-export async function saveFile(
-  name: string,
-  content: string,
-  mime: string,
-): Promise<'shared' | 'downloaded' | 'cancelled'> {
-  const file = new File([content], name, { type: mime });
-  if (navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], title: name });
-      return 'shared';
-    } catch (e) {
-      if ((e as DOMException).name === 'AbortError') return 'cancelled';
-    }
-  }
+export type DeliverResult = 'shared' | 'downloaded' | 'cancelled';
+export type DeliverMode = 'share' | 'download';
+
+/** iPhone / iPad（触屏）优先系统分享面板（存到“文件”、隔空投送、邮件）；Mac（精确指针）优先直接下载 */
+export function preferredDelivery(): DeliverMode {
+  if (typeof window === 'undefined') return 'download';
+  const coarse = window.matchMedia?.('(pointer: coarse)').matches ?? false;
+  return coarse || navigator.maxTouchPoints > 0 ? 'share' : 'download';
+}
+
+export function downloadFile(file: File): void {
   const url = URL.createObjectURL(file);
-  const a = Object.assign(document.createElement('a'), { href: url, download: name });
+  const a = Object.assign(document.createElement('a'), { href: url, download: file.name });
   document.body.appendChild(a);
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
-  return 'downloaded';
 }
+
+/**
+ * 交付文件。**必须在点击回调里直接调用**：本函数在第一个 await 之前就同步调用 navigator.share，
+ * 不会消耗掉用户手势的短暂激活。用户取消分享 → 'cancelled'；分享失败（不支持该文件、被拒绝）→ 回退下载。
+ */
+export function deliverFile(file: File, mode: DeliverMode = preferredDelivery()): Promise<DeliverResult> {
+  if (mode === 'share' && typeof navigator.share === 'function' && navigator.canShare?.({ files: [file] })) {
+    return navigator.share({ files: [file], title: file.name }).then(
+      () => 'shared' as const,
+      (e: unknown) => {
+        if ((e as DOMException)?.name === 'AbortError') return 'cancelled' as const;
+        downloadFile(file);
+        return 'downloaded' as const;
+      },
+    );
+  }
+  downloadFile(file);
+  return Promise.resolve('downloaded');
+}
+
+/** 用准备好的文本同步构造 File（文件名按点击当天的上海日期） */
+export const exportFile = (files: ExportFiles, ext: 'json' | 'csv', now = Date.now()) =>
+  new File([ext === 'json' ? files.json : files.csv], exportFileName(ext, now), {
+    type: ext === 'json' ? 'application/json' : 'text/csv',
+  });
