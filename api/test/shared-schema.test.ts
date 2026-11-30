@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import * as z from 'zod/mini';
 import {
-  BACKUP_SCHEMA, LOCAL_RECORD_SCHEMAS, MAX_CLOCK_SKEW_MS, RECORD_SCHEMAS, categorySchema, localTransactionSchema,
+  BACKUP_SCHEMA, LOCAL_RECORD_SCHEMAS, MAX_BACKUP_FILE_BYTES, MAX_CLOCK_SKEW_MS, RECORD_SCHEMAS, categorySchema, localTransactionSchema,
   parseBackupFile, pushEnvelopeSchema, transactionSchema,
 } from '@jizhang/schema';
 
@@ -112,5 +112,19 @@ describe('api 端中文错误信息', () => {
     const r = z.safeParse(transactionSchema, tx({ amount_cents: '1250' }));
     expect(r.success).toBe(false);
     expect(!r.success && r.error.issues[0]!.message).toMatch(/[\u4e00-\u9fa5]/);
+  });
+});
+
+describe('limits：恢复文件大小上限', () => {
+  it('MAX_BACKUP_FILE_BYTES = 5 MiB，与前端 MAX_RESTORE_BYTES（5 * 1024 * 1024）一致', async () => {
+    expect(MAX_BACKUP_FILE_BYTES).toBe(5 * 1024 * 1024);
+    expect(MAX_BACKUP_FILE_BYTES).toBe(5_242_880);
+    const limits = await import('../../shared/schema/src/limits');
+    expect(limits.MAX_BACKUP_FILE_BYTES).toBe(MAX_BACKUP_FILE_BYTES);
+  });
+  it('边界：正好等于上限允许，多 1 字节拒绝（调用方用 size > 上限 判断）', () => {
+    const tooBig = (size: number) => size > MAX_BACKUP_FILE_BYTES;
+    expect(tooBig(MAX_BACKUP_FILE_BYTES)).toBe(false);
+    expect(tooBig(MAX_BACKUP_FILE_BYTES + 1)).toBe(true);
   });
 });

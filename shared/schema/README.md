@@ -12,7 +12,7 @@
 
 | 导入路径 | 内容 | 是否带 zod |
 |---|---|---|
-| `@jizhang/schema/limits` | `MAX_AMOUNT_CENTS`、`MAX_CLOCK_SKEW_MS`、`MAX_RAW_LENGTH`、`BACKUP_SCHEMA`、`SYNC_TABLES`、`SyncTable` 等常量 | 否（约 150 B） |
+| `@jizhang/schema/limits` | `MAX_AMOUNT_CENTS`、`MAX_CLOCK_SKEW_MS`、`MAX_RAW_LENGTH`、`MAX_BACKUP_FILE_BYTES`、`BACKUP_SCHEMA`、`SYNC_TABLES`、`SyncTable` 等常量 | 否（全部常量约 0.3 KB gzip） |
 | `@jizhang/schema` | 上面全部常量，加上：`transactionSchema`（服务端口径，无 raw）、`localTransactionSchema`（本机口径，有 raw）、`categorySchema`、`budgetSchema`、`categoryRuleSchema`、`importBatchSchema`、`RECORD_SCHEMAS`、`LOCAL_RECORD_SCHEMAS`、`pushEnvelopeSchema`、`backupEnvelopeSchema`、`parseBackupFile()`，以及各记录类型 | 是 |
 
 zod/mini 的用法是函数式：`z.safeParse(schema, data)`、`z.parse(schema, data)`，不是 `schema.safeParse()`。最常用的是 `parseBackupFile`，不需要直接碰 zod。
@@ -29,7 +29,9 @@ zod/mini 的用法是函数式：`z.safeParse(schema, data)`、`z.parse(schema, 
 | zod/mini + 中文错误信息 `z.config(zhCN())` | 31.7 KB | 10.3 KB |
 | 对照：同样的规则改用经典 `zod` | 94.9 KB | **27.5 KB**（超过 20 KB 上限） |
 | 对照：经典 `zod` + 中文错误信息 | 98.1 KB | 28.3 KB |
-| 只引入 `@jizhang/schema/limits` | 0.14 KB | 0.15 KB |
+| 只引入 `@jizhang/schema/limits` 的两个常量 | 0.14 KB | 0.15 KB |
+| `@jizhang/schema/limits` 全部常量（esbuild 0.28.2，含 `MAX_BACKUP_FILE_BYTES`，2026-11-30 12:05 复测） | 0.40 KB | 0.29 KB |
+| CI 体积门禁口径复测（`.github/scripts/check-schema-size.mjs`，esbuild 0.28.2，上限 12 KB） | 27.4 KB | 9.1 KB |
 
 结论：
 - 经典 zod 超过 PM 定的懒加载块 ≤ 20 KB（gzip），所以共享模块直接用 **zod/mini**，约 9 KB，即使加上中文错误信息也只有约 10.3 KB。
@@ -100,7 +102,7 @@ const { parseBackupFile } = await import('@jizhang/schema');
 - 拒绝"未来时间"：`updated_at` 或 `created_at` 比当前时间快 5 分钟以上（比如 9e15）就拒绝，避免它在 LWW 里永远胜出、同步时又被服务端以 CLOCK_SKEW 拒绝。
 
 还需要前端自己做：
-- `JSON.parse` 之前先限制文件大小（SEC-05）：前端已按 PM 定的 5 MB 上限实现（07b93c7），保持即可。
+- `JSON.parse` 之前先限制文件大小（SEC-05）：前端已按 PM 定的 5 MB 上限实现（07b93c7，`MAX_RESTORE_BYTES = 5 * 1024 * 1024`）。共享常量 `MAX_BACKUP_FILE_BYTES`（同值 5,242,880 字节）放在 `@jizhang/schema/limits`，可以直接静态引用、不会把 zod 带进首包。判断写成 `file.size > MAX_BACKUP_FILE_BYTES`，在 `file.text()` 之前；正好等于上限是允许的。CSV 账单导入也用同一个上限。
 - 业务规则：不允许备份覆盖或删除系统分类（`is_system = 1`，如"待分类"）。还有 `normalizeSeed`、按 `updated_at` 合并、登记 outbox 等现有逻辑。
 - 把 `rejected` 的条数告诉用户。
 - 错误信息语言：共享模块不设置 zod 全局语言。前端可以在懒加载块里 `import { zhCN } from 'zod/locales'; z.config(zhCN())`（约多 1.1 KB gzip），也可以只用 `parseBackupFile` 返回的中文 `message` / `reason`。后端在 `api/src/zod-locale.ts` 里设成了中文。

@@ -11,6 +11,12 @@ export const MAX_CLOCK_SKEW_MS = 5 * 60_000;
 export const MAX_RAW_LENGTH = 16_384;
 /** 当前备份文件格式版本（与 app/src/backup.ts、api/src/backup.ts 一致） */
 export const BACKUP_SCHEMA = 2;
+/**
+ * 恢复 / 导入文件的大小上限：5 MiB（5 * 1024 * 1024 = 5,242,880 字节，PM 裁定 5 MB，SEC-05）。
+ * 必须在 `file.text()` / FileReader 读取**之前**用 `file.size` 判断，`size > MAX_BACKUP_FILE_BYTES` 即拒绝（正好等于上限允许）。
+ * 与前端 07b93c7 的 `MAX_RESTORE_BYTES = 5 * 1024 * 1024` 取值一致；1 万条完整备份约 3 MB。
+ */
+export const MAX_BACKUP_FILE_BYTES = 5 * 1024 * 1024;
 /** 单个备份文件里每类记录的条数上限（防止超大文件卡死页面，SEC-05） */
 export const MAX_BACKUP_ROWS_PER_TABLE = 200_000;
 
