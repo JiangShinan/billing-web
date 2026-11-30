@@ -192,3 +192,67 @@ export const monthTransactions = (month: string) => {
 };
 export const recentTransactions = (since: number) => db.transactions.where('occurred_at').aboveOrEqual(since).toArray();
 export const allCategories = () => db.categories.orderBy('sort_order').toArray();
+
+/** 导入的一条记录（迭代 2 的账单解析器产出；source 必须是 wechat / alipay，external_id 必填） */
+export type ImportedTx = Omit<
+  Transaction,
+  'id' | 'created_at' | 'updated_at' | 'deleted_at' | 'device_id' | 'source' | 'external_id'
+> & { source: 'wechat' | 'alipay'; external_id: string };
+
+export interface ImportResult {
+  added: number;
+  /** 撤销导入（软删除）后又导入同一笔：复活原记录 */
+  revived: number;
+  /** 已存在且未删除：跳过 */
+  duplicates: number;
+  ids: string[];
+}
+
+/**
+ * 写入一批导入记录（F4）。本地唯一索引 &[source+external_id] 也覆盖已软删除的记录，
+ * 所以“整批撤销后再导入同一文件”不能新建记录（会 ConstraintError），而是**复活原记录**：
+ * 同 id、deleted_at 置回 null、换成新批次并重新打戳；原记录上用户改过的分类、备注等保留。
+ * 同一批里重复的交易单号只算一次。
+ */
+export async function importTransactions(rows: readonly ImportedTx[], batchId: string): Promise<ImportResult> {
+  const res: ImportResult = { added: 0, revived: 0, duplicates: 0, ids: [] };
+  await db.transaction('rw', [db.transactions, db.outbox, db.settings], async () => {
+    const seen = new Set<string>();
+    for (const r of rows) {
+      const key = `${r.source}\u0000${r.external_id}`;
+      if (seen.has(key)) {
+        res.duplicates++;
+        continue;
+      }
+      seen.add(key);
+      const old = await db.transactions.where('[source+external_id]').equals([r.source, r.external_id]).first();
+      if (old && old.deleted_at === null) {
+        res.duplicates++;
+        continue;
+      }
+      if (old) {
+        await patchRecord<Transaction>('transactions', old.id, {
+          deleted_at: null,
+          import_batch_id: batchId,
+          raw: r.raw ?? old.raw,
+        });
+        res.revived++;
+        res.ids.push(old.id);
+        continue;
+      }
+      const now = nowMs();
+      const t = await saveRecord<Transaction>('transactions', {
+        ...r,
+        id: ulid(now),
+        import_batch_id: batchId,
+        created_at: now,
+        updated_at: now,
+        deleted_at: null,
+        device_id: '',
+      });
+      res.added++;
+      res.ids.push(t.id);
+    }
+  });
+  return res;
+}
