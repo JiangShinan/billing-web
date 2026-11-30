@@ -1,0 +1,299 @@
+
+Running 54 tests using 4 workers
+
+(node:298764) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:298772) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:298765) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:298771) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘   3 [iphone13-webkit] › tests/qa/backup.spec.ts:90:1 › TC-BAK-3 字段非法的备份：不应写入非法金额、不应把合计算错 (1.0s)
+  ✘   2 [iphone13-webkit] › tests/qa/backup.spec.ts:68:1 › TC-BAK-2 坏文件：非 JSON / 其他 App / 缺 id → 不写入，提示 (1.3s)
+  ✘   6 [iphone13-webkit] › tests/qa/explore.spec.ts:19:3 › TC-03-3a 金额合法时 120ms 内连点两次分类只应保存 1 笔 (1.6s)
+  ✘   5 [iphone13-webkit] › tests/qa/explore.spec.ts:19:3 › TC-03-3a 金额合法时 60ms 内连点两次分类只应保存 1 笔 (1.8s)
+  ✘   8 [iphone13-webkit] › tests/qa/explore.spec.ts:41:1 › TC-03-3d Mac 物理键盘连按两次回车只应保存 1 笔 (1.5s)
+  ✘   7 [iphone13-webkit] › tests/qa/explore.spec.ts:31:1 › TC-03-3b 60ms 内连点两次“完成”只应保存 1 笔 (1.8s)
+  ✓   9 [iphone13-webkit] › tests/qa/explore.spec.ts:53:1 › TC-03-3c Mac 物理键盘：输入 12.5 + 回车保存 1 笔 (1.2s)
+  ✓  10 [iphone13-webkit] › tests/qa/explore.spec.ts:65:1 › TC-UI 长备注（200 字）不撑破布局 (1.8s)
+  ✓  12 [iphone13-webkit] › tests/qa/export-activation.spec.ts:45:1 › TC-EXP-0 环境：WebKit 是否提供 navigator.share / userActivation (468ms)
+  ✓   1 [iphone13-webkit] › tests/qa/backup.spec.ts:28:1 › TC-BAK-1 导出 JSON → 新设备导入：条数、合计一致；再导入一次不重复 (7.4s)
+  ✓  13 [iphone13-webkit] › tests/qa/export-activation.spec.ts:54:1 › TC-EXP-1 对照组：点击处理函数里同步调用 share，userActivation 为 true (519ms)
+  ✓  11 [iphone13-webkit] › tests/qa/explore.spec.ts:78:1 › TC-UI 超长算式显示不溢出 (3.0s)
+  ✓  15 [iphone13-webkit] › tests/qa/export-activation.spec.ts:89:1 › TC-EXP-3 导出 CSV（5000 条）同样检查 (1.5s)
+  ✓  14 [iphone13-webkit] › tests/qa/export-activation.spec.ts:69:3 › TC-EXP-2 导出 JSON（5 条）：share 调用时刻的 userActivation 与耗时 (2.1s)
+  ✓  16 [iphone13-webkit] › tests/qa/offline-webkit.spec.ts:6:1 › TC-02-1 WebKit：首次联网加载 → setOffline(true) → 刷新/记账/浏览 (1.6s)
+  ✘   4 [iphone13-webkit] › tests/qa/a11y.spec.ts:73:1 › TC-A11Y-1/2/3 axe + 对比度 + 热区（明细 / 记一笔 / 收入 / 操作单 / toast / 我的 / 错误条） (9.7s)
+(node:300924) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  20 [iphone13-webkit] › tests/qa/us-gherkin.spec.ts:14:3 › US-01 安装到主屏 › TC-01-1 manifest、图标、iOS meta、启动屏都可用 (602ms)
+  ✓  18 [iphone13-webkit] › tests/qa/export-activation.spec.ts:69:3 › TC-EXP-2 导出 JSON（5000 条）：share 调用时刻的 userActivation 与耗时 (2.6s)
+  ✓  21 [iphone13-webkit] › tests/qa/us-gherkin.spec.ts:27:3 › US-01 安装到主屏 › TC-01-2 从 start_url 打开直接进入明细页 (446ms)
+  ✓  17 [iphone13-webkit] › tests/qa/persistence.spec.ts:8:1 › TC-PER-1 WebKit：记 3 笔 → 刷新 → 关闭浏览器 → 重新启动，记录与合计不变 (4.2s)
+  ✓  22 [iphone13-webkit] › tests/qa/us-gherkin.spec.ts:34:1 › US-03 TC-03-1 三步记账（从“我的”Tab 发起，≤3 次点击） (1.5s)
+  ✓  19 [iphone13-webkit] › tests/qa/screens.spec.ts:5:1 › TC-UI-1 多尺寸截图与布局检查 (3.9s)
+  ✓  23 [iphone13-webkit] › tests/qa/us-gherkin.spec.ts:57:1 › US-03 TC-03-2 非法金额时“完成”不可用且有中文提示 (2.4s)
+  ✓  25 [iphone13-webkit] › tests/qa/us-gherkin.spec.ts:100:1 › US-04 TC-04-1 切换收入：100 报销，收入样式 (1.3s)
+  ✓  26 [iphone13-webkit] › tests/qa/us-gherkin.spec.ts:116:1 › US-05 TC-05-1/2 近 30 天 10 交通、5 餐饮 → 交通第一、餐饮第二；31 天前的娱乐不计 (999ms)
+  ✓  28 [iphone13-webkit] › tests/qa/us-gherkin.spec.ts:137:1 › US-07 TC-07-1 本月合计卡：支出 ¥1,234.50 收入 ¥100.00 结余 −¥1,134.50 (736ms)
+  ✓  27 [iphone13-webkit] › tests/qa/us-gherkin.spec.ts:125:1 › US-06 TC-06-1 按日分组、组内时间倒序 (929ms)
+(node:301913) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:301919) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  24 [iphone13-webkit] › tests/qa/us-gherkin.spec.ts:78:1 › US-03 TC-AMT 键盘边界：负数、多小数点、超长、两位以上小数、1+2.5 (3.3s)
+  ✓  29 [iphone13-webkit] › tests/qa/us-gherkin.spec.ts:145:1 › 删除 + 5 秒撤销（试用指南 §3） (2.0s)
+(node:302112) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:302168) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  32 [iphone15pm-webkit] › tests/qa/us-gherkin.spec.ts:14:3 › US-01 安装到主屏 › TC-01-1 manifest、图标、iOS meta、启动屏都可用 (558ms)
+  ✓  33 [iphone15pm-webkit] › tests/qa/us-gherkin.spec.ts:27:3 › US-01 安装到主屏 › TC-01-2 从 start_url 打开直接进入明细页 (505ms)
+  ✓  34 [iphone15pm-webkit] › tests/qa/us-gherkin.spec.ts:34:1 › US-03 TC-03-1 三步记账（从“我的”Tab 发起，≤3 次点击） (1.7s)
+  ✓  30 [iphone15pm-webkit] › tests/qa/screens.spec.ts:5:1 › TC-UI-1 多尺寸截图与布局检查 (4.8s)
+  ✓  35 [iphone15pm-webkit] › tests/qa/us-gherkin.spec.ts:57:1 › US-03 TC-03-2 非法金额时“完成”不可用且有中文提示 (3.3s)
+  ✓  38 [iphone15pm-webkit] › tests/qa/us-gherkin.spec.ts:116:1 › US-05 TC-05-1/2 近 30 天 10 交通、5 餐饮 → 交通第一、餐饮第二；31 天前的娱乐不计 (1.3s)
+  ✓  37 [iphone15pm-webkit] › tests/qa/us-gherkin.spec.ts:100:1 › US-04 TC-04-1 切换收入：100 报销，收入样式 (1.8s)
+  ✓  39 [iphone15pm-webkit] › tests/qa/us-gherkin.spec.ts:125:1 › US-06 TC-06-1 按日分组、组内时间倒序 (946ms)
+  ✓  40 [iphone15pm-webkit] › tests/qa/us-gherkin.spec.ts:137:1 › US-07 TC-07-1 本月合计卡：支出 ¥1,234.50 收入 ¥100.00 结余 −¥1,134.50 (876ms)
+  ✓  36 [iphone15pm-webkit] › tests/qa/us-gherkin.spec.ts:78:1 › US-03 TC-AMT 键盘边界：负数、多小数点、超长、两位以上小数、1+2.5 (4.5s)
+(node:303244) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:303277) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  31 [iphone15pm-webkit] › tests/qa/a11y.spec.ts:73:1 › TC-A11Y-1/2/3 axe + 对比度 + 热区（明细 / 记一笔 / 收入 / 操作单 / toast / 我的 / 错误条） (10.3s)
+  ✓  43 [iphonese-webkit] › tests/qa/screens.spec.ts:5:1 › TC-UI-1 多尺寸截图与布局检查 (3.1s)
+(node:303728) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  44 [iphonese-webkit] › tests/qa/us-gherkin.spec.ts:27:3 › US-01 安装到主屏 › TC-01-2 从 start_url 打开直接进入明细页 (397ms)
+  ✓  45 [iphonese-webkit] › tests/qa/us-gherkin.spec.ts:14:3 › US-01 安装到主屏 › TC-01-1 manifest、图标、iOS meta、启动屏都可用 (548ms)
+  ✓  46 [iphonese-webkit] › tests/qa/us-gherkin.spec.ts:34:1 › US-03 TC-03-1 三步记账（从“我的”Tab 发起，≤3 次点击） (1.3s)
+  ✓  47 [iphonese-webkit] › tests/qa/us-gherkin.spec.ts:57:1 › US-03 TC-03-2 非法金额时“完成”不可用且有中文提示 (1.8s)
+  ✓  41 [iphone15pm-webkit] › tests/qa/us-gherkin.spec.ts:145:1 › 删除 + 5 秒撤销（试用指南 §3） (7.0s)
+(node:304312) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  49 [iphonese-webkit] › tests/qa/us-gherkin.spec.ts:100:1 › US-04 TC-04-1 切换收入：100 报销，收入样式 (1.3s)
+  ✓  48 [iphonese-webkit] › tests/qa/us-gherkin.spec.ts:78:1 › US-03 TC-AMT 键盘边界：负数、多小数点、超长、两位以上小数、1+2.5 (2.7s)
+  ✓  50 [iphonese-webkit] › tests/qa/us-gherkin.spec.ts:116:1 › US-05 TC-05-1/2 近 30 天 10 交通、5 餐饮 → 交通第一、餐饮第二；31 天前的娱乐不计 (921ms)
+  ✓  51 [iphonese-webkit] › tests/qa/us-gherkin.spec.ts:125:1 › US-06 TC-06-1 按日分组、组内时间倒序 (734ms)
+(node:304763) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  52 [iphonese-webkit] › tests/qa/us-gherkin.spec.ts:137:1 › US-07 TC-07-1 本月合计卡：支出 ¥1,234.50 收入 ¥100.00 结余 −¥1,134.50 (882ms)
+  ✘  42 [iphonese-webkit] › tests/qa/a11y.spec.ts:73:1 › TC-A11Y-1/2/3 axe + 对比度 + 热区（明细 / 记一笔 / 收入 / 操作单 / toast / 我的 / 错误条） (8.7s)
+  ✓  53 [iphonese-webkit] › tests/qa/us-gherkin.spec.ts:145:1 › 删除 + 5 秒撤销（试用指南 §3） (1.8s)
+  ✓  54 [chromium-sw] › tests/qa/offline-chromium.spec.ts:8:1 › TC-02-1/2 离线：刷新可用、记账、浏览各 Tab、关闭浏览器离线重开记录仍在 (4.6s)
+
+
+  1) [iphone13-webkit] › tests/qa/a11y.spec.ts:73:1 › TC-A11Y-1/2/3 axe + 对比度 + 热区（明细 / 记一笔 / 收入 / 操作单 / toast / 我的 / 错误条） 
+
+    Error: axe serious/critical
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 7
+
+    - Array []
+    + Array [
+    +   "明细:label-content-name-mismatch",
+    +   "记一笔-支出:label-content-name-mismatch",
+    +   "记一笔-收入:label-content-name-mismatch",
+    +   "保存后toast:label-content-name-mismatch",
+    +   "操作单:label-content-name-mismatch",
+    + ]
+
+      100 |   info.annotations.push({ type: 'axe-serious', description: serious.join('; ') || '无' },
+      101 |     { type: 'contrast-fail', description: lowContrast.join('; ') || '无' }, { type: 'hotzone-fail', description: smallHot.join('; ') || '无' });
+    > 102 |   expect.soft(serious, 'axe serious/critical').toEqual([]);
+          |                                                ^
+      103 |   expect.soft(lowContrast, '对比度不达标').toEqual([]);
+      104 |   expect.soft(smallHot, '热区 < 44×44').toEqual([]);
+      105 | });
+        at tests/qa/a11y.spec.ts:102:48
+
+    Error: 热区 < 44×44
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 15
+
+    - Array []
+    + Array [
+    +   "记一笔-支出:支出 40×44",
+    +   "记一笔-支出:收入 40×44",
+    +   "记一笔-支出:支付渠道 48×34",
+    +   "记一笔-支出:备注 284×37",
+    +   "记一笔-收入:支出 40×44",
+    +   "记一笔-收入:收入 40×44",
+    +   "记一笔-收入:支付渠道 48×34",
+    +   "记一笔-收入:备注 284×37",
+    +   "保存后toast:撤销 56×40",
+    +   "操作单:撤销 56×40",
+    +   "我的:撤销 56×40",
+    +   "错误条:知道了 42×44",
+    +   "错误条:撤销 56×40",
+    + ]
+
+      102 |   expect.soft(serious, 'axe serious/critical').toEqual([]);
+      103 |   expect.soft(lowContrast, '对比度不达标').toEqual([]);
+    > 104 |   expect.soft(smallHot, '热区 < 44×44').toEqual([]);
+          |                                       ^
+      105 | });
+      106 |
+        at tests/qa/a11y.spec.ts:104:39
+
+    Error Context: ../../..<tmp>
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../..<tmp>
+    Usage:
+
+        npx playwright show-trace ../../..<tmp>
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [iphone15pm-webkit] › tests/qa/a11y.spec.ts:73:1 › TC-A11Y-1/2/3 axe + 对比度 + 热区（明细 / 记一笔 / 收入 / 操作单 / toast / 我的 / 错误条） 
+
+    Error: axe serious/critical
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 7
+
+    - Array []
+    + Array [
+    +   "明细:label-content-name-mismatch",
+    +   "记一笔-支出:label-content-name-mismatch",
+    +   "记一笔-收入:label-content-name-mismatch",
+    +   "保存后toast:label-content-name-mismatch",
+    +   "操作单:label-content-name-mismatch",
+    + ]
+
+      100 |   info.annotations.push({ type: 'axe-serious', description: serious.join('; ') || '无' },
+      101 |     { type: 'contrast-fail', description: lowContrast.join('; ') || '无' }, { type: 'hotzone-fail', description: smallHot.join('; ') || '无' });
+    > 102 |   expect.soft(serious, 'axe serious/critical').toEqual([]);
+          |                                                ^
+      103 |   expect.soft(lowContrast, '对比度不达标').toEqual([]);
+      104 |   expect.soft(smallHot, '热区 < 44×44').toEqual([]);
+      105 | });
+        at tests/qa/a11y.spec.ts:102:48
+
+    Error: 热区 < 44×44
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 15
+
+    - Array []
+    + Array [
+    +   "记一笔-支出:支出 40×44",
+    +   "记一笔-支出:收入 40×44",
+    +   "记一笔-支出:支付渠道 48×34",
+    +   "记一笔-支出:备注 324×37",
+    +   "记一笔-收入:支出 40×44",
+    +   "记一笔-收入:收入 40×44",
+    +   "记一笔-收入:支付渠道 48×34",
+    +   "记一笔-收入:备注 324×37",
+    +   "保存后toast:撤销 56×40",
+    +   "操作单:撤销 56×40",
+    +   "我的:撤销 56×40",
+    +   "错误条:知道了 42×44",
+    +   "错误条:撤销 56×40",
+    + ]
+
+      102 |   expect.soft(serious, 'axe serious/critical').toEqual([]);
+      103 |   expect.soft(lowContrast, '对比度不达标').toEqual([]);
+    > 104 |   expect.soft(smallHot, '热区 < 44×44').toEqual([]);
+          |                                       ^
+      105 | });
+      106 |
+        at tests/qa/a11y.spec.ts:104:39
+
+    Error Context: ../../..<tmp>
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../..<tmp>
+    Usage:
+
+        npx playwright show-trace ../../..<tmp>
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) [iphonese-webkit] › tests/qa/a11y.spec.ts:73:1 › TC-A11Y-1/2/3 axe + 对比度 + 热区（明细 / 记一笔 / 收入 / 操作单 / toast / 我的 / 错误条） 
+
+    Error: axe serious/critical
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 7
+
+    - Array []
+    + Array [
+    +   "明细:label-content-name-mismatch",
+    +   "记一笔-支出:label-content-name-mismatch",
+    +   "记一笔-收入:label-content-name-mismatch",
+    +   "保存后toast:label-content-name-mismatch",
+    +   "操作单:label-content-name-mismatch",
+    + ]
+
+      100 |   info.annotations.push({ type: 'axe-serious', description: serious.join('; ') || '无' },
+      101 |     { type: 'contrast-fail', description: lowContrast.join('; ') || '无' }, { type: 'hotzone-fail', description: smallHot.join('; ') || '无' });
+    > 102 |   expect.soft(serious, 'axe serious/critical').toEqual([]);
+          |                                                ^
+      103 |   expect.soft(lowContrast, '对比度不达标').toEqual([]);
+      104 |   expect.soft(smallHot, '热区 < 44×44').toEqual([]);
+      105 | });
+        at tests/qa/a11y.spec.ts:102:48
+
+    Error: 热区 < 44×44
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 15
+
+    - Array []
+    + Array [
+    +   "记一笔-支出:支出 40×44",
+    +   "记一笔-支出:收入 40×44",
+    +   "记一笔-支出:支付渠道 48×34",
+    +   "记一笔-支出:备注 269×37",
+    +   "记一笔-收入:支出 40×44",
+    +   "记一笔-收入:收入 40×44",
+    +   "记一笔-收入:支付渠道 48×34",
+    +   "记一笔-收入:备注 269×37",
+    +   "保存后toast:撤销 56×40",
+    +   "操作单:撤销 56×40",
+    +   "我的:撤销 56×40",
+    +   "错误条:知道了 42×44",
+    +   "错误条:撤销 56×40",
+    + ]
+
+      102 |   expect.soft(serious, 'axe serious/critical').toEqual([]);
+      103 |   expect.soft(lowContrast, '对比度不达标').toEqual([]);
+    > 104 |   expect.soft(smallHot, '热区 < 44×44').toEqual([]);
+          |                                       ^
+      105 | });
+      106 |
+        at tests/qa/a11y.spec.ts:104:39
+
+    Error Context: ../../..<tmp>
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../..<tmp>
+    Usage:
+
+        npx playwright show-trace ../../..<tmp>
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3 failed
+    [iphone13-webkit] › tests/qa/a11y.spec.ts:73:1 › TC-A11Y-1/2/3 axe + 对比度 + 热区（明细 / 记一笔 / 收入 / 操作单 / toast / 我的 / 错误条） 
+    [iphone15pm-webkit] › tests/qa/a11y.spec.ts:73:1 › TC-A11Y-1/2/3 axe + 对比度 + 热区（明细 / 记一笔 / 收入 / 操作单 / toast / 我的 / 错误条） 
+    [iphonese-webkit] › tests/qa/a11y.spec.ts:73:1 › TC-A11Y-1/2/3 axe + 对比度 + 热区（明细 / 记一笔 / 收入 / 操作单 / toast / 我的 / 错误条） 
+  51 passed (38.0s)

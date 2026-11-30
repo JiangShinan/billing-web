@@ -1,0 +1,9 @@
+
+ RUN  v5.1.2 /tmp/qa-build/app
+
+
+ Test Files  6 passed (6)
+      Tests  141 passed | 3 expected fail (144)
+   Start at  11:30:58
+   Duration  354ms (tests 48%, transform 33%, import 18%, worker 2%)
+

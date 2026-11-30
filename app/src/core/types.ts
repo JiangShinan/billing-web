@@ -52,3 +52,34 @@ export interface Setting {
   value: unknown;
   updated_at: number;
 }
+
+/** 导入分类规则（PRD 9 category_rules；迭代 2 导入使用，迭代 1 只建表并随备份导出） */
+export interface CategoryRule extends SyncFields {
+  keyword: string;
+  match_field: 'counterparty' | 'product' | 'any';
+  category_id: string;
+  priority: number;
+  hit_count: number;
+}
+
+/** 账单导入批次（PRD 9 import_batches；迭代 2 使用） */
+export interface ImportBatch extends SyncFields {
+  source: 'wechat' | 'alipay';
+  file_name: string;
+  period_start: number | null;
+  period_end: number | null;
+  count_new: number;
+  count_dup: number;
+  count_skipped: number;
+  count_pending: number;
+  imported_at: number;
+  reverted_at: number | null;
+}
+
+/** 跨阈值提示记录（PRD 9 budget_alerts，仅本地，不同步、不导出）。budget_key：'total' 或分类 id */
+export interface BudgetAlert {
+  month: string;
+  budget_key: string;
+  threshold: 80 | 100;
+  shown_at: number;
+}

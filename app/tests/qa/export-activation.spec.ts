@@ -76,8 +76,8 @@ for (const n of [5, 5000]) {
     await expect.poll(() => page.evaluate(() => window.__qa.calls.length)).toBeGreaterThanOrEqual(2);
     await page.waitForTimeout(500);
     const calls = await page.evaluate(() => window.__qa.calls);
-    const toast = await page.getByTestId('toast').innerText().catch(() => '');
-    const err = await page.getByRole('alert').innerText().catch(() => '');
+    const toast = await page.getByTestId('toast').innerText({ timeout: 1000 }).catch(() => '');
+    const err = await page.getByRole('alert').innerText({ timeout: 1000 }).catch(() => '');
     result[`json-${n}`] = { calls, toast, err };
     info.annotations.push({ type: 'calls', description: JSON.stringify(calls) }, { type: 'ui', description: `toast=${toast} err=${err}` });
     // 记录事实，不做硬断言：share 在 await 之后；若 active=false 则 iOS 上大概率 NotAllowedError，回退到 <a download>
@@ -95,6 +95,6 @@ test('TC-EXP-3 导出 CSV（5000 条）同样检查', async ({ page }, info) => 
   await page.getByRole('button', { name: /导出 CSV/ }).click();
   await expect.poll(() => page.evaluate(() => window.__qa.calls.length)).toBeGreaterThanOrEqual(2);
   await page.waitForTimeout(500);
-  result['csv-5000'] = { calls: await page.evaluate(() => window.__qa.calls), toast: await page.getByTestId('toast').innerText().catch(() => '') };
+  result['csv-5000'] = { calls: await page.evaluate(() => window.__qa.calls), toast: await page.getByTestId('toast').innerText({ timeout: 1000 }).catch(() => '') };
   info.annotations.push({ type: 'calls', description: JSON.stringify(result['csv-5000']) });
 });

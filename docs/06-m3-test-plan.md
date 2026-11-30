@@ -1,6 +1,6 @@
 # M3 试用版测试计划（独立验收）
 
-> 版本：M3 试用版 0.3.0（`app` 提交 `2de3672`）｜ 作者：QA bot ｜ 日期：2026-11-30（UTC+8）｜ 派单：PM bot
+> 版本：M3 试用版 0.3.0（开工基线 `app` 提交 `2de3672`；monorepo 合并后终轮在根仓库 `3467817` 的 `app/` 上单独构建复测）｜ 作者：QA bot ｜ 日期：2026-11-30（UTC+8）｜ 派单：PM bot
 > 依据：`docs/03-user-stories.md`（US-01～US-07 Gherkin）、`docs/02-prd.md`（非功能需求）、`design/design-system.md`、`docs/05-m3-trial-guide.md`、`docs/04-team-playbook.md` §3.5
 > 产出：本计划 → 执行 → `docs/07-m3-test-report.md`；证据 `docs/qa-evidence/m3/`
 
@@ -38,7 +38,7 @@
 | 项 | 值 |
 |---|---|
 | 机器 | 共享 box（Linux x86_64），Node 24.22.1，pnpm 10.34.6 |
-| 被测构建 | `pnpm build` 产物 `app/dist`，`vite preview` 于 `http://127.0.0.1:4173`（与开发 E2E 一致） |
+| 被测构建 | 基线：`pnpm build` 产物 `app/dist`，`vite preview` 于 `http://127.0.0.1:4173`（与开发 E2E 一致）。终轮：`git archive HEAD app` 解到 `/tmp/qa-build` 单独构建，`vite preview` 于 `:4174`，通过 `QA_BASE_URL` 指过去，避免共享 box 上其他人正在改的工作区代码混进来 |
 | 引擎 | Playwright 1.65 WebKit（最接近 iOS Safari）；Chromium（Google Chrome）仅用于 WebKit 不支持的 SW 离线场景 |
 | 设备描述 | iPhone SE（3rd gen）375×667 @2x；iPhone 13 390×844 @3x；iPhone 15 Pro Max 430×932 @3x（Playwright `devices`），`isMobile`、`hasTouch` 开启 |
 | 区域 | `locale: zh-CN`，`timezoneId: Asia/Shanghai`；需要固定时间的用例用 `page.clock.setFixedTime('2026-11-30T12:30:00+08:00')` |
@@ -78,6 +78,7 @@
 | TC-A11Y-2 | 对比度 | 同上 | 逐个可见文字元素计算前景/背景对比度 | 正文 ≥4.5:1，大字 ≥3:1 | 自动 |
 | TC-A11Y-3 | 热区 | 同上 | 统计所有可点元素 `boundingBox` | ≥44×44，列出不达标 | 自动 |
 | TC-UI-1 | 多尺寸布局 | SE / 13 / 15 Pro Max | 各页面截图、检查横向溢出、键盘与“完成”可见 | 无横向滚动、无遮挡 | 自动截图 `docs/qa-evidence/m3/` |
+| TC-EXP-0～3 | 导出（PM 追加）：WebKit 下 NotAllowedError 风险 | 5 / 5000 条合成记录 | 点“导出 JSON / CSV” | 代码审查：share 是否在 await 之后调用；探针记录调用时刻的 `navigator.userActivation.isActive` 与距点击的耗时；做不到就写实机确认步骤 | 自动：`tests/qa/export-activation.spec.ts` + 代码审查 + 实机清单 |
 | TC-PERF-1 | PRD 性能 | 生产构建 | gzip 统计首包 JS/CSS | JS ≤200 KB（PRD §8） | 命令 `pnpm size` + 本计划脚本 |
 
 ## 6. 进入 / 退出准则

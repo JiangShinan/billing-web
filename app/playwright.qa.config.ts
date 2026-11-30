@@ -2,14 +2,15 @@
 // 运行：npx playwright test -c playwright.qa.config.ts
 import { defineConfig, devices } from '@playwright/test';
 
-const base = { locale: 'zh-CN', timezoneId: 'Asia/Shanghai', baseURL: 'http://127.0.0.1:4173', trace: 'retain-on-failure' as const };
+const base = { locale: 'zh-CN', timezoneId: 'Asia/Shanghai', baseURL: process.env.QA_BASE_URL ?? 'http://127.0.0.1:4173', trace: 'retain-on-failure' as const };
 export default defineConfig({
   testDir: 'tests/qa',
   outputDir: 'test-results/qa',
   fullyParallel: true,
   reporter: [['list'], ['json', { outputFile: 'test-results/qa/results.json' }]],
   use: base,
-  webServer: { command: 'npx vite preview --host 127.0.0.1 --port 4173 --strictPort', url: 'http://127.0.0.1:4173', reuseExistingServer: true },
+  // 设置 QA_BASE_URL 时使用外部已启动的被测构建（例如从某个提交单独构建的 dist），不再自启 preview
+  webServer: process.env.QA_BASE_URL ? undefined : { command: 'npx vite preview --host 127.0.0.1 --port 4173 --strictPort', url: 'http://127.0.0.1:4173', reuseExistingServer: true },
   projects: [
     // iPhone 13：Safari 网页内视口 390×664（未安装、带地址栏，最挤的情况）
     { name: 'iphone13-webkit', use: { ...devices['iPhone 13'] }, testIgnore: /offline-chromium/ },

@@ -1,0 +1,34 @@
+{
+ "json-5": {
+  "calls": [
+   {
+    "api": "canShare",
+    "active": true,
+    "ms": 6
+   },
+   {
+    "api": "share",
+    "active": true,
+    "ms": 6
+   }
+  ],
+  "toast": "已导出 JSON",
+  "err": ""
+ },
+ "json-5000": {
+  "calls": [
+   {
+    "api": "canShare",
+    "active": true,
+    "ms": 128
+   },
+   {
+    "api": "share",
+    "active": true,
+    "ms": 128
+   }
+  ],
+  "toast": "已导出 JSON",
+  "err": ""
+ }
+}

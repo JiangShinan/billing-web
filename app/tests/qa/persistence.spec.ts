@@ -12,7 +12,7 @@ test('TC-PER-1 WebKit：记 3 笔 → 刷新 → 关闭浏览器 → 重新启�
   const opts = { ...iphone, locale: 'zh-CN', timezoneId: 'Asia/Shanghai' };
   let ctx = await webkit.launchPersistentContext(dir, opts);
   let page = ctx.pages()[0] ?? await ctx.newPage();
-  await page.goto('http://127.0.0.1:4173/');
+  await page.goto((process.env.QA_BASE_URL ?? 'http://127.0.0.1:4173') + '/');
   for (const [a, c] of [['12', '餐饮'], ['8.5', '交通'], ['0.01', '日用']] as const) {
     await page.getByTestId('fab').click();
     await keys(page, a);
@@ -26,7 +26,7 @@ test('TC-PER-1 WebKit：记 3 笔 → 刷新 → 关闭浏览器 → 重新启�
 
   ctx = await webkit.launchPersistentContext(dir, opts);
   page = ctx.pages()[0] ?? await ctx.newPage();
-  await page.goto('http://127.0.0.1:4173/');
+  await page.goto((process.env.QA_BASE_URL ?? 'http://127.0.0.1:4173') + '/');
   await expect(page.getByTestId('tx-row')).toHaveCount(3);
   await expect(page.getByTestId('sum-expense')).toHaveText('¥20.51');
   await page.screenshot({ path: path.join(EVID, 'iphone13-webkit-after-browser-restart.png') });

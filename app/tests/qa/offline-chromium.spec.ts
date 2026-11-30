@@ -10,7 +10,7 @@ test('TC-02-1/2 离线：刷新可用、记账、浏览各 Tab、关闭浏览器
   const opts = { channel: 'chrome', viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, locale: 'zh-CN', timezoneId: 'Asia/Shanghai' } as const;
   let ctx = await chromium.launchPersistentContext(dir, opts);
   let page = ctx.pages()[0] ?? await ctx.newPage();
-  await page.goto('http://127.0.0.1:4173/');
+  await page.goto((process.env.QA_BASE_URL ?? 'http://127.0.0.1:4173') + '/');
   await page.evaluate(async () => { await navigator.serviceWorker.ready; });
   await page.reload();
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
@@ -39,7 +39,7 @@ test('TC-02-1/2 离线：刷新可用、记账、浏览各 Tab、关闭浏览器
   // 模拟“杀掉后台再打开”：关闭整个浏览器后，仍离线，重新打开
   ctx = await chromium.launchPersistentContext(dir, { ...opts, offline: true });
   page = ctx.pages()[0] ?? await ctx.newPage();
-  await page.goto('http://127.0.0.1:4173/');
+  await page.goto((process.env.QA_BASE_URL ?? 'http://127.0.0.1:4173') + '/');
   await expect(page.getByTestId('tx-row')).toHaveCount(2);
   await expect(page.getByTestId('sum-expense')).toHaveText('¥35.00');
   await expect(page.getByTestId('sum-balance')).toHaveText('¥65.00');

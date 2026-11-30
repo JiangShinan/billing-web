@@ -1,0 +1,2556 @@
+{
+  "config": {
+    "argv": [
+      "/usr/local/lib/nodejs/node",
+      "/workspace/jizhang/app/node_modules/@playwright/test/cli.js",
+      "test",
+      "-c",
+      "playwright.qa.config.ts",
+      "--output",
+      "/tmp/qa-wip/out-final",
+      "--reporter=list,json"
+    ],
+    "configFile": "/workspace/jizhang/app/playwright.qa.config.ts",
+    "rootDir": "/workspace/jizhang/app/tests/qa",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": true,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 4
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/tmp/qa-wip/out-final",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "id": "iphone13-webkit",
+        "name": "iphone13-webkit",
+        "testDir": "/workspace/jizhang/app/tests/qa",
+        "testIgnore": [
+          "/offline-chromium/"
+        ],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "/tmp/qa-wip/out-final",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "id": "iphone15pm-webkit",
+        "name": "iphone15pm-webkit",
+        "testDir": "/workspace/jizhang/app/tests/qa",
+        "testIgnore": [],
+        "testMatch": [
+          "/(screens|layout|a11y|us-gherkin)\\.spec/"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "/tmp/qa-wip/out-final",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "id": "iphonese-webkit",
+        "name": "iphonese-webkit",
+        "testDir": "/workspace/jizhang/app/tests/qa",
+        "testIgnore": [],
+        "testMatch": [
+          "/(screens|layout|a11y|us-gherkin)\\.spec/"
+        ],
+        "timeout": 30000
+      },
+      {
+        "outputDir": "/tmp/qa-wip/out-final",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "id": "chromium-sw",
+        "name": "chromium-sw",
+        "testDir": "/workspace/jizhang/app/tests/qa",
+        "testIgnore": [],
+        "testMatch": [
+          "/offline-chromium/"
+        ],
+        "timeout": 30000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/tmp/qa-wip/out-final",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "name": "iphone13-webkit",
+        "testDir": "/workspace/jizhang/app/tests/qa",
+        "snapshotDir": "/workspace/jizhang/app/tests/qa",
+        "testIgnore": {},
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 30000,
+        "use": {
+          "locale": "zh-CN",
+          "timezoneId": "Asia/Shanghai",
+          "baseURL": "http://127.0.0.1:4174",
+          "trace": "retain-on-failure",
+          "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1",
+          "viewport": {
+            "width": 390,
+            "height": 664
+          },
+          "screen": {
+            "width": 390,
+            "height": 844
+          },
+          "deviceScaleFactor": 3,
+          "isMobile": true,
+          "hasTouch": true,
+          "defaultBrowserType": "webkit"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "iphone13-webkit"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/tmp/qa-wip/out-final",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "name": "iphone15pm-webkit",
+        "testDir": "/workspace/jizhang/app/tests/qa",
+        "snapshotDir": "/workspace/jizhang/app/tests/qa",
+        "testIgnore": [],
+        "testMatch": {},
+        "timeout": 30000,
+        "use": {
+          "locale": "zh-CN",
+          "timezoneId": "Asia/Shanghai",
+          "baseURL": "http://127.0.0.1:4174",
+          "trace": "retain-on-failure",
+          "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1",
+          "viewport": {
+            "width": 430,
+            "height": 932
+          },
+          "screen": {
+            "width": 430,
+            "height": 932
+          },
+          "deviceScaleFactor": 3,
+          "isMobile": true,
+          "hasTouch": true,
+          "defaultBrowserType": "webkit"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "iphone15pm-webkit"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/tmp/qa-wip/out-final",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "name": "iphonese-webkit",
+        "testDir": "/workspace/jizhang/app/tests/qa",
+        "snapshotDir": "/workspace/jizhang/app/tests/qa",
+        "testIgnore": [],
+        "testMatch": {},
+        "timeout": 30000,
+        "use": {
+          "locale": "zh-CN",
+          "timezoneId": "Asia/Shanghai",
+          "baseURL": "http://127.0.0.1:4174",
+          "trace": "retain-on-failure",
+          "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/603.1.30 (KHTML, like Gecko) Version/27.2 Mobile/19E241 Safari/602.1",
+          "viewport": {
+            "width": 375,
+            "height": 667
+          },
+          "deviceScaleFactor": 2,
+          "isMobile": true,
+          "hasTouch": true,
+          "defaultBrowserType": "webkit"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "iphonese-webkit"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "/tmp/qa-wip/out-final",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 4
+        },
+        "name": "chromium-sw",
+        "testDir": "/workspace/jizhang/app/tests/qa",
+        "snapshotDir": "/workspace/jizhang/app/tests/qa",
+        "testIgnore": [],
+        "testMatch": {},
+        "timeout": 30000,
+        "use": {
+          "locale": "zh-CN",
+          "timezoneId": "Asia/Shanghai",
+          "baseURL": "http://127.0.0.1:4174",
+          "trace": "retain-on-failure",
+          "userAgent": "Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.8154.6 Mobile Safari/537.36",
+          "viewport": {
+            "width": 390,
+            "height": 844
+          },
+          "screen": {
+            "width": 412,
+            "height": 915
+          },
+          "deviceScaleFactor": 2.625,
+          "isMobile": true,
+          "hasTouch": true,
+          "defaultBrowserType": "chromium",
+          "channel": "chrome"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "chromium-sw"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.1",
+    "workers": 4,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "a11y.spec.ts",
+      "file": "a11y.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "TC-A11Y-1/2/3 axe + 对比度 + 热区（明细 / 记一笔 / 收入 / 操作单 / toast / 我的 / 错误条）",
+          "ok": false,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "axe-serious",
+                  "description": "明细:label-content-name-mismatch; 记一笔-支出:label-content-name-mismatch; 记一笔-收入:label-content-name-mismatch; 保存后toast:label-content-name-mismatch; 操作单:label-content-name-mismatch"
+                },
+                {
+                  "type": "contrast-fail",
+                  "description": "无"
+                },
+                {
+                  "type": "hotzone-fail",
+                  "description": "记一笔-支出:支出 40×44; 记一笔-支出:收入 40×44; 记一笔-支出:支付渠道 48×34; 记一笔-支出:备注 284×37; 记一笔-收入:支出 40×44; 记一笔-收入:收入 40×44; 记一笔-收入:支付渠道 48×34; 记一笔-收入:备注 284×37; 保存后toast:撤销 56×40; 操作单:撤销 56×40; 我的:撤销 56×40; 错误条:知道了 42×44; 错误条:撤销 56×40"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "iphone13-webkit",
+              "projectName": "iphone13-webkit",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 9665,
+                  "error": {
+                    "message": "Error: axe serious/critical\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 7\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"明细:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"记一笔-支出:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"记一笔-收入:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"保存后toast:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"操作单:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+ ]\u001b[39m",
+                    "stack": "Error: axe serious/critical\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 7\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"明细:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"记一笔-支出:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"记一笔-收入:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"保存后toast:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"操作单:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+ ]\u001b[39m\n    at /workspace/jizhang/app/tests/qa/a11y.spec.ts:102:48",
+                    "location": {
+                      "file": "/workspace/jizhang/app/tests/qa/a11y.spec.ts",
+                      "column": 48,
+                      "line": 102
+                    },
+                    "snippet": "  100 |   info.annotations.push({ type: 'axe-serious', description: serious.join('; ') || '无' },\n  101 |     { type: 'contrast-fail', description: lowContrast.join('; ') || '无' }, { type: 'hotzone-fail', description: smallHot.join('; ') || '无' });\n> 102 |   expect.soft(serious, 'axe serious/critical').toEqual([]);\n      |                                                ^\n  103 |   expect.soft(lowContrast, '对比度不达标').toEqual([]);\n  104 |   expect.soft(smallHot, '热区 < 44×44').toEqual([]);\n  105 | });"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/workspace/jizhang/app/tests/qa/a11y.spec.ts",
+                        "column": 48,
+                        "line": 102
+                      },
+                      "message": "Error: axe serious/critical\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 7\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"明细:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"记一笔-支出:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"记一笔-收入:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"保存后toast:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"操作单:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+ ]\u001b[39m\n\n  100 |   info.annotations.push({ type: 'axe-serious', description: serious.join('; ') || '无' },\n  101 |     { type: 'contrast-fail', description: lowContrast.join('; ') || '无' }, { type: 'hotzone-fail', description: smallHot.join('; ') || '无' });\n> 102 |   expect.soft(serious, 'axe serious/critical').toEqual([]);\n      |                                                ^\n  103 |   expect.soft(lowContrast, '对比度不达标').toEqual([]);\n  104 |   expect.soft(smallHot, '热区 < 44×44').toEqual([]);\n  105 | });\n    at /workspace/jizhang/app/tests/qa/a11y.spec.ts:102:48"
+                    },
+                    {
+                      "location": {
+                        "file": "/workspace/jizhang/app/tests/qa/a11y.spec.ts",
+                        "column": 39,
+                        "line": 104
+                      },
+                      "message": "Error: 热区 < 44×44\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  -  1\u001b[39m\n\u001b[31m+ Received  + 15\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"记一笔-支出:支出 40×44\",\u001b[39m\n\u001b[31m+   \"记一笔-支出:收入 40×44\",\u001b[39m\n\u001b[31m+   \"记一笔-支出:支付渠道 48×34\",\u001b[39m\n\u001b[31m+   \"记一笔-支出:备注 284×37\",\u001b[39m\n\u001b[31m+   \"记一笔-收入:支出 40×44\",\u001b[39m\n\u001b[31m+   \"记一笔-收入:收入 40×44\",\u001b[39m\n\u001b[31m+   \"记一笔-收入:支付渠道 48×34\",\u001b[39m\n\u001b[31m+   \"记一笔-收入:备注 284×37\",\u001b[39m\n\u001b[31m+   \"保存后toast:撤销 56×40\",\u001b[39m\n\u001b[31m+   \"操作单:撤销 56×40\",\u001b[39m\n\u001b[31m+   \"我的:撤销 56×40\",\u001b[39m\n\u001b[31m+   \"错误条:知道了 42×44\",\u001b[39m\n\u001b[31m+   \"错误条:撤销 56×40\",\u001b[39m\n\u001b[31m+ ]\u001b[39m\n\n  102 |   expect.soft(serious, 'axe serious/critical').toEqual([]);\n  103 |   expect.soft(lowContrast, '对比度不达标').toEqual([]);\n> 104 |   expect.soft(smallHot, '热区 < 44×44').toEqual([]);\n      |                                       ^\n  105 | });\n  106 |\n    at /workspace/jizhang/app/tests/qa/a11y.spec.ts:104:39"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:29:56.692Z",
+                  "annotations": [
+                    {
+                      "type": "axe-serious",
+                      "description": "明细:label-content-name-mismatch; 记一笔-支出:label-content-name-mismatch; 记一笔-收入:label-content-name-mismatch; 保存后toast:label-content-name-mismatch; 操作单:label-content-name-mismatch"
+                    },
+                    {
+                      "type": "contrast-fail",
+                      "description": "无"
+                    },
+                    {
+                      "type": "hotzone-fail",
+                      "description": "记一笔-支出:支出 40×44; 记一笔-支出:收入 40×44; 记一笔-支出:支付渠道 48×34; 记一笔-支出:备注 284×37; 记一笔-收入:支出 40×44; 记一笔-收入:收入 40×44; 记一笔-收入:支付渠道 48×34; 记一笔-收入:备注 284×37; 保存后toast:撤销 56×40; 操作单:撤销 56×40; 我的:撤销 56×40; 错误条:知道了 42×44; 错误条:撤销 56×40"
+                    }
+                  ],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/qa-wip/out-final/a11y-TC-A11Y-1-2-3-axe-对比度-热区（明细-记一笔-收入-操作单-toast-我的-错误条）-iphone13-webkit/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/qa-wip/out-final/a11y-TC-A11Y-1-2-3-axe-对比度-热区（明细-记一笔-收入-操作单-toast-我的-错误条）-iphone13-webkit/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/workspace/jizhang/app/tests/qa/a11y.spec.ts",
+                    "column": 48,
+                    "line": 102
+                  }
+                }
+              ],
+              "status": "unexpected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "axe-serious",
+                  "description": "明细:label-content-name-mismatch; 记一笔-支出:label-content-name-mismatch; 记一笔-收入:label-content-name-mismatch; 保存后toast:label-content-name-mismatch; 操作单:label-content-name-mismatch"
+                },
+                {
+                  "type": "contrast-fail",
+                  "description": "无"
+                },
+                {
+                  "type": "hotzone-fail",
+                  "description": "记一笔-支出:支出 40×44; 记一笔-支出:收入 40×44; 记一笔-支出:支付渠道 48×34; 记一笔-支出:备注 324×37; 记一笔-收入:支出 40×44; 记一笔-收入:收入 40×44; 记一笔-收入:支付渠道 48×34; 记一笔-收入:备注 324×37; 保存后toast:撤销 56×40; 操作单:撤销 56×40; 我的:撤销 56×40; 错误条:知道了 42×44; 错误条:撤销 56×40"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "iphone15pm-webkit",
+              "projectName": "iphone15pm-webkit",
+              "results": [
+                {
+                  "workerIndex": 5,
+                  "parallelIndex": 1,
+                  "status": "failed",
+                  "duration": 10257,
+                  "error": {
+                    "message": "Error: axe serious/critical\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 7\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"明细:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"记一笔-支出:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"记一笔-收入:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"保存后toast:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"操作单:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+ ]\u001b[39m",
+                    "stack": "Error: axe serious/critical\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 7\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"明细:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"记一笔-支出:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"记一笔-收入:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"保存后toast:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"操作单:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+ ]\u001b[39m\n    at /workspace/jizhang/app/tests/qa/a11y.spec.ts:102:48",
+                    "location": {
+                      "file": "/workspace/jizhang/app/tests/qa/a11y.spec.ts",
+                      "column": 48,
+                      "line": 102
+                    },
+                    "snippet": "  100 |   info.annotations.push({ type: 'axe-serious', description: serious.join('; ') || '无' },\n  101 |     { type: 'contrast-fail', description: lowContrast.join('; ') || '无' }, { type: 'hotzone-fail', description: smallHot.join('; ') || '无' });\n> 102 |   expect.soft(serious, 'axe serious/critical').toEqual([]);\n      |                                                ^\n  103 |   expect.soft(lowContrast, '对比度不达标').toEqual([]);\n  104 |   expect.soft(smallHot, '热区 < 44×44').toEqual([]);\n  105 | });"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/workspace/jizhang/app/tests/qa/a11y.spec.ts",
+                        "column": 48,
+                        "line": 102
+                      },
+                      "message": "Error: axe serious/critical\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 7\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"明细:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"记一笔-支出:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"记一笔-收入:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"保存后toast:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"操作单:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+ ]\u001b[39m\n\n  100 |   info.annotations.push({ type: 'axe-serious', description: serious.join('; ') || '无' },\n  101 |     { type: 'contrast-fail', description: lowContrast.join('; ') || '无' }, { type: 'hotzone-fail', description: smallHot.join('; ') || '无' });\n> 102 |   expect.soft(serious, 'axe serious/critical').toEqual([]);\n      |                                                ^\n  103 |   expect.soft(lowContrast, '对比度不达标').toEqual([]);\n  104 |   expect.soft(smallHot, '热区 < 44×44').toEqual([]);\n  105 | });\n    at /workspace/jizhang/app/tests/qa/a11y.spec.ts:102:48"
+                    },
+                    {
+                      "location": {
+                        "file": "/workspace/jizhang/app/tests/qa/a11y.spec.ts",
+                        "column": 39,
+                        "line": 104
+                      },
+                      "message": "Error: 热区 < 44×44\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  -  1\u001b[39m\n\u001b[31m+ Received  + 15\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"记一笔-支出:支出 40×44\",\u001b[39m\n\u001b[31m+   \"记一笔-支出:收入 40×44\",\u001b[39m\n\u001b[31m+   \"记一笔-支出:支付渠道 48×34\",\u001b[39m\n\u001b[31m+   \"记一笔-支出:备注 324×37\",\u001b[39m\n\u001b[31m+   \"记一笔-收入:支出 40×44\",\u001b[39m\n\u001b[31m+   \"记一笔-收入:收入 40×44\",\u001b[39m\n\u001b[31m+   \"记一笔-收入:支付渠道 48×34\",\u001b[39m\n\u001b[31m+   \"记一笔-收入:备注 324×37\",\u001b[39m\n\u001b[31m+   \"保存后toast:撤销 56×40\",\u001b[39m\n\u001b[31m+   \"操作单:撤销 56×40\",\u001b[39m\n\u001b[31m+   \"我的:撤销 56×40\",\u001b[39m\n\u001b[31m+   \"错误条:知道了 42×44\",\u001b[39m\n\u001b[31m+   \"错误条:撤销 56×40\",\u001b[39m\n\u001b[31m+ ]\u001b[39m\n\n  102 |   expect.soft(serious, 'axe serious/critical').toEqual([]);\n  103 |   expect.soft(lowContrast, '对比度不达标').toEqual([]);\n> 104 |   expect.soft(smallHot, '热区 < 44×44').toEqual([]);\n      |                                       ^\n  105 | });\n  106 |\n    at /workspace/jizhang/app/tests/qa/a11y.spec.ts:104:39"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:12.970Z",
+                  "annotations": [
+                    {
+                      "type": "axe-serious",
+                      "description": "明细:label-content-name-mismatch; 记一笔-支出:label-content-name-mismatch; 记一笔-收入:label-content-name-mismatch; 保存后toast:label-content-name-mismatch; 操作单:label-content-name-mismatch"
+                    },
+                    {
+                      "type": "contrast-fail",
+                      "description": "无"
+                    },
+                    {
+                      "type": "hotzone-fail",
+                      "description": "记一笔-支出:支出 40×44; 记一笔-支出:收入 40×44; 记一笔-支出:支付渠道 48×34; 记一笔-支出:备注 324×37; 记一笔-收入:支出 40×44; 记一笔-收入:收入 40×44; 记一笔-收入:支付渠道 48×34; 记一笔-收入:备注 324×37; 保存后toast:撤销 56×40; 操作单:撤销 56×40; 我的:撤销 56×40; 错误条:知道了 42×44; 错误条:撤销 56×40"
+                    }
+                  ],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/qa-wip/out-final/a11y-TC-A11Y-1-2-3-axe-对比度-热区（明细-记一笔-收入-操作单-toast-我的-错误条）-iphone15pm-webkit/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/qa-wip/out-final/a11y-TC-A11Y-1-2-3-axe-对比度-热区（明细-记一笔-收入-操作单-toast-我的-错误条）-iphone15pm-webkit/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/workspace/jizhang/app/tests/qa/a11y.spec.ts",
+                    "column": 48,
+                    "line": 102
+                  }
+                }
+              ],
+              "status": "unexpected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "axe-serious",
+                  "description": "明细:label-content-name-mismatch; 记一笔-支出:label-content-name-mismatch; 记一笔-收入:label-content-name-mismatch; 保存后toast:label-content-name-mismatch; 操作单:label-content-name-mismatch"
+                },
+                {
+                  "type": "contrast-fail",
+                  "description": "无"
+                },
+                {
+                  "type": "hotzone-fail",
+                  "description": "记一笔-支出:支出 40×44; 记一笔-支出:收入 40×44; 记一笔-支出:支付渠道 48×34; 记一笔-支出:备注 269×37; 记一笔-收入:支出 40×44; 记一笔-收入:收入 40×44; 记一笔-收入:支付渠道 48×34; 记一笔-收入:备注 269×37; 保存后toast:撤销 56×40; 操作单:撤销 56×40; 我的:撤销 56×40; 错误条:知道了 42×44; 错误条:撤销 56×40"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "iphonese-webkit",
+              "projectName": "iphonese-webkit",
+              "results": [
+                {
+                  "workerIndex": 9,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 8696,
+                  "error": {
+                    "message": "Error: axe serious/critical\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 7\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"明细:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"记一笔-支出:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"记一笔-收入:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"保存后toast:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"操作单:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+ ]\u001b[39m",
+                    "stack": "Error: axe serious/critical\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 7\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"明细:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"记一笔-支出:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"记一笔-收入:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"保存后toast:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"操作单:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+ ]\u001b[39m\n    at /workspace/jizhang/app/tests/qa/a11y.spec.ts:102:48",
+                    "location": {
+                      "file": "/workspace/jizhang/app/tests/qa/a11y.spec.ts",
+                      "column": 48,
+                      "line": 102
+                    },
+                    "snippet": "  100 |   info.annotations.push({ type: 'axe-serious', description: serious.join('; ') || '无' },\n  101 |     { type: 'contrast-fail', description: lowContrast.join('; ') || '无' }, { type: 'hotzone-fail', description: smallHot.join('; ') || '无' });\n> 102 |   expect.soft(serious, 'axe serious/critical').toEqual([]);\n      |                                                ^\n  103 |   expect.soft(lowContrast, '对比度不达标').toEqual([]);\n  104 |   expect.soft(smallHot, '热区 < 44×44').toEqual([]);\n  105 | });"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/workspace/jizhang/app/tests/qa/a11y.spec.ts",
+                        "column": 48,
+                        "line": 102
+                      },
+                      "message": "Error: axe serious/critical\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 7\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"明细:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"记一笔-支出:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"记一笔-收入:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"保存后toast:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+   \"操作单:label-content-name-mismatch\",\u001b[39m\n\u001b[31m+ ]\u001b[39m\n\n  100 |   info.annotations.push({ type: 'axe-serious', description: serious.join('; ') || '无' },\n  101 |     { type: 'contrast-fail', description: lowContrast.join('; ') || '无' }, { type: 'hotzone-fail', description: smallHot.join('; ') || '无' });\n> 102 |   expect.soft(serious, 'axe serious/critical').toEqual([]);\n      |                                                ^\n  103 |   expect.soft(lowContrast, '对比度不达标').toEqual([]);\n  104 |   expect.soft(smallHot, '热区 < 44×44').toEqual([]);\n  105 | });\n    at /workspace/jizhang/app/tests/qa/a11y.spec.ts:102:48"
+                    },
+                    {
+                      "location": {
+                        "file": "/workspace/jizhang/app/tests/qa/a11y.spec.ts",
+                        "column": 39,
+                        "line": 104
+                      },
+                      "message": "Error: 热区 < 44×44\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  -  1\u001b[39m\n\u001b[31m+ Received  + 15\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   \"记一笔-支出:支出 40×44\",\u001b[39m\n\u001b[31m+   \"记一笔-支出:收入 40×44\",\u001b[39m\n\u001b[31m+   \"记一笔-支出:支付渠道 48×34\",\u001b[39m\n\u001b[31m+   \"记一笔-支出:备注 269×37\",\u001b[39m\n\u001b[31m+   \"记一笔-收入:支出 40×44\",\u001b[39m\n\u001b[31m+   \"记一笔-收入:收入 40×44\",\u001b[39m\n\u001b[31m+   \"记一笔-收入:支付渠道 48×34\",\u001b[39m\n\u001b[31m+   \"记一笔-收入:备注 269×37\",\u001b[39m\n\u001b[31m+   \"保存后toast:撤销 56×40\",\u001b[39m\n\u001b[31m+   \"操作单:撤销 56×40\",\u001b[39m\n\u001b[31m+   \"我的:撤销 56×40\",\u001b[39m\n\u001b[31m+   \"错误条:知道了 42×44\",\u001b[39m\n\u001b[31m+   \"错误条:撤销 56×40\",\u001b[39m\n\u001b[31m+ ]\u001b[39m\n\n  102 |   expect.soft(serious, 'axe serious/critical').toEqual([]);\n  103 |   expect.soft(lowContrast, '对比度不达标').toEqual([]);\n> 104 |   expect.soft(smallHot, '热区 < 44×44').toEqual([]);\n      |                                       ^\n  105 | });\n  106 |\n    at /workspace/jizhang/app/tests/qa/a11y.spec.ts:104:39"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:21.057Z",
+                  "annotations": [
+                    {
+                      "type": "axe-serious",
+                      "description": "明细:label-content-name-mismatch; 记一笔-支出:label-content-name-mismatch; 记一笔-收入:label-content-name-mismatch; 保存后toast:label-content-name-mismatch; 操作单:label-content-name-mismatch"
+                    },
+                    {
+                      "type": "contrast-fail",
+                      "description": "无"
+                    },
+                    {
+                      "type": "hotzone-fail",
+                      "description": "记一笔-支出:支出 40×44; 记一笔-支出:收入 40×44; 记一笔-支出:支付渠道 48×34; 记一笔-支出:备注 269×37; 记一笔-收入:支出 40×44; 记一笔-收入:收入 40×44; 记一笔-收入:支付渠道 48×34; 记一笔-收入:备注 269×37; 保存后toast:撤销 56×40; 操作单:撤销 56×40; 我的:撤销 56×40; 错误条:知道了 42×44; 错误条:撤销 56×40"
+                    }
+                  ],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/qa-wip/out-final/a11y-TC-A11Y-1-2-3-axe-对比度-热区（明细-记一笔-收入-操作单-toast-我的-错误条）-iphonese-webkit/error-context.md"
+                    },
+                    {
+                      "name": "trace",
+                      "contentType": "application/zip",
+                      "path": "/tmp/qa-wip/out-final/a11y-TC-A11Y-1-2-3-axe-对比度-热区（明细-记一笔-收入-操作单-toast-我的-错误条）-iphonese-webkit/trace.zip"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/workspace/jizhang/app/tests/qa/a11y.spec.ts",
+                    "column": 48,
+                    "line": 102
+                  }
+                }
+              ],
+              "status": "unexpected"
+            }
+          ],
+          "id": "aa3ad05f8c0e05077efb-f703bae11432ed96f1d7",
+          "file": "a11y.spec.ts",
+          "line": 73,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "backup.spec.ts",
+      "file": "backup.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "TC-BAK-1 导出 JSON → 新设备导入：条数、合计一致；再导入一次不重复",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "iphone13-webkit",
+              "projectName": "iphone13-webkit",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 7431,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:29:56.644Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c3320430b2720aeba134-ca680984c5ab50661ded",
+          "file": "backup.spec.ts",
+          "line": 28,
+          "column": 1
+        },
+        {
+          "title": "TC-BAK-2 坏文件：非 JSON / 其他 App / 缺 id → 不写入，提示",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "messages",
+                  "description": "{\"not-json.json\":\"从 JSON 恢复失败：JSON Parse error: Unrecognized token '这'\",\"other-app.json\":\"从 JSON 恢复失败：不是记账 App 导出的 JSON 文件\",\"bad-missing-id.json\":\"从 JSON 恢复失败：Type error\"}"
+                },
+                {
+                  "type": "fail",
+                  "description": "BUG-M3-03",
+                  "location": {
+                    "file": "/workspace/jizhang/app/tests/qa/backup.spec.ts",
+                    "line": 87,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "failed",
+              "projectId": "iphone13-webkit",
+              "projectName": "iphone13-webkit",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "failed",
+                  "duration": 1260,
+                  "error": {
+                    "message": "Error: BUG-M3-03\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mnot\u001b[2m.\u001b[22mtoMatch\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected pattern: not \u001b[32m/[A-Za-z]{4,}/\u001b[39m\nReceived string:      \u001b[31m\"从 \u001b[7mJSON\u001b[27m 恢复失败：JSON Parse error: Unrecognized token '这'\"\u001b[39m",
+                    "stack": "Error: BUG-M3-03\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mnot\u001b[2m.\u001b[22mtoMatch\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected pattern: not \u001b[32m/[A-Za-z]{4,}/\u001b[39m\nReceived string:      \u001b[31m\"从 \u001b[7mJSON\u001b[27m 恢复失败：JSON Parse error: Unrecognized token '这'\"\u001b[39m\n    at /workspace/jizhang/app/tests/qa/backup.spec.ts:85:55",
+                    "location": {
+                      "file": "/workspace/jizhang/app/tests/qa/backup.spec.ts",
+                      "column": 55,
+                      "line": 85
+                    },
+                    "snippet": "  83 |   expect(msgs['other-app.json']).toContain('不是记账 App 导出的 JSON 文件');\n  84 |   // 期望：提示应为中文可读（BUG-M3-03：非 JSON 与缺 id 时显示英文技术报错）\n> 85 |   expect.soft(msgs['not-json.json'], 'BUG-M3-03').not.toMatch(/[A-Za-z]{4,}/);\n     |                                                       ^\n  86 |   expect.soft(msgs['bad-missing-id.json'], 'BUG-M3-03').not.toMatch(/[A-Za-z]{4,}/);\n  87 |   test.fail(true, 'BUG-M3-03');\n  88 | });"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/workspace/jizhang/app/tests/qa/backup.spec.ts",
+                        "column": 55,
+                        "line": 85
+                      },
+                      "message": "Error: BUG-M3-03\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mnot\u001b[2m.\u001b[22mtoMatch\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected pattern: not \u001b[32m/[A-Za-z]{4,}/\u001b[39m\nReceived string:      \u001b[31m\"从 \u001b[7mJSON\u001b[27m 恢复失败：JSON Parse error: Unrecognized token '这'\"\u001b[39m\n\n  83 |   expect(msgs['other-app.json']).toContain('不是记账 App 导出的 JSON 文件');\n  84 |   // 期望：提示应为中文可读（BUG-M3-03：非 JSON 与缺 id 时显示英文技术报错）\n> 85 |   expect.soft(msgs['not-json.json'], 'BUG-M3-03').not.toMatch(/[A-Za-z]{4,}/);\n     |                                                       ^\n  86 |   expect.soft(msgs['bad-missing-id.json'], 'BUG-M3-03').not.toMatch(/[A-Za-z]{4,}/);\n  87 |   test.fail(true, 'BUG-M3-03');\n  88 | });\n    at /workspace/jizhang/app/tests/qa/backup.spec.ts:85:55"
+                    },
+                    {
+                      "location": {
+                        "file": "/workspace/jizhang/app/tests/qa/backup.spec.ts",
+                        "column": 61,
+                        "line": 86
+                      },
+                      "message": "Error: BUG-M3-03\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mnot\u001b[2m.\u001b[22mtoMatch\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m\n\nExpected pattern: not \u001b[32m/[A-Za-z]{4,}/\u001b[39m\nReceived string:      \u001b[31m\"从 \u001b[7mJSON\u001b[27m 恢复失败：Type error\"\u001b[39m\n\n  84 |   // 期望：提示应为中文可读（BUG-M3-03：非 JSON 与缺 id 时显示英文技术报错）\n  85 |   expect.soft(msgs['not-json.json'], 'BUG-M3-03').not.toMatch(/[A-Za-z]{4,}/);\n> 86 |   expect.soft(msgs['bad-missing-id.json'], 'BUG-M3-03').not.toMatch(/[A-Za-z]{4,}/);\n     |                                                             ^\n  87 |   test.fail(true, 'BUG-M3-03');\n  88 | });\n  89 |\n    at /workspace/jizhang/app/tests/qa/backup.spec.ts:86:61"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:29:56.655Z",
+                  "annotations": [
+                    {
+                      "type": "messages",
+                      "description": "{\"not-json.json\":\"从 JSON 恢复失败：JSON Parse error: Unrecognized token '这'\",\"other-app.json\":\"从 JSON 恢复失败：不是记账 App 导出的 JSON 文件\",\"bad-missing-id.json\":\"从 JSON 恢复失败：Type error\"}"
+                    },
+                    {
+                      "type": "fail",
+                      "description": "BUG-M3-03",
+                      "location": {
+                        "file": "/workspace/jizhang/app/tests/qa/backup.spec.ts",
+                        "line": 87,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/qa-wip/out-final/backup-TC-BAK-2-坏文件：非-JSON-其他-App-缺-id-→-不写入，提示-iphone13-webkit/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/workspace/jizhang/app/tests/qa/backup.spec.ts",
+                    "column": 55,
+                    "line": 85
+                  }
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c3320430b2720aeba134-06bcb680880082320d0d",
+          "file": "backup.spec.ts",
+          "line": 68,
+          "column": 1
+        },
+        {
+          "title": "TC-BAK-3 字段非法的备份：不应写入非法金额、不应把合计算错",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "fail",
+                  "description": "BUG-M3-02",
+                  "location": {
+                    "file": "/workspace/jizhang/app/tests/qa/backup.spec.ts",
+                    "line": 92,
+                    "column": 8
+                  }
+                },
+                {
+                  "type": "actual",
+                  "description": "本月支出=¥100,035.12；结余=−¥100,035.12"
+                }
+              ],
+              "expectedStatus": "failed",
+              "projectId": "iphone13-webkit",
+              "projectName": "iphone13-webkit",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "failed",
+                  "duration": 1024,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"¥10\u001b[7m.00\u001b[27m\"\u001b[39m\nReceived: \u001b[31m\"¥10\u001b[7m0,035.12\u001b[27m\"\u001b[39m",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"¥10\u001b[7m.00\u001b[27m\"\u001b[39m\nReceived: \u001b[31m\"¥10\u001b[7m0,035.12\u001b[27m\"\u001b[39m\n    at /workspace/jizhang/app/tests/qa/backup.spec.ts:100:15",
+                    "location": {
+                      "file": "/workspace/jizhang/app/tests/qa/backup.spec.ts",
+                      "column": 15,
+                      "line": 100
+                    },
+                    "snippet": "   98 |   await shot(page, 'bug02-bad-fields-totals', info.project.name);\n   99 |   // 文件里只有 1 条合法的 ¥10.00；另两条（字符串 \"35\"、小数分 12.5）应被拒绝或跳过\n> 100 |   expect(sum).toBe('¥10.00');\n      |               ^\n  101 | });\n  102 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/workspace/jizhang/app/tests/qa/backup.spec.ts",
+                        "column": 15,
+                        "line": 100
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m\"¥10\u001b[7m.00\u001b[27m\"\u001b[39m\nReceived: \u001b[31m\"¥10\u001b[7m0,035.12\u001b[27m\"\u001b[39m\n\n   98 |   await shot(page, 'bug02-bad-fields-totals', info.project.name);\n   99 |   // 文件里只有 1 条合法的 ¥10.00；另两条（字符串 \"35\"、小数分 12.5）应被拒绝或跳过\n> 100 |   expect(sum).toBe('¥10.00');\n      |               ^\n  101 | });\n  102 |\n    at /workspace/jizhang/app/tests/qa/backup.spec.ts:100:15"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:29:56.682Z",
+                  "annotations": [
+                    {
+                      "type": "fail",
+                      "description": "BUG-M3-02",
+                      "location": {
+                        "file": "/workspace/jizhang/app/tests/qa/backup.spec.ts",
+                        "line": 92,
+                        "column": 8
+                      }
+                    },
+                    {
+                      "type": "actual",
+                      "description": "本月支出=¥100,035.12；结余=−¥100,035.12"
+                    }
+                  ],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/qa-wip/out-final/backup-TC-BAK-3-字段非法的备份：不应写入非法金额、不应把合计算错-iphone13-webkit/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/workspace/jizhang/app/tests/qa/backup.spec.ts",
+                    "column": 15,
+                    "line": 100
+                  }
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "c3320430b2720aeba134-f622fdb6b05425d48840",
+          "file": "backup.spec.ts",
+          "line": 90,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "explore.spec.ts",
+      "file": "explore.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "TC-03-3a 金额合法时 60ms 内连点两次分类只应保存 1 笔",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "fail",
+                  "description": "BUG-M3-01",
+                  "location": {
+                    "file": "/workspace/jizhang/app/tests/qa/explore.spec.ts",
+                    "line": 20,
+                    "column": 10
+                  }
+                }
+              ],
+              "expectedStatus": "failed",
+              "projectId": "iphone13-webkit",
+              "projectName": "iphone13-webkit",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "failed",
+                  "duration": 1809,
+                  "error": {
+                    "message": "Error: 连点分类后本地库记录数\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m1\u001b[39m\nReceived: \u001b[31m2\u001b[39m",
+                    "stack": "Error: 连点分类后本地库记录数\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m1\u001b[39m\nReceived: \u001b[31m2\u001b[39m\n    at /workspace/jizhang/app/tests/qa/explore.spec.ts:27:50",
+                    "location": {
+                      "file": "/workspace/jizhang/app/tests/qa/explore.spec.ts",
+                      "column": 50,
+                      "line": 27
+                    },
+                    "snippet": "  25 |     await page.waitForTimeout(600);\n  26 |     if (gap === 60) await shot(page, 'bug01-double-tap', info.project.name);\n> 27 |     expect(await countRows(page), '连点分类后本地库记录数').toBe(1);\n     |                                                  ^\n  28 |   });\n  29 | }\n  30 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/workspace/jizhang/app/tests/qa/explore.spec.ts",
+                        "column": 50,
+                        "line": 27
+                      },
+                      "message": "Error: 连点分类后本地库记录数\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m1\u001b[39m\nReceived: \u001b[31m2\u001b[39m\n\n  25 |     await page.waitForTimeout(600);\n  26 |     if (gap === 60) await shot(page, 'bug01-double-tap', info.project.name);\n> 27 |     expect(await countRows(page), '连点分类后本地库记录数').toBe(1);\n     |                                                  ^\n  28 |   });\n  29 | }\n  30 |\n    at /workspace/jizhang/app/tests/qa/explore.spec.ts:27:50"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:29:57.794Z",
+                  "annotations": [
+                    {
+                      "type": "fail",
+                      "description": "BUG-M3-01",
+                      "location": {
+                        "file": "/workspace/jizhang/app/tests/qa/explore.spec.ts",
+                        "line": 20,
+                        "column": 10
+                      }
+                    }
+                  ],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/qa-wip/out-final/explore-TC-03-3a-金额合法时-60ms-内连点两次分类只应保存-1-笔-iphone13-webkit/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/workspace/jizhang/app/tests/qa/explore.spec.ts",
+                    "column": 50,
+                    "line": 27
+                  }
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "068fad9605609506583e-a10c0ff97a496ea3ae20",
+          "file": "explore.spec.ts",
+          "line": 19,
+          "column": 3
+        },
+        {
+          "title": "TC-03-3a 金额合法时 120ms 内连点两次分类只应保存 1 笔",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "fail",
+                  "description": "BUG-M3-01",
+                  "location": {
+                    "file": "/workspace/jizhang/app/tests/qa/explore.spec.ts",
+                    "line": 20,
+                    "column": 10
+                  }
+                }
+              ],
+              "expectedStatus": "failed",
+              "projectId": "iphone13-webkit",
+              "projectName": "iphone13-webkit",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "failed",
+                  "duration": 1573,
+                  "error": {
+                    "message": "Error: 连点分类后本地库记录数\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m1\u001b[39m\nReceived: \u001b[31m2\u001b[39m",
+                    "stack": "Error: 连点分类后本地库记录数\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m1\u001b[39m\nReceived: \u001b[31m2\u001b[39m\n    at /workspace/jizhang/app/tests/qa/explore.spec.ts:27:50",
+                    "location": {
+                      "file": "/workspace/jizhang/app/tests/qa/explore.spec.ts",
+                      "column": 50,
+                      "line": 27
+                    },
+                    "snippet": "  25 |     await page.waitForTimeout(600);\n  26 |     if (gap === 60) await shot(page, 'bug01-double-tap', info.project.name);\n> 27 |     expect(await countRows(page), '连点分类后本地库记录数').toBe(1);\n     |                                                  ^\n  28 |   });\n  29 | }\n  30 |"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/workspace/jizhang/app/tests/qa/explore.spec.ts",
+                        "column": 50,
+                        "line": 27
+                      },
+                      "message": "Error: 连点分类后本地库记录数\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m1\u001b[39m\nReceived: \u001b[31m2\u001b[39m\n\n  25 |     await page.waitForTimeout(600);\n  26 |     if (gap === 60) await shot(page, 'bug01-double-tap', info.project.name);\n> 27 |     expect(await countRows(page), '连点分类后本地库记录数').toBe(1);\n     |                                                  ^\n  28 |   });\n  29 | }\n  30 |\n    at /workspace/jizhang/app/tests/qa/explore.spec.ts:27:50"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:29:58.009Z",
+                  "annotations": [
+                    {
+                      "type": "fail",
+                      "description": "BUG-M3-01",
+                      "location": {
+                        "file": "/workspace/jizhang/app/tests/qa/explore.spec.ts",
+                        "line": 20,
+                        "column": 10
+                      }
+                    }
+                  ],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/qa-wip/out-final/explore-TC-03-3a-金额合法时-120ms-内连点两次分类只应保存-1-笔-iphone13-webkit/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/workspace/jizhang/app/tests/qa/explore.spec.ts",
+                    "column": 50,
+                    "line": 27
+                  }
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "068fad9605609506583e-517bfe271a8c7cabb72d",
+          "file": "explore.spec.ts",
+          "line": 19,
+          "column": 3
+        },
+        {
+          "title": "TC-03-3b 60ms 内连点两次“完成”只应保存 1 笔",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "fail",
+                  "description": "BUG-M3-01",
+                  "location": {
+                    "file": "/workspace/jizhang/app/tests/qa/explore.spec.ts",
+                    "line": 32,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "failed",
+              "projectId": "iphone13-webkit",
+              "projectName": "iphone13-webkit",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "failed",
+                  "duration": 1821,
+                  "error": {
+                    "message": "Error: 连点完成后本地库记录数\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m1\u001b[39m\nReceived: \u001b[31m2\u001b[39m",
+                    "stack": "Error: 连点完成后本地库记录数\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m1\u001b[39m\nReceived: \u001b[31m2\u001b[39m\n    at /workspace/jizhang/app/tests/qa/explore.spec.ts:38:48",
+                    "location": {
+                      "file": "/workspace/jizhang/app/tests/qa/explore.spec.ts",
+                      "column": 48,
+                      "line": 38
+                    },
+                    "snippet": "  36 |   await tapTwice(page, '[data-key=\"done\"]', '完成', 60);\n  37 |   await page.waitForTimeout(600);\n> 38 |   expect(await countRows(page), '连点完成后本地库记录数').toBe(1);\n     |                                                ^\n  39 | });\n  40 |\n  41 | test('TC-03-3d Mac 物理键盘连按两次回车只应保存 1 笔', async ({ page }) => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/workspace/jizhang/app/tests/qa/explore.spec.ts",
+                        "column": 48,
+                        "line": 38
+                      },
+                      "message": "Error: 连点完成后本地库记录数\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m1\u001b[39m\nReceived: \u001b[31m2\u001b[39m\n\n  36 |   await tapTwice(page, '[data-key=\"done\"]', '完成', 60);\n  37 |   await page.waitForTimeout(600);\n> 38 |   expect(await countRows(page), '连点完成后本地库记录数').toBe(1);\n     |                                                ^\n  39 | });\n  40 |\n  41 | test('TC-03-3d Mac 物理键盘连按两次回车只应保存 1 笔', async ({ page }) => {\n    at /workspace/jizhang/app/tests/qa/explore.spec.ts:38:48"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:29:59.597Z",
+                  "annotations": [
+                    {
+                      "type": "fail",
+                      "description": "BUG-M3-01",
+                      "location": {
+                        "file": "/workspace/jizhang/app/tests/qa/explore.spec.ts",
+                        "line": 32,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/qa-wip/out-final/explore-TC-03-3b-60ms-内连点两次“完成”只应保存-1-笔-iphone13-webkit/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/workspace/jizhang/app/tests/qa/explore.spec.ts",
+                    "column": 48,
+                    "line": 38
+                  }
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "068fad9605609506583e-3526ec84347d0512c6f7",
+          "file": "explore.spec.ts",
+          "line": 31,
+          "column": 1
+        },
+        {
+          "title": "TC-03-3d Mac 物理键盘连按两次回车只应保存 1 笔",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "fail",
+                  "description": "BUG-M3-01",
+                  "location": {
+                    "file": "/workspace/jizhang/app/tests/qa/explore.spec.ts",
+                    "line": 42,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "failed",
+              "projectId": "iphone13-webkit",
+              "projectName": "iphone13-webkit",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "failed",
+                  "duration": 1458,
+                  "error": {
+                    "message": "Error: 连按回车后本地库记录数\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m1\u001b[39m\nReceived: \u001b[31m2\u001b[39m",
+                    "stack": "Error: 连按回车后本地库记录数\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m1\u001b[39m\nReceived: \u001b[31m2\u001b[39m\n    at /workspace/jizhang/app/tests/qa/explore.spec.ts:50:48",
+                    "location": {
+                      "file": "/workspace/jizhang/app/tests/qa/explore.spec.ts",
+                      "column": 48,
+                      "line": 50
+                    },
+                    "snippet": "  48 |   await page.keyboard.press('Enter');\n  49 |   await page.waitForTimeout(600);\n> 50 |   expect(await countRows(page), '连按回车后本地库记录数').toBe(1);\n     |                                                ^\n  51 | });\n  52 |\n  53 | test('TC-03-3c Mac 物理键盘：输入 12.5 + 回车保存 1 笔', async ({ page, browserName }) => {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "/workspace/jizhang/app/tests/qa/explore.spec.ts",
+                        "column": 48,
+                        "line": 50
+                      },
+                      "message": "Error: 连按回车后本地库记录数\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m1\u001b[39m\nReceived: \u001b[31m2\u001b[39m\n\n  48 |   await page.keyboard.press('Enter');\n  49 |   await page.waitForTimeout(600);\n> 50 |   expect(await countRows(page), '连按回车后本地库记录数').toBe(1);\n     |                                                ^\n  51 | });\n  52 |\n  53 | test('TC-03-3c Mac 物理键盘：输入 12.5 + 回车保存 1 笔', async ({ page, browserName }) => {\n    at /workspace/jizhang/app/tests/qa/explore.spec.ts:50:48"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:29:59.614Z",
+                  "annotations": [
+                    {
+                      "type": "fail",
+                      "description": "BUG-M3-01",
+                      "location": {
+                        "file": "/workspace/jizhang/app/tests/qa/explore.spec.ts",
+                        "line": 42,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "/tmp/qa-wip/out-final/explore-TC-03-3d-Mac-物理键盘连按两次回车只应保存-1-笔-iphone13-webkit/error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "/workspace/jizhang/app/tests/qa/explore.spec.ts",
+                    "column": 48,
+                    "line": 50
+                  }
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "068fad9605609506583e-cb77633d1bf12288a060",
+          "file": "explore.spec.ts",
+          "line": 41,
+          "column": 1
+        },
+        {
+          "title": "TC-03-3c Mac 物理键盘：输入 12.5 + 回车保存 1 笔",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "iphone13-webkit",
+              "projectName": "iphone13-webkit",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 1217,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:01.091Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "068fad9605609506583e-1e20d9a452b941128524",
+          "file": "explore.spec.ts",
+          "line": 53,
+          "column": 1
+        },
+        {
+          "title": "TC-UI 长备注（200 字）不撑破布局",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "iphone13-webkit",
+              "projectName": "iphone13-webkit",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 1767,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:01.438Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "068fad9605609506583e-089e13d153d7b6e50c1e",
+          "file": "explore.spec.ts",
+          "line": 65,
+          "column": 1
+        },
+        {
+          "title": "TC-UI 超长算式显示不溢出",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "iphone13-webkit",
+              "projectName": "iphone13-webkit",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 2970,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:02.320Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "068fad9605609506583e-98fc97ee8924739099e4",
+          "file": "explore.spec.ts",
+          "line": 78,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "export-activation.spec.ts",
+      "file": "export-activation.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "TC-EXP-0 环境：WebKit 是否提供 navigator.share / userActivation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "env",
+                  "description": "{\"share\":\"undefined\",\"canShare\":\"undefined\",\"userActivation\":\"object\",\"ua\":\"Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1\"}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "iphone13-webkit",
+              "projectName": "iphone13-webkit",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 468,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:03.225Z",
+                  "annotations": [
+                    {
+                      "type": "env",
+                      "description": "{\"share\":\"undefined\",\"canShare\":\"undefined\",\"userActivation\":\"object\",\"ua\":\"Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Mobile/15E148 Safari/604.1\"}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "61136798bf38be3a4ff2-f9b716dc1579b07168e6",
+          "file": "export-activation.spec.ts",
+          "line": 45,
+          "column": 1
+        },
+        {
+          "title": "TC-EXP-1 对照组：点击处理函数里同步调用 share，userActivation 为 true",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "iphone13-webkit",
+              "projectName": "iphone13-webkit",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 519,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:03.706Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "61136798bf38be3a4ff2-5372a62d0eda68a46322",
+          "file": "export-activation.spec.ts",
+          "line": 54,
+          "column": 1
+        },
+        {
+          "title": "TC-EXP-2 导出 JSON（5 条）：share 调用时刻的 userActivation 与耗时",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "calls",
+                  "description": "[{\"api\":\"canShare\",\"active\":true,\"ms\":6},{\"api\":\"share\",\"active\":true,\"ms\":6}]"
+                },
+                {
+                  "type": "ui",
+                  "description": "toast=已导出 JSON err="
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "iphone13-webkit",
+              "projectName": "iphone13-webkit",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2114,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:04.178Z",
+                  "annotations": [
+                    {
+                      "type": "calls",
+                      "description": "[{\"api\":\"canShare\",\"active\":true,\"ms\":6},{\"api\":\"share\",\"active\":true,\"ms\":6}]"
+                    },
+                    {
+                      "type": "ui",
+                      "description": "toast=已导出 JSON err="
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "61136798bf38be3a4ff2-5e3d375cdb11422adfbd",
+          "file": "export-activation.spec.ts",
+          "line": 69,
+          "column": 3
+        },
+        {
+          "title": "TC-EXP-2 导出 JSON（5000 条）：share 调用时刻的 userActivation 与耗时",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "calls",
+                  "description": "[{\"api\":\"canShare\",\"active\":true,\"ms\":128},{\"api\":\"share\",\"active\":true,\"ms\":128}]"
+                },
+                {
+                  "type": "ui",
+                  "description": "toast=已导出 JSON err="
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "iphone13-webkit",
+              "projectName": "iphone13-webkit",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 2597,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:06.300Z",
+                  "annotations": [
+                    {
+                      "type": "calls",
+                      "description": "[{\"api\":\"canShare\",\"active\":true,\"ms\":128},{\"api\":\"share\",\"active\":true,\"ms\":128}]"
+                    },
+                    {
+                      "type": "ui",
+                      "description": "toast=已导出 JSON err="
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "61136798bf38be3a4ff2-30cc489cb7005ccdc9e6",
+          "file": "export-activation.spec.ts",
+          "line": 69,
+          "column": 3
+        },
+        {
+          "title": "TC-EXP-3 导出 CSV（5000 条）同样检查",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "calls",
+                  "description": "{\"calls\":[{\"api\":\"canShare\",\"active\":true,\"ms\":80},{\"api\":\"share\",\"active\":true,\"ms\":80}],\"toast\":\"已导出 CSV\"}"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "iphone13-webkit",
+              "projectName": "iphone13-webkit",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 1504,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:04.241Z",
+                  "annotations": [
+                    {
+                      "type": "calls",
+                      "description": "{\"calls\":[{\"api\":\"canShare\",\"active\":true,\"ms\":80},{\"api\":\"share\",\"active\":true,\"ms\":80}],\"toast\":\"已导出 CSV\"}"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "61136798bf38be3a4ff2-a3fc33b52b5b9f3cae5f",
+          "file": "export-activation.spec.ts",
+          "line": 89,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "offline-webkit.spec.ts",
+      "file": "offline-webkit.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "TC-02-1 WebKit：首次联网加载 → setOffline(true) → 刷新/记账/浏览",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "sw",
+                  "description": "ready"
+                },
+                {
+                  "type": "offline-reload",
+                  "description": "ok"
+                },
+                {
+                  "type": "offline-probe",
+                  "description": "rejected TypeError: Load failed"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "iphone13-webkit",
+              "projectName": "iphone13-webkit",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 1583,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:05.300Z",
+                  "annotations": [
+                    {
+                      "type": "sw",
+                      "description": "ready"
+                    },
+                    {
+                      "type": "offline-reload",
+                      "description": "ok"
+                    },
+                    {
+                      "type": "offline-probe",
+                      "description": "rejected TypeError: Load failed"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "6a97dba9e07737c22b5c-ceb185578280cb7293ef",
+          "file": "offline-webkit.spec.ts",
+          "line": 6,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "persistence.spec.ts",
+      "file": "persistence.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "TC-PER-1 WebKit：记 3 笔 → 刷新 → 关闭浏览器 → 重新启动，记录与合计不变",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "iphone13-webkit",
+              "projectName": "iphone13-webkit",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 4237,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:05.767Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a5ef73a4e2a1baaea746-ed040b60a4db48130729",
+          "file": "persistence.spec.ts",
+          "line": 8,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "screens.spec.ts",
+      "file": "screens.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "TC-UI-1 多尺寸截图与布局检查",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "iphone13-webkit",
+              "projectName": "iphone13-webkit",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 3863,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:06.891Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "iphone15pm-webkit",
+              "projectName": "iphone15pm-webkit",
+              "results": [
+                {
+                  "workerIndex": 6,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4800,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:12.930Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "iphonese-webkit",
+              "projectName": "iphonese-webkit",
+              "results": [
+                {
+                  "workerIndex": 10,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 3128,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:21.092Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "2676ef668c5398eed988-0e86191841e96efad0bf",
+          "file": "screens.spec.ts",
+          "line": 5,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "us-gherkin.spec.ts",
+      "file": "us-gherkin.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "US-03 TC-03-1 三步记账（从“我的”Tab 发起，≤3 次点击）",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "iphone13-webkit",
+              "projectName": "iphone13-webkit",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1464,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:08.932Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "iphone15pm-webkit",
+              "projectName": "iphone15pm-webkit",
+              "results": [
+                {
+                  "workerIndex": 7,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 1730,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:14.462Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "iphonese-webkit",
+              "projectName": "iphonese-webkit",
+              "results": [
+                {
+                  "workerIndex": 10,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 1278,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:24.722Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4d58118290ef601fc63f-c8d0c43634a5a2eb7872",
+          "file": "us-gherkin.spec.ts",
+          "line": 34,
+          "column": 1
+        },
+        {
+          "title": "US-03 TC-03-2 非法金额时“完成”不可用且有中文提示",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "iphone13-webkit",
+              "projectName": "iphone13-webkit",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2383,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:09.149Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "iphone15pm-webkit",
+              "projectName": "iphone15pm-webkit",
+              "results": [
+                {
+                  "workerIndex": 8,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 3255,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:14.805Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "iphonese-webkit",
+              "projectName": "iphonese-webkit",
+              "results": [
+                {
+                  "workerIndex": 11,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1789,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:25.169Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4d58118290ef601fc63f-b6ea9444629f4d21a3a4",
+          "file": "us-gherkin.spec.ts",
+          "line": 57,
+          "column": 1
+        },
+        {
+          "title": "US-03 TC-AMT 键盘边界：负数、多小数点、超长、两位以上小数、1+2.5",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "iphone13-webkit",
+              "projectName": "iphone13-webkit",
+              "results": [
+                {
+                  "workerIndex": 2,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 3341,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:10.015Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "iphone15pm-webkit",
+              "projectName": "iphone15pm-webkit",
+              "results": [
+                {
+                  "workerIndex": 7,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 4465,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:16.203Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "iphonese-webkit",
+              "projectName": "iphonese-webkit",
+              "results": [
+                {
+                  "workerIndex": 10,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 2712,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:26.009Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4d58118290ef601fc63f-f8d2d2b8d78fb0ceb479",
+          "file": "us-gherkin.spec.ts",
+          "line": 78,
+          "column": 1
+        },
+        {
+          "title": "US-04 TC-04-1 切换收入：100 报销，收入样式",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "iphone13-webkit",
+              "projectName": "iphone13-webkit",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1314,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:10.409Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "iphone15pm-webkit",
+              "projectName": "iphone15pm-webkit",
+              "results": [
+                {
+                  "workerIndex": 6,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1786,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:17.845Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "iphonese-webkit",
+              "projectName": "iphonese-webkit",
+              "results": [
+                {
+                  "workerIndex": 11,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 1263,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:26.972Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4d58118290ef601fc63f-bd1a3dd3719591959418",
+          "file": "us-gherkin.spec.ts",
+          "line": 100,
+          "column": 1
+        },
+        {
+          "title": "US-05 TC-05-1/2 近 30 天 10 交通、5 餐饮 → 交通第一、餐饮第二；31 天前的娱乐不计",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "iphone13-webkit",
+              "projectName": "iphone13-webkit",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 999,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:10.774Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "iphone15pm-webkit",
+              "projectName": "iphone15pm-webkit",
+              "results": [
+                {
+                  "workerIndex": 8,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 1254,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:18.076Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "iphonese-webkit",
+              "projectName": "iphonese-webkit",
+              "results": [
+                {
+                  "workerIndex": 12,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 921,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:27.762Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4d58118290ef601fc63f-4ceb09f8242c807fb875",
+          "file": "us-gherkin.spec.ts",
+          "line": 116,
+          "column": 1
+        },
+        {
+          "title": "US-06 TC-06-1 按日分组、组内时间倒序",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "iphone13-webkit",
+              "projectName": "iphone13-webkit",
+              "results": [
+                {
+                  "workerIndex": 4,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 929,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:11.546Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "iphone15pm-webkit",
+              "projectName": "iphone15pm-webkit",
+              "results": [
+                {
+                  "workerIndex": 8,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 946,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:19.344Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "iphonese-webkit",
+              "projectName": "iphonese-webkit",
+              "results": [
+                {
+                  "workerIndex": 11,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 734,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:28.249Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4d58118290ef601fc63f-737ebd72c33e218770be",
+          "file": "us-gherkin.spec.ts",
+          "line": 125,
+          "column": 1
+        },
+        {
+          "title": "US-07 TC-07-1 本月合计卡：支出 ¥1,234.50 收入 ¥100.00 结余 −¥1,134.50",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "iphone13-webkit",
+              "projectName": "iphone13-webkit",
+              "results": [
+                {
+                  "workerIndex": 1,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 736,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:11.735Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "iphone15pm-webkit",
+              "projectName": "iphone15pm-webkit",
+              "results": [
+                {
+                  "workerIndex": 6,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 876,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:19.647Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "iphonese-webkit",
+              "projectName": "iphonese-webkit",
+              "results": [
+                {
+                  "workerIndex": 10,
+                  "parallelIndex": 2,
+                  "status": "passed",
+                  "duration": 882,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:28.734Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4d58118290ef601fc63f-60fbe3f07c83cc967ab5",
+          "file": "us-gherkin.spec.ts",
+          "line": 137,
+          "column": 1
+        },
+        {
+          "title": "删除 + 5 秒撤销（试用指南 §3）",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "iphone13-webkit",
+              "projectName": "iphone13-webkit",
+              "results": [
+                {
+                  "workerIndex": 3,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 1974,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:11.784Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "iphone15pm-webkit",
+              "projectName": "iphone15pm-webkit",
+              "results": [
+                {
+                  "workerIndex": 8,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 6983,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:20.309Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            },
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "iphonese-webkit",
+              "projectName": "iphonese-webkit",
+              "results": [
+                {
+                  "workerIndex": 12,
+                  "parallelIndex": 3,
+                  "status": "passed",
+                  "duration": 1844,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:28.789Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4d58118290ef601fc63f-1525aaab4067c3ccdd27",
+          "file": "us-gherkin.spec.ts",
+          "line": 145,
+          "column": 1
+        }
+      ],
+      "suites": [
+        {
+          "title": "US-01 安装到主屏",
+          "file": "us-gherkin.spec.ts",
+          "line": 13,
+          "column": 6,
+          "specs": [
+            {
+              "title": "TC-01-1 manifest、图标、iOS meta、启动屏都可用",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "iphone13-webkit",
+                  "projectName": "iphone13-webkit",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 602,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T03:30:07.980Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "iphone15pm-webkit",
+                  "projectName": "iphone15pm-webkit",
+                  "results": [
+                    {
+                      "workerIndex": 7,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 558,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T03:30:13.810Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "iphonese-webkit",
+                  "projectName": "iphonese-webkit",
+                  "results": [
+                    {
+                      "workerIndex": 11,
+                      "parallelIndex": 1,
+                      "status": "passed",
+                      "duration": 548,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T03:30:24.523Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4d58118290ef601fc63f-0d14c6c763e76477d8ec",
+              "file": "us-gherkin.spec.ts",
+              "line": 14,
+              "column": 3
+            },
+            {
+              "title": "TC-01-2 从 start_url 打开直接进入明细页",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "iphone13-webkit",
+                  "projectName": "iphone13-webkit",
+                  "results": [
+                    {
+                      "workerIndex": 4,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 446,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T03:30:08.692Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "iphone15pm-webkit",
+                  "projectName": "iphone15pm-webkit",
+                  "results": [
+                    {
+                      "workerIndex": 8,
+                      "parallelIndex": 3,
+                      "status": "passed",
+                      "duration": 505,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T03:30:14.189Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                },
+                {
+                  "timeout": 30000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "iphonese-webkit",
+                  "projectName": "iphonese-webkit",
+                  "results": [
+                    {
+                      "workerIndex": 10,
+                      "parallelIndex": 2,
+                      "status": "passed",
+                      "duration": 397,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-11-30T03:30:24.316Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4d58118290ef601fc63f-ac6018fec8a63caa91fb",
+              "file": "us-gherkin.spec.ts",
+              "line": 27,
+              "column": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "offline-chromium.spec.ts",
+      "file": "offline-chromium.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "TC-02-1/2 离线：刷新可用、记账、浏览各 Tab、关闭浏览器离线重开记录仍在",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [
+                {
+                  "type": "result",
+                  "description": "离线刷新、记账、浏览、浏览器重启后数据均正常"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "chromium-sw",
+              "projectName": "chromium-sw",
+              "results": [
+                {
+                  "workerIndex": 13,
+                  "parallelIndex": 1,
+                  "status": "passed",
+                  "duration": 4607,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-11-30T03:30:29.503Z",
+                  "annotations": [
+                    {
+                      "type": "result",
+                      "description": "离线刷新、记账、浏览、浏览器重启后数据均正常"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4c2caf0cfa28a4c56c93-3c284942404069b5de17",
+          "file": "offline-chromium.spec.ts",
+          "line": 8,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-11-30T03:29:56.152Z",
+    "duration": 38017.403999999995,
+    "expected": 51,
+    "skipped": 0,
+    "unexpected": 3,
+    "flaky": 0
+  }
+}

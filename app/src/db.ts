@@ -1,5 +1,15 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { Budget, Category, Channel, Setting, Transaction, TxType } from './core/types';
+import type {
+  Budget,
+  BudgetAlert,
+  Category,
+  CategoryRule,
+  Channel,
+  ImportBatch,
+  Setting,
+  Transaction,
+  TxType,
+} from './core/types';
 import { defaultCategories } from './core/categories';
 import { ulid } from './core/ulid';
 import { monthRange } from './core/time';
@@ -9,6 +19,9 @@ export class JizhangDB extends Dexie {
   categories!: EntityTable<Category, 'id'>;
   budgets!: EntityTable<Budget, 'id'>;
   settings!: EntityTable<Setting, 'key'>;
+  category_rules!: EntityTable<CategoryRule, 'id'>;
+  import_batches!: EntityTable<ImportBatch, 'id'>;
+  budget_alerts!: Dexie.Table<BudgetAlert, [string, string, number]>;
 
   constructor(name = 'jizhang') {
     super(name);
@@ -18,6 +31,13 @@ export class JizhangDB extends Dexie {
       categories: 'id, type, sort_order, updated_at',
       budgets: 'id, category_id, effective_from, updated_at',
       settings: 'key',
+    });
+    // v2（迭代 1，docs/09-iter1-frontend-plan.md 4.1）：只新增表，不改已有表和索引，旧数据无需迁移。
+    // category_rules / import_batches 与 api/migrations/0002 对齐，可同步；budget_alerts 仅本地。
+    this.version(2).stores({
+      category_rules: 'id, category_id, updated_at',
+      import_batches: 'id, imported_at, updated_at',
+      budget_alerts: '[month+budget_key+threshold]',
     });
     this.on('populate', (tx) => {
       const now = Date.now();

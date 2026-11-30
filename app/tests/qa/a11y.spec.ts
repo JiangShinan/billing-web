@@ -71,6 +71,8 @@ async function hotzones(page: Page): Promise<Finding[]> {
 }
 
 test('TC-A11Y-1/2/3 axe + 对比度 + 热区（明细 / 记一笔 / 收入 / 操作单 / toast / 我的 / 错误条）', async ({ page }, info) => {
+  // BUG-M3-05（热区 < 44）与 BUG-M3-06（label-content-name-mismatch）修复前预期失败；明细见 a11y-<设备>.json
+  test.fail(true, 'BUG-M3-05 / BUG-M3-06');
   await open(page);
   await importFixture(page, FIX('us06.json'));
   const states: Record<string, () => Promise<void>> = {

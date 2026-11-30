@@ -46,7 +46,7 @@ test('TC-BAK-1 导出 JSON → 新设备导入：条数、合计一致；再导�
   expect(csvText.trim().split('\r\n')).toHaveLength(1 + 4);
 
   // 模拟“新链接 / 新设备”：全新的浏览器上下文（独立 IndexedDB）
-  const ctx2 = await browser.newContext({ ...info.project.use, baseURL: 'http://127.0.0.1:4173' });
+  const ctx2 = await browser.newContext({ ...info.project.use, baseURL: process.env.QA_BASE_URL ?? 'http://127.0.0.1:4173' });
   const p2 = await ctx2.newPage();
   await open(p2);
   await p2.getByRole('button', { name: '我的' }).click();

@@ -1,0 +1,4 @@
+  105.7 KB  assets/index-CFqdnLr_.js
+    0.6 KB  assets/virtual_pwa-register-fBv_zffT.js（懒加载）
+    2.1 KB  assets/workbox-window.prod.es5-Bd17z0YL.js（懒加载）
+首包 JS gzip 合计 105.7 KB / 上限 200 KB；相对基线 105.7 KB 增量 -0.0 KB / 上限 +25 KB
