@@ -3,6 +3,8 @@ import Dexie from 'dexie';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { JizhangDB, addTransaction, db, useDatabase } from '../db';
 import {
+  MAX_RESTORE_BYTES,
+  readBackupFile,
   deliverMessage,
   BACKUP_SCHEMA,
   BACKUP_TABLES,
@@ -279,5 +281,21 @@ describe('deliverMessage（BUG-M3-04：按真实结果提示）', () => {
     expect(deliverMessage('shared', 'JSON')).toEqual({ text: '已导出 JSON', retry: false });
     expect(deliverMessage('downloaded', 'JSON')).toEqual({ text: '已开始下载 JSON', retry: false });
     expect(deliverMessage('cancelled', 'JSON')).toBeNull();
+  });
+});
+
+describe('恢复文件大小上限 5 MB（SEC-05 / PM）', () => {
+  it('超过 5 MB：读取前就拒绝，不调用 text()', async () => {
+    const text = vi.fn();
+    const big = { size: MAX_RESTORE_BYTES + 1, text } as unknown as Blob;
+    await expect(readBackupFile(big)).rejects.toThrow('文件超过 5 MB');
+    expect(text).not.toHaveBeenCalled();
+  });
+  it('正好 5 MB 以内照常解析；不是 JSON 给中文错误', async () => {
+    await expect(readBackupFile(new Blob(['{"app":"jizhang","schema":2}']))).resolves.toEqual({
+      app: 'jizhang',
+      schema: 2,
+    });
+    await expect(readBackupFile(new Blob(['not json']))).rejects.toThrow('文件不是有效的 JSON');
   });
 });

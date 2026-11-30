@@ -4,6 +4,7 @@ import {
   deliverMessage,
   exportFile,
   makeExportFiles,
+  readBackupFile,
   readSnapshot,
   restoreBackup,
   type DeliverResult,
@@ -67,7 +68,7 @@ export function MePage({ notify, fail }: Props) {
   const importJson = (file: File | undefined) =>
     file &&
     run('从 JSON 恢复', async () => {
-      const r = await restoreBackup(JSON.parse(await file.text()));
+      const r = await restoreBackup(await readBackupFile(file));
       notify(`已恢复：新增 ${r.added} 条，更新 ${r.updated} 条，跳过 ${r.skipped} 条`);
     });
 

@@ -169,6 +169,23 @@ function withLocalRaw<T extends Record<string, unknown>>(incoming: T, local: Rec
   return { ...incoming, raw: local.raw };
 }
 
+/** 导入 / 恢复文件的大小上限（PM 定 5 MB；SEC-05 建议的 20 MB 以 PM 为准）。1 万条完整备份约 3 MB */
+export const MAX_RESTORE_BYTES = 5 * 1024 * 1024;
+
+/**
+ * 读取用户选的备份文件：**先看 file.size 再读**，不把几百 MB 的文件整个读进内存（iPhone 会卡死）。
+ * 错误都是可读的中文。
+ */
+export async function readBackupFile(file: Blob): Promise<unknown> {
+  if (file.size > MAX_RESTORE_BYTES) throw new Error('文件超过 5 MB，不像是本 App 的备份');
+  const text = await file.text();
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    throw new Error('文件不是有效的 JSON');
+  }
+}
+
 export const exportFileName = (ext: 'json' | 'csv', now = Date.now()) =>
   `jizhang-export-${dayKey(now).replace(/-/g, '')}.${ext}`;
 
