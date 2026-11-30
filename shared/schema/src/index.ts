@@ -165,7 +165,7 @@ export interface RejectedRow {
   table: SyncTable;
   index: number;
   /** 能读出来就带上，便于提示 */
-  id?: string;
+  id?: string | undefined;
   reason: string;
 }
 export interface ParsedBackup {

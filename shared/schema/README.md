@@ -4,7 +4,9 @@
 
 - 纯 TypeScript + **zod/mini**（zod 4.6），不依赖 Workers / DOM / Node，不调用 `z.config` 等全局设置。
 - `package.json` 声明 `"sideEffects": false`；zod 是 **peerDependency**，由使用方（api、app）自己安装，打包时只出一份 zod。
-- 本目录没有自己的 `node_modules` 和 lockfile。单测放在 `api/test/shared-schema.test.ts`，随 `api` 的 `pnpm test` 一起跑（CI 的 quality-api job 会覆盖）。
+- 单测放在 `api/test/shared-schema.test.ts`，随 `api` 的 `pnpm test` 一起跑（CI 的 quality-api job 会覆盖）。
+- **独立类型检查（CI 用法）**：`cd shared/schema && pnpm install --frozen-lockfile && pnpm typecheck`。本目录有自己的 `pnpm-lock.yaml`，devDependencies 锁定 `typescript@7.0.2`、`zod@4.6.7`（与 api / app 一致），只用于这一步。tsconfig 选项与 app / api 对齐、取更严的一方（另加 `exactOptionalPropertyTypes`、`verbatimModuleSyntax`），`lib` 只给 ES2022、`types` 置空，保证不依赖 DOM / Node / Workers。
+- 本目录的 `node_modules` 只给独立类型检查用。api（tsconfig `paths`、vitest alias、wrangler `[alias]`）和 app（vite `dedupe`、tsconfig `paths`）都把 `zod` 固定解析到自己的依赖，打包结果里只有一份 zod。
 
 ## 导出内容
 
@@ -37,7 +39,7 @@ zod/mini 的用法是函数式：`z.safeParse(schema, data)`、`z.parse(schema, 
 ## 前端接入说明（由前端自己改 app/）
 
 ### 1. 依赖
-在 `app/package.json` 加 `"zod": "^4.6.7"`，和 api 同一个大版本。`shared/schema` 自己不装 zod。
+在 `app/package.json` 加 `"zod": "^4.6.7"`，和 api 同一个大版本。`shared/schema` 的 devDependencies 里的 zod 只用于独立类型检查，不参与打包。
 
 ### 2. vite.config.ts
 ```ts
@@ -50,7 +52,7 @@ export default defineConfig({
       { find: /^@jizhang\/schema\/limits$/, replacement: shared('limits.ts') },
       { find: /^@jizhang\/schema$/, replacement: shared('index.ts') },
     ],
-    // shared/ 在 app/ 之外，没有 node_modules；让它的 `zod/mini` 从 app 的依赖解析，只打一份 zod
+    // shared/ 在 app/ 之外（它自己的 node_modules 只用于独立类型检查）；让它的 `zod/mini` 从 app 的依赖解析，只打一份 zod
     dedupe: ['zod'],
   },
   server: { fs: { allow: ['..'] } }, // 开发服务器允许读 ../shared

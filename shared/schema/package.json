@@ -11,5 +11,13 @@
   },
   "peerDependencies": {
     "zod": "^4.6.7"
-  }
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "devDependencies": {
+    "typescript": "7.0.2",
+    "zod": "4.6.7"
+  },
+  "packageManager": "pnpm@10.34.6"
 }

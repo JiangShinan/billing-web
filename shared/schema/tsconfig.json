@@ -1,0 +1,26 @@
+{
+  // 独立类型检查（CI：cd shared/schema && pnpm install --frozen-lockfile && pnpm typecheck）。
+  // 选项与 app/tsconfig.json、api/tsconfig.json 对齐，两边不同时取更严的一方；
+  // lib 只给 ES2022、types 置空：保证共享模块不依赖 DOM、Node、Workers 的类型。
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "types": [],
+    "strict": true,
+    "noEmit": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitReturns": true,
+    "noImplicitOverride": true,
+    "exactOptionalPropertyTypes": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "forceConsistentCasingInFileNames": true,
+    "skipLibCheck": true
+  },
+  "include": ["src"]
+}
