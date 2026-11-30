@@ -5,6 +5,7 @@ import { JizhangDB, addTransaction, db, useDatabase } from '../db';
 import {
   MAX_RESTORE_BYTES,
   readBackupFile,
+  restoreMessage,
   deliverMessage,
   BACKUP_SCHEMA,
   BACKUP_TABLES,
@@ -134,7 +135,23 @@ describe('JSON schema 2（US-29）', () => {
       app: 'jizhang',
       schema: 1,
       transactions: [
-        { id: 'T9', updated_at: 5, occurred_at: 1, category_id: 'cat_exp_food', source: 'manual', external_id: null },
+        // M3 导出的 schema 1 记录：没有 counterparty / raw_channel / refund_of / import_batch_id，按默认值补齐
+        {
+          id: 'T9',
+          type: 'expense',
+          amount_cents: 100,
+          category_id: 'cat_exp_food',
+          occurred_at: 1,
+          note: '',
+          channel: null,
+          exclude_from_stats: 0,
+          source: 'manual',
+          external_id: null,
+          created_at: 1,
+          updated_at: 5,
+          deleted_at: null,
+          device_id: 'OLD',
+        },
       ],
       categories: [],
       budgets: [],
@@ -145,7 +162,7 @@ describe('JSON schema 2（US-29）', () => {
   it('规则也按 updated_at 做 LWW 合并', async () => {
     await db.category_rules.put(rule('R1', 10));
     const r = await restoreBackup({ app: 'jizhang', schema: 2, category_rules: [rule('R1', 5), rule('R2', 1)] });
-    expect(r).toEqual({ added: 1, updated: 0, skipped: 1 });
+    expect(r).toMatchObject({ added: 1, updated: 0, skipped: 0, unchanged: 1 });
     expect((await db.category_rules.get('R1'))?.updated_at).toBe(10);
   });
   it('服务器备份（带 server 字段）可以恢复；schema 3 拒绝', async () => {
@@ -265,7 +282,7 @@ describe('F7：恢复服务器备份（schema 2，无 raw）', () => {
     ).toBe(1);
     expect(
       (await restoreBackup({ app: 'jizhang', schema: 2, transactions: [srv({ device_id: 'BBB', note: 'x' })] }))
-        .skipped,
+        .unchanged,
     ).toBe(1);
   });
 });
@@ -297,5 +314,121 @@ describe('恢复文件大小上限 5 MB（SEC-05 / PM）', () => {
       schema: 2,
     });
     await expect(readBackupFile(new Blob(['not json']))).rejects.toThrow('文件不是有效的 JSON');
+  });
+});
+
+describe('BUG-M3-02 / SEC-02：恢复用 shared/schema 逐条校验', () => {
+  const NOW = Date.parse('2026-11-30T12:00:00+08:00');
+  const good = (id: string, p: object = {}) => ({
+    id,
+    type: 'expense',
+    amount_cents: 1000,
+    category_id: 'cat_exp_food',
+    occurred_at: NOW - 60_000,
+    note: '',
+    channel: null,
+    exclude_from_stats: 0,
+    source: 'manual',
+    external_id: null,
+    counterparty: null,
+    raw_channel: null,
+    refund_of: null,
+    import_batch_id: null,
+    created_at: NOW - 60_000,
+    updated_at: NOW - 60_000,
+    deleted_at: null,
+    device_id: 'OTHER',
+    ...p,
+  });
+  beforeEach(() => vi.spyOn(Date, 'now').mockReturnValue(NOW));
+  afterEach(() => vi.restoreAllMocks());
+
+  it('坏行跳过、好行照常导入，提示“导入 N 条，跳过 M 条”', async () => {
+    const r = await restoreBackup({
+      app: 'jizhang',
+      schema: 2,
+      transactions: [
+        good('01GOOD00000000000000000001'),
+        good('01BAD000000000000000000001', { amount_cents: 12.5 }),
+        good('01BAD000000000000000000002', { amount_cents: '35' }),
+        good('01BAD000000000000000000003', { type: 'gift' }),
+        good('01BAD000000000000000000004', { note: 'x'.repeat(201) }),
+        good('01BAD000000000000000000005', { updated_at: 9e15 }),
+        good('01BAD000000000000000000006', { updated_at: NOW + 6 * 60_000 }),
+        null,
+        { amount_cents: 1 },
+      ],
+    });
+    expect(r).toMatchObject({ added: 1, updated: 0, skipped: 8 });
+    expect(await db.transactions.count()).toBe(1);
+    expect(restoreMessage(r)).toBe('已恢复：导入 1 条（新增 1 条，更新 0 条），跳过 8 条');
+  });
+
+  it('剥离未知字段（含自带的 __proto__ / constructor）', async () => {
+    const row = JSON.parse(
+      JSON.stringify(good('01GOOD00000000000000000002')).replace('{', '{"__proto__":{"polluted":1},"evil":"x",'),
+    );
+    await restoreBackup({ app: 'jizhang', schema: 2, transactions: [row] });
+    const t = (await db.transactions.get('01GOOD00000000000000000002')) as unknown as Record<string, unknown>;
+    expect(Object.keys(t)).not.toContain('evil');
+    expect(Object.prototype.hasOwnProperty.call(t, '__proto__')).toBe(false);
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+  });
+
+  it.each([
+    ['schema 为 NaN', { app: 'jizhang', schema: NaN }, '不是记账 App'],
+    ['schema 为小数', { app: 'jizhang', schema: 1.5 }, '不是记账 App'],
+    ['schema 为 "2"', { app: 'jizhang', schema: '2' }, '不是记账 App'],
+    ['表不是数组', { app: 'jizhang', schema: 2, transactions: {} }, '备份文件结构不对'],
+    ['未来版本', { app: 'jizhang', schema: 3 }, '版本比 App 新'],
+  ])('%s → 中文错误，不写入', async (_n, data, msg) => {
+    await expect(restoreBackup(data)).rejects.toThrow(msg);
+    expect(await db.transactions.count()).toBe(0);
+  });
+
+  it('本机 raw 不被备份里的 null 覆盖', async () => {
+    await db.transactions.put({ ...good('01GOOD00000000000000000003', { updated_at: 1 }), raw: '原始行' } as never);
+    const r = await restoreBackup({ app: 'jizhang', schema: 2, transactions: [good('01GOOD00000000000000000003')] });
+    expect(r.updated).toBe(1);
+    expect((await db.transactions.get('01GOOD00000000000000000003'))?.raw).toBe('原始行');
+  });
+
+  describe('系统分类不能被覆盖或删除', () => {
+    const sys = async () => (await db.categories.filter((c) => c.is_system === 1).first())!;
+    it('备份想删除 / 改名系统分类：跳过并计入“跳过”', async () => {
+      const c = await sys();
+      const r = await restoreBackup({
+        app: 'jizhang',
+        schema: 2,
+        categories: [{ ...c, name: '被改了', deleted_at: NOW - 1000, updated_at: NOW - 1000, device_id: 'EVIL' }],
+      });
+      expect(r).toMatchObject({ updated: 0, skipped: 1 });
+      expect(r.rejected[0]?.reason).toContain('系统分类');
+      expect(await db.categories.get(c.id)).toEqual(c);
+    });
+    it('把系统分类改成 is_system = 0 再删也不行', async () => {
+      const c = await sys();
+      await restoreBackup({
+        app: 'jizhang',
+        schema: 2,
+        categories: [{ ...c, is_system: 0, deleted_at: NOW - 1, updated_at: NOW - 1, device_id: 'EVIL' }],
+      });
+      expect(await db.categories.get(c.id)).toEqual(c);
+    });
+    it('同一份种子（往返恢复）不算坏行', async () => {
+      const c = await sys();
+      const r = await restoreBackup({ app: 'jizhang', schema: 2, categories: [c] });
+      expect(r).toMatchObject({ skipped: 0, unchanged: 1 });
+    });
+    it('备份不能新增系统分类', async () => {
+      const c = await sys();
+      const r = await restoreBackup({
+        app: 'jizhang',
+        schema: 2,
+        categories: [{ ...c, id: 'cat_fake_sys', name: '假系统', updated_at: NOW - 1, created_at: NOW - 1 }],
+      });
+      expect(r.skipped).toBe(1);
+      expect(await db.categories.get('cat_fake_sys')).toBeUndefined();
+    });
   });
 });

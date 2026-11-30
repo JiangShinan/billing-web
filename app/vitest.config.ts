@@ -1,2 +1,7 @@
 import { defineConfig } from 'vitest/config';
-export default defineConfig({ test: { include: ['src/**/*.test.ts'], environment: 'node' } });
+import { sharedSchemaResolve } from './shared-schema.config';
+
+export default defineConfig({
+  resolve: sharedSchemaResolve,
+  test: { include: ['src/**/*.test.ts'], environment: 'node' },
+});

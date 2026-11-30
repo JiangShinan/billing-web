@@ -103,7 +103,8 @@ export async function deviceId(): Promise<string> {
 
 /** 可同步的 5 张表（与 api/openapi.yaml TableName 一致）；settings、budget_alerts 只存本机（PM 裁定 F8） */
 export { SYNC_TABLES, type SyncTable };
-const table = (name: SyncTable) => db.table(name) as Table<SyncFields, string>;
+/** 按表名取同步表（恢复等批量路径用；单条写入请走 saveRecord / patchRecord） */
+export const table = (name: SyncTable) => db.table(name) as Table<SyncFields, string>;
 
 /** F3：在当前事务里登记“待推送”（同一记录只保留一项，updated_at 取最新） */
 export const enqueue = (name: SyncTable, row: SyncFields) =>
@@ -207,6 +208,8 @@ export type ImportedTx = Omit<
 
 export interface ImportResult {
   added: number;
+  /** 没通过逐字段校验（shared/schema，与恢复同一套）而跳过的坏行 */
+  skipped: number;
   /** 撤销导入（软删除）后又导入同一笔：复活原记录 */
   revived: number;
   /** 已存在且未删除：跳过 */
@@ -220,11 +223,35 @@ export interface ImportResult {
  * 同 id、deleted_at 置回 null、换成新批次并重新打戳；原记录上用户改过的分类、备注等保留。
  * 同一批里重复的交易单号只算一次。
  */
-export async function importTransactions(rows: readonly ImportedTx[], batchId: string): Promise<ImportResult> {
-  const res: ImportResult = { added: 0, revived: 0, duplicates: 0, ids: [] };
+export async function importTransactions(rows: readonly unknown[], batchId: string): Promise<ImportResult> {
+  const res: ImportResult = { added: 0, skipped: 0, revived: 0, duplicates: 0, ids: [] };
+  // BUG-M3-02 / SEC-02：与恢复共用 shared/schema 的逐字段校验；动态 import，不进首包。
+  // 必须在 Dexie 事务之外 await（事务里等别的 Promise 会让事务提前提交）。
+  const [{ localTransactionSchema }, z] = await Promise.all([import('@jizhang/schema'), import('zod/mini')]);
+  const now0 = nowMs();
+  const valid: ImportedTx[] = [];
+  for (const r of rows) {
+    const probe = {
+      ...(r as object),
+      id: ulid(now0),
+      import_batch_id: batchId,
+      created_at: now0,
+      updated_at: now0,
+      deleted_at: null,
+      device_id: 'import',
+    };
+    const p = z.safeParse(localTransactionSchema, probe);
+    const t = p.success ? p.data : null;
+    if (!t || (t.source !== 'wechat' && t.source !== 'alipay') || !t.external_id) {
+      res.skipped++;
+      continue;
+    }
+    const { id: _i, created_at: _c, updated_at: _u, deleted_at: _d, device_id: _v, ...clean } = t;
+    valid.push(clean as ImportedTx);
+  }
   await db.transaction('rw', [db.transactions, db.outbox, db.settings], async () => {
     const seen = new Set<string>();
-    for (const r of rows) {
+    for (const r of valid) {
       const key = `${r.source}\u0000${r.external_id}`;
       if (seen.has(key)) {
         res.duplicates++;
@@ -261,4 +288,10 @@ export async function importTransactions(rows: readonly ImportedTx[], batchId: s
     }
   });
   return res;
+}
+
+/** 导入结果 → 提示：「导入 N 条，跳过 M 条」（重复的不算导入，单独说） */
+export function importMessage(r: ImportResult): string {
+  const dup = r.duplicates ? `，${r.duplicates} 条已导入过` : '';
+  return `导入 ${r.added + r.revived} 条，跳过 ${r.skipped} 条${dup}`;
 }

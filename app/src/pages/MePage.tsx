@@ -7,6 +7,7 @@ import {
   readBackupFile,
   readSnapshot,
   restoreBackup,
+  restoreMessage,
   type DeliverResult,
 } from '../backup';
 import { db } from '../db';
@@ -69,7 +70,7 @@ export function MePage({ notify, fail }: Props) {
     file &&
     run('从 JSON 恢复', async () => {
       const r = await restoreBackup(await readBackupFile(file));
-      notify(`已恢复：新增 ${r.added} 条，更新 ${r.updated} 条，跳过 ${r.skipped} 条`);
+      notify(restoreMessage(r));
     });
 
   return (

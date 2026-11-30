@@ -7,7 +7,8 @@
  *   2. 交付：用户点按钮时，在点击回调里同步构造 File 并立刻调用 navigator.share（deliverFile），前面没有任何 await；
  *      不支持分享（或在 Mac 上）时回退为 Blob 下载。
  */
-import { db, deviceId } from './db';
+import { BACKUP_SCHEMA, SYNC_TABLES } from '@jizhang/schema/limits';
+import { db, deviceId, nowMs, table } from './db';
 import type { Budget, Category, CategoryRule, ImportBatch, SyncFields, Transaction } from './core/types';
 import { dayKey } from './core/time';
 import { toCsv } from './core/csv';
@@ -15,8 +16,8 @@ import { normalizeSeed } from './core/categories';
 import type { SyncTable } from './core/sync';
 import { wins } from './core/clock';
 
-/** 2：在 schema 1（transactions / categories / budgets）之外新增 category_rules、import_batches（与 api/src/backup.ts 一致） */
-export const BACKUP_SCHEMA = 2;
+/** 2：在 schema 1（transactions / categories / budgets）之外新增 category_rules、import_batches。与后端共用常量（不含 zod） */
+export { BACKUP_SCHEMA };
 export interface Backup {
   app: 'jizhang';
   schema: number;
@@ -30,8 +31,8 @@ export interface Backup {
   import_batches: ImportBatch[];
 }
 /** 备份里的数据类别（US-29 的“全部 5 类”）；budget_alerts 只在本地，不导出 */
-export const BACKUP_TABLES = ['transactions', 'categories', 'budgets', 'category_rules', 'import_batches'] as const;
-export type BackupTable = (typeof BACKUP_TABLES)[number];
+export const BACKUP_TABLES = SYNC_TABLES;
+export type BackupTable = SyncTable;
 
 export type Snapshot = Pick<Backup, BackupTable> & { device_id: string };
 
@@ -98,65 +99,92 @@ export function makeExportFiles(s: Snapshot, now = Date.now()): ExportFiles {
 }
 
 export interface RestoreResult {
+  /** 本机没有、写入的条数 */
   added: number;
+  /** 备份里更新、覆盖本机的条数 */
   updated: number;
+  /** 跳过的坏行：没通过逐字段校验（BUG-M3-02 / SEC-02），或想改写系统分类 */
   skipped: number;
+  /** 本机已是同一版本或更新，没动的条数 */
+  unchanged: number;
+  /** 被跳过的行（表、序号、原因），给 QA 和排查用，不直接给用户看 */
+  rejected: { table: string; index: number; id?: string; reason: string }[];
+}
+
+/** 恢复结果 → 提示文案：「导入 N 条，跳过 M 条」 */
+export function restoreMessage(r: RestoreResult): string {
+  const tail = r.unchanged ? `；${r.unchanged} 条本机已是最新` : '';
+  return `已恢复：导入 ${r.added + r.updated} 条（新增 ${r.added} 条，更新 ${r.updated} 条），跳过 ${r.skipped} 条${tail}`;
 }
 
 /**
- * 合并恢复：按 id 合并，updated_at 新者胜（last-write-wins，与迭代 2 同步口径一致）。
- * 接受 schema 1（缺 category_rules / import_batches）和 schema 2；服务器备份多出的字段（如 server）忽略。
+ * 合并恢复：按 id 合并，LWW（updated_at 新者胜，相等时 device_id 字典序大者胜，与服务端一致）。
+ *
+ * 逐字段白名单校验用根目录 shared/schema 的 parseBackupFile（与后端同一套规则）：校验 schema 版本、
+ * 逐条校验（坏行单独跳过）、剥离未知字段、拒收比现在快 5 分钟以上的记录。它带着 zod/mini（约 9 KB gzip），
+ * 所以**动态 import**，只在用户选了文件以后加载，不进首包。
+ * 前端自己的业务规则：系统分类（is_system = 1，如“待分类”）不能被备份覆盖或删除；备份也不能新增系统分类。
  */
 export async function restoreBackup(data: unknown): Promise<RestoreResult> {
-  const b = data as Partial<Backup>;
-  if (!b || b.app !== 'jizhang' || typeof b.schema !== 'number') throw new Error('不是记账 App 导出的 JSON 文件');
-  if (b.schema > BACKUP_SCHEMA) throw new Error('备份文件版本比 App 新，请先更新 App');
-  const res: RestoreResult = { added: 0, updated: 0, skipped: 0 };
-  const tables = [db.transactions, db.categories, db.budgets, db.category_rules, db.import_batches];
+  const { parseBackupFile } = await import('@jizhang/schema');
+  const parsed = parseBackupFile(data, { mode: 'local', now: nowMs() });
+  if (!parsed.ok) {
+    if (parsed.reason === 'TOO_NEW') throw new Error(parsed.message);
+    if (parsed.reason === 'NOT_JIZHANG' || !Number.isInteger((data as { schema?: unknown }).schema)) {
+      throw new Error('不是记账 App 导出的 JSON 文件');
+    }
+    // 共享模块的 message 带字段路径（英文），用户看不懂；给中文概括（BUG-M3-03）
+    throw new Error('备份文件结构不对，可能已损坏或被改过');
+  }
+  const { records, rejected } = parsed.value;
+  const res: RestoreResult = { added: 0, updated: 0, skipped: rejected.length, unchanged: 0, rejected: [...rejected] };
+  const tables = BACKUP_TABLES.map((t) => table(t));
   await db.transaction('rw', [...tables, db.outbox], async () => {
-    for (const [table, rows] of [
-      [db.transactions, b.transactions],
-      [db.categories, b.categories],
-      [db.budgets, b.budgets],
-      [db.category_rules, b.category_rules],
-      [db.import_batches, b.import_batches],
-    ] as const) {
-      if (!Array.isArray(rows)) continue;
+    for (const name of BACKUP_TABLES) {
+      const t = table(name);
+      const rows = records[name] as unknown as Record<string, unknown>[];
+      if (!rows.length) continue;
       const existing = new Map(
-        (await table.bulkGet(rows.map((r: { id: string }) => r.id))).map((r, i) => [rows[i]!.id, r]),
+        ((await t.bulkGet(rows.map((r) => r.id as string))) as (Record<string, unknown> | undefined)[]).map((r, i) => [
+          rows[i]!.id as string,
+          r,
+        ]),
       );
-      const put = [];
-      for (const r of rows as { id: unknown; updated_at: unknown }[]) {
-        if (typeof r?.id !== 'string' || typeof r.updated_at !== 'number') {
-          res.skipped++;
-          continue;
+      const put: Record<string, unknown>[] = [];
+      rows.forEach((r, index) => {
+        const cur = existing.get(r.id as string);
+        if (name === 'categories') {
+          // 系统分类受保护：本机的不能被改写 / 删除（同一份种子算“已是最新”，不算坏行）；备份里也不能冒出新的系统分类
+          if (cur?.is_system === 1) {
+            if (wins(r as unknown as SyncFields, cur as unknown as SyncFields)) {
+              res.skipped++;
+              res.rejected.push({ table: name, index, id: r.id as string, reason: '系统分类不能被覆盖或删除' });
+            } else res.unchanged++;
+            return;
+          }
+          if (r.is_system === 1) {
+            res.skipped++;
+            res.rejected.push({ table: name, index, id: r.id as string, reason: '备份不能新增系统分类' });
+            return;
+          }
+          // F1：旧版本导出的“从未改过的种子分类”带着安装时间戳，先还原成标准种子，免得它在 LWW 里压过别处的修改
+          Object.assign(r, normalizeSeed(r as unknown as Category));
         }
-        // F1：旧版本导出的“从未改过的种子分类”带着安装时间戳，先还原成标准种子，免得它在 LWW 里压过别处的修改
-        if (table === db.categories) Object.assign(r, normalizeSeed(r as unknown as Category));
-        const cur = existing.get(r.id);
-        // F7：服务器备份（api/src/backup.ts）的交易没有 raw（B1），合并时保留本机 raw，不用 null / 缺省覆盖
-        const row =
-          table === db.transactions
-            ? withLocalRaw(r as unknown as Record<string, unknown>, cur as unknown as Record<string, unknown>)
-            : r;
+        // F7 / B1：服务器备份的交易没有 raw（校验后为 null），合并时保留本机 raw，不用 null 覆盖
+        const row = name === 'transactions' ? withLocalRaw(r, cur) : r;
         if (!cur) {
           res.added++;
           put.push(row);
         } else if (wins(r as unknown as SyncFields, cur as unknown as SyncFields)) {
-          // 与服务端同一 LWW 规则：updated_at 新者胜，相等时 device_id 字典序大者胜
           res.updated++;
           put.push(row);
-        } else res.skipped++;
-      }
+        } else res.unchanged++;
+      });
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      await (table as any).bulkPut(put);
+      await (t as any).bulkPut(put);
       // F3：恢复进来的记录保留原时间戳，但要登记为待推送（服务端可能没有）
       await db.outbox.bulkPut(
-        (put as { id: string; updated_at: number }[]).map((r) => ({
-          table: table.name as SyncTable,
-          id: r.id,
-          updated_at: r.updated_at,
-        })),
+        put.map((r) => ({ table: name as SyncTable, id: r.id as string, updated_at: r.updated_at as number })),
       );
     }
   });

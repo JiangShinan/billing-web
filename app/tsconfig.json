@@ -14,7 +14,22 @@
     "isolatedModules": true,
     "resolveJsonModule": true,
     "noEmit": true,
-    "types": ["vite/client", "vite-plugin-pwa/client", "node"]
+    "types": ["vite/client", "vite-plugin-pwa/client", "node"],
+    "paths": {
+      "@jizhang/schema": ["../shared/schema/src/index.ts"],
+      "@jizhang/schema/limits": ["../shared/schema/src/limits.ts"],
+      "zod": ["./node_modules/zod"],
+      "zod/*": ["./node_modules/zod/*"]
+    }
   },
-  "include": ["src", "tests", "vite.config.ts", "pwa.workbox.ts", "playwright.config.ts"]
+  "include": [
+    "src",
+    "tests",
+    "vite.config.ts",
+    "pwa.workbox.ts",
+    "playwright.config.ts",
+    "shared-schema.config.ts",
+    "vitest.config.ts",
+    "../shared/schema/src"
+  ]
 }

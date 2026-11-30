@@ -1,7 +1,16 @@
 // F4：撤销导入（软删除）后重新导入同一文件 → 复活原记录，不新建、不报 ConstraintError。
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { JizhangDB, db, importTransactions, patchRecord, setDeleted, useDatabase, type ImportedTx } from '../db';
+import {
+  JizhangDB,
+  db,
+  importMessage,
+  importTransactions,
+  patchRecord,
+  setDeleted,
+  useDatabase,
+  type ImportedTx,
+} from '../db';
 import type { Transaction } from '../core/types';
 
 let i = 0;
@@ -68,5 +77,34 @@ describe('importTransactions（F4）', () => {
   it('同一批里交易单号重复只算一次；微信和支付宝同号互不影响', async () => {
     const r = await importTransactions([row('X'), row('X'), row('X', { source: 'alipay' })], 'B1');
     expect(r).toMatchObject({ added: 2, duplicates: 1 });
+  });
+});
+
+describe('导入也走 shared/schema 逐行校验（BUG-M3-02 / SEC-02）', () => {
+  it('坏行跳过，提示“导入 N 条，跳过 M 条”', async () => {
+    const r = await importTransactions(
+      [
+        row('G1'),
+        row('B1', { amount_cents: 12.5 }),
+        row('B2', { amount_cents: '35' as never }),
+        row('B3', { type: 'gift' as never }),
+        row('B4', { note: 'x'.repeat(201) }),
+        row('B5', { source: 'manual' as never }),
+        row('B6', { external_id: '' }),
+        null,
+        { evil: 1 },
+      ],
+      'B1',
+    );
+    expect(r).toMatchObject({ added: 1, skipped: 8 });
+    expect(await db.transactions.count()).toBe(1);
+    expect(importMessage(r)).toBe('导入 1 条，跳过 8 条');
+  });
+  it('未知字段被剥离；重复的单独说明', async () => {
+    await importTransactions([{ ...row('G2'), evil: 'x' }], 'B1');
+    const t = (await db.transactions.toArray())[0] as unknown as Record<string, unknown>;
+    expect(Object.keys(t)).not.toContain('evil');
+    const r = await importTransactions([row('G2')], 'B2');
+    expect(importMessage(r)).toBe('导入 0 条，跳过 0 条，1 条已导入过');
   });
 });
