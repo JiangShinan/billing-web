@@ -59,6 +59,15 @@ for (const dev of DEVICES) {
   await shot(p, out, D, '1-stats-rank');
   const rkHits = await hitAll(p, p.locator('.st-rank .rk'), 'main.stats');
   check(D, '排行：每行实际点击区 ≥44×44（elementFromPoint 采样，没被 Dock 盖住）', rkHits.length > 0 && rkHits.every((x) => x.ok), rkHits);
+  // 长名 + 已删除：只有名字被省略号截断；「已删除」标签是完整的一块（不是被截成空框），占比和金额也都在（SE/14 上名字必须真的被截断）
+  const tag = await p.evaluate(() => {
+    const row = [...document.querySelectorAll('.st-rank .rk')].find((r) => r.querySelector('em'));
+    if (!row) return null;
+    const nm = row.querySelector('.rk-nm'), em = row.querySelector('em'), sm = row.querySelector('small'), amt = row.querySelector('.rk-t b');
+    const e = em.getBoundingClientRect(), s = sm.getBoundingClientRect(), a = amt.getBoundingClientRect(), n = nm.getBoundingClientRect();
+    return { nameTruncated: nm.scrollWidth > nm.clientWidth + 1, tagW: Math.round(e.width), tagScrollOk: em.scrollWidth <= em.clientWidth + 1, tagText: em.textContent, tagBeforeAmount: e.right <= a.left + 0.5, pctInside: s.right <= a.left + 0.5 && s.width > 20, nameBeforeTag: n.right <= e.left + 0.5, tagH: Math.round(e.height) };
+  });
+  check(D, '排行：长名 + 已删除 —— 名字单独省略，「已删除」标签完整、占比可见', !!tag && tag.tagText === '已删除' && tag.tagW >= 30 && tag.tagScrollOk && tag.tagBeforeAmount && tag.pctInside && tag.nameBeforeTag && (D === '15PM' || tag.nameTruncated), tag);
   check(D, '排行：「点分类看明细」单行', (await singleLine(p, '.rk-h h2, .rk-h span')).every((x) => x.ok), await singleLine(p, '.rk-h h2, .rk-h span'));
   await rk.scrollIntoViewIfNeeded();
   await p.evaluate(() => document.querySelector('main.stats').scrollTo(0, 0));
