@@ -15,6 +15,7 @@ import type { NewTx } from '../db';
 import { resolveSave, tryBeginSave, type SheetSavePhase } from '../core/sheet-save-gate';
 import { KEYBOARD_INSET_THRESHOLD, subscribeVisualViewport } from '../core/visual-viewport';
 import { Icon } from './Icon';
+import { ExcludeChip } from './ExcludeToggle';
 
 interface Props {
   ranked: Record<TxType, Category[]>;
@@ -59,6 +60,7 @@ export function RecordSheet({ ranked, lastChannel, onSave, onClose, saveError, o
   const [note, setNote] = useState('');
   const [channel, setChannel] = useState<Channel | null>(lastChannel);
   const [occurredAt, setOccurredAt] = useState<number | null>(null); // null = 保存时取“现在”
+  const [excluded, setExcluded] = useState(false); // US-14 不计入统计，默认关（FR-1.5）
   const [closing, setClosing] = useState(false);
   const [busy, setBusy] = useState(false);
   const phaseRef = useRef<SheetSavePhase>('idle');
@@ -105,6 +107,7 @@ export function RecordSheet({ ranked, lastChannel, onSave, onClose, saveError, o
           note,
           channel,
           occurred_at: occurredAt ?? Date.now(),
+          exclude_from_stats: excluded ? 1 : 0,
         },
         keepOpen,
       );
@@ -115,9 +118,10 @@ export function RecordSheet({ ranked, lastChannel, onSave, onClose, saveError, o
       if (keepOpen) {
         setExpr('');
         setNote('');
+        setExcluded(false); // 再记：回到默认「计入」，免得下一笔被误标
       } else close();
     },
-    [parsed, type, note, channel, occurredAt, onSave, close],
+    [parsed, type, note, channel, occurredAt, excluded, onSave, close],
   );
 
   const press = (k: (typeof KEYS)[number]['k']) => {
@@ -281,6 +285,7 @@ export function RecordSheet({ ranked, lastChannel, onSave, onClose, saveError, o
             ))}
           </select>
         </label>
+        <ExcludeChip value={excluded} onChange={setExcluded} disabled={locked} />
         <input
           className="note"
           type="text"

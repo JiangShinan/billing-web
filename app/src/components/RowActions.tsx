@@ -2,15 +2,19 @@ import type { Category, Transaction } from '../core/types';
 import { formatYuan } from '../core/money';
 import { clock, dayKey, dayTitle } from '../core/time';
 import { CHANNEL_LABEL } from '../labels';
+import { isExcluded } from '../core/exclude';
+import { ExcludeBadge, ExcludeSwitch } from './ExcludeToggle';
 
 interface Props {
   tx: Transaction;
   cat: Category | undefined;
   onDelete: () => void;
   onClose: () => void;
+  /** 改「不计入统计」（US-14）。迭代 1 的「改一笔」面板合入后，这个开关随 ExcludeChip 搬过去 */
+  onExclude?: (next: boolean) => void;
 }
 
-export function RowActions({ tx, cat, onDelete, onClose }: Props) {
+export function RowActions({ tx, cat, onDelete, onClose, onExclude }: Props) {
   const income = tx.type === 'income';
   return (
     <>
@@ -30,6 +34,7 @@ export function RowActions({ tx, cat, onDelete, onClose }: Props) {
           <div className="m">
             <div>{tx.note || cat?.name}</div>
             <div className="s">
+              {isExcluded(tx) && <ExcludeBadge />}
               {[
                 cat?.name,
                 tx.channel && CHANNEL_LABEL[tx.channel],
@@ -44,6 +49,7 @@ export function RowActions({ tx, cat, onDelete, onClose }: Props) {
             {formatYuan(tx.amount_cents)}
           </span>
         </div>
+        {onExclude && <ExcludeSwitch value={isExcluded(tx)} onChange={onExclude} />}
         <button type="button" className="btn danger" onClick={onDelete}>
           删除这笔
         </button>

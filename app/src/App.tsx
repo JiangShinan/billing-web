@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react
 import type { Category, Channel, Transaction, TxType } from './core/types';
 import { monthKey } from './core/time';
 import { formatMoney } from './core/money';
+import { excludeToast } from './core/exclude';
 import { rankCategories } from './core/summary';
 import {
   addTransaction,
@@ -10,6 +11,7 @@ import {
   monthTransactions,
   recentTransactions,
   setDeleted,
+  setExcluded,
   type NewTx,
 } from './db';
 import { useLive, useNow } from './hooks';
@@ -121,6 +123,27 @@ export function App() {
     }
   }, [rowTx, notify, fail]);
 
+  // US-14：在操作面板里切换「不计入统计」。面板不关，开关和小标就地变；toast 可撤销（改回原值）
+  const onExclude = useCallback(
+    async (next: boolean) => {
+      const t = rowTx;
+      if (!t) return;
+      try {
+        setRowTx(await setExcluded(t.id, next));
+        notify(excludeToast(next), {
+          label: '撤销',
+          run: () =>
+            setExcluded(t.id, !next)
+              .then((r) => setRowTx((cur) => (cur?.id === r.id ? r : cur)))
+              .catch((e) => fail(e, '撤销')),
+        });
+      } catch (e) {
+        fail(e, '保存');
+      }
+    },
+    [rowTx, notify, fail],
+  );
+
   const ready = catList !== undefined && lastChannel !== undefined;
   return (
     <div className="app">
@@ -188,7 +211,13 @@ export function App() {
         />
       )}
       {rowTx && (
-        <RowActions tx={rowTx} cat={cats.get(rowTx.category_id)} onDelete={onDelete} onClose={() => setRowTx(null)} />
+        <RowActions
+          tx={rowTx}
+          cat={cats.get(rowTx.category_id)}
+          onDelete={onDelete}
+          onClose={() => setRowTx(null)}
+          onExclude={onExclude}
+        />
       )}
       <Toast toast={toast} onDone={() => setToast(null)} />
     </div>

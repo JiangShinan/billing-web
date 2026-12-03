@@ -1,0 +1,173 @@
+// 不计入统计（US-14）：三机型自查（SE 375×667 safe 0/0、14 390×844 safe 47/34、15PM 430×932 safe 59/34）。
+// 用法：node shoot.mjs <port>（静态服务 app/dist，私有端口，不要用 4173）。合成数据：demo.json（11 月）+ EXTRA。
+import { DEVICES, launch, open, tab, shot, sampledHit, singleLine, runner } from '../shoot-lib.mjs';
+import { writeFileSync } from 'node:fs';
+
+const PORT = process.argv[2] || '4493';
+const OUT = new URL('.', import.meta.url).pathname.replace(/\/$/, '');
+const { check, done } = runner(OUT);
+const metrics = {};
+
+// [iso, cat, cents, type, note, exclude]
+const EXTRA = [
+  ['2026-11-29T12:20:00', 'cat_exp_food', 26800, 'expense', '示例·替同事垫付午饭（AA）', 1],
+  ['2026-11-28T18:00:00', 'cat_inc_other', 52000, 'income', '示例·差旅报销款', 1],
+  ['2026-10-12T09:00:00', 'cat_exp_transport', 128000, 'expense', '示例·出差机票（公司报销）', 1],
+];
+async function addExtra(p) {
+  await p.evaluate(async (rows) => {
+    const db = await new Promise((res) => {
+      const r = indexedDB.open('jizhang');
+      r.onsuccess = () => res(r.result);
+    });
+    const tx = db.transaction('transactions', 'readwrite');
+    rows.forEach(([iso, cat, cents, type, note, ex], i) => {
+      const t = Date.parse(iso + '+08:00');
+      tx.objectStore('transactions').put({
+        id: `01EXCL${String(i).padStart(20, '0')}`, type, amount_cents: cents, category_id: cat, occurred_at: t, note,
+        channel: 'wechat', exclude_from_stats: ex, source: 'manual', external_id: null, counterparty: null, raw_channel: null,
+        refund_of: null, import_batch_id: null, raw: null, created_at: t, updated_at: t, deleted_at: null, device_id: 'SHOOT',
+      });
+    });
+    await new Promise((res) => (tx.oncomplete = res));
+    db.close();
+  }, EXTRA);
+  await p.reload();
+  await p.waitForSelector('h1');
+}
+const hit = async (dev, name, loc) => {
+  const h = await sampledHit(loc);
+  check(dev, `热区 ${name} ≥44×44`, !h.covered && h.w >= 44 && h.h >= 44, h);
+  return h;
+};
+const box = (loc) => loc.evaluate((e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: r.width, h: r.height }; });
+const noOverflow = (p) => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth);
+const allOk = (xs) => xs.every((x) => x.ok);
+
+const browser = await launch();
+for (const dev of DEVICES) {
+  const [name] = dev;
+  const p = await open(browser, dev, PORT);
+  await addExtra(p);
+  const dock = () => p.evaluate(() => { const d = document.querySelector('.dock').getBoundingClientRect(); const r = document.querySelector('.dock .rec').getBoundingClientRect(); return Math.min(d.top, r.top); });
+  const m = (metrics[name] = {});
+
+  // ---- 明细：灰行 + 小标；合计不含不计入 ----
+  const expTxt = await p.getByTestId('sum-expense').innerText();
+  const row = p.getByTestId('tx-row').filter({ hasText: '替同事垫付' });
+  await row.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await p.waitForTimeout(300);
+  await shot(p, OUT, name, 'ledger-grey');
+  const badge = row.getByTestId('exclude-badge');
+  const bb = await box(badge);
+  check(name, '小标 高 18、单行', Math.round(bb.h) === 18 && allOk(await singleLine(p, '[data-testid="exclude-badge"]')), bb);
+  const subH = await p.evaluate(() => [...document.querySelectorAll('.item.excl .s')].map((e) => Math.round(e.getBoundingClientRect().height)));
+  check(name, '灰行次行不折行（高 ≤ 20）', subH.length > 0 && subH.every((h) => h <= 20), subH);
+  check(name, '灰行次行文字单行', allOk(await singleLine(p, '.item.excl .st')), await singleLine(p, '.item.excl .st'));
+  const rb = await box(row);
+  check(name, '灰行不被 Dock 挡（滚到可见处）', rb.b <= (await dock()) + 0.5, { row: rb });
+  await hit(name, '灰行', row);
+  const col = await row.evaluate((el) => ({ a: getComputedStyle(el.querySelector('.a')).color, n: getComputedStyle(el.querySelector('.n')).color }));
+  check(name, '灰行金额/主文字为 ink-2', col.a === 'rgb(92, 85, 71)' && col.n === 'rgb(92, 85, 71)', col);
+  m.ledger = { badge: bb, row: rb, sumExpense: expTxt };
+  check(name, '明细无横向溢出', await noOverflow(p));
+
+  // ---- 记一笔：不计入胶囊 ----
+  await p.getByTestId('fab').click();
+  await p.getByTestId('sheet').waitFor();
+  await p.waitForTimeout(450);
+  const chip = p.getByTestId('exclude-toggle');
+  await chip.click();
+  await p.locator('[data-key="6"]').click();
+  await p.locator('[data-key="6"]').click();
+  await shot(p, OUT, name, 'sheet-chip-on');
+  await hit(name, '记一笔 不计入胶囊', chip);
+  await hit(name, '记一笔 渠道胶囊', p.locator('.meta .chip').first());
+  const note = await box(p.getByLabel('备注'));
+  check(name, '备注输入框仍够宽（≥120）', note.w >= 120, note);
+  const chipH = await p.evaluate(() => [...document.querySelectorAll('.meta .chip')].map((e) => Math.round(e.getBoundingClientRect().height)));
+  check(name, '底部这排胶囊都单行（高 ≤ 36）', chipH.every((h) => h <= 36), chipH);
+  check(name, '胶囊 aria-pressed=true', (await chip.getAttribute('aria-pressed')) === 'true');
+  m.sheet = { chip: await box(chip), channel: await box(p.locator('.meta .chip').first()), note };
+  await p.locator('[data-key="done"]').click();
+  await p.getByTestId('sheet').waitFor({ state: 'detached' });
+  await p.waitForTimeout(400);
+  check(name, '保存后本月支出不变（不计入）', (await p.getByTestId('sum-expense').innerText()) === expTxt, { before: expTxt });
+  check(name, '新记录带小标', (await p.getByTestId('tx-row').first().getByTestId('exclude-badge').count()) === 1);
+
+  // ---- 行操作面板：整行开关 ----
+  await p.waitForTimeout(5200); // 等 toast 消失
+  const normal = p.getByTestId('tx-row').filter({ hasNotText: '不计入' }).first();
+  await normal.click();
+  const ra = p.getByTestId('row-actions');
+  await ra.waitFor();
+  await p.waitForTimeout(450);
+  const sw = p.getByTestId('exclude-switch');
+  await shot(p, OUT, name, 'row-actions-switch');
+  await hit(name, '行操作 开关', sw);
+  await hit(name, '行操作 删除这笔', ra.getByRole('button', { name: '删除这笔' }));
+  await hit(name, '行操作 取消', ra.getByRole('button', { name: '取消' }));
+  check(name, '开关行文字单行', allOk(await singleLine(p, '.excl-row .m small')) , await singleLine(p, '.excl-row .m small'));
+  const before = await p.getByTestId('sum-expense').innerText();
+  await sw.click();
+  await p.getByTestId('toast').waitFor();
+  await p.waitForTimeout(450);
+  await shot(p, OUT, name, 'row-actions-on-toast');
+  const tb = await box(p.getByTestId('toast'));
+  const swb = await box(sw);
+  check(name, '切换后 toast 不挡开关和按钮', tb.b <= swb.t + 0.5 || tb.t >= (await box(ra)).b, { toast: tb, sw: swb });
+  check(name, '开关 aria-checked=true、面板内出现小标', (await sw.getAttribute('aria-checked')) === 'true' && (await ra.getByTestId('exclude-badge').count()) === 1);
+  await p.getByTestId('toast').getByRole('button', { name: '撤销' }).click();
+  await p.waitForTimeout(300);
+  check(name, '撤销后开关回到关', (await sw.getAttribute('aria-checked')) === 'false');
+  await ra.getByRole('button', { name: '取消' }).click();
+  check(name, '撤销后合计不变', (await p.getByTestId('sum-expense').innerText()) === before);
+  m.rowActions = { switch: swb, toast: tb, panel: await box(ra).catch(() => null) };
+
+  // ---- 统计页入口 + 列表 ----
+  await tab(p, '统计');
+  await p.waitForTimeout(800);
+  const link = p.getByTestId('excluded-open');
+  await link.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await p.waitForTimeout(300);
+  await shot(p, OUT, name, 'stats-link');
+  await hit(name, '统计 另有 N 笔不计入', link);
+  const lb = await box(link);
+  check(name, '入口不被 Dock 挡', lb.b <= (await dock()) + 0.5, { link: lb });
+  check(name, '入口文字单行', allOk(await singleLine(p, '.st-excl > span')), await singleLine(p, '.st-excl > span'));
+  check(name, '入口写「另有 3 笔不计入统计」', (await link.innerText()).includes('另有 3 笔不计入统计'), await link.innerText());
+  m.statsLink = lb;
+  await link.click();
+  const xl = p.getByTestId('excluded-list');
+  await xl.waitFor();
+  await p.waitForTimeout(450);
+  await shot(p, OUT, name, 'excluded-list');
+  const xb = await box(xl);
+  const vh = await p.evaluate(() => innerHeight);
+  check(name, '列表面板在屏内（盖在 Dock 之上）', xb.t >= 0 && xb.b <= vh + 0.5, { panel: xb, vh });
+  check(name, '列表 3 行', (await xl.getByTestId('excluded-row').count()) === 3);
+  await hit(name, '列表 关闭', xl.locator('.xl-close'));
+  check(name, '列表标题/合计/次行单行', allOk(await singleLine(p, '.xl-top h2, .xl-sum, .xl-list .st')), await singleLine(p, '.xl-top h2, .xl-sum, .xl-list .st'));
+  check(name, '列表无横向溢出', await noOverflow(p));
+  m.list = { panel: xb };
+  await p.keyboard.press('Escape');
+  await p.waitForTimeout(200);
+  check(name, 'Esc 关闭列表', (await xl.count()) === 0);
+
+  // ---- 只有不计入记录的月份：空状态 + 入口 ----
+  await p.getByRole('button', { name: '上个月', exact: true }).click();
+  await p.waitForTimeout(800);
+  const link2 = p.getByTestId('excluded-open');
+  await link2.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await p.waitForTimeout(300);
+  await shot(p, OUT, name, 'stats-empty-link');
+  check(name, '空月份显示空状态 + 入口「另有 1 笔」', (await p.getByTestId('stats-empty').count()) === 1 && (await link2.innerText()).includes('另有 1 笔不计入统计'));
+  const lb2 = await box(link2);
+  check(name, '空状态下入口不被 Dock 挡', lb2.b <= (await dock()) + 0.5, { link: lb2 });
+  await hit(name, '空状态 入口', link2);
+  m.statsEmptyLink = lb2;
+  await p.context().close();
+}
+await browser.close();
+writeFileSync(`${OUT}/metrics.json`, JSON.stringify(metrics, null, 1));
+process.exit(done() ? 1 : 0);

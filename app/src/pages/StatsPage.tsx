@@ -30,6 +30,8 @@ import { useLive } from '../hooks';
 import { EmptyState } from '../components/EmptyState';
 import { Icon } from '../components/Icon';
 import statsArt from '../assets/art/empty-stats-v1.webp';
+import { excludedIn, excludedLine, type ExcludedList } from '../core/exclude';
+import { ExcludedSheet } from '../components/ExcludedSheet';
 
 // 月统计页（design-system §9 + v1.3 §14.6）。纯展示：数据只读 monthTransactions，计算全在 core/stats。
 // 宋体（JZ Serif 子集）只用于子集里有的固定字和数字；分类名等动态文字一律 sans。
@@ -54,6 +56,7 @@ export function StatsPage({ now, cats, onError }: Props) {
   const [type, setType] = useState<TxType>('expense');
   const [sel, setSel] = useState<string | null>(null);
   const [day, setDay] = useState<number | null>(null);
+  const [xl, setXl] = useState(false);
   const prev = addMonths(month, -1);
 
   const txs = useLive<Transaction[]>(
@@ -80,7 +83,8 @@ export function StatsPage({ now, cats, onError }: Props) {
     const recorded = new Set(inMonth.filter((t) => t.deleted_at === null).map((t) => dayKey(t.occurred_at))).size;
     const [ps, pe] = monthRange(addMonths(month, -1));
     const prevFull = categoryTotals(all, type, [ps, pe]).reduce((n, c) => n + c.cents, 0);
-    return { totals, total, slices, cmp, series, avg, mt, recorded, prevFull };
+    const excluded = excludedIn(inMonth, [s, e]);
+    return { totals, total, slices, cmp, series, avg, mt, recorded, prevFull, excluded };
   }, [txs, month, type, now]);
 
   const elapsed = daysElapsedInMonth(month, now);
@@ -136,13 +140,16 @@ export function StatsPage({ now, cats, onError }: Props) {
       </div>
 
       {empty ? (
-        <EmptyState
-          glyph="统"
-          title={`这个月还没有${label}`}
-          desc={`记上几笔之后，这里会出现分类占比和每日走势`}
-          art={statsArt}
-          testId="stats-empty"
-        />
+        <>
+          <EmptyState
+            glyph="统"
+            title={`这个月还没有${label}`}
+            desc={`记上几笔之后，这里会出现分类占比和每日走势`}
+            art={statsArt}
+            testId="stats-empty"
+          />
+          {!loading && d.excluded.items.length > 0 && <ExcludedLink list={d.excluded} onOpen={() => setXl(true)} />}
+        </>
       ) : (
         <>
           <Overview
@@ -162,6 +169,7 @@ export function StatsPage({ now, cats, onError }: Props) {
             recorded={d.recorded}
             elapsed={elapsed}
           />
+          {!loading && d.excluded.items.length > 0 && <ExcludedLink list={d.excluded} onOpen={() => setXl(true)} />}
           {thin && !loading && (
             <section className="card st-thin rise" style={{ '--i': 3 } as CSSProperties} aria-label="数据不足 7 天">
               <h2>数据不足 7 天</h2>
@@ -202,7 +210,30 @@ export function StatsPage({ now, cats, onError }: Props) {
           )}
         </>
       )}
+      {xl && d.excluded.items.length > 0 && (
+        <ExcludedSheet month={month} list={d.excluded} cats={cats} onClose={() => setXl(false)} />
+      )}
     </main>
+  );
+}
+
+/** 「另有 N 笔不计入统计」：总览卡下面一条可点的虚线纸条（US-14），点开是这些记录的列表 */
+function ExcludedLink({ list, onOpen }: { list: ExcludedList; onOpen: () => void }) {
+  return (
+    <button
+      type="button"
+      className="st-excl rise"
+      style={{ '--i': 3 } as CSSProperties}
+      aria-haspopup="dialog"
+      data-testid="excluded-open"
+      onClick={onOpen}
+    >
+      <span>{excludedLine(list.items.length)}</span>
+      <span className="go" aria-hidden>
+        查看
+        <Icon name="right" />
+      </span>
+    </button>
   );
 }
 

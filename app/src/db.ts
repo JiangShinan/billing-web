@@ -154,6 +154,8 @@ export interface NewTx {
   occurred_at: number;
   note?: string;
   channel?: Channel | null;
+  /** 不计入统计（US-14）；不传 = 计入 */
+  exclude_from_stats?: 0 | 1;
 }
 
 export async function addTransaction(input: NewTx): Promise<Transaction> {
@@ -167,7 +169,7 @@ export async function addTransaction(input: NewTx): Promise<Transaction> {
     occurred_at: input.occurred_at,
     note: (input.note ?? '').trim().slice(0, 200),
     channel: input.channel ?? null,
-    exclude_from_stats: 0,
+    exclude_from_stats: input.exclude_from_stats === 1 ? 1 : 0,
     source: 'manual',
     external_id: null,
     counterparty: null,
@@ -191,6 +193,11 @@ export async function addTransaction(input: NewTx): Promise<Transaction> {
 /** 软删除 / 撤销删除：deleted_at 置为现在或 null，并统一打戳（F5：updated_at 单调递增、device_id 改为本机） */
 export async function setDeleted(id: string, deleted: boolean): Promise<void> {
   await patchRecord<Transaction>('transactions', id, { deleted_at: deleted ? nowMs() : null });
+}
+
+/** 改「不计入统计」（US-14）：只改这一个字段，统一打戳并入 outbox */
+export async function setExcluded(id: string, excluded: boolean): Promise<Transaction> {
+  return patchRecord<Transaction>('transactions', id, { exclude_from_stats: excluded ? 1 : 0 });
 }
 
 export const monthTransactions = (month: string) => {
