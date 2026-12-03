@@ -1,8 +1,9 @@
 # Cloudflare Pages 试用部署说明
 
-> 日期：2026-11-30（Asia/Shanghai，UTC+8）｜ 适用：把 `app/dist` 发布到 `https://<project>.pages.dev` 固定链接  
+> 日期：2026-12-03（Asia/Shanghai，UTC+8）｜ 适用：把 `app/dist` 发布到 Cloudflare Pages  
 > 脚本：`ops/pages-deploy.sh`（wrangler 固定 4.169.1）  
-> 约束：运维不改 `app/`；`_headers` / `_redirects` 由前端放入 `app/public/` 后重新构建。当前不要用任何账号登录，等 Jason 把 Token 按下面方式交到 box 后再执行脚本。
+> 生产：项目名 `jizhang`，地址 `https://jizhang-a8a.pages.dev`（不要用已被别人占用的 `jizhang.pages.dev`）  
+> 约束：只托管前端静态产物；不要创建 Workers / D1 / R2。凭据只走环境变量或 `ops/secrets/cloudflare.env`，绝不打印 Token、不入库。`app/public/_headers` 中 `/version.json` 的缓存头已在本分支补上，之后业务文件仍由前端维护。
 
 ## 顶尖 SRE 会怎么做（本次对照）
 
@@ -10,20 +11,36 @@
 2. **最小权限、短寿命。** Token 只开 Account 级 `Cloudflare Pages: Edit`，Account Resources 仅限 Jason 自己的账号；不设 IP 允许列表（box 出口 IP 不固定）；建议 TTL 7 天，用完可吊销。
 3. **凭据不入库、不进日志、不进聊天长期存放。** 脚本禁止 xtrace，输出会脱敏；只读环境变量或 `ops/secrets/cloudflare.env`（目录 700、文件 600，已被 `ops/secrets/.gitignore` 忽略）。
 4. **固定工具版本，幂等发布。** 使用钉死的 wrangler；项目已存在则跳过 create；重复执行是覆盖式部署，不是重复建项目。
-5. **先校验 Token，再改云上资源。** 用 `GET /user/tokens/verify`（任意有效 User API Token 即可，不额外要 User Details / Memberships）。
-6. **发布后用公网 HTTP 自检。** 首页、`index.html` 里引用的 manifest、`/sw.js`、`/version.json` 必须 200；content-type 不符只告警（在前端补上头文件之前可能发生）。自检地址以项目的实际 `subdomain` 为准（项目名被全局占用时可能是 `https://<name>-xxxx.pages.dev`）。
+5. **先校验 Token，再改云上资源。** User API Token 用 `GET /user/tokens/verify`（不额外要 User Details / Memberships）。Account API Token 该接口会 401，脚本回退到 `GET /accounts/<id>/pages/projects`，能列出即可继续。
+6. **发布后用公网 HTTP 自检。** 首页、`index.html` 里引用的 manifest、`/sw.js` 必须 200；`/version.json` 必须 200、正文是合法 JSON，且 `version` / `git` 与本地 `app/dist/version.json` 一致。content-type 不符只告警。自检地址以项目的实际 `subdomain` 为准（项目名被全局占用时可能是 `https://<name>-xxxx.pages.dev`），不要假定一定是 `https://<project>.pages.dev`。
 7. **PWA 缓存与安全头是正确性的一部分，不是装饰。** `sw.js` / manifest / `index.html` 必须可被重新验证，否则用户会卡在旧版本；CSP 与试用静态服务保持一致。
 8. **先写回滚路径。** Pages 生产回滚走 Dashboard 部署列表或官方 Rollback API；`wrangler rollback` 只适用于 Workers，不能用来回滚 Pages。
 
+
+## Jason 需要提供 / 已提供
+
+| 项 | 状态 | 说明 |
+|---|---|---|
+| Account ID | 已提供 | `224f2d37dda0741e86d9213987b9be16`（不是密钥，也不必公开发） |
+| 项目名 | 已提供 | `jizhang`。部署时必须显式设置 `PAGES_PROJECT=jizhang`。脚本默认值仍是历史试用名 `jizhang-trial`，漏设会去找/创建一个不同的项目 |
+| 生产地址 | 已确认 | `https://jizhang-a8a.pages.dev`。不要使用 `https://jizhang.pages.dev`（该子域已被别人占用，不是本项目） |
+| API Token | 已提供到 box | 环境变量 `CLOUDFLARE_API_TOKEN`。**绝不打印、不写文件副本、不进 git、不进聊天。** 也可以改放到 `ops/secrets/cloudflare.env`（目录 700、文件 600，已被 gitignore） |
+| Token 最小权限 | 要求 / 保持最小 | 只需一条：**Account → Cloudflare Pages → Edit**，且 **Account Resources 仅限上述这一个 Account**。列出项目、读取 `subdomain`、列出部署、发布静态站点都覆盖在这一条里，不必再开单独的只读权限。不要加 User Details / Memberships，也不要 Global API Key |
+| 自定义域名 | 待 Jason（运维先不管） | `jizhang.snappybit.online` 仍 pending，需在阿里云加 CNAME |
+
+签发 Token 的逐步点击说明仍见下面第 2 节（Dashboard 路径未变）。
+
 ## 1. box 侧现状（执行脚本前）
+
+当前生产已就绪（2026-12-03 复核）：项目 `jizhang`，地址 `https://jizhang-a8a.pages.dev`，Account ID 见上表，Token 已在 box 环境变量中。下面是 11-30 的连通性检查记录，命令仍可复查。
 
 | 项 | 状态（2026-11-30 11:14–11:17，UTC+8） |
 |---|---|
 | `https://api.cloudflare.com` | 通。对 `/client/v4/` 的 HEAD 返回 HTTP 404（接口根路径本身无资源，说明 TLS 与路由正常）；`GET /user/tokens/verify` 无凭据时 HTTP 400，`Missing "Authorization" header` |
 | npm registry（`registry.npmjs.org/wrangler`） | 通，当时 latest = 4.169.1 |
 | wrangler | 已预装：`ops/node_modules/.bin/wrangler`，版本 4.169.1；脚本优先用它，否则回退 `npx --yes wrangler@4.169.1` |
-| `app/dist/_headers`、`app/dist/_redirects` | 尚不存在。脚本会警告并继续部署；前端补文件后需重新 `pnpm build` |
-| 云账号 / Token | **尚未配置。现在不要登录、不要使用任何账号。** |
+| `app/dist/_headers`、`app/dist/_redirects` | 11-30 时尚不存在；2026-12-03 已由前端放入 `app/public/`，构建后会进入 dist（含 `/version.json` 的 no-cache 头） |
+| 云账号 / Token | 11-30 时尚未配置。2026-12-03 起 Token 已在 box 环境变量 `CLOUDFLARE_API_TOKEN`，不要打印、不要重新登录其它账号 |
 
 连通性检查命令（无凭据，可复查）：
 
@@ -85,8 +102,8 @@ umask 077
 cat > /workspace/jizhang/ops/secrets/cloudflare.env << 'EOF'
 CLOUDFLARE_API_TOKEN=粘贴你的token
 CLOUDFLARE_ACCOUNT_ID=粘贴32位AccountID
-# 可选，默认 jizhang-trial
-# PAGES_PROJECT=jizhang-trial
+# 生产必须显式设为 jizhang（脚本默认仍是历史试用名 jizhang-trial）
+# PAGES_PROJECT=jizhang
 EOF
 chmod 600 /workspace/jizhang/ops/secrets/cloudflare.env
 ls -l /workspace/jizhang/ops/secrets/cloudflare.env
@@ -102,11 +119,15 @@ ls -l /workspace/jizhang/ops/secrets/cloudflare.env
 
 ### 2.5 Token 就位后运维执行
 
+生产发布必须显式带上项目名和 Account ID（Token 已在环境变量里时不必再 export）。先构建再部署，构建时设置 `JIZHANG_VERSION`，这样页面 meta、「我的」页和 `/version.json` 会是同一个版本号：
+
 ```bash
-/workspace/jizhang/ops/pages-deploy.sh
+cd app
+JIZHANG_VERSION="$(TZ=Asia/Shanghai date '+%Y%m%d%H%M%S')-$(git -C .. rev-parse --short=7 HEAD)" pnpm build
+CLOUDFLARE_ACCOUNT_ID=224f2d37dda0741e86d9213987b9be16 PAGES_PROJECT=jizhang ../ops/pages-deploy.sh
 ```
 
-成功时打印实际生产地址（来自项目的 `subdomain` 字段）。若改了 `PAGES_PROJECT`，地址通常是 `https://<project>.pages.dev`；若该子域已被别人占用，创建项目仍会成功，Cloudflare 会分配带后缀的地址（例如 `https://jizhang-a8a.pages.dev`），不要假定一定等于项目名。只有创建项目本身失败时才需要换名。
+不要 `echo` Token，也不要 `set -x`。成功时打印实际生产地址（来自项目的 `subdomain` 字段，当前为 `https://jizhang-a8a.pages.dev`），并核对公网 `/version.json` 与本地 `app/dist/version.json` 的 `version` / `git` 一致。若该子域已被别人占用，创建项目仍会成功，Cloudflare 会分配带后缀的地址，不要假定一定等于 `https://<project>.pages.dev`。只有创建项目本身失败时才需要换名。
 
 ## 3. 回滚方法
 
@@ -114,7 +135,7 @@ Pages 的每次生产部署都是不可变快照，回滚是把生产别名指�
 
 **推荐（Dashboard）：**
 
-1. Cloudflare Dashboard → **Workers & Pages** → 打开项目（默认 `jizhang-trial`）。
+1. Cloudflare Dashboard → **Workers & Pages** → 打开项目（生产是 `jizhang`）。
 2. 打开 **Deployments**。
 3. 在 All deployments 里找到要恢复的那一次，点右侧三点菜单 → **Rollback to this deployment**。
 4. 确认。`https://<project>.pages.dev` 会立即指向该版本。
@@ -123,9 +144,9 @@ Pages 的每次生产部署都是不可变快照，回滚是把生产别名指�
 
 ```bash
 # 先列出部署 ID（把敏感输出自己看着处理）
-# wrangler pages deployment list --project-name jizhang-trial
+# wrangler pages deployment list --project-name jizhang
 curl -sS -X POST \
-  "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/${PAGES_PROJECT:-jizhang-trial}/deployments/$DEPLOYMENT_ID/rollback" \
+  "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/${PAGES_PROJECT:-jizhang}/deployments/$DEPLOYMENT_ID/rollback" \
   -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN"
 ```
 
@@ -191,15 +212,16 @@ curl -sS -X POST \
 ## 5. 脚本行为摘要
 
 - 必需环境变量：`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`。缺一则报错退出，不打印变量值。
-- 可选：`PAGES_PROJECT`（默认 `jizhang-trial`）。
+- 可选：`PAGES_PROJECT`。默认仍是历史试用名 `jizhang-trial`；**生产必须显式设为 `jizhang`**。
 - 若环境变量缺失，会尝试从 `ops/secrets/cloudflare.env` 读取上述三个键（只解析这几个键，不 `source` 整文件）。
 - 校验：先 `GET /user/tokens/verify`。User API Token 会显示 active；Account API Token 通常返回 401 Invalid API Token，这不是失败，脚本改为 `GET /accounts/<id>/pages/projects`，能列出即可继续。不要为了 whoami 去加 User 权限。
 - 为避免本机根目录不可写的 `/node_modules` 被 wrangler 当成缓存目录，脚本会设置 `WRANGLER_CACHE_DIR`（默认 `~/.cache/wrangler`）。
+- 脚本启动后会 `cd` 到仓库根目录，避免从 `api/` 调用时 wrangler 误读 `api/wrangler.toml`（里面有 Workers / D1 / R2 占位，本任务不得创建这些资源）。
 - 查询项目：`GET /accounts/<id>/pages/projects/<name>`；404 则执行 `wrangler pages project create <name> --production-branch main`；已存在则跳过。
-- 部署：`wrangler pages deploy app/dist --project-name <name> --branch main --commit-dirty=true`。
-- 若 `app/dist` 缺少 `_headers` 或 `_redirects`，打印警告后继续。若缺少 `version.json`（普通 `pnpm build` 不会写它），按当前 git HEAD 生成后再部署。
-- 最后从项目 API 读取实际 `subdomain`，`curl` 检查首页、manifest（从 `app/dist/index.html` 解析，当前为 `/manifest.webmanifest`）、`/sw.js`、`/version.json`。
-- 任何输出都会去掉 Token 原文。
+- 部署：`wrangler pages deploy app/dist --project-name <name> --branch main --commit-dirty=true`，只上传 `app/dist` 静态产物。本地 wrangler 必须是钉死的 4.169.1，否则改用 `npx wrangler@4.169.1`。
+- 若 `app/dist` 缺少 `_headers` 或 `_redirects`，打印警告后继续。若缺少 `version.json`（普通 `pnpm build` 不会写它），按 `JIZHANG_VERSION`、否则 `index.html` 的 `app-version` meta、否则当前 git HEAD 生成后再部署。若已有 `version.json` 但与 meta 不一致，打印警告。
+- 最后从项目 API 读取实际 `subdomain`，`curl` 检查首页、manifest（从 `app/dist/index.html` 解析，当前为 `/manifest.webmanifest`）、`/sw.js`；`/version.json` 还要和本地 `app/dist/version.json` 的 `version` / `git` 一致，否则视为自检失败。
+- 任何输出都会去掉 Token 原文。脚本禁止 xtrace。
 
 ## 6. 假 Token 负向测试（已做）
 

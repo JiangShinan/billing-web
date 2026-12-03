@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # 把 app/dist 部署到 Cloudflare Pages（https://<project>.pages.dev）。
 # 凭据只从环境变量或 ops/secrets/cloudflare.env 读取，绝不打印 token。
-# 用法：CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... [PAGES_PROJECT=jizhang-trial] ./ops/pages-deploy.sh
+# 用法：CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... PAGES_PROJECT=jizhang ./ops/pages-deploy.sh
+# 生产项目是 jizhang（https://jizhang-a8a.pages.dev）。未设 PAGES_PROJECT 时默认 jizhang-trial（历史试用名）。
 set -euo pipefail
 # 禁止 xtrace，避免 token 进入日志
 set +x
@@ -12,6 +13,8 @@ export WRANGLER_CACHE_DIR="${WRANGLER_CACHE_DIR:-${HOME}/.cache/wrangler}"
 mkdir -p "${WRANGLER_CACHE_DIR}"
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# 固定工作目录，避免从 api/ 调用时 wrangler 误读 api/wrangler.toml（含 D1/R2 占位绑定）
+cd "${ROOT}"
 OPS_DIR="${ROOT}/ops"
 DIST="${ROOT}/app/dist"
 SECRETS_FILE="${OPS_DIR}/secrets/cloudflare.env"
@@ -72,6 +75,7 @@ fi
 [[ -n "${CLOUDFLARE_API_TOKEN:-}" ]] || die "未设置 CLOUDFLARE_API_TOKEN。请写入环境变量或 ${SECRETS_FILE}（权限 600）。见 docs/ops/pages-deploy.md"
 [[ -n "${CLOUDFLARE_ACCOUNT_ID:-}" ]] || die "未设置 CLOUDFLARE_ACCOUNT_ID。请写入环境变量或 ${SECRETS_FILE}。见 docs/ops/pages-deploy.md"
 
+# 生产项目是 jizhang（地址 https://jizhang-a8a.pages.dev）。默认仍为历史试用名，部署生产必须显式设置 PAGES_PROJECT=jizhang。
 PAGES_PROJECT="${PAGES_PROJECT:-jizhang-trial}"
 if [[ ! "${PAGES_PROJECT}" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?$ ]]; then
   die "PAGES_PROJECT 非法（只允许小写字母、数字、中间连字符）：已拒绝（不打印原值）"
@@ -93,13 +97,25 @@ if [[ ! -f "${DIST}/_redirects" ]]; then
   warn "${DIST}/_redirects 不存在。前端请按 docs/ops/pages-deploy.md 把文件放入 app/public/ 后重新构建。本次仍继续部署。"
 fi
 
+# 从 index.html 读取构建期注入的 app-version。heredoc 放在函数体内，避免 macOS bash 3.2 解析 $() 内嵌 heredoc 失败。
+read_app_version_meta() {
+  python3 - "${1}" <<'PY'
+import re, sys
+html = open(sys.argv[1], encoding="utf-8", errors="replace").read()
+m = re.search(r'<meta\s+name=["\']app-version["\']\s+content=["\']([^"\']+)["\']', html, re.I)
+print(m.group(1).strip() if m else "")
+PY
+}
+
 # 普通 pnpm build 不会写 version.json（试用包由 m3-pack.sh 写）。部署前补一份，供 /version.json 健康检查。
+# 优先用 JIZHANG_VERSION，其次用 index.html 里的 meta，保证与构建注入的版本一致。
+APP_META_VERSION="$(read_app_version_meta "${DIST}/index.html")"
 if [[ ! -f "${DIST}/version.json" ]]; then
-  info "dist 没有 version.json，正在按当前 git HEAD 生成…"
-  python3 - "${DIST}/version.json" "${ROOT}" <<'PY'
-import json, subprocess, sys
+  info "dist 没有 version.json，正在生成…"
+  python3 - "${DIST}/version.json" "${ROOT}" "${APP_META_VERSION}" <<'PY'
+import json, os, subprocess, sys
 from datetime import datetime, timezone, timedelta
-path, root = sys.argv[1], sys.argv[2]
+path, root, meta = sys.argv[1], sys.argv[2], sys.argv[3]
 def git(*args):
     return subprocess.check_output(["git", "-C", root, *args], text=True).strip()
 sha = git("rev-parse", "HEAD")
@@ -107,9 +123,15 @@ short = git("rev-parse", "--short=7", "HEAD")
 dirty = bool(git("status", "--porcelain", "--untracked-files=no"))
 tz = timezone(timedelta(hours=8))
 now = datetime.now(tz)
-ver = now.strftime("%Y%m%d%H%M%S") + "-" + short
-if dirty:
-    ver += "-dirty"
+env_ver = (os.environ.get("JIZHANG_VERSION") or "").strip()
+if env_ver:
+    ver = env_ver
+elif meta:
+    ver = meta
+else:
+    ver = now.strftime("%Y%m%d%H%M%S") + "-" + short
+    if dirty:
+        ver += "-dirty"
 doc = {
     "version": ver,
     "git": sha,
@@ -119,14 +141,41 @@ doc = {
 with open(path, "w", encoding="utf-8") as f:
     json.dump(doc, f, ensure_ascii=False, indent=2)
     f.write("\n")
-print(f"已写入 {path} version={ver}")
+src = "JIZHANG_VERSION" if env_ver else ("index.html meta" if meta else "git HEAD")
+print(f"已写入 {path} version={ver}（来源 {src}）")
+PY
+fi
+
+if [[ -n "${APP_META_VERSION}" ]]; then
+  python3 - "${DIST}/version.json" "${APP_META_VERSION}" <<'PY'
+import json, sys
+path, meta = sys.argv[1], sys.argv[2]
+try:
+    ver = (json.load(open(path, encoding="utf-8")).get("version") or "").strip()
+except Exception:
+    print(f"警告: 无法解析 {path}", file=sys.stderr)
+    raise SystemExit(0)
+if ver and ver != meta:
+    print(
+        f"警告: dist/version.json 的 version={ver} 与 index.html meta app-version={meta} 不一致。"
+        "请用同一 JIZHANG_VERSION 重新构建后再部署。",
+        file=sys.stderr,
+    )
 PY
 fi
 
 if [[ -x "${OPS_DIR}/node_modules/.bin/wrangler" ]]; then
   WRANGLER=("${OPS_DIR}/node_modules/.bin/wrangler")
   ver="$("${WRANGLER[@]}" --version 2>/dev/null || true)"
-  info "使用本地 wrangler：${ver:-wrangler@${WRANGLER_VERSION}}"
+  case "${ver}" in
+    *"${WRANGLER_VERSION}"*)
+      info "使用本地 wrangler：${ver}"
+      ;;
+    *)
+      warn "本地 wrangler 版本是 ${ver:-未知}，与钉死的 ${WRANGLER_VERSION} 不一致，改用 npx wrangler@${WRANGLER_VERSION}"
+      WRANGLER=(npx --yes "wrangler@${WRANGLER_VERSION}")
+      ;;
+  esac
 else
   WRANGLER=(npx --yes "wrangler@${WRANGLER_VERSION}")
   info "本地未缓存 wrangler，将使用 npx wrangler@${WRANGLER_VERSION}"
@@ -326,6 +375,58 @@ check_url() {
   return 0
 }
 
+# 校验公网 /version.json：必须 200、可解析为 JSON，且 version/git 与本地 dist 一致。
+# heredoc 放在函数体内，兼容 macOS bash 3.2。
+check_version_json() {
+  local url="$1" local_path="$2"
+  local hdr body code
+  hdr="$(mktemp)"; body="$(mktemp)"
+  code="$(curl -sS --max-time 30 -o "${body}" -D "${hdr}" -w "%{http_code}" "${url}" || true)"
+  python3 - "${url}" "${code}" "${hdr}" "${body}" "${local_path}" <<'PY'
+import json, os, sys
+url, code, hdr_path, body_path, local_path = sys.argv[1:6]
+ctype = ""
+for line in open(hdr_path, encoding="utf-8", errors="replace"):
+    if line.lower().startswith("content-type:"):
+        ctype = line.split(":", 1)[1].strip()
+raw = open(body_path, encoding="utf-8", errors="replace").read()
+os.remove(hdr_path)
+os.remove(body_path)
+
+def fail(msg):
+    print(msg)
+    raise SystemExit(1)
+
+if code != "200":
+    fail(f"FAIL {url} → HTTP {code} content-type={ctype or '?'}")
+try:
+    remote = json.loads(raw)
+except Exception:
+    fail(f"FAIL {url} → HTTP {code} 但正文不是合法 JSON，无法与本地 version.json 核对")
+try:
+    local = json.load(open(local_path, encoding="utf-8"))
+except Exception:
+    fail(f"FAIL 无法读取本地 {local_path}，无法核对版本")
+rv = str(remote.get("version") or "").strip()
+lv = str(local.get("version") or "").strip()
+rg = str(remote.get("git") or "").strip()
+lg = str(local.get("git") or "").strip()
+if not lv:
+    fail(f"FAIL 本地 {local_path} 缺少 version 字段")
+if rv != lv or (lg and rg != lg):
+    fail(
+        f"FAIL {url} 与本地构建不一致：远端 version={rv or '?'} git={rg or '?'}；"
+        f"本地 version={lv} git={lg or '?'}"
+    )
+suffix = f" content-type={ctype or '?'}"
+if ctype and "json" not in ctype.lower():
+    print(f"WARN {url} → HTTP {code} version={rv} 与本地一致{suffix}（期望包含 json）")
+    raise SystemExit(2)
+print(f"OK   {url} → HTTP {code} version={rv} 与本地一致{suffix}")
+raise SystemExit(0)
+PY
+}
+
 info "部署命令已结束，开始对 ${BASE} 做 HTTP 自检（含短暂重试）…"
 ok=0
 warns=0
@@ -363,7 +464,7 @@ echo "${out}"
 if [[ ${rc} -eq 1 ]]; then fails=1; elif [[ ${rc} -eq 2 ]]; then warns=1; fi
 
 set +e
-out="$(check_url "${BASE}/version.json" "json")"
+out="$(check_version_json "${BASE}/version.json" "${DIST}/version.json")"
 rc=$?
 set -e
 echo "${out}"
