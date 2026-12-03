@@ -54,16 +54,34 @@ async function openMe(page: Page, n: number) {
 
 test('分享路径：点击后同步调用 navigator.share（5000 条，不在 await 之后）', async ({ page }) => {
   await page.addInitScript(() => {
-    const w = window as unknown as { __calls: { active: boolean | null; ms: number; name: string }[]; __t0: number };
+    const w = window as unknown as {
+      __calls: { active: boolean | null; ms: number; name: string; ticked: boolean }[];
+      __t0: number;
+      __ticked: boolean;
+    };
     w.__calls = [];
-    addEventListener('click', () => (w.__t0 = performance.now()), true);
+    addEventListener(
+      'click',
+      () => {
+        w.__t0 = performance.now();
+        // 点击后排一个宏任务探针：share 若在它之前被调用，说明点击到 share 之间没有任何异步 I/O（读库、读文件等）
+        w.__ticked = false;
+        setTimeout(() => (w.__ticked = true), 0);
+      },
+      true,
+    );
     const ua = () =>
       (navigator as Navigator & { userActivation?: { isActive: boolean } }).userActivation?.isActive ?? null;
     Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
     Object.defineProperty(navigator, 'share', {
       configurable: true,
       value: async (d: ShareData) => {
-        w.__calls.push({ active: ua(), ms: performance.now() - w.__t0, name: d.files?.[0]?.name ?? '' });
+        w.__calls.push({
+          active: ua(),
+          ms: performance.now() - w.__t0,
+          name: d.files?.[0]?.name ?? '',
+          ticked: w.__ticked,
+        });
       },
     });
   });
@@ -71,12 +89,17 @@ test('分享路径：点击后同步调用 navigator.share（5000 条，不在 a
   await page.getByTestId('export-json').click();
   await expect(page.getByTestId('toast')).toHaveText(/已导出 JSON/);
   const calls = await page.evaluate(
-    () => (window as unknown as { __calls: { active: boolean | null; ms: number; name: string }[] }).__calls,
+    () =>
+      (window as unknown as { __calls: { active: boolean | null; ms: number; name: string; ticked: boolean }[] })
+        .__calls,
   );
   expect(calls).toHaveLength(1);
   expect(calls[0]!.name).toBe('jizhang-export-20261130.json');
   expect(calls[0]!.active).not.toBe(false); // WebKit 有 userActivation 时必须为 true
-  expect(calls[0]!.ms).toBeLessThan(50); // 点击到调用 share 之间没有读库等耗时操作
+  // 点击到调用 share 之间没有读库等异步操作：用「share 先于点击后排的宏任务」判定，不看墙钟耗时
+  // （原来的 ms < 50 在多 worker 抢 CPU 时 51–94ms 偶发误报，耗时只作参考）
+  expect(calls[0]!.ticked).toBe(false);
+  expect(calls[0]!.ms).toBeLessThan(1000);
 });
 
 test('下载回退：没有 navigator.share 时下载 CSV（BOM、行数、公式注入防护）', async ({ page }) => {
