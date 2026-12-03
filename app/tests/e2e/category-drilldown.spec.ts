@@ -1,5 +1,5 @@
 // 统计页分类排行 → 下钻到该分类本月明细（US-25，design-system §9.1）。合成数据，WebKit iPhone 14。
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 const NOW = new Date('2026-11-30T12:30:00+08:00');
 const at = (s: string) => Date.parse(s + '+08:00');
@@ -121,3 +121,66 @@ test('删光之后显示空状态「这个月没有「交通」记录」，返�
   await page.getByTestId('drill-back').click();
   await expect(page.getByTestId('rank-row')).toHaveCount(1);
 });
+
+/** 以元素中心为中心的 44×44 方块里每 2px 采一个点：任何一点没命中元素本身（或子孙）就算被遮挡。 */
+const misses = (loc: Locator) =>
+  loc.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    let miss = 0;
+    let total = 0;
+    for (let dx = -21; dx <= 21; dx += 2) {
+      for (let dy = -21; dy <= 21; dy += 2) {
+        total++;
+        const x = cx + dx;
+        const y = cy + dy;
+        const t = x < 0 || y < 0 || x >= innerWidth || y >= innerHeight ? null : document.elementFromPoint(x, y);
+        if (!t || !(t === el || el.contains(t))) miss++;
+      }
+    }
+    return { miss, total, w: r.width, h: r.height };
+  });
+const centerIn = (loc: Locator, scroller: string) =>
+  loc.evaluate((e, sel) => {
+    const sc = document.querySelector(sel)!;
+    const r = e.getBoundingClientRect();
+    sc.scrollTop += r.top + r.height / 2 - innerHeight / 2;
+  }, scroller);
+async function expectClickable(loc: Locator, what: string) {
+  const m = await misses(loc);
+  expect(m.w, `${what} 宽`).toBeGreaterThanOrEqual(44);
+  expect(m.h, `${what} 高`).toBeGreaterThanOrEqual(44);
+  expect(m.miss, `${what}：44×44 方块里 ${m.miss}/${m.total} 个点没命中自己`).toBe(0);
+}
+
+for (const size of [
+  { name: 'SE', width: 375, height: 667 },
+  { name: 'iPhone14', width: 390, height: 844 },
+  { name: '15PM', width: 430, height: 932 },
+]) {
+  test(`点击区（${size.name} ${size.width}×${size.height}）：排行每一行、「‹ 统计」、下钻页每一行都是 ≥44×44 且没被 Dock 盖住`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: size.width, height: size.height });
+    await nav(page, '统计');
+    const rows = page.getByTestId('rank-row');
+    const n = await rows.count();
+    expect(n).toBeGreaterThanOrEqual(2);
+    for (let i = 0; i < n; i++) {
+      await centerIn(rows.nth(i), 'main.stats');
+      await expectClickable(rows.nth(i), `排行第 ${i + 1} 行`);
+    }
+    await rows.first().click();
+    await expect(page.getByTestId('drill-page')).toBeVisible();
+    await page.waitForTimeout(500); // 入场动画
+    await expectClickable(page.getByTestId('drill-back'), '‹ 统计');
+    const items = page.locator('.drill .item');
+    const m = await items.count();
+    expect(m).toBeGreaterThanOrEqual(3);
+    for (let i = 0; i < m; i++) {
+      await centerIn(items.nth(i), 'main.drill');
+      await expectClickable(items.nth(i), `下钻第 ${i + 1} 行`);
+    }
+  });
+}
