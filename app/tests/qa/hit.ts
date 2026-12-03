@@ -69,3 +69,42 @@ export const obscured = (hits: Hit[]) => hits.filter((h) => h.hitW === 0 && h.hi
 /** 当前可点、但实际点击区宽或高 < 44 */
 export const under44 = (hits: Hit[]) =>
   hits.filter((h) => !(h.hitW === 0 && h.hitH === 0) && (h.hitW < 44 || h.hitH < 44));
+
+/**
+ * 先滚到可见再量：页面滚动区（main.scroll，且没有弹层）分几个位置各量一遍，
+ * 每个元素取「实际点击区最大」的那一次——只要滚到某个位置它能整块点到，就算达标。
+ * 滚动中被 Dock 暂时压住的行不再误报；真正始终达不到 44×44 或始终被盖住的，仍然会报。
+ * 弹层 / 操作单打开时不滚动，只量一次。量完把滚动位置还原。
+ */
+export async function measureHitsScrolled(page: Page, selector?: string): Promise<Hit[]> {
+  const span = await page.evaluate(() => {
+    const m = document.querySelector<HTMLElement>('main.scroll');
+    const dialogOpen = [...document.querySelectorAll('[role=dialog],[role=alertdialog]')].some((d) => {
+      const r = d.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    });
+    if (!m || dialogOpen) return null;
+    return { max: m.scrollHeight - m.clientHeight, step: Math.max(120, Math.floor(m.clientHeight / 3)), top: m.scrollTop };
+  });
+  if (!span || span.max <= 1) return measureHits(page, selector);
+  const best = new Map<string, Hit>();
+  const positions: number[] = [];
+  for (let y = 0; y < span.max; y += span.step) positions.push(y);
+  positions.push(span.max);
+  for (const y of positions) {
+    await page.evaluate((top) => {
+      document.querySelector<HTMLElement>('main.scroll')!.scrollTop = top;
+    }, y);
+    await page.waitForTimeout(120);
+    for (const h of await measureHits(page, selector)) {
+      const key = `${h.label}|${h.el}`;
+      const cur = best.get(key);
+      const score = (x: Hit) => Math.min(x.hitW, x.hitH);
+      if (!cur || score(h) > score(cur)) best.set(key, h);
+    }
+  }
+  await page.evaluate((top) => {
+    document.querySelector<HTMLElement>('main.scroll')!.scrollTop = top;
+  }, span.top);
+  return [...best.values()];
+}

@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { BASE, preflight } from './env';
 import { keys, open } from './helpers';
-import { measureHits, obscured, under44 } from './hit';
+import { measureHits, measureHitsScrolled, obscured, under44 } from './hit';
 import { failWrites } from './idb-fault';
 
 const LABEL = process.env.QA_LABEL ?? 'after';
@@ -199,7 +199,7 @@ test('点击区复测：各状态实际点击区 ≥ 44×44（::before 扩展计
   for (const [name, go] of states) {
     await go();
     await page.waitForTimeout(300);
-    const h = await measureHits(page);
+    const h = await measureHitsScrolled(page); // 先滚到可见再量
     all[name] = { under44: under44(h), obscured: obscured(h).map((x) => x.label || x.el), all: h };
     for (const x of under44(h))
       bad.push(`${name}:${x.label || x.el} 实际 ${x.hitW}×${x.hitH}（视觉 ${x.visualW}×${x.visualH}）`);
