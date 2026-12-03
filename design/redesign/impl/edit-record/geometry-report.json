@@ -1,0 +1,1307 @@
+{
+ "14": {
+  "点击区 ≥44×44：操作单「编辑这笔」（350×50，视觉 350×50）": {
+   "ok": true,
+   "info": {
+    "w": 350,
+    "h": 50,
+    "visualW": 350,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：操作单「删除这笔」（350×50，视觉 350×50）": {
+   "ok": true,
+   "info": {
+    "w": 350,
+    "h": 50,
+    "visualW": 350,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：操作单「取消」（350×50，视觉 350×50）": {
+   "ok": true,
+   "info": {
+    "w": 350,
+    "h": 50,
+    "visualW": 350,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "不折行：操作单按钮文字": {
+   "ok": true,
+   "info": [
+    {
+     "text": "编辑这笔",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "删除这笔",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "取消",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "操作单：不再有「迭代 1 提供」的旧提示": {
+   "ok": true,
+   "info": {}
+  },
+  "改一笔：版面自上而下不重叠（分类网格 → 渠道/备注 → 类型 → 键盘），内容不需要滚动、不横向溢出": {
+   "ok": true,
+   "info": {
+    "top": {
+     "x": 20,
+     "y": 47,
+     "width": 350,
+     "height": 58,
+     "top": 47,
+     "right": 370,
+     "bottom": 105,
+     "left": 20
+    },
+    "amt": {
+     "x": 20,
+     "y": 113,
+     "width": 350,
+     "height": 120.1875,
+     "top": 113,
+     "right": 370,
+     "bottom": 233.1875,
+     "left": 20
+    },
+    "meta": {
+     "x": 0,
+     "y": 458,
+     "width": 390,
+     "height": 52,
+     "top": 458,
+     "right": 390,
+     "bottom": 510,
+     "left": 0
+    },
+    "edit": {
+     "x": 0,
+     "y": 510,
+     "width": 390,
+     "height": 48,
+     "top": 510,
+     "right": 390,
+     "bottom": 558,
+     "left": 0
+    },
+    "keys": {
+     "x": 0,
+     "y": 566,
+     "width": 390,
+     "height": 278,
+     "top": 566,
+     "right": 390,
+     "bottom": 844,
+     "left": 0
+    },
+    "cats": {
+     "top": 255.40625,
+     "bottom": 438
+    },
+    "bodyScrolls": false,
+    "hOverflow": false,
+    "vh": 844
+   }
+  },
+  "改一笔：预填金额完整显示在金额卡内": {
+   "ok": true,
+   "info": {
+    "right": 352,
+    "cardRight": 370,
+    "clipped": false
+   }
+  },
+  "改一笔：分类网格至少两排完整可见": {
+   "ok": true,
+   "info": {
+    "top": 255.40625,
+    "bottom": 438
+   }
+  },
+  "点击区 ≥44×44：改一笔「取消」（64×44，视觉 64×44）": {
+   "ok": true,
+   "info": {
+    "w": 64,
+    "h": 44,
+    "visualW": 64,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔「支出」（75.5×44，视觉 76×44）": {
+   "ok": true,
+   "info": {
+    "w": 75.5,
+    "h": 44,
+    "visualW": 76,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔「收入」（76×44，视觉 76×44）": {
+   "ok": true,
+   "info": {
+    "w": 76,
+    "h": 44,
+    "visualW": 76,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔「保存」（86×50，视觉 85.5×50）": {
+   "ok": true,
+   "info": {
+    "w": 86,
+    "h": 50,
+    "visualW": 85.5,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔 时间（92×44，视觉 91.1×44）": {
+   "ok": true,
+   "info": {
+    "w": 92,
+    "h": 44,
+    "visualW": 91.1,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔 渠道（透明 select）（56×44，视觉 56×44）": {
+   "ok": true,
+   "info": {
+    "w": 56,
+    "h": 44,
+    "visualW": 56,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔 备注（286×43.5，视觉 286×44）": {
+   "ok": true,
+   "info": {
+    "w": 286,
+    "h": 43.5,
+    "visualW": 286,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔 键「0」（86×50，视觉 85.5×50）": {
+   "ok": true,
+   "info": {
+    "w": 86,
+    "h": 50,
+    "visualW": 85.5,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔 键「5」（86×50，视觉 85.5×50）": {
+   "ok": true,
+   "info": {
+    "w": 86,
+    "h": 50,
+    "visualW": 85.5,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔 键「9」（86×50，视觉 85.5×50）": {
+   "ok": true,
+   "info": {
+    "w": 86,
+    "h": 50,
+    "visualW": 85.5,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔 键「.」（86×50，视觉 85.5×50）": {
+   "ok": true,
+   "info": {
+    "w": 86,
+    "h": 50,
+    "visualW": 85.5,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔 键「+」（86×50，视觉 85.5×50）": {
+   "ok": true,
+   "info": {
+    "w": 86,
+    "h": 50,
+    "visualW": 85.5,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔 键「-」（86×50，视觉 85.5×50）": {
+   "ok": true,
+   "info": {
+    "w": 86,
+    "h": 50,
+    "visualW": 85.5,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔 键「back」（86×50，视觉 85.5×50）": {
+   "ok": true,
+   "info": {
+    "w": 86,
+    "h": 50,
+    "visualW": 85.5,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔 分类网格第 1 格（87×88，视觉 87.5×87.3）": {
+   "ok": true,
+   "info": {
+    "w": 87,
+    "h": 88,
+    "visualW": 87.5,
+    "visualH": 87.3,
+    "covered": false
+   }
+  },
+  "不折行：标题「改一笔」、分类名": {
+   "ok": true,
+   "info": [
+    {
+     "text": "改一笔",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "餐饮",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "不折行：时间「今天 12:31」单行且在屏内": {
+   "ok": true,
+   "info": {
+    "text": "今天 12:31",
+    "lines": 1,
+    "right": 370,
+    "vw": 390
+   }
+  },
+  "不折行：「原 ¥…」提示": {
+   "ok": true,
+   "info": [
+    {
+     "text": "原 ¥28.00",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "金额无效：保存禁用、提示带原金额": {
+   "ok": true,
+   "info": {
+    "dis": true,
+    "expr": "金额要大于 0（原 ¥28.00）"
+   }
+  },
+  "点击区 ≥44×44：放弃确认「放弃修改」（350×50，视觉 350×50）": {
+   "ok": true,
+   "info": {
+    "w": 350,
+    "h": 50,
+    "visualW": 350,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：放弃确认「继续修改」（350×50，视觉 350×50）": {
+   "ok": true,
+   "info": {
+    "w": 350,
+    "h": 50,
+    "visualW": 350,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "不折行：放弃确认标题与按钮": {
+   "ok": true,
+   "info": [
+    {
+     "text": "放弃这次修改？",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "放弃修改",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "继续修改",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "放弃确认：默认焦点在「继续修改」": {
+   "ok": true,
+   "info": {
+    "foc": "继续修改"
+   }
+  },
+  "toast：「已修改 … ¥38.00」+ 撤销": {
+   "ok": true,
+   "info": {
+    "toastText": "已修改 餐饮 ¥38.00撤销"
+   }
+  },
+  "点击区 ≥44×44：toast「撤销」（56×44，视觉 56×44）": {
+   "ok": true,
+   "info": {
+    "w": 56,
+    "h": 44,
+    "visualW": 56,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "toast 在 Dock 之上，不盖住 Dock": {
+   "ok": true,
+   "info": {
+    "toastBottom": 710,
+    "dockTop": 744,
+    "clear": true
+   }
+  },
+  "原分类已删除：金额行「人情 已删除」，网格无选中": {
+   "ok": true,
+   "info": {
+    "lbl": "人情已删除",
+    "tag": "已删除",
+    "pressed": 0
+   }
+  },
+  "长名 + 已删除：名字省略号截断、「已删除」小标完整、金额完整不被裁、不压到金额": {
+   "ok": true,
+   "info": {
+    "amountFits": true,
+    "nameTruncated": true,
+    "tagInside": true,
+    "lblBeforeAmount": true,
+    "tagText": "已删除"
+   }
+  },
+  "不折行：长名分类名（金额行）": {
+   "ok": true,
+   "info": [
+    {
+     "text": "家庭日常开销与人情往来",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "原分类被隐藏：显示「已隐藏」": {
+   "ok": true,
+   "info": {
+    "hid": "已隐藏"
+   }
+  },
+  "原分类在「更多」里：临时放到第 1 格并选中": {
+   "ok": true,
+   "info": {
+    "t": "礼人情",
+    "pressed": "true"
+   }
+  }
+ },
+ "SE": {
+  "点击区 ≥44×44：操作单「编辑这笔」（335×50，视觉 335×50）": {
+   "ok": true,
+   "info": {
+    "w": 335,
+    "h": 50,
+    "visualW": 335,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：操作单「删除这笔」（335×50，视觉 335×50）": {
+   "ok": true,
+   "info": {
+    "w": 335,
+    "h": 50,
+    "visualW": 335,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：操作单「取消」（335×50，视觉 335×50）": {
+   "ok": true,
+   "info": {
+    "w": 335,
+    "h": 50,
+    "visualW": 335,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "不折行：操作单按钮文字": {
+   "ok": true,
+   "info": [
+    {
+     "text": "编辑这笔",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "删除这笔",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "取消",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "操作单：不再有「迭代 1 提供」的旧提示": {
+   "ok": true,
+   "info": {}
+  },
+  "改一笔：版面自上而下不重叠（分类网格 → 渠道/备注 → 类型 → 键盘），内容不需要滚动、不横向溢出": {
+   "ok": true,
+   "info": {
+    "top": {
+     "x": 20,
+     "y": 0,
+     "width": 335,
+     "height": 48,
+     "top": 0,
+     "right": 355,
+     "bottom": 48,
+     "left": 20
+    },
+    "amt": {
+     "x": 20,
+     "y": 48,
+     "width": 335,
+     "height": 83,
+     "top": 48,
+     "right": 355,
+     "bottom": 131,
+     "left": 20
+    },
+    "meta": {
+     "x": 0,
+     "y": 355,
+     "width": 375,
+     "height": 48,
+     "top": 355,
+     "right": 375,
+     "bottom": 403,
+     "left": 0
+    },
+    "edit": {
+     "x": 0,
+     "y": 403,
+     "width": 375,
+     "height": 48,
+     "top": 403,
+     "right": 375,
+     "bottom": 451,
+     "left": 0
+    },
+    "keys": {
+     "x": 0,
+     "y": 459,
+     "width": 375,
+     "height": 208,
+     "top": 459,
+     "right": 375,
+     "bottom": 667,
+     "left": 0
+    },
+    "cats": {
+     "top": 199.3125,
+     "bottom": 339
+    },
+    "bodyScrolls": false,
+    "hOverflow": false,
+    "vh": 667
+   }
+  },
+  "改一笔：预填金额完整显示在金额卡内": {
+   "ok": true,
+   "info": {
+    "right": 339,
+    "cardRight": 355,
+    "clipped": false
+   }
+  },
+  "改一笔：分类网格至少两排完整可见": {
+   "ok": true,
+   "info": {
+    "top": 199.3125,
+    "bottom": 339
+   }
+  },
+  "点击区 ≥44×44：改一笔「取消」（64×44，视觉 64×44）": {
+   "ok": true,
+   "info": {
+    "w": 64,
+    "h": 44,
+    "visualW": 64,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔「支出」（75.5×44，视觉 76×44）": {
+   "ok": true,
+   "info": {
+    "w": 75.5,
+    "h": 44,
+    "visualW": 76,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔「收入」（76×44，视觉 76×44）": {
+   "ok": true,
+   "info": {
+    "w": 76,
+    "h": 44,
+    "visualW": 76,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔「保存」（85×44，视觉 84.3×44）": {
+   "ok": true,
+   "info": {
+    "w": 85,
+    "h": 44,
+    "visualW": 84.3,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔 时间（92×44，视觉 91.1×44）": {
+   "ok": true,
+   "info": {
+    "w": 92,
+    "h": 44,
+    "visualW": 91.1,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔 渠道（透明 select）（56×44，视觉 56×44）": {
+   "ok": true,
+   "info": {
+    "w": 56,
+    "h": 44,
+    "visualW": 56,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔 备注（271×43.5，视觉 271×44）": {
+   "ok": true,
+   "info": {
+    "w": 271,
+    "h": 43.5,
+    "visualW": 271,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔 键「0」（85×44，视觉 84.3×44）": {
+   "ok": true,
+   "info": {
+    "w": 85,
+    "h": 44,
+    "visualW": 84.3,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔 键「5」（85×44，视觉 84.3×44）": {
+   "ok": true,
+   "info": {
+    "w": 85,
+    "h": 44,
+    "visualW": 84.3,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔 键「9」（85×44，视觉 84.3×44）": {
+   "ok": true,
+   "info": {
+    "w": 85,
+    "h": 44,
+    "visualW": 84.3,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔 键「.」（85×44，视觉 84.3×44）": {
+   "ok": true,
+   "info": {
+    "w": 85,
+    "h": 44,
+    "visualW": 84.3,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔 键「+」（85×44，视觉 84.3×44）": {
+   "ok": true,
+   "info": {
+    "w": 85,
+    "h": 44,
+    "visualW": 84.3,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔 键「-」（85×44，视觉 84.3×44）": {
+   "ok": true,
+   "info": {
+    "w": 85,
+    "h": 44,
+    "visualW": 84.3,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔 键「back」（85×44，视觉 84.3×44）": {
+   "ok": true,
+   "info": {
+    "w": 85,
+    "h": 44,
+    "visualW": 84.3,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔 分类网格第 1 格（83×69，视觉 83.8×68.8）": {
+   "ok": true,
+   "info": {
+    "w": 83,
+    "h": 69,
+    "visualW": 83.8,
+    "visualH": 68.8,
+    "covered": false
+   }
+  },
+  "不折行：标题「改一笔」、分类名": {
+   "ok": true,
+   "info": [
+    {
+     "text": "改一笔",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "餐饮",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "不折行：时间「今天 12:31」单行且在屏内": {
+   "ok": true,
+   "info": {
+    "text": "今天 12:31",
+    "lines": 1,
+    "right": 355,
+    "vw": 375
+   }
+  },
+  "不折行：「原 ¥…」提示": {
+   "ok": true,
+   "info": [
+    {
+     "text": "原 ¥28.00",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "金额无效：保存禁用、提示带原金额": {
+   "ok": true,
+   "info": {
+    "dis": true,
+    "expr": "金额要大于 0（原 ¥28.00）"
+   }
+  },
+  "点击区 ≥44×44：放弃确认「放弃修改」（335×50，视觉 335×50）": {
+   "ok": true,
+   "info": {
+    "w": 335,
+    "h": 50,
+    "visualW": 335,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：放弃确认「继续修改」（335×50，视觉 335×50）": {
+   "ok": true,
+   "info": {
+    "w": 335,
+    "h": 50,
+    "visualW": 335,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "不折行：放弃确认标题与按钮": {
+   "ok": true,
+   "info": [
+    {
+     "text": "放弃这次修改？",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "放弃修改",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "继续修改",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "放弃确认：默认焦点在「继续修改」": {
+   "ok": true,
+   "info": {
+    "foc": "继续修改"
+   }
+  },
+  "toast：「已修改 … ¥38.00」+ 撤销": {
+   "ok": true,
+   "info": {
+    "toastText": "已修改 餐饮 ¥38.00撤销"
+   }
+  },
+  "点击区 ≥44×44：toast「撤销」（56×44，视觉 56×44）": {
+   "ok": true,
+   "info": {
+    "w": 56,
+    "h": 44,
+    "visualW": 56,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "toast 在 Dock 之上，不盖住 Dock": {
+   "ok": true,
+   "info": {
+    "toastBottom": 555,
+    "dockTop": 589,
+    "clear": true
+   }
+  },
+  "原分类已删除：金额行「人情 已删除」，网格无选中": {
+   "ok": true,
+   "info": {
+    "lbl": "人情已删除",
+    "tag": "已删除",
+    "pressed": 0
+   }
+  },
+  "长名 + 已删除：名字省略号截断、「已删除」小标完整、金额完整不被裁、不压到金额": {
+   "ok": true,
+   "info": {
+    "amountFits": true,
+    "nameTruncated": true,
+    "tagInside": true,
+    "lblBeforeAmount": true,
+    "tagText": "已删除"
+   }
+  },
+  "不折行：长名分类名（金额行）": {
+   "ok": true,
+   "info": [
+    {
+     "text": "家庭日常开销与人情往来",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "原分类被隐藏：显示「已隐藏」": {
+   "ok": true,
+   "info": {
+    "hid": "已隐藏"
+   }
+  },
+  "原分类在「更多」里：临时放到第 1 格并选中": {
+   "ok": true,
+   "info": {
+    "t": "礼人情",
+    "pressed": "true"
+   }
+  }
+ },
+ "15PM": {
+  "点击区 ≥44×44：操作单「编辑这笔」（390×50，视觉 390×50）": {
+   "ok": true,
+   "info": {
+    "w": 390,
+    "h": 50,
+    "visualW": 390,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：操作单「删除这笔」（390×50，视觉 390×50）": {
+   "ok": true,
+   "info": {
+    "w": 390,
+    "h": 50,
+    "visualW": 390,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：操作单「取消」（390×50，视觉 390×50）": {
+   "ok": true,
+   "info": {
+    "w": 390,
+    "h": 50,
+    "visualW": 390,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "不折行：操作单按钮文字": {
+   "ok": true,
+   "info": [
+    {
+     "text": "编辑这笔",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "删除这笔",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "取消",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "操作单：不再有「迭代 1 提供」的旧提示": {
+   "ok": true,
+   "info": {}
+  },
+  "改一笔：版面自上而下不重叠（分类网格 → 渠道/备注 → 类型 → 键盘），内容不需要滚动、不横向溢出": {
+   "ok": true,
+   "info": {
+    "top": {
+     "x": 20,
+     "y": 59,
+     "width": 390,
+     "height": 58,
+     "top": 59,
+     "right": 410,
+     "bottom": 117,
+     "left": 20
+    },
+    "amt": {
+     "x": 20,
+     "y": 125,
+     "width": 390,
+     "height": 120.1875,
+     "top": 125,
+     "right": 410,
+     "bottom": 245.1875,
+     "left": 20
+    },
+    "meta": {
+     "x": 0,
+     "y": 518,
+     "width": 430,
+     "height": 52,
+     "top": 518,
+     "right": 430,
+     "bottom": 570,
+     "left": 0
+    },
+    "edit": {
+     "x": 0,
+     "y": 570,
+     "width": 430,
+     "height": 56,
+     "top": 570,
+     "right": 430,
+     "bottom": 626,
+     "left": 0
+    },
+    "keys": {
+     "x": 0,
+     "y": 638,
+     "width": 430,
+     "height": 294,
+     "top": 638,
+     "right": 430,
+     "bottom": 932,
+     "left": 0
+    },
+    "cats": {
+     "top": 315.40625,
+     "bottom": 498
+    },
+    "bodyScrolls": false,
+    "hOverflow": false,
+    "vh": 932
+   }
+  },
+  "改一笔：预填金额完整显示在金额卡内": {
+   "ok": true,
+   "info": {
+    "right": 392,
+    "cardRight": 410,
+    "clipped": false
+   }
+  },
+  "改一笔：分类网格至少两排完整可见": {
+   "ok": true,
+   "info": {
+    "top": 315.40625,
+    "bottom": 498
+   }
+  },
+  "点击区 ≥44×44：改一笔「取消」（64×44，视觉 64×44）": {
+   "ok": true,
+   "info": {
+    "w": 64,
+    "h": 44,
+    "visualW": 64,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔「支出」（75.5×44，视觉 76×44）": {
+   "ok": true,
+   "info": {
+    "w": 75.5,
+    "h": 44,
+    "visualW": 76,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔「收入」（76×44，视觉 76×44）": {
+   "ok": true,
+   "info": {
+    "w": 76,
+    "h": 44,
+    "visualW": 76,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔「保存」（96×54，视觉 95.5×54）": {
+   "ok": true,
+   "info": {
+    "w": 96,
+    "h": 54,
+    "visualW": 95.5,
+    "visualH": 54,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔 时间（92×44，视觉 91.1×44）": {
+   "ok": true,
+   "info": {
+    "w": 92,
+    "h": 44,
+    "visualW": 91.1,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔 渠道（透明 select）（56×44，视觉 56×44）": {
+   "ok": true,
+   "info": {
+    "w": 56,
+    "h": 44,
+    "visualW": 56,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔 备注（326×43.5，视觉 326×44）": {
+   "ok": true,
+   "info": {
+    "w": 326,
+    "h": 43.5,
+    "visualW": 326,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔 键「0」（96×54，视觉 95.5×54）": {
+   "ok": true,
+   "info": {
+    "w": 96,
+    "h": 54,
+    "visualW": 95.5,
+    "visualH": 54,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔 键「5」（96×54，视觉 95.5×54）": {
+   "ok": true,
+   "info": {
+    "w": 96,
+    "h": 54,
+    "visualW": 95.5,
+    "visualH": 54,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔 键「9」（96×54，视觉 95.5×54）": {
+   "ok": true,
+   "info": {
+    "w": 96,
+    "h": 54,
+    "visualW": 95.5,
+    "visualH": 54,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔 键「.」（96×54，视觉 95.5×54）": {
+   "ok": true,
+   "info": {
+    "w": 96,
+    "h": 54,
+    "visualW": 95.5,
+    "visualH": 54,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔 键「+」（96×54，视觉 95.5×54）": {
+   "ok": true,
+   "info": {
+    "w": 96,
+    "h": 54,
+    "visualW": 95.5,
+    "visualH": 54,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔 键「-」（96×54，视觉 95.5×54）": {
+   "ok": true,
+   "info": {
+    "w": 96,
+    "h": 54,
+    "visualW": 95.5,
+    "visualH": 54,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔 键「back」（96×54，视觉 95.5×54）": {
+   "ok": true,
+   "info": {
+    "w": 96,
+    "h": 54,
+    "visualW": 95.5,
+    "visualH": 54,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：改一笔 分类网格第 1 格（97×88，视觉 97.5×87.3）": {
+   "ok": true,
+   "info": {
+    "w": 97,
+    "h": 88,
+    "visualW": 97.5,
+    "visualH": 87.3,
+    "covered": false
+   }
+  },
+  "不折行：标题「改一笔」、分类名": {
+   "ok": true,
+   "info": [
+    {
+     "text": "改一笔",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "餐饮",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "不折行：时间「今天 12:31」单行且在屏内": {
+   "ok": true,
+   "info": {
+    "text": "今天 12:31",
+    "lines": 1,
+    "right": 410,
+    "vw": 430
+   }
+  },
+  "不折行：「原 ¥…」提示": {
+   "ok": true,
+   "info": [
+    {
+     "text": "原 ¥28.00",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "金额无效：保存禁用、提示带原金额": {
+   "ok": true,
+   "info": {
+    "dis": true,
+    "expr": "金额要大于 0（原 ¥28.00）"
+   }
+  },
+  "点击区 ≥44×44：放弃确认「放弃修改」（390×50，视觉 390×50）": {
+   "ok": true,
+   "info": {
+    "w": 390,
+    "h": 50,
+    "visualW": 390,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "点击区 ≥44×44：放弃确认「继续修改」（390×50，视觉 390×50）": {
+   "ok": true,
+   "info": {
+    "w": 390,
+    "h": 50,
+    "visualW": 390,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "不折行：放弃确认标题与按钮": {
+   "ok": true,
+   "info": [
+    {
+     "text": "放弃这次修改？",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "放弃修改",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "继续修改",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "放弃确认：默认焦点在「继续修改」": {
+   "ok": true,
+   "info": {
+    "foc": "继续修改"
+   }
+  },
+  "toast：「已修改 … ¥38.00」+ 撤销": {
+   "ok": true,
+   "info": {
+    "toastText": "已修改 餐饮 ¥38.00撤销"
+   }
+  },
+  "点击区 ≥44×44：toast「撤销」（56×44，视觉 56×44）": {
+   "ok": true,
+   "info": {
+    "w": 56,
+    "h": 44,
+    "visualW": 56,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "toast 在 Dock 之上，不盖住 Dock": {
+   "ok": true,
+   "info": {
+    "toastBottom": 798,
+    "dockTop": 832,
+    "clear": true
+   }
+  },
+  "原分类已删除：金额行「人情 已删除」，网格无选中": {
+   "ok": true,
+   "info": {
+    "lbl": "人情已删除",
+    "tag": "已删除",
+    "pressed": 0
+   }
+  },
+  "长名 + 已删除：名字省略号截断、「已删除」小标完整、金额完整不被裁、不压到金额": {
+   "ok": true,
+   "info": {
+    "amountFits": true,
+    "nameTruncated": true,
+    "tagInside": true,
+    "lblBeforeAmount": true,
+    "tagText": "已删除"
+   }
+  },
+  "不折行：长名分类名（金额行）": {
+   "ok": true,
+   "info": [
+    {
+     "text": "家庭日常开销与人情往来",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "原分类被隐藏：显示「已隐藏」": {
+   "ok": true,
+   "info": {
+    "hid": "已隐藏"
+   }
+  },
+  "原分类在「更多」里：临时放到第 1 格并选中": {
+   "ok": true,
+   "info": {
+    "t": "礼人情",
+    "pressed": "true"
+   }
+  }
+ }
+}

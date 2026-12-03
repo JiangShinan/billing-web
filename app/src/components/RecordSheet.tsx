@@ -290,7 +290,12 @@ export function RecordSheet({ edit, ranked, lastChannel, onSave, onClose, saveEr
           </div>
           <div className={`expr${err ? ' err' : ''}`} data-testid="expr">
             {hint}
-            {!err && amtChanged ? <span className="was">{hint ? '　' : ''}{origYuan}</span> : null}
+            {!err && amtChanged ? (
+              <span className="was">
+                {hint ? '　' : ''}
+                {origYuan}
+              </span>
+            ) : null}
           </div>
         </div>
         <div className="cats" data-toast-clear role="group" aria-label="分类（金额已输入时，点分类直接保存）">
@@ -356,10 +361,20 @@ export function RecordSheet({ edit, ranked, lastChannel, onSave, onClose, saveEr
       {edit ? (
         <div className="edit-row">
           <div className="seg" role="group" aria-label="类型">
-            <button type="button" aria-pressed={type === 'expense'} onClick={() => switchType('expense')} disabled={locked}>
+            <button
+              type="button"
+              aria-pressed={type === 'expense'}
+              onClick={() => switchType('expense')}
+              disabled={locked}
+            >
               支出
             </button>
-            <button type="button" aria-pressed={type === 'income'} onClick={() => switchType('income')} disabled={locked}>
+            <button
+              type="button"
+              aria-pressed={type === 'income'}
+              onClick={() => switchType('income')}
+              disabled={locked}
+            >
               收入
             </button>
           </div>
@@ -370,17 +385,17 @@ export function RecordSheet({ edit, ranked, lastChannel, onSave, onClose, saveEr
           edit && k === 'again' ? (
             <span key={k} className="k blank" aria-hidden />
           ) : (
-          <button
-            type="button"
-            key={k}
-            className={`k${cls ? ' ' + cls : ''}`}
-            onClick={() => press(k)}
-            disabled={locked || ((k === 'done' || k === 'again') && (!parsed.ok || (!!edit && !catOk)))}
-            aria-label={k === 'back' ? '退格' : label}
-            data-key={k}
-          >
-            {k === 'back' ? <Icon name="delete" /> : k === 'done' ? (busy ? '保存中' : edit ? '保存' : label) : label}
-          </button>
+            <button
+              type="button"
+              key={k}
+              className={`k${cls ? ' ' + cls : ''}`}
+              onClick={() => press(k)}
+              disabled={locked || ((k === 'done' || k === 'again') && (!parsed.ok || (!!edit && !catOk)))}
+              aria-label={k === 'back' ? '退格' : label}
+              data-key={k}
+            >
+              {k === 'back' ? <Icon name="delete" /> : k === 'done' ? busy ? '保存中' : edit ? '保存' : label : label}
+            </button>
           ),
         )}
       </div>
