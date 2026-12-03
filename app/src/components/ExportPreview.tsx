@@ -22,9 +22,11 @@ interface Props {
   files: ExportFiles;
   initial: ExportExt;
   notify: (text: string) => void;
+  /** 复制成功（每月备份提醒：复制 JSON 也算本月备份过） */
+  onCopied?: (ext: ExportExt) => void;
   onClose: () => void;
 }
-export function ExportPreview({ files, initial, notify, onClose }: Props) {
+export function ExportPreview({ files, initial, notify, onCopied, onClose }: Props) {
   const [ext, setExt] = useState<ExportExt>(initial);
   const titleId = useId();
   const preRef = useRef<HTMLDivElement>(null);
@@ -55,7 +57,12 @@ export function ExportPreview({ files, initial, notify, onClose }: Props) {
     sel.addRange(r);
   };
   const copy = () => {
-    void copyText(text, { onCopied: () => notify(copiedText(files.count)) }).then((r) => {
+    void copyText(text, {
+      onCopied: () => {
+        notify(copiedText(files.count));
+        onCopied?.(ext);
+      },
+    }).then((r) => {
       if (r === 'select') {
         selectAll();
         notify(SELECT_FALLBACK_TEXT);

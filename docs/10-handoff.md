@@ -290,12 +290,15 @@ cd ~/jizhang-trial
 - CSV 的渠道、id 等列要防公式注入（SEC-03）。
 - 冲突备份保留最近 5 份（N4）。CURSOR_RESET 时先做应用内冲突备份，失败则保留数据并暂停同步。
 - 导出交互：先准备文件，点击时同步调用分享；失败则下载，再不行走 5f/5g。报告真实送达结果，可重试（BUG-M3-04）。
+- 导出入口（`feat/export-page`，§3A.8 / 高保真 5a–5c）：「我的」只有一个「全部导出」（`export-all`），打开导出页。5a 选格式（CSV 默认，JSON 完整备份），**不做按月 / 按范围导出**；5b 点「生成」后分批生成（> 300ms 才显示「正在生成 CSV · 已处理 x / N 条」，可取消）；5c 文件卡 +「分享…」（Mac 为「下载文件」），下面常驻「下载没反应？查看并复制内容」打开 5f/5g。数据有新写入（5 张表的条数或最大 `updated_at` 变化）时文件卡标「已过期」，主按钮变「重新生成」。文件名、JSON schema 2、CSV BOM + CRLF 不变，生成结果与 `makeExportFiles` 逐字节一致（单测锁定）。
+- **恢复只保留合并式**（Jason 拍板，v1.0 范围）：按记录 id 合并、同一条保留较新的版本（LWW），备份里没有的记录保持不动，**不覆盖本机系统分类的改名**；不提供覆盖式恢复。「我的」里按钮写「从 JSON 恢复（合并，不覆盖）」，下方说明同上（`restore-hint`）。
+- **每月导出备份提醒**：状态存 `settings.export_reminder`（只本机，不进备份、不同步）。本月（上海时间）没成功导出过 JSON、最早一笔账超过 7 天时，「我的」顶部显示一条黛青轻提示（`backup-reminder`：「去备份」打开导出页并选中 JSON；「本月不再提醒」）。分享完成、开始下载、在 5f 复制 JSON 都算本月已备份；CSV 不算。「我的」卡片里「每月备份提醒」开关（`backup-reminder-switch`，role=switch）可以彻底关掉。不弹窗、不出 toast、不在明细页出现。
 
 ### 7.3 测试依赖的选择器与锚点
 
 重构时不要丢掉这些 `data-testid`（QA / E2E 在用），改名必须同步改测试：
 
-`errbar`、`fab`、`toast`、`app-version`、`me-count`、`export-json`、`export-csv`、`export-status`、`export-retry`、`import-json`、`sheet`、`sheet-error`、`amount`、`expr`、`summary`、`sum-expense`、`sum-income`、`sum-balance`、`day-group`、`row-actions`、`tx-row`，以及空状态组件上的 testId。
+`errbar`、`fab`、`toast`、`app-version`、`me-count`、`export-json`、`export-csv`、`export-status`、`export-retry`（`feat/export-page` 起：`export-json` / `export-csv` 是导出页 5a 的格式单选，`export-status` 是 5c 的「文件已生成」行，`export-retry` 是 5c 的「重试分享」；新增 `export-all`、`export-generate`、`export-share`、`export-reselect`、`export-page`、`export-preview-entry`、`export-preview`、`export-preview-text`、`export-copy-all`、`backup-reminder`、`backup-reminder-switch`）、`import-json`、`sheet`、`sheet-error`、`amount`、`expr`、`summary`、`sum-expense`、`sum-income`、`sum-balance`、`day-group`、`row-actions`、`tx-row`，以及空状态组件上的 testId。
 
 Service Worker 更新（`fix/sw-update`）：全局提示条 `update-banner`（按钮 `update-now`「更新」、`update-later`「稍后」）；「我的 → 关于」里 `about-current`（当前版本）、`about-remote`（线上版本，取 `/version.json`）、`check-update`（「检查更新」）、`update-status`（检查结果文案）、`update-apply`（发现新版本后的「更新」）、`update-reload`（没有 SW 时的「刷新页面」）。`tests/qa/upgrade.spec.ts` 的升级提示：新包之后点 `update-now`；从更早的包（默认旧包 `680cda2`、线上 `ed1c706` 及以前）升级时，页面仍跑旧代码，只会出旧 toast「有新版本 · 刷新」。
 

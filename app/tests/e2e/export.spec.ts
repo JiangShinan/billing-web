@@ -1,4 +1,4 @@
-// US-28 / US-29 导出：先生成、再分享。
+// US-28 / US-29 导出：「我的 › 全部导出」→ 导出页选格式（5a）→ 生成（5b）→ 分享…（5c），§3A.8。
 // Playwright 的 Linux WebKit 没有 navigator.share，所以分享路径用注入的探针验证“share 在点击的激活期内被同步调用”；
 // 下载回退路径用真实下载事件验证文件内容。iOS 分享面板本身需要实机检查。
 import { expect, test, type Page } from '@playwright/test';
@@ -47,7 +47,16 @@ async function openMe(page: Page, n: number) {
   await expect(page.getByRole('heading', { name: /十一月/ })).toBeVisible();
   await seed(page, n);
   await page.getByRole('button', { name: '我的' }).click();
-  await expect(page.getByTestId('export-status')).toHaveText(`导出文件已准备好（${n} 条记录）`);
+}
+/** 全部导出 → 选格式 → 生成；停在 5c（文件已生成） */
+async function generate(page: Page, ext: 'json' | 'csv', n: number) {
+  await page.getByRole('button', { name: '全部导出' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: '导出' })).toBeVisible();
+  await expect(page.getByText(`全部记录 · ${n.toLocaleString('en-US')} 条`)).toBeVisible();
+  await page.getByTestId(`export-${ext}`).check();
+  await page.getByTestId('export-generate').click();
+  await expect(page.getByTestId('export-status')).toContainText('文件已生成', { timeout: 15_000 });
+  await expect(page.getByText(`jizhang-export-20261130.${ext}`)).toBeVisible();
 }
 
 test('分享路径：点击后同步调用 navigator.share（5000 条，不在 await 之后）', async ({ page }) => {
@@ -66,7 +75,8 @@ test('分享路径：点击后同步调用 navigator.share（5000 条，不在 a
     });
   });
   await openMe(page, 5000);
-  await page.getByTestId('export-json').click();
+  await generate(page, 'json', 5000);
+  await page.getByTestId('export-share').click();
   await expect(page.getByTestId('toast')).toHaveText(/已导出 JSON/);
   const calls = await page.evaluate(
     () => (window as unknown as { __calls: { active: boolean | null; ms: number; name: string }[] }).__calls,
@@ -83,7 +93,8 @@ test('下载回退：没有 navigator.share 时下载 CSV（BOM、行数、公�
     Object.defineProperty(navigator, 'canShare', { configurable: true, value: undefined });
   });
   await openMe(page, 100);
-  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('export-csv').click()]);
+  await generate(page, 'csv', 100);
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('export-share').click()]);
   expect(dl.suggestedFilename()).toBe('jizhang-export-20261130.csv');
   const text = await (await dl.createReadStream()).toArray().then((c) => Buffer.concat(c).toString('utf8'));
   expect(text.charCodeAt(0)).toBe(0xfeff);
@@ -98,7 +109,8 @@ test('下载回退：JSON 为 schema 2，含全部 5 类数据', async ({ page }
     Object.defineProperty(navigator, 'canShare', { configurable: true, value: undefined });
   });
   await openMe(page, 3);
-  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('export-json').click()]);
+  await generate(page, 'json', 3);
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('export-share').click()]);
   const json = JSON.parse(await (await dl.createReadStream()).toArray().then((c) => Buffer.concat(c).toString('utf8')));
   expect(json.schema).toBe(2);
   for (const k of ['transactions', 'categories', 'budgets', 'category_rules', 'import_batches'])
@@ -120,11 +132,68 @@ test('BUG-M3-04：分享被拒（NotAllowedError）→ 提示“分享未完成�
     });
   });
   await openMe(page, 3);
-  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('export-csv').click()]);
+  await generate(page, 'csv', 3);
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('export-share').click()]);
   expect(dl.suggestedFilename()).toBe('jizhang-export-20261130.csv');
   await expect(page.getByTestId('toast')).toContainText('分享未完成，已改为下载 CSV');
   await expect(page.getByTestId('toast')).not.toContainText(/^已下载/);
   await page.getByTestId('export-retry').click();
   await expect(page.getByTestId('toast')).toHaveText(/已导出 CSV/);
   await expect(page.getByTestId('export-retry')).toHaveCount(0);
+});
+
+test('「我的」只有一个「全部导出」；5a 默认 CSV，0 条时 CSV 不能生成但 JSON 可以', async ({ page }) => {
+  await openMe(page, 0);
+  expect(await page.getByRole('button', { name: /导出/ }).allTextContents()).toEqual(['全部导出']);
+  await page.getByRole('button', { name: '全部导出' }).click();
+  await expect(page.getByTestId('export-csv')).toBeChecked();
+  await expect(page.getByText('没有可导出的记录')).toBeVisible();
+  await expect(page.getByRole('button', { name: '生成 CSV 文件' })).toBeDisabled();
+  await page.getByText('JSON 完整备份').click();
+  await expect(page.getByRole('button', { name: '生成 JSON 文件' })).toBeEnabled();
+  // 不做按月 / 按范围导出
+  await expect(page.getByText(/本月|选月份|范围/)).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('export-page')).toHaveCount(0);
+});
+
+test('5c：数据有新改动 → 文件卡标「已过期」，主按钮变「重新生成」，重新生成后条数更新', async ({ page, context }) => {
+  await openMe(page, 3);
+  await generate(page, 'csv', 3);
+  await expect(page.getByText('3 条 ·', { exact: false })).toBeVisible();
+  // 另一个标签页记一笔（Dexie 跨标签页通知）
+  const p2 = await context.newPage();
+  await p2.clock.setFixedTime(NOW);
+  await p2.goto('/');
+  await expect(p2.getByTestId('fab')).toBeEnabled();
+  await p2.getByTestId('fab').click();
+  await p2.locator('[data-key="8"]').click();
+  await p2.locator('.cat', { hasText: '餐饮' }).click();
+  await expect(p2.getByTestId('sheet')).toBeHidden();
+  await p2.close();
+  await expect(page.getByText('已过期', { exact: true })).toBeVisible({ timeout: 5000 });
+  await expect(page.getByTestId('export-share')).toHaveText('重新生成');
+  await expect(page.getByTestId('export-preview-entry')).toHaveCount(0);
+  await page.getByTestId('export-share').click();
+  await expect(page.getByTestId('export-status')).toContainText('文件已生成');
+  await expect(page.getByText('4 条 ·', { exact: false })).toBeVisible();
+});
+
+test('5b：生成中显示进度和「取消」，取消后回到 5a 并保留选择', async ({ page }) => {
+  await openMe(page, 3000);
+  // 把分批之间的 0ms 让步拉长，确保超过 300ms 才会出现进度
+  await page.evaluate(() => {
+    const st = window.setTimeout;
+    window.setTimeout = ((fn: TimerHandler, ms?: number, ...a: unknown[]) =>
+      st(fn, ms === 0 ? 400 : ms, ...a)) as typeof window.setTimeout;
+  });
+  await page.getByRole('button', { name: '全部导出' }).click();
+  await page.getByTestId('export-generate').click();
+  const prog = page.getByRole('status').filter({ hasText: '正在生成 CSV' });
+  await expect(prog).toContainText(/已处理 [\d,]+ \/ 3,000 条/);
+  await expect(page.getByTestId('export-json')).toBeDisabled();
+  await prog.getByRole('button', { name: '取消' }).click();
+  await expect(page.getByTestId('export-csv')).toBeChecked();
+  await expect(page.getByTestId('export-generate')).toBeEnabled();
+  await expect(page.getByTestId('export-status')).toHaveCount(0);
 });

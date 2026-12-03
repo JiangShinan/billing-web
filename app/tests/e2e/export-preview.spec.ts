@@ -29,18 +29,23 @@ async function recordOne(page: Page, amount: string, cat: string) {
   await page.locator('.cat', { hasText: cat }).click();
   await expect(page.getByTestId('sheet')).toBeHidden();
 }
-async function openPreview(page: Page) {
+async function openPreview(page: Page, ext: 'json' | 'csv' = 'json') {
   await page.getByRole('navigation', { name: '主导航' }).getByRole('button', { name: '我的' }).click();
-  await expect(page.getByTestId('export-status')).toContainText('已准备好');
+  await page.getByRole('button', { name: '全部导出' }).click();
+  // 生成前没有入口（§3A.8：生成中或未生成时不显示）
+  await expect(page.getByRole('button', { name: '下载没反应？查看并复制内容' })).toHaveCount(0);
+  await page.getByTestId(`export-${ext}`).check();
+  await page.getByTestId('export-generate').click();
+  await expect(page.getByTestId('export-status')).toContainText('文件已生成');
   await page.getByRole('button', { name: '下载没反应？查看并复制内容' }).click();
   await expect(page.getByRole('heading', { level: 1, name: '导出数据' })).toBeVisible();
 }
 const shown = (page: Page) => page.getByTestId('export-preview-text').evaluate((e) => e.textContent ?? '');
 
-test('入口只在文件准备好后出现；打开后盖住 Dock，CSV 内容逐字节一致（BOM + CRLF），复制全部', async ({ page }) => {
+test('入口只在文件生成后出现；打开后盖住 Dock，CSV 内容逐字节一致（BOM + CRLF），复制全部', async ({ page }) => {
   await recordOne(page, '12', '餐饮');
   await openPreview(page);
-  // 默认 JSON（没点过导出）
+  // 打开时的格式 = 导出页选中的格式
   expect(JSON.parse(await shown(page)).app).toBe('jizhang');
   await page.getByRole('button', { name: 'CSV', exact: true }).click();
   const csv = await shown(page);
@@ -56,18 +61,18 @@ test('入口只在文件准备好后出现；打开后盖住 Dock，CSV 内容�
   await page.getByRole('button', { name: '复制全部' }).click();
   await expect(page.getByTestId('toast')).toContainText('已复制全部（1 条）');
   expect(await page.evaluate(() => (window as unknown as { __clip: string[] }).__clip)).toEqual([csv]);
+  // Escape 先关全屏导出页，回到导出页；再按一次回到「我的」
   await page.keyboard.press('Escape');
   await expect(page.getByTestId('export-preview')).toHaveCount(0);
+  await expect(page.getByTestId('export-page')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('export-page')).toHaveCount(0);
   await expect(page.getByRole('heading', { level: 1, name: '我的' })).toBeVisible();
 });
 
-test('最近一次点的导出格式决定打开时的格式；剪贴板不可用 → 全选并提示长按拷贝', async ({ page }) => {
-  await openPreview(page);
-  await page.getByRole('button', { name: '关闭' }).click();
-  const dl = page.waitForEvent('download').catch(() => null);
-  await page.getByTestId('export-csv').click();
-  await dl;
-  await page.getByRole('button', { name: '下载没反应？查看并复制内容' }).click();
+test('导出页选 CSV → 全屏导出页默认 CSV；剪贴板不可用 → 全选并提示长按拷贝', async ({ page }) => {
+  await recordOne(page, '8', '交通');
+  await openPreview(page, 'csv');
   await expect(page.getByRole('button', { name: 'CSV', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await page.evaluate(() => ((window as unknown as { __clipFail: boolean }).__clipFail = true));
   await page.getByRole('button', { name: '复制全部' }).click();

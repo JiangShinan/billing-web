@@ -11,7 +11,7 @@ import { BACKUP_SCHEMA, MAX_BACKUP_FILE_BYTES, SYNC_TABLES } from '@jizhang/sche
 import { db, deviceId, nowMs, table } from './db';
 import type { Budget, Category, CategoryRule, ImportBatch, SyncFields, Transaction } from './core/types';
 import { dayKey } from './core/time';
-import { toCsv } from './core/csv';
+import { toCsv, toCsvAsync, type CsvProgress } from './core/csv';
 import { normalizeSeed } from './core/categories';
 import {
   checkCategoryChange,
@@ -247,6 +247,55 @@ function fixCategoryRef(name: BackupTable, r: Record<string, unknown>, cats: Map
 function withLocalRaw<T extends Record<string, unknown>>(incoming: T, local: Record<string, unknown> | undefined): T {
   if (incoming.raw != null || local?.raw == null) return incoming;
   return { ...incoming, raw: local.raw };
+}
+
+/**
+ * 数据版本：5 张可导出表的条数 + 最大 updated_at。所有同步表写入都走 stamp()（更新 updated_at），
+ * 软删除也是一次写入，所以版本变了 = 导出文件过期（高保真 5c「已过期」）。只本机的 settings 不算。
+ */
+export async function dataVersion(): Promise<string> {
+  return db.transaction(
+    'r',
+    BACKUP_TABLES.map((t) => db.table(t)),
+    async () => {
+      const parts = await Promise.all(
+        BACKUP_TABLES.map(async (t) => {
+          const rows = db.table<{ updated_at: number }>(t);
+          const n = await rows.count();
+          // transactions 有 updated_at 索引；其余表很小，直接扫
+          const max =
+            t === 'transactions'
+              ? ((await rows.orderBy('updated_at').last())?.updated_at ?? 0)
+              : (await rows.toArray()).reduce((m, r) => Math.max(m, r.updated_at ?? 0), 0);
+          return `${n}:${max}`;
+        }),
+      );
+      return parts.join('|');
+    },
+  );
+}
+
+export interface GeneratedExport extends ExportFiles {
+  /** 生成时的数据版本，与 dataVersion() 不同即「已过期」 */
+  version: string;
+}
+/**
+ * 导出第 1 步「生成」（§3A.8、高保真 5b）：读一致快照，分批生成 CSV（报告进度、可取消），再生成 JSON。
+ * 两种格式一起生成：5c 交付选中的格式，全屏导出页（5f）可以切换查看另一种。内容与 makeExportFiles 逐字节一致。
+ */
+export async function generateExportFiles(opts: CsvProgress = {}, now = () => Date.now()): Promise<GeneratedExport> {
+  const version = await dataVersion();
+  const s = await readSnapshot();
+  opts.signal?.throwIfAborted();
+  const csv = await toCsvAsync(s.transactions, s.categories, opts);
+  const at = now();
+  return {
+    json: JSON.stringify(snapshotToBackup(s, at), null, 1),
+    csv,
+    count: s.transactions.filter((t) => t.deleted_at === null).length,
+    prepared_at: at,
+    version,
+  };
 }
 
 /**

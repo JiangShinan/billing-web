@@ -29,28 +29,57 @@ const CHANNEL: Record<string, string> = {
   other: '其他',
 };
 
+const headerLine = () => CSV_HEADER.map(rawCell).join(',');
+/** 未删除的记录，按发生时间升序（同一时刻按 id） */
+const exportRows = (txs: readonly Transaction[]) =>
+  txs
+    .filter((t) => t.deleted_at === null)
+    .sort((a, b) => a.occurred_at - b.occurred_at || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+function rowLine(t: Transaction, name: ReadonlyMap<string, string>): string {
+  return [
+    rawCell(dayKey(t.occurred_at)),
+    rawCell(clock(t.occurred_at)),
+    rawCell(t.type === 'expense' ? '支出' : '收入'),
+    textCell(name.get(t.category_id) ?? t.category_id),
+    rawCell((t.amount_cents < 0 ? '-' : '') + formatYuan(t.amount_cents).replace(/,/g, '')),
+    textCell(t.note),
+    // SEC-03：渠道查不到映射时输出“其他”，不回显原值（可能来自恶意备份）
+    textCell(t.channel ? (CHANNEL[t.channel] ?? '其他') : ''),
+    rawCell(t.exclude_from_stats ? '是' : ''),
+    textCell(t.id), // SEC-03：id 也可能经恢复变成任意字符串
+  ].join(',');
+}
+const join = (lines: string[]) => '\uFEFF' + lines.join('\r\n') + '\r\n';
+
 /** 未删除的记录按发生时间升序导出 */
 export function toCsv(txs: readonly Transaction[], cats: readonly Category[]): string {
   const name = new Map(cats.map((c) => [c.id, c.name]));
-  const lines = [CSV_HEADER.map(rawCell).join(',')];
-  const rows = txs
-    .filter((t) => t.deleted_at === null)
-    .sort((a, b) => a.occurred_at - b.occurred_at || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  for (const t of rows) {
-    lines.push(
-      [
-        rawCell(dayKey(t.occurred_at)),
-        rawCell(clock(t.occurred_at)),
-        rawCell(t.type === 'expense' ? '支出' : '收入'),
-        textCell(name.get(t.category_id) ?? t.category_id),
-        rawCell((t.amount_cents < 0 ? '-' : '') + formatYuan(t.amount_cents).replace(/,/g, '')),
-        textCell(t.note),
-        // SEC-03：渠道查不到映射时输出“其他”，不回显原值（可能来自恶意备份）
-        textCell(t.channel ? (CHANNEL[t.channel] ?? '其他') : ''),
-        rawCell(t.exclude_from_stats ? '是' : ''),
-        textCell(t.id), // SEC-03：id 也可能经恢复变成任意字符串
-      ].join(','),
-    );
+  return join([headerLine(), ...exportRows(txs).map((t) => rowLine(t, name))]);
+}
+
+export interface CsvProgress {
+  /** 已处理 / 总条数（未删除） */
+  onProgress?: (done: number, total: number) => void;
+  signal?: AbortSignal;
+  /** 每批行数；批与批之间让出主线程，界面能刷新进度、响应「取消」 */
+  chunk?: number;
+}
+/** 分批生成 CSV（高保真 5b 的「已处理 750 / 1,248 条」）。结果与 toCsv 逐字节一致；取消时抛 AbortError */
+export async function toCsvAsync(
+  txs: readonly Transaction[],
+  cats: readonly Category[],
+  { onProgress, signal, chunk = 400 }: CsvProgress = {},
+): Promise<string> {
+  const name = new Map(cats.map((c) => [c.id, c.name]));
+  const rows = exportRows(txs);
+  const lines = [headerLine()];
+  for (let i = 0; i < rows.length; i += chunk) {
+    signal?.throwIfAborted();
+    for (const t of rows.slice(i, i + chunk)) lines.push(rowLine(t, name));
+    onProgress?.(Math.min(i + chunk, rows.length), rows.length);
+    if (i + chunk < rows.length) await new Promise((r) => setTimeout(r, 0));
   }
-  return '\uFEFF' + lines.join('\r\n') + '\r\n';
+  signal?.throwIfAborted();
+  onProgress?.(rows.length, rows.length);
+  return join(lines);
 }
