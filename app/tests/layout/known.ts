@@ -5,9 +5,7 @@
 import type { KnownIssue } from '../helpers/layout-geometry';
 
 const R = {
-  LEGEND:
-    '统计页「分类图例」每行是一个 button，行高 30px，实际点击区高 30 < 44（PM 点击区规则）。建议前端把行高 / 热区做到 ≥44，或把这些行改成非按钮。',
-  BARS: '统计页日柱状图 28–31 根柱子，每根盒子宽 8–10px，点击区宽 ≈10 < 44（PM 点击区规则）。柱子密度决定了做不到每根 ≥44 宽：需要 PM / 设计决定豁免方式（例如改成拖选，或前后一天按钮），决定前先登记在案。',
+  BARS: '统计页日柱状图每根柱子盒子宽约 8–10px，点击区宽 ≈10 < 44（PM 点击区规则）。柱宽约 10px，后续改成点击就近吸附；豁免只针对日柱（button.col），不含分类图例。',
   ERRBAR: '错误条「知道了」按钮盒子 42×44，宽 < 44（实际点击区 43×45，仍差 1px）。前端把 min-width 提到 44 即可。',
   TOASTME:
     '「我的」页 toast 的 bottom 由 [data-toast-anchor]（版本行）推算；版本行在视口外（页面没滚到底）时 toast 贴着屏幕底部，压在 Dock 上，toast 本身可点击，拦截 Dock 点击，持续 2–5 秒（有新版本的 toast 是粘性的，直到点「刷新」）。',
@@ -52,26 +50,13 @@ export const KNOWN: Record<string, KnownIssue[]> = {
     { kind: 'out-of-viewport', match: 'sum-expense', reason: R.HERO, devices: ['iphone14-webkit', 'iphonese-webkit'] },
     { kind: 'overflow', match: 'sum-(expense|income)', reason: R.HERO },
   ],
-  '统计·上个月': [
-    { kind: 'hit-area', match: 'button\\.col', reason: R.BARS },
-    { kind: 'hit-area', match: 'button「[^」]*\\d%」', reason: R.LEGEND },
-  ],
-  '统计·收入': [
-    { kind: 'hit-area', match: 'button\\.col', reason: R.BARS },
-    { kind: 'hit-area', match: 'button「[^」]*\\d%」', reason: R.LEGEND },
-  ],
-  '统计·数据不足7天': [
-    { kind: 'hit-area', match: 'button\\.col', reason: R.BARS },
-    { kind: 'hit-area', match: 'button「[^」]*\\d%」', reason: R.LEGEND },
-  ],
+  '统计·上个月': [{ kind: 'hit-area', match: 'button\\.col', reason: R.BARS }],
+  '统计·收入': [{ kind: 'hit-area', match: 'button\\.col', reason: R.BARS }],
+  '统计·数据不足7天': [{ kind: 'hit-area', match: 'button\\.col', reason: R.BARS }],
   '统计·有数据·滚到底': [{ kind: 'hit-area', match: 'button\\.col', reason: R.BARS }],
-  '统计·有数据·顶部': [
-    { kind: 'hit-area', match: 'button\\.col', reason: R.BARS },
-    { kind: 'hit-area', match: 'button「[^」]*\\d%」', reason: R.LEGEND },
-  ],
+  '统计·有数据·顶部': [{ kind: 'hit-area', match: 'button\\.col', reason: R.BARS }],
   '统计·极端大金额': [
     { kind: 'hit-area', match: 'button\\.col', reason: R.BARS },
-    { kind: 'hit-area', match: 'button「[^」]*\\d%」', reason: R.LEGEND },
     { kind: 'orphan-char', match: 'span\\.dt', reason: R.ORPHAN, devices: ['iphonese-webkit'] },
   ],
   '记一笔·长算式': [
