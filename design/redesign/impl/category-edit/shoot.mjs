@@ -13,7 +13,10 @@ for (const dev of DEVICES) {
   await p.getByRole('button', { name: '分类管理' }).click();
   await p.getByRole('heading', { level: 1, name: '分类' }).waitFor();
   await shot(p, out, D, '1-list-expense');
-  check(D, '列表：分类名 / 次行单行', (await singleLine(p, '.c-item .n, .c-item .s, .c-mode span')).every((x) => x.ok));
+  // .c-item .n 里还有「系统 / 已隐藏」标签（flex 同行，getClientRects 会数出 2 条）；.c-mode span 是说明文字，窄屏本来就会折。
+  // 只量分类名（.t，超长省略）和次行「本月 N 笔」。
+  const listLines = await singleLine(p, '.c-item .n .t, .c-item .s, .c-item.c-new .m');
+  check(D, '列表：分类名 / 次行单行', listLines.every((x) => x.ok), listLines.filter((x) => !x.ok));
   check(D, '列表：热区 ≥44', (await hitTargets(p, 'main')).length === 0, await hitTargets(p, 'main'));
   await scrollBottom(p);
   await p.waitForTimeout(300);
@@ -45,7 +48,25 @@ for (const dev of DEVICES) {
   await dlg.waitFor();
   check(D, '编辑「餐饮」：只读「支出分类」，无类型切换', (await dlg.getByText('支出分类', { exact: true }).isVisible()) && (await dlg.getByRole('button', { name: /^(支出|收入)$/ }).count()) === 0);
   check(D, '编辑面板：热区 ≥44', (await hitTargets(p, '.csheet')).length === 0, await hitTargets(p, '.csheet'));
-  check(D, '编辑面板：标题 / 行文字单行', (await singleLine(p, '.csheet-top h2, .c-row .m, .c-prev b')).every((x) => x.ok));
+  // .c-row .m 是「主文案 + 次行 small」两行结构，整块量会当成折行。标题、预览名、次行说明、以及主文案的文本节点分别量。
+  const sheetKeep = (await singleLine(p, '.csheet-top h2, .c-prev b, .c-row small, .c-row .m')).filter(
+    (x) => !x.text.startsWith('在记一笔里显示'),
+  );
+  const sheetLabel = await p.evaluate(() => {
+    const els = [...document.querySelectorAll('.c-row .m')].filter((e) => e.querySelector('small'));
+    return els.map((el) => {
+      const t = [...el.childNodes].find((n) => n.nodeType === 3);
+      const text = (t ? t.textContent : el.textContent).trim().replace(/\s+/g, ' ').slice(0, 16);
+      if (!t) return { text, lines: 0, ok: false };
+      const range = document.createRange();
+      range.selectNodeContents(t);
+      const rects = [...range.getClientRects()].filter((r) => r.width > 0);
+      const lines = new Set(rects.map((r) => Math.round(r.top))).size;
+      return { text, lines, ok: lines <= 1 };
+    });
+  });
+  const sheetAll = [...sheetKeep, ...sheetLabel];
+  check(D, '编辑面板：标题 / 行文字单行', sheetAll.every((x) => x.ok), sheetAll.filter((x) => !x.ok));
   await shot(p, out, D, '5-edit-food');
   await dlg.getByRole('button', { name: '换一个字' }).click();
   await p.waitForTimeout(200);
