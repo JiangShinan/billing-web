@@ -17,6 +17,12 @@ export default defineConfig({
   projects: [
     // iPhone 14：390×844，WebKit 引擎，最接近 iOS Safari
     { name: 'iphone-webkit', use: { ...devices['iPhone 14'] }, testIgnore: /offline|sw-update\.(spec|setup)\.ts/ },
+    // 导出页 inert / Tab 陷阱：和 WebKit 同一条，再在 Chromium 上跑一遍
+    {
+      name: 'export-inert-chromium',
+      use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 }, channel: 'chrome' },
+      testMatch: /export-inert\.spec\.ts/,
+    },
     // 更新流程用例：先在 sw-update-build 里各构建一次「已部署的旧版 / 新版」（e2e-v1 / e2e-v2），再在 WebKit 和 Chromium 两个引擎上跑
     { name: 'sw-update-build', testMatch: /sw-update\.setup\.ts/ },
     {

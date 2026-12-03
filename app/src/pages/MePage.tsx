@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
-import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal, flushSync } from 'react-dom';
 import { readBackupFile, restoreBackup, restoreMessage } from '../backup';
 import { db } from '../db';
 import { useLive, useNow } from '../hooks';
@@ -17,9 +18,11 @@ interface Props {
   notify: (text: string) => void;
   fail: (e: unknown, what: string) => void;
   onOpenCategories: () => void;
+  /** 导出页打开 / 关闭时通知外壳加 / 去掉 inert（导出页本身用 portal 挂在外壳外） */
+  onShellInert: (inert: boolean) => void;
 }
 
-export function MePage({ notify, fail, onOpenCategories }: Props) {
+export function MePage({ notify, fail, onOpenCategories, onShellInert }: Props) {
   const now = useNow();
   const count = useLive(() => db.transactions.filter((t) => t.deleted_at === null).count(), []);
   const reminder = useLive(readReminder, [], (e) => console.error('读取备份提醒', e));
@@ -31,7 +34,18 @@ export function MePage({ notify, fail, onOpenCategories }: Props) {
   useEffect(() => {
     void navigator.storage?.persisted?.().then(setPersisted);
   }, []);
-  const closeExport = useCallback(() => setExportOpen(null), []);
+  const exportAllRef = useRef<HTMLButtonElement>(null);
+  const closeExport = useCallback(() => {
+    // 同步卸掉导出页、去掉外壳 inert，再把焦点还给「全部导出」。
+    // 分两拍的话，focus() 会落在仍 inert 的子树里，被浏览器丢掉。不滚动，避免「我的」页位置跳一下。
+    flushSync(() => setExportOpen(null));
+    flushSync(() => onShellInert(false));
+    exportAllRef.current?.focus({ preventScroll: true });
+  }, [onShellInert]);
+  useLayoutEffect(() => {
+    onShellInert(!!exportOpen);
+    return () => onShellInert(false);
+  }, [exportOpen, onShellInert]);
 
   const run = async (what: string, fn: () => Promise<void>) => {
     if (busy) return;
@@ -121,7 +135,13 @@ export function MePage({ notify, fail, onOpenCategories }: Props) {
         试用版的数据只存在这台手机上，并且按网址隔离。试用链接一变，新链接里就看不到旧数据。换链接前请先导出
         JSON，再到新链接里恢复。
       </div>
-      <button type="button" className="btn primary" onClick={() => setExportOpen('csv')} data-testid="export-all">
+      <button
+        type="button"
+        ref={exportAllRef}
+        className="btn primary"
+        onClick={() => setExportOpen('csv')}
+        data-testid="export-all"
+      >
         {EXPORT_ALL}
       </button>
       <p className="hint">CSV 用 Excel / Numbers 打开；JSON 是完整备份，可以用下面的「从 JSON 恢复」合并回来。</p>
@@ -146,11 +166,13 @@ export function MePage({ notify, fail, onOpenCategories }: Props) {
       <AboutUpdate version={__APP_VERSION__} buildTime={__BUILD_TIME__} />
       <div className="ver-space" aria-hidden="true" />
       <VersionLine version={__APP_VERSION__} notify={notify} />
-      {exportOpen && (
-        <Suspense fallback={null}>
-          <ExportPage initial={exportOpen} notify={notify} onClose={closeExport} />
-        </Suspense>
-      )}
+      {exportOpen &&
+        createPortal(
+          <Suspense fallback={null}>
+            <ExportPage initial={exportOpen} notify={notify} onClose={closeExport} />
+          </Suspense>,
+          document.body,
+        )}
     </main>
   );
 }

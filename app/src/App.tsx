@@ -49,6 +49,8 @@ export function App() {
   const [rowTx, setRowTx] = useState<Transaction | null>(null);
   const [toast, setToast] = useState<ToastData | null>(null);
   const [error, setError] = useState<string | null>(null);
+  /** 导出页打开时外壳（提示条、页面、Dock）inert，导出页和 toast 在外壳外不受影响 */
+  const [shellInert, setShellInert] = useState(false);
   const [freshId, setFreshId] = useState<string | null>(null);
 
   const fail = useCallback((e: unknown, what: string) => {
@@ -119,76 +121,84 @@ export function App() {
   // 记一笔面板 / 行操作单打开时提示条先收起（免得刷新丢掉没存的输入）
   const bannerOpen = useBannerOpen(sheet || !!rowTx);
   return (
-    <div className={`app${bannerOpen ? ' upd-on' : ''}`}>
-      {/* 新版本提示条：外壳第一行，占位置不盖内容；内容区在它下面（见 .upd-wrap / .app.upd-on） */}
-      <UpdateBanner open={bannerOpen} />
-      {error && !sheet && (
-        <div className="errbar" role="alert" data-testid="errbar">
-          <span>{error}</span>
-          <button type="button" onClick={() => setError(null)}>
-            知道了
-          </button>
-        </div>
-      )}
-      {tab === 'ledger' && (
-        <LedgerPage month={month} now={now} txs={txs} cats={cats} freshId={freshId} onRowTap={setRowTx} />
-      )}
-      {tab === 'stats' && <StatsPage now={now} cats={cats} onError={(e) => fail(e, '读取统计')} />}
-      {tab === 'budget' && <ComingSoon title="预算" glyph="预" desc="总预算、分类预算、超支提醒" art={budgetArt} />}
-      {tab === 'me' && meSub === null && (
-        <MePage notify={notify} fail={fail} onOpenCategories={() => setMeSub('categories')} />
-      )}
-      {tab === 'me' && meSub === 'categories' && (
-        <Suspense fallback={<main className="scroll" aria-busy="true" />}>
-          <CategoriesPage cats={catList} monthTxs={txs} notify={notify} onBack={() => setMeSub(null)} />
-        </Suspense>
-      )}
-      <div className="fade" aria-hidden />
-      <nav className="tab" aria-label="主导航">
-        <div className="dock">
-          {TABS.map((t) =>
-            t.id === 'rec' ? (
-              <button
-                type="button"
-                key="rec"
-                className="rec"
-                aria-label="记一笔"
-                onClick={() => ready && setSheet(true)}
-                data-testid="fab"
-              >
-                记
-              </button>
-            ) : (
-              <button
-                type="button"
-                key={t.id}
-                aria-current={tab === t.id ? 'page' : undefined}
-                onClick={() => {
-                  setTab(t.id as Tab);
-                  setMeSub(null);
-                }}
-              >
-                {t.icon && <Icon name={t.icon} />}
-                {t.label}
-              </button>
-            ),
-          )}
-        </div>
-      </nav>
-      {sheet && ready && (
-        <RecordSheet
-          ranked={ranked}
-          lastChannel={lastChannel}
-          onSave={onSave}
-          onClose={() => setSheet(false)}
-          saveError={error}
-          onDismissError={() => setError(null)}
-        />
-      )}
-      {rowTx && (
-        <RowActions tx={rowTx} cat={cats.get(rowTx.category_id)} onDelete={onDelete} onClose={() => setRowTx(null)} />
-      )}
+    <>
+      <div className={`app${bannerOpen ? ' upd-on' : ''}`} inert={shellInert}>
+        {/* 新版本提示条：外壳第一行，占位置不盖内容；内容区在它下面（见 .upd-wrap / .app.upd-on） */}
+        <UpdateBanner open={bannerOpen} />
+        {error && !sheet && (
+          <div className="errbar" role="alert" data-testid="errbar">
+            <span>{error}</span>
+            <button type="button" onClick={() => setError(null)}>
+              知道了
+            </button>
+          </div>
+        )}
+        {tab === 'ledger' && (
+          <LedgerPage month={month} now={now} txs={txs} cats={cats} freshId={freshId} onRowTap={setRowTx} />
+        )}
+        {tab === 'stats' && <StatsPage now={now} cats={cats} onError={(e) => fail(e, '读取统计')} />}
+        {tab === 'budget' && <ComingSoon title="预算" glyph="预" desc="总预算、分类预算、超支提醒" art={budgetArt} />}
+        {tab === 'me' && meSub === null && (
+          <MePage
+            notify={notify}
+            fail={fail}
+            onOpenCategories={() => setMeSub('categories')}
+            onShellInert={setShellInert}
+          />
+        )}
+        {tab === 'me' && meSub === 'categories' && (
+          <Suspense fallback={<main className="scroll" aria-busy="true" />}>
+            <CategoriesPage cats={catList} monthTxs={txs} notify={notify} onBack={() => setMeSub(null)} />
+          </Suspense>
+        )}
+        <div className="fade" aria-hidden />
+        <nav className="tab" aria-label="主导航">
+          <div className="dock">
+            {TABS.map((t) =>
+              t.id === 'rec' ? (
+                <button
+                  type="button"
+                  key="rec"
+                  className="rec"
+                  aria-label="记一笔"
+                  onClick={() => ready && setSheet(true)}
+                  data-testid="fab"
+                >
+                  记
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  key={t.id}
+                  aria-current={tab === t.id ? 'page' : undefined}
+                  onClick={() => {
+                    setTab(t.id as Tab);
+                    setMeSub(null);
+                  }}
+                >
+                  {t.icon && <Icon name={t.icon} />}
+                  {t.label}
+                </button>
+              ),
+            )}
+          </div>
+        </nav>
+        {sheet && ready && (
+          <RecordSheet
+            ranked={ranked}
+            lastChannel={lastChannel}
+            onSave={onSave}
+            onClose={() => setSheet(false)}
+            saveError={error}
+            onDismissError={() => setError(null)}
+          />
+        )}
+        {rowTx && (
+          <RowActions tx={rowTx} cat={cats.get(rowTx.category_id)} onDelete={onDelete} onClose={() => setRowTx(null)} />
+        )}
+      </div>
+      {/* toast 在外壳外：导出页打开、外壳 inert 时，5g「已复制全部」仍能看见、能点、能被读屏读到 */}
       <Toast toast={toast} onDone={() => setToast(null)} />
-    </div>
+    </>
   );
 }

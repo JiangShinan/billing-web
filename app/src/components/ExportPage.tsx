@@ -48,6 +48,17 @@ const FORMATS: { ext: ExportExt; title: string; desc: string }[] = [
   { ext: 'json', title: 'JSON 完整备份', desc: '含记录、分类、预算、规则、导入批次，可在本 App 恢复' },
 ];
 
+function tabbable(root: HTMLElement): HTMLElement[] {
+  const sel =
+    'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+  return [...root.querySelectorAll<HTMLElement>(sel)].filter((el) => {
+    if (el instanceof HTMLInputElement && el.type === 'radio' && !el.checked) return false;
+    const r = el.getBoundingClientRect();
+    const st = getComputedStyle(el);
+    return r.width > 0 && r.height > 0 && st.visibility !== 'hidden' && st.display !== 'none';
+  });
+}
+
 export default function ExportPage({ initial, notify, onClose }: Props) {
   const titleId = useId();
   const [ext, setExt] = useState<ExportExt>(initial);
@@ -58,24 +69,41 @@ export default function ExportPage({ initial, notify, onClose }: Props) {
   const [preview, setPreview] = useState(false);
   const abort = useRef<AbortController | null>(null);
   const backRef = useRef<HTMLButtonElement>(null);
+  const pageRef = useRef<HTMLDivElement>(null);
   const summary = useLive(exportSummary, []);
   const version = useLive(dataVersion, []);
   const mode = preferredDelivery();
   const files = phase.k === 'ready' ? phase.files : null;
   const expired = !!files && version !== undefined && version !== files.version;
 
-  // 打开时焦点给「我的」返回键，关闭后还给入口；Escape 返回（全屏导出页打开时由它自己处理）
+  // 打开时焦点给「我的」返回键；关闭后由 MePage 把焦点还给「全部导出」。
+  // Escape 返回（全屏导出页打开时由它自己处理）。Tab 在页内循环，避免落到浏览器外壳（inert 只挡住下面的 .app）。
   const previewOpen = useRef(false);
   previewOpen.current = preview;
   useEffect(() => {
-    const prev = document.activeElement as HTMLElement | null;
     backRef.current?.focus({ preventScroll: true });
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !previewOpen.current && onClose();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !previewOpen.current) onClose();
+      if (e.key !== 'Tab' || previewOpen.current) return;
+      const root = pageRef.current;
+      if (!root) return;
+      const list = tabbable(root);
+      if (!list.length) return;
+      const first = list[0]!;
+      const last = list[list.length - 1]!;
+      const active = document.activeElement as HTMLElement | null;
+      if (e.shiftKey && (active === first || !root.contains(active))) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && (active === last || !root.contains(active))) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
     window.addEventListener('keydown', onKey);
     return () => {
       window.removeEventListener('keydown', onKey);
       abort.current?.abort();
-      prev?.focus?.({ preventScroll: true });
     };
   }, [onClose]);
 
@@ -149,7 +177,14 @@ export default function ExportPage({ initial, notify, onClose }: Props) {
   const size = files ? formatBytes(utf8Bytes(ext === 'json' ? files.json : files.csv)) : '';
 
   return (
-    <div className="xp xpg" role="dialog" aria-modal="true" aria-labelledby={titleId} data-testid="export-page">
+    <div
+      ref={pageRef}
+      className="xp xpg"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
+      data-testid="export-page"
+    >
       <button type="button" ref={backRef} className="xpg-back" onClick={onClose} aria-label="返回我的">
         <Icon name="left" />
         我的
