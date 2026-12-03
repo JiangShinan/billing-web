@@ -78,7 +78,7 @@ LAYOUT_PORT=4351 pnpm e2e:layout      # 4350 被占用时换端口（占用时�
 
 | # | 问题 | 规则 | 范围 | 建议 | 截图 |
 |---|---|---|---|---|---|
-| 1 | 「我的」页 toast 压在 Dock 上（盖住 4–5 个按钮，含「记」FAB），toast 可点击会拦截 Dock，粘性的「有新版本」直到点「刷新」。原因：toast 的 bottom 由 `[data-toast-anchor]`（版本行）推算，版本行在视口外时 toast 贴屏幕底 | `toast-covers` | 导出 / 恢复 / 分享被拒 / 有新版本 / 版本复制，3 机型 | 前端：锚点只取视口内的；或「我的」页不设锚点、toast 固定在 Dock 上方 | `toast-covers-dock-me-iphone14.png` |
+| 1 | 「我的」页 toast 压在 Dock 上（盖住 4–5 个按钮，含「记」FAB），toast 可点击会拦截 Dock，粘性的「有新版本」直到点「刷新」。原因：toast 的 bottom 由 `[data-toast-anchor]`（版本行）推算，版本行在视口外时 toast 贴屏幕底 | `toast-covers` | 导出 / 恢复 / 分享被拒 / 有新版本 / 版本复制；哪台机型中招随「我的」页版面（版本行是否在首屏）变化，ed1c706 上：有新版本 3 机型、恢复成功 3 机型、分享被拒 3 机型、导出后 14 + 15PM、版本复制仅 15PM（已登记在 known.ts，逐机型核对） | 前端：锚点只取视口内的；或「我的」页不设锚点、toast 固定在 Dock 上方 | `toast-covers-dock-me-iphone14.png` |
 | 2 | 统计页分类图例每行是 button，高 30px | `hit-area` | 统计所有有数据状态，3 机型 | 前端加高到 ≥44 或改成非按钮 | `stats-legend-30px-iphone14.png` |
 | 3 | 统计页日柱状图 28–31 根柱子，每根宽 8–10px，点击区宽 ≈10 | `hit-area` | 同上 | **需 PM / 设计决定**：每根 ≥44 宽不可能，是否改成拖选 / 前后一天按钮 | `stats-bars-10px-iphonese.png` |
 | 4 | 错误条「知道了」按钮盒子 42×44，实际点击区 43×45，宽差 1px | `hit-area` | 明细删除失败、我的恢复失败，3 机型 | 前端 min-width:44 | `errbar-ok-button-43px-iphone14.png` |

@@ -140,6 +140,8 @@ test.describe('反向验证：注入问题，检查必须报出', () => {
     expect(has(await auditLayout(app, layoutOpts), 'covered', /./)).toHaveLength(0);
     // 一个 h1 的盒子（line-height 过大 / 负 margin 一类写法的后果）向上伸出，盖住上面按钮下缘 18px
     await app.evaluate(() => {
+      // 小屏（SE）上按钮在首屏之外：先滚到视口正中再量，注入的 fixed h1 才真的压在按钮下缘上
+      document.querySelector('[data-testid="export-csv"]')!.scrollIntoView({ block: 'center' });
       const b = document.querySelector('[data-testid="export-csv"]')!.getBoundingClientRect();
       const h = document.createElement('h1');
       h.id = '__inject';
