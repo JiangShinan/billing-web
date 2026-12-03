@@ -123,7 +123,7 @@ for (const dev of DEVICES) {
   await settle(p);
   await shot(p, out, D, '1d-discard');
   for (const n of ['放弃修改', '继续修改']) await hit(p, D, `放弃确认「${n}」`, d.getByRole('button', { name: n }));
-  await lines(p, D, '放弃确认标题与按钮', '.discard h2, .discard .btn');
+  await lines(p, D, '放弃确认标题与按钮', '.confirm h2, .confirm .btn');
   const foc = await p.evaluate(() => document.activeElement?.textContent);
   check(D, '放弃确认：默认焦点在「继续修改」', foc === '继续修改', { foc });
   await d.getByRole('button', { name: '放弃修改' }).click();

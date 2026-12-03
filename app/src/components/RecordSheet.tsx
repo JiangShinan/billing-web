@@ -16,7 +16,7 @@ import { resolveSave, tryBeginSave, type SheetSavePhase } from '../core/sheet-sa
 import { KEYBOARD_INSET_THRESHOLD, subscribeVisualViewport } from '../core/visual-viewport';
 import { Icon } from './Icon';
 import { amountExprOf, describeChanges, editFieldsOf, isDirty, type EditFields } from '../core/edit';
-import { DiscardSheet } from './DiscardSheet';
+import { ConfirmSheet } from './ConfirmSheet';
 
 interface Props {
   /** 编辑模式（FR-1.4）：预填这一笔；cat 是它原来的分类（已删除 / 已隐藏时仍要显示名字） */
@@ -400,13 +400,18 @@ export function RecordSheet({ edit, ranked, lastChannel, onSave, onClose, saveEr
         )}
       </div>
       {discard && orig && nowFields ? (
-        <DiscardSheet
-          text={describeChanges(orig, nowFields, edit!.catName)}
-          onDiscard={() => {
+        <ConfirmSheet
+          title="放弃这次修改？"
+          lines={[describeChanges(orig, nowFields, edit!.catName)]}
+          confirmLabel="放弃修改"
+          cancelLabel="继续修改"
+          testId="discard-sheet"
+          focusCancel
+          onConfirm={() => {
             setDiscard(false);
             close();
           }}
-          onKeep={() => setDiscard(false)}
+          onCancel={() => setDiscard(false)}
         />
       ) : null}
     </div>

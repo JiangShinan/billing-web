@@ -1,0 +1,128 @@
+{
+ "14": {
+  "foc": "继续修改",
+  "hits": {
+   "放弃修改": {
+    "w": 350,
+    "h": 50,
+    "visualW": 350,
+    "visualH": 50,
+    "covered": false
+   },
+   "继续修改": {
+    "w": 350,
+    "h": 50,
+    "visualW": 350,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "lines": [
+   {
+    "text": "放弃这次修改？",
+    "lines": 1,
+    "ok": true
+   },
+   {
+    "text": "金额 ¥28.00 → ¥38.",
+    "lines": 2,
+    "ok": false
+   },
+   {
+    "text": "放弃修改",
+    "lines": 1,
+    "ok": true
+   },
+   {
+    "text": "继续修改",
+    "lines": 1,
+    "ok": true
+   }
+  ],
+  "isConfirm": true
+ },
+ "SE": {
+  "foc": "继续修改",
+  "hits": {
+   "放弃修改": {
+    "w": 335,
+    "h": 50,
+    "visualW": 335,
+    "visualH": 50,
+    "covered": false
+   },
+   "继续修改": {
+    "w": 335,
+    "h": 50,
+    "visualW": 335,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "lines": [
+   {
+    "text": "放弃这次修改？",
+    "lines": 1,
+    "ok": true
+   },
+   {
+    "text": "金额 ¥28.00 → ¥38.",
+    "lines": 2,
+    "ok": false
+   },
+   {
+    "text": "放弃修改",
+    "lines": 1,
+    "ok": true
+   },
+   {
+    "text": "继续修改",
+    "lines": 1,
+    "ok": true
+   }
+  ],
+  "isConfirm": true
+ },
+ "15PM": {
+  "foc": "继续修改",
+  "hits": {
+   "放弃修改": {
+    "w": 390,
+    "h": 50,
+    "visualW": 390,
+    "visualH": 50,
+    "covered": false
+   },
+   "继续修改": {
+    "w": 390,
+    "h": 50,
+    "visualW": 390,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "lines": [
+   {
+    "text": "放弃这次修改？",
+    "lines": 1,
+    "ok": true
+   },
+   {
+    "text": "金额 ¥28.00 → ¥38.",
+    "lines": 2,
+    "ok": false
+   },
+   {
+    "text": "放弃修改",
+    "lines": 1,
+    "ok": true
+   },
+   {
+    "text": "继续修改",
+    "lines": 1,
+    "ok": true
+   }
+  ],
+  "isConfirm": true
+ }
+}
