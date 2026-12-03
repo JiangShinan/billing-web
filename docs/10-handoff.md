@@ -183,6 +183,10 @@ cd ~/jizhang-trial
 
 见 §2.2。告诉 Jason「普通刷新即可」，不要等「有新版本 · 刷新」。从 Safari 地址栏打开和从主屏图标打开不是同一个完整 PWA 环境；导出、字体边缘、主屏图标需要真机看一眼（见 QA 交接）。
 
+#### 坑 5：`pages-deploy.sh` 在 `$()` 里嵌 heredoc，macOS bash 3.2 的 `bash -n` 过不了（已修复）
+
+`ops/pages-deploy.sh` 曾在命令替换里直接写 `$(python3 - … <<'PY' …)`（解析 index.html 里的 manifest 路径、从响应头取 Content-Type）。macOS bash 3.2 做 `bash -n` 时会报 unexpected EOF while looking for matching 单引号。已把 heredoc 挪到函数体内，调用处只保留 `$(fn …)`，行为不变。GNU bash 4+ 的 `bash -n` 原先就能过，所以只在 bash 3.2 下能发现。不要再把 heredoc 嵌进 `$()`。
+
 ---
 
 ## 5. 各角色当前进度和最后提交

@@ -179,8 +179,10 @@ if ! "${WRANGLER[@]}" pages deploy "${DIST}" \
   die "wrangler pages deploy 失败（输出已脱敏）"
 fi
 
-BASE="https://${PAGES_PROJECT}.pages.dev"
-MANIFEST_PATH="$(python3 - "${DIST}/index.html" <<'PY'
+# 从 index.html 解析 manifest href。heredoc 必须放在函数体内：
+# macOS bash 3.2 无法解析 $() 命令替换里嵌套的 heredoc（bash -n 报 unexpected EOF）。
+read_manifest_path() {
+  python3 - "${1}" <<'PY'
 import re, sys
 html = open(sys.argv[1], encoding="utf-8").read()
 m = re.search(r'rel=["\']manifest["\'][^>]*href=["\']([^"\']+)["\']', html, re.I)
@@ -188,19 +190,19 @@ if not m:
     m = re.search(r'href=["\']([^"\']*manifest[^"\']*)["\']', html, re.I)
 print(m.group(1) if m else "/manifest.webmanifest")
 PY
-)"
+}
+
+BASE="https://${PAGES_PROJECT}.pages.dev"
+MANIFEST_PATH="$(read_manifest_path "${DIST}/index.html")"
 case "${MANIFEST_PATH}" in
   http*) die "index.html 里的 manifest 不是站内路径，已中止校验" ;;
   /*) ;;
   *) MANIFEST_PATH="/${MANIFEST_PATH}" ;;
 esac
 
-check_url() {
-  local url="$1" expect_ctype="${2:-}"
-  local hdr body code ctype
-  hdr="$(mktemp)"; body="$(mktemp)"
-  code="$(curl -sS --max-time 30 -o "${body}" -D "${hdr}" -w "%{http_code}" "${url}" || true)"
-  ctype="$(python3 - "${hdr}" <<'PY'
+# 从 curl -D 头文件读取 Content-Type。同样避免 $() 内嵌 heredoc。
+read_content_type() {
+  python3 - "${1}" <<'PY'
 import sys
 ctype = ""
 for line in open(sys.argv[1], encoding="utf-8", errors="replace"):
@@ -208,7 +210,14 @@ for line in open(sys.argv[1], encoding="utf-8", errors="replace"):
         ctype = line.split(":", 1)[1].strip()
 print(ctype)
 PY
-)"
+}
+
+check_url() {
+  local url="$1" expect_ctype="${2:-}"
+  local hdr body code ctype
+  hdr="$(mktemp)"; body="$(mktemp)"
+  code="$(curl -sS --max-time 30 -o "${body}" -D "${hdr}" -w "%{http_code}" "${url}" || true)"
+  ctype="$(read_content_type "${hdr}")"
   rm -f "${hdr}" "${body}"
   if [[ "${code}" != "200" ]]; then
     echo "FAIL ${url} → HTTP ${code} content-type=${ctype:-?}"
