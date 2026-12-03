@@ -1358,27 +1358,62 @@ html[data-toast-slot-on] .toast button {
   height: 100%;
   overflow: visible;
 }
-.donut .sl {
-  stroke: var(--paper-hi);
-  stroke-width: 2;
-  cursor: pointer;
-  transition: transform var(--d-fast) var(--ease);
+/* 丙 · 古籍圈点：淡彩色带 + 墨线双栏 + 朱圈；几何在 core/donut-layout.ts，SVG 单位 = CSS px */
+.donut .dn-g {
   animation: grow-in var(--d-slow) var(--ease) both;
-  transform-origin: 100px 100px;
+  transform-origin: 84px 84px;
 }
-.donut circle.sl {
-  stroke-width: 28;
+.donut .sl {
+  cursor: pointer;
 }
-.donut circle.sl.on {
-  stroke-width: 32;
+.donut .dn-tx {
+  pointer-events: none;
 }
-.donut path.sl.edge {
+.donut pattern {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.7;
+  stroke-opacity: 0.22;
+}
+.donut pattern circle {
+  fill: var(--ink);
+  fill-opacity: 0.24;
+  stroke: none;
+}
+.donut .dn-div {
   stroke: var(--ink-2);
   stroke-width: 1;
+  stroke-opacity: 0.7;
+  pointer-events: none;
 }
-.donut path.sl.on {
+.donut .dn-rule {
+  fill: none;
   stroke: var(--ink);
-  stroke-width: 1.5;
+  pointer-events: none;
+}
+.donut .dn-rule2 {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 0.6;
+  stroke-opacity: 0.55;
+  pointer-events: none;
+}
+.donut .dn-mark {
+  fill: none;
+  stroke: var(--zhu);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+.donut .qd {
+  pointer-events: none;
+}
+.donut .qd-o {
+  fill: var(--paper-hi);
+  stroke: var(--zhu);
+}
+.donut .qd-i {
+  fill: var(--zhu);
 }
 @keyframes grow-in {
   from {
@@ -1409,6 +1444,12 @@ html[data-toast-slot-on] .toast button {
 }
 .donut-c b.s {
   font-size: 1rem;
+}
+.donut-c b.xs {
+  font-size: 0.8125rem;
+}
+.donut-c b.xxs {
+  font-size: 0.6875rem;
 }
 .donut-c b .yen {
   font-size: 0.6em;
@@ -1441,9 +1482,34 @@ html[data-toast-slot-on] .toast button {
   border-radius: 3px;
   flex: none;
 }
-.legend i.edge {
+/* 图例色块：与扇区同一淡彩 + 同一纹理（色觉辅助），一律 1px 墨线框 */
+.legend i {
   box-shadow: 0 0 0 1px var(--ink-2) inset;
+  --tx: rgba(30, 27, 22, 0.32);
 }
+.legend i.tx-diag {
+  background-image: repeating-linear-gradient(-45deg, var(--tx) 0 1px, transparent 1px 3.5px);
+}
+.legend i.tx-anti {
+  background-image: repeating-linear-gradient(45deg, var(--tx) 0 1px, transparent 1px 3.5px);
+}
+.legend i.tx-hline {
+  background-image: repeating-linear-gradient(0deg, var(--tx) 0 1px, transparent 1px 3.5px);
+}
+.legend i.tx-vline {
+  background-image: repeating-linear-gradient(90deg, var(--tx) 0 1px, transparent 1px 3.5px);
+}
+.legend i.tx-cross {
+  background-image:
+    repeating-linear-gradient(45deg, var(--tx) 0 1px, transparent 1px 3.5px),
+    repeating-linear-gradient(-45deg, var(--tx) 0 1px, transparent 1px 3.5px);
+}
+.legend i.tx-dots,
+.legend i.tx-grain {
+  background-image: radial-gradient(var(--tx) 0.8px, transparent 1px);
+  background-size: 3.5px 3.5px;
+}
+
 .legend .ln {
   flex: 1;
   min-width: 0;
