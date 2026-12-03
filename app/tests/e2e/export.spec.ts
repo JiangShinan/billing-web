@@ -2,10 +2,12 @@
 // Playwright 的 Linux WebKit 没有 navigator.share，所以分享路径用注入的探针验证“share 在点击的激活期内被同步调用”；
 // 下载回退路径用真实下载事件验证文件内容。iOS 分享面板本身需要实机检查。
 import { expect, test, type Page } from '@playwright/test';
+import { waitDbReady } from '../helpers/idb-ready';
 
 const NOW = new Date('2026-11-30T12:30:00+08:00');
 
 async function seed(page: Page, n: number) {
+  await waitDbReady(page); // 标题先于建库出现，直接 indexedDB.open 前要等库建好（见 helpers/idb-ready.ts）
   await page.evaluate(async (count) => {
     const db = await new Promise<IDBDatabase>((res) => {
       const r = indexedDB.open('jizhang');

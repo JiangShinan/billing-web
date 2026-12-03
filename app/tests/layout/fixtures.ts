@@ -1,6 +1,7 @@
 // 布局检查的共享 fixture：固定时间、按机型注入 safe-area、分享 mock、剪贴板记录、合成数据（备注一律「示例·」开头）。
 import { test as base, expect, type Page } from '@playwright/test';
 import { installShareMock } from '../qa/share-mock';
+import { waitDbReady } from '../helpers/idb-ready';
 import { NOW, backupFile, tab, tx } from '../iphone/fixtures';
 import type { LayoutOptions } from '../helpers/layout-geometry';
 
@@ -43,6 +44,7 @@ export const test = base.extend<{ safe: Safe; layoutOpts: LayoutOptions; app: Pa
   app: async ({ page }, use) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1, name: /十一月/ })).toBeVisible();
+    await waitDbReady(page);
     await use(page);
   },
 });
