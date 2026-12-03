@@ -1703,3 +1703,93 @@ html[data-toast-slot-on] .toast button {
   transform: translateX(-50%);
   font-variant-numeric: tabular-nums;
 }
+
+/* ---- 分类下钻页（US-25，§9.1）：排行行整行可点 + 下钻页 ---- */
+.rk-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-3);
+}
+.rk-h span {
+  flex: none;
+  font-size: var(--t-cap);
+  color: var(--ink-3t);
+}
+.st-rank li {
+  display: block;
+  min-height: 0;
+  padding: 0;
+}
+.st-rank .rk {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 8px 0;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+}
+.st-rank .rk:active {
+  opacity: 0.6;
+}
+.dr-hd {
+  padding: 0 0 var(--s-2);
+}
+.dr-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  margin-left: -8px;
+  padding: 0 12px 0 4px;
+  font-size: var(--t-body);
+  color: var(--ink-2);
+}
+.dr-back .ic {
+  width: 20px;
+  height: 20px;
+}
+.dr-top {
+  padding: 0 4px var(--s-3);
+  border-bottom: 1.5px solid var(--ink);
+}
+.dr-t {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  font: 700 1.375rem/1.3 var(--f-sans); /* 分类名是动态文字，按字体规范用 sans（§2.2） */
+  outline: none;
+}
+.dr-n {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dr-m {
+  flex: none;
+  white-space: pre;
+}
+.dr-t em {
+  flex: none;
+  margin-left: 8px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px var(--ink-3) inset;
+  font: 400 var(--t-cap) / 1.4 var(--f-sans);
+  font-style: normal;
+  color: var(--ink-3t);
+}
+.dr-sum {
+  margin-top: 6px;
+  font-size: var(--t-body);
+  color: var(--ink-2);
+}
+.dr-ex {
+  margin-top: 4px;
+  font-size: var(--t-cap);
+  color: var(--ink-3t);
+}

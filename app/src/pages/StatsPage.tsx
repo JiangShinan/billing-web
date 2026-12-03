@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type { Category, Transaction, TxType } from '../core/types';
 import {
   categoryTotals,
@@ -23,8 +23,10 @@ import {
   monthTitle,
   weekday,
 } from '../core/time';
+import type { DrillTarget } from '../core/drill';
 import { monthTransactions } from '../db';
 import { useLive } from '../hooks';
+import { CategoryDrill } from '../components/CategoryDrill';
 import { EmptyState } from '../components/EmptyState';
 import { Icon } from '../components/Icon';
 import statsArt from '../assets/art/empty-stats-v1.webp';
@@ -36,8 +38,11 @@ interface Props {
   now: number;
   cats: Map<string, Category>;
   onError?: (e: unknown) => void;
+  /** 下钻页里点一行（App 打开操作单：删除，带撤销） */
+  onRowTap?: (t: Transaction) => void;
 }
 
+const HIDE: CSSProperties = { display: 'none' };
 const TYPE_LABEL: Record<TxType, string> = { expense: '支出', income: '收入' };
 const color = (i: number, key: string) => (key === OTHER ? 'var(--c-8)' : `var(--c-${Math.min(i + 1, 7)})`);
 const yuanWords = (cents: number) => `${(cents / 100).toFixed(2).replace(/\.00$/, '')} 元`;
@@ -46,7 +51,44 @@ const sameDays = (now: number) => {
   return d === 1 ? '1 日' : `1–${d} 日`;
 };
 
-export function StatsPage({ now, cats, onError }: Props) {
+/**
+ * 统计页 = 月统计（StatsMain，一直挂着，下钻时只隐藏，所以月份、类型、选中、滚动位置都保留）+ 分类下钻页（US-25）。
+ * 下钻入口只有 StatsMain 的 onDrill(ids)：排行行在用；环形图 / 图例将来要下钻时调用同一个回调即可，不用改下钻页。
+ */
+export function StatsPage({ now, cats, onError, onRowTap }: Props) {
+  const [drill, setDrill] = useState<DrillTarget | null>(null);
+  const mainRef = useRef<HTMLElement>(null);
+  const saved = useRef({ top: 0, opener: '' });
+  const open = (t: DrillTarget) => {
+    saved.current = { top: mainRef.current?.scrollTop ?? 0, opener: t.ids.join(',') };
+    setDrill(t);
+  };
+  // 返回：恢复滚动位置，焦点还给点开的那一行
+  useLayoutEffect(() => {
+    const m = mainRef.current;
+    if (drill || !m || !saved.current.opener) return;
+    m.scrollTop = saved.current.top;
+    m.querySelector<HTMLElement>(`[data-drill-id="${CSS.escape(saved.current.opener)}"]`)?.focus({
+      preventScroll: true,
+    });
+    saved.current.opener = '';
+  }, [drill]);
+  return (
+    <>
+      <StatsMain now={now} cats={cats} onError={onError} mainRef={mainRef} hidden={drill !== null} onDrill={open} />
+      {drill && (
+        <CategoryDrill target={drill} cats={cats} now={now} onBack={() => setDrill(null)} onRowTap={onRowTap} />
+      )}
+    </>
+  );
+}
+
+interface MainProps extends Pick<Props, 'now' | 'cats' | 'onError'> {
+  mainRef: React.RefObject<HTMLElement | null>;
+  hidden: boolean;
+  onDrill: (t: DrillTarget) => void;
+}
+function StatsMain({ now, cats, onError, mainRef, hidden, onDrill }: MainProps) {
   const cur = monthKey(now);
   const [month, setMonth] = useState(cur);
   const [type, setType] = useState<TxType>('expense');
@@ -107,7 +149,7 @@ export function StatsPage({ now, cats, onError }: Props) {
   })();
 
   return (
-    <main className="scroll stats" aria-labelledby="stats-title">
+    <main className="scroll stats" aria-labelledby="stats-title" ref={mainRef} style={hidden ? HIDE : undefined}>
       <header className="hd rise">
         <h1 id="stats-title">统计</h1>
         <div className="msw" role="group" aria-label="切换月份">
@@ -193,6 +235,7 @@ export function StatsPage({ now, cats, onError }: Props) {
               cats={cats}
               cmp={d.cmp}
               basis={d.cmp.basis}
+              onDrill={(ids) => onDrill({ ids, type, month })}
             />
           )}
           {!loading && (
@@ -344,6 +387,7 @@ function Ranking(props: {
   cats: Map<string, Category>;
   cmp: ReturnType<typeof compareMonths>;
   basis: 'full' | 'same-period';
+  onDrill: (ids: readonly string[]) => void;
 }) {
   const { type, total, totals, slices, cats, cmp } = props;
   const top = Math.max(1, ...totals.map((t) => t.cents));
@@ -353,7 +397,10 @@ function Ranking(props: {
   };
   return (
     <section className="card st-rank rise" style={{ '--i': 4 } as CSSProperties} aria-labelledby="rank-title">
-      <h2 id="rank-title">分类排行</h2>
+      <div className="rk-h">
+        <h2 id="rank-title">分类排行</h2>
+        <span>点分类看明细</span>
+      </div>
       <ul>
         {totals.map((t) => {
           const c = cats.get(t.category_id);
@@ -368,25 +415,33 @@ function Ranking(props: {
                 : '';
           return (
             <li key={t.category_id}>
-              <span className={`seal${type === 'income' ? ' in' : ''}`} aria-hidden>
-                {c?.icon ?? '？'}
-              </span>
-              <div className="rk-m">
-                <div className="rk-t">
-                  <span className="rk-n">
-                    {c?.name ?? '未分类'}
-                    {c?.deleted_at ? <em>已删除</em> : null}
-                    <small>{formatPermille(share, { decimals: 1 })}</small>
-                  </span>
-                  <b className="num">{formatYuan(t.cents)}</b>
+              <button
+                type="button"
+                className="rk"
+                onClick={() => props.onDrill([t.category_id])}
+                data-drill-id={t.category_id}
+                data-testid="rank-row"
+              >
+                <span className={`seal${type === 'income' ? ' in' : ''}`} aria-hidden>
+                  {c?.icon ?? '？'}
+                </span>
+                <div className="rk-m">
+                  <div className="rk-t">
+                    <span className="rk-n">
+                      {c?.name ?? '未分类'}
+                      {c?.deleted_at ? <em>已删除</em> : null}
+                      <small>{formatPermille(share, { decimals: 1 })}</small>
+                    </span>
+                    <b className="num">{formatYuan(t.cents)}</b>
+                  </div>
+                  <div className="rk-bar" aria-hidden>
+                    <i style={{ width: `${(Math.max(t.cents, 0) / top) * 100}%`, background: rank(t.category_id) }} />
+                  </div>
+                  <div className="rk-s">
+                    {t.count} 笔{sub}
+                  </div>
                 </div>
-                <div className="rk-bar" aria-hidden>
-                  <i style={{ width: `${(Math.max(t.cents, 0) / top) * 100}%`, background: rank(t.category_id) }} />
-                </div>
-                <div className="rk-s">
-                  {t.count} 笔{sub}
-                </div>
-              </div>
+              </button>
             </li>
           );
         })}
