@@ -36,6 +36,7 @@ async function seedMany(page: Page, n: number) {
       occurred_at: base + i * 60_000, note: '合成', channel: null, exclude_from_stats: 0, source: 'manual', external_id: null, counterparty: null,
       raw_channel: null, refund_of: null, import_batch_id: null, raw: null, created_at: base, updated_at: base, deleted_at: null, device_id: 'QA' });
     await new Promise((res) => { tx.oncomplete = res; });
+    db.close();
   }, n);
 }
 
