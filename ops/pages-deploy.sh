@@ -6,6 +6,10 @@ set -euo pipefail
 # 禁止 xtrace，避免 token 进入日志
 set +x
 export WRANGLER_SEND_METRICS="${WRANGLER_SEND_METRICS:-false}"
+# 本机根目录有不可写的 /node_modules，wrangler 会误选它作为缓存目录。
+# 显式指定可写路径，避免 pages project create/deploy 在 API 已成功后因写缓存失败。
+export WRANGLER_CACHE_DIR="${WRANGLER_CACHE_DIR:-${HOME}/.cache/wrangler}"
+mkdir -p "${WRANGLER_CACHE_DIR}"
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OPS_DIR="${ROOT}/ops"
@@ -89,6 +93,36 @@ if [[ ! -f "${DIST}/_redirects" ]]; then
   warn "${DIST}/_redirects 不存在。前端请按 docs/ops/pages-deploy.md 把文件放入 app/public/ 后重新构建。本次仍继续部署。"
 fi
 
+# 普通 pnpm build 不会写 version.json（试用包由 m3-pack.sh 写）。部署前补一份，供 /version.json 健康检查。
+if [[ ! -f "${DIST}/version.json" ]]; then
+  info "dist 没有 version.json，正在按当前 git HEAD 生成…"
+  python3 - "${DIST}/version.json" "${ROOT}" <<'PY'
+import json, subprocess, sys
+from datetime import datetime, timezone, timedelta
+path, root = sys.argv[1], sys.argv[2]
+def git(*args):
+    return subprocess.check_output(["git", "-C", root, *args], text=True).strip()
+sha = git("rev-parse", "HEAD")
+short = git("rev-parse", "--short=7", "HEAD")
+dirty = bool(git("status", "--porcelain", "--untracked-files=no"))
+tz = timezone(timedelta(hours=8))
+now = datetime.now(tz)
+ver = now.strftime("%Y%m%d%H%M%S") + "-" + short
+if dirty:
+    ver += "-dirty"
+doc = {
+    "version": ver,
+    "git": sha,
+    "dirty": dirty,
+    "builtAt": now.strftime("%Y-%m-%d %H:%M:%S UTC+8"),
+}
+with open(path, "w", encoding="utf-8") as f:
+    json.dump(doc, f, ensure_ascii=False, indent=2)
+    f.write("\n")
+print(f"已写入 {path} version={ver}")
+PY
+fi
+
 if [[ -x "${OPS_DIR}/node_modules/.bin/wrangler" ]]; then
   WRANGLER=("${OPS_DIR}/node_modules/.bin/wrangler")
   ver="$("${WRANGLER[@]}" --version 2>/dev/null || true)"
@@ -98,9 +132,20 @@ else
   info "本地未缓存 wrangler，将使用 npx wrangler@${WRANGLER_VERSION}"
 fi
 
-# 用 /user/tokens/verify 校验：任意有效 User API Token 均可，不需要 User Details / Memberships。
-# 不默认跑 wrangler whoami（缺上述权限时信息不完整，且可能把次要失败放大）。
-verify_token() {
+# 用 /user/tokens/verify 校验 User API Token（不需要 User Details / Memberships）。
+# Account API Token 调该接口会 401 Invalid API Token，这不是失败：再查 Pages 项目列表，
+# 能列出即可继续。不默认跑 wrangler whoami（缺 User 读权限时信息不完整）。
+cf_api() {
+  # usage: cf_api METHOD PATH out_file  → 打印 HTTP 状态码
+  local method="$1" path="$2" out="$3"
+  curl -sS --max-time 30 -o "${out}" -w "%{http_code}" \
+    -X "${method}" \
+    -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+    -H "Content-Type: application/json" \
+    "${API}${path}" || true
+}
+
+verify_user_token() {
   local tmp code
   tmp="$(mktemp)"
   code="$(curl -sS --max-time 30 -o "${tmp}" -w "%{http_code}" \
@@ -118,10 +163,33 @@ os.remove(path)
 try:
     data = json.loads(raw)
 except Exception:
-    print(f"错误: token 校验失败，无法解析 API 响应（HTTP {code}）", file=sys.stderr)
-    sys.exit(1)
+    sys.exit(2)
 if data.get("success") and (data.get("result") or {}).get("status") == "active":
     print("token 校验通过（GET /user/tokens/verify status=active）")
+    sys.exit(0)
+sys.exit(2)
+PY
+}
+
+verify_pages_access() {
+  local tmp http
+  tmp="$(mktemp)"
+  http="$(cf_api GET "/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects" "${tmp}")"
+  python3 - "${tmp}" "${http}" <<'PY'
+import json, os, sys
+path, code = sys.argv[1], sys.argv[2]
+token = os.environ.get("CLOUDFLARE_API_TOKEN") or ""
+raw = open(path, encoding="utf-8", errors="replace").read()
+if token and token in raw:
+    raw = raw.replace(token, "[REDACTED]")
+os.remove(path)
+try:
+    data = json.loads(raw)
+except Exception:
+    print(f"错误: 查询 Pages 项目列表失败，无法解析 API 响应（HTTP {code}）", file=sys.stderr)
+    sys.exit(1)
+if str(code) == "200" and data.get("success"):
+    print("token 可通过 Pages API 校验（GET /accounts/.../pages/projects HTTP 200；User Token 校验已跳过）")
     sys.exit(0)
 msgs = []
 for e in data.get("errors") or []:
@@ -130,23 +198,16 @@ for e in data.get("errors") or []:
         msg = msg.replace(token, "[REDACTED]")
     msgs.append(msg)
 detail = (": " + "; ".join(msgs)) if msgs else ""
-print(f"错误: token 校验失败（HTTP {code}）{detail}", file=sys.stderr)
+print(f"错误: 查询 Pages 项目列表失败（HTTP {code}）{detail}", file=sys.stderr)
 sys.exit(1)
 PY
 }
 
-cf_api() {
-  # usage: cf_api METHOD PATH out_file  → 打印 HTTP 状态码
-  local method="$1" path="$2" out="$3"
-  curl -sS --max-time 30 -o "${out}" -w "%{http_code}" \
-    -X "${method}" \
-    -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
-    -H "Content-Type: application/json" \
-    "${API}${path}" || true
-}
-
 info "正在校验 token…"
-verify_token
+if ! verify_user_token; then
+  info "GET /user/tokens/verify 未通过（常见于 Account API Token），改为校验 Pages 权限…"
+  verify_pages_access
+fi
 
 proj_json="$(mktemp)"
 cleanup() { rm -f "${proj_json}"; }
@@ -192,7 +253,41 @@ print(m.group(1) if m else "/manifest.webmanifest")
 PY
 }
 
-BASE="https://${PAGES_PROJECT}.pages.dev"
+# 项目名被占用时，Cloudflare 会分配带后缀的子域（如 jizhang-a8a.pages.dev），
+# 不能假定一定是 https://<project>.pages.dev。
+read_pages_base() {
+  python3 - "${1}" "${2}" "${PAGES_PROJECT}" <<'PY'
+import json, os, sys
+path, code, project = sys.argv[1], sys.argv[2], sys.argv[3]
+token = os.environ.get("CLOUDFLARE_API_TOKEN") or ""
+raw = open(path, encoding="utf-8", errors="replace").read()
+if token and token in raw:
+    raw = raw.replace(token, "[REDACTED]")
+os.remove(path)
+fallback = f"https://{project}.pages.dev"
+if str(code) != "200":
+    print(f"警告: 查询 Pages 项目子域失败（HTTP {code}），回退 {fallback}", file=sys.stderr)
+    print(fallback)
+    raise SystemExit(0)
+try:
+    data = json.loads(raw)
+except Exception:
+    print(f"警告: 无法解析 Pages 项目响应，回退 {fallback}", file=sys.stderr)
+    print(fallback)
+    raise SystemExit(0)
+sub = ((data.get("result") or {}).get("subdomain") or "").strip()
+if sub and "/" not in sub and " " not in sub:
+    print(f"https://{sub}")
+else:
+    print(f"警告: 项目响应里没有可用 subdomain，回退 {fallback}", file=sys.stderr)
+    print(fallback)
+PY
+}
+
+proj_info="$(mktemp)"
+http="$(cf_api GET "/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects/${PAGES_PROJECT}" "${proj_info}")"
+BASE="$(read_pages_base "${proj_info}" "${http}")"
+info "生产地址：${BASE}"
 MANIFEST_PATH="$(read_manifest_path "${DIST}/index.html")"
 case "${MANIFEST_PATH}" in
   http*) die "index.html 里的 manifest 不是站内路径，已中止校验" ;;
@@ -262,6 +357,13 @@ if [[ ${rc} -eq 1 ]]; then fails=1; elif [[ ${rc} -eq 2 ]]; then warns=1; fi
 
 set +e
 out="$(check_url "${BASE}/sw.js" "javascript")"
+rc=$?
+set -e
+echo "${out}"
+if [[ ${rc} -eq 1 ]]; then fails=1; elif [[ ${rc} -eq 2 ]]; then warns=1; fi
+
+set +e
+out="$(check_url "${BASE}/version.json" "json")"
 rc=$?
 set -e
 echo "${out}"

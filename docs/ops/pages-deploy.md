@@ -11,7 +11,7 @@
 3. **凭据不入库、不进日志、不进聊天长期存放。** 脚本禁止 xtrace，输出会脱敏；只读环境变量或 `ops/secrets/cloudflare.env`（目录 700、文件 600，已被 `ops/secrets/.gitignore` 忽略）。
 4. **固定工具版本，幂等发布。** 使用钉死的 wrangler；项目已存在则跳过 create；重复执行是覆盖式部署，不是重复建项目。
 5. **先校验 Token，再改云上资源。** 用 `GET /user/tokens/verify`（任意有效 User API Token 即可，不额外要 User Details / Memberships）。
-6. **发布后用公网 HTTP 自检。** 首页、`index.html` 里引用的 manifest、`/sw.js` 必须 200；content-type 不符只告警（在前端补上头文件之前可能发生）。
+6. **发布后用公网 HTTP 自检。** 首页、`index.html` 里引用的 manifest、`/sw.js`、`/version.json` 必须 200；content-type 不符只告警（在前端补上头文件之前可能发生）。自检地址以项目的实际 `subdomain` 为准（项目名被全局占用时可能是 `https://<name>-xxxx.pages.dev`）。
 7. **PWA 缓存与安全头是正确性的一部分，不是装饰。** `sw.js` / manifest / `index.html` 必须可被重新验证，否则用户会卡在旧版本；CSP 与试用静态服务保持一致。
 8. **先写回滚路径。** Pages 生产回滚走 Dashboard 部署列表或官方 Rollback API；`wrangler rollback` 只适用于 Workers，不能用来回滚 Pages。
 
@@ -63,7 +63,7 @@ curl -sS --max-time 15 https://registry.npmjs.org/wrangler/latest
 | `wrangler whoami` 显示邮箱 | User 级 **User Details: Read**（`GET /user`） | 没有时 whoami 仍会继续，并提示 *Unable to retrieve email… Are you missing the `User->User Details->Read` permission?*，不会因此必须失败 |
 | `wrangler whoami` 打印某账号的 membership roles | User 级 **Memberships: Read** | 仅在带了 account filter 时才会去拉；缺失时 whoami 打印警告并跳过。列出可访问账号走 `GET /accounts`，有 Pages:Edit 这类账号级权限通常就够；`GET /memberships` 失败时 wrangler 会回退到 `/accounts` |
 
-结论：为试用部署签发的 Token，**最小权限就是 Account → Cloudflare Pages → Edit，且仅限这一个 Account**。不要为了 whoami 好看去加 User 权限。脚本也因此用 `/user/tokens/verify`，而不是 `wrangler whoami`。
+结论：为试用部署签发的 Token，**最小权限就是 Account → Cloudflare Pages → Edit，且仅限这一个 Account**。不要为了 whoami 好看去加 User 权限。User API Token 用 `/user/tokens/verify` 校验；Account API Token 该接口会 401，脚本再改用 Pages 项目列表校验。`wrangler whoami` 在 Account API Token 下通常也能列出账号，但不是脚本的校验路径。
 
 ### 2.3 查找 Account ID
 
@@ -106,7 +106,7 @@ ls -l /workspace/jizhang/ops/secrets/cloudflare.env
 /workspace/jizhang/ops/pages-deploy.sh
 ```
 
-成功时打印：`https://jizhang-trial.pages.dev`（若改了 `PAGES_PROJECT`，则是 `https://<project>.pages.dev`）。若该子域已被别人占用，创建项目会失败，换一个项目名再跑即可（脚本幂等，换名等于新项目）。
+成功时打印实际生产地址（来自项目的 `subdomain` 字段）。若改了 `PAGES_PROJECT`，地址通常是 `https://<project>.pages.dev`；若该子域已被别人占用，创建项目仍会成功，Cloudflare 会分配带后缀的地址（例如 `https://jizhang-a8a.pages.dev`），不要假定一定等于项目名。只有创建项目本身失败时才需要换名。
 
 ## 3. 回滚方法
 
@@ -171,6 +171,10 @@ curl -sS -X POST \
   Cache-Control: no-cache
   Content-Type: application/manifest+json
 
+/version.json
+  Cache-Control: no-cache
+  Content-Type: application/json
+
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
 ```
@@ -189,11 +193,12 @@ curl -sS -X POST \
 - 必需环境变量：`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`。缺一则报错退出，不打印变量值。
 - 可选：`PAGES_PROJECT`（默认 `jizhang-trial`）。
 - 若环境变量缺失，会尝试从 `ops/secrets/cloudflare.env` 读取上述三个键（只解析这几个键，不 `source` 整文件）。
-- 校验：`GET https://api.cloudflare.com/client/v4/user/tokens/verify`。
+- 校验：先 `GET /user/tokens/verify`。User API Token 会显示 active；Account API Token 通常返回 401 Invalid API Token，这不是失败，脚本改为 `GET /accounts/<id>/pages/projects`，能列出即可继续。不要为了 whoami 去加 User 权限。
+- 为避免本机根目录不可写的 `/node_modules` 被 wrangler 当成缓存目录，脚本会设置 `WRANGLER_CACHE_DIR`（默认 `~/.cache/wrangler`）。
 - 查询项目：`GET /accounts/<id>/pages/projects/<name>`；404 则执行 `wrangler pages project create <name> --production-branch main`；已存在则跳过。
 - 部署：`wrangler pages deploy app/dist --project-name <name> --branch main --commit-dirty=true`。
-- 若 `app/dist` 缺少 `_headers` 或 `_redirects`，打印警告后继续。
-- 最后 `curl` 检查 `https://<project>.pages.dev/`、manifest（从 `app/dist/index.html` 解析，当前为 `/manifest.webmanifest`）、`/sw.js`。
+- 若 `app/dist` 缺少 `_headers` 或 `_redirects`，打印警告后继续。若缺少 `version.json`（普通 `pnpm build` 不会写它），按当前 git HEAD 生成后再部署。
+- 最后从项目 API 读取实际 `subdomain`，`curl` 检查首页、manifest（从 `app/dist/index.html` 解析，当前为 `/manifest.webmanifest`）、`/sw.js`、`/version.json`。
 - 任何输出都会去掉 Token 原文。
 
 ## 6. 假 Token 负向测试（已做）
