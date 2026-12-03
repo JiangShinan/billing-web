@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=390, initial-scale=1">
+<title>统计（设计预览 · 示例数据）</title><link rel="stylesheet" href="shared/redesign.css">
+<script>if(location.hash.includes("still"))document.documentElement.classList.add("still");
+if(location.hash.includes("scrolled")){document.write('<style>.page{overflow:visible;transform:translateY(-452px)}.sb{background:linear-gradient(var(--paper) 70%,rgba(246,241,228,0))}.sb::after{content:"";position:absolute;left:0;right:0;top:46px;height:24px;background:linear-gradient(var(--paper),rgba(246,241,228,0))}</style>')}</script></head>
+<body>
+<script src="shared/icons.js"></script>
+<div class="paper"></div>
+<div class="sb"><span>11:30</span><i></i></div>
+<span class="sample-tag">示例数据</span>
+<main class="page">
+  <header class="hd rise" style="--i:0">
+    <h1>统计</h1>
+    <div class="seg-month"><button aria-label="上个月"><script>document.write(ic('left'))</script></button><b>十一月</b><button disabled aria-label="下个月"><script>document.write(ic('right'))</script></button></div>
+  </header>
+  <div class="stats-seg rise" style="--i:1"><div class="seg"><button class="on">支出</button><button>收入</button></div></div>
+
+  <section class="card pad16 rise" style="--i:2">
+    <div class="card-h"><span class="overline" style="color:var(--ink-2)">2026年11月 · 示例</span><span class="delta">较上月 −12.4%</span></div>
+    <div class="donut-row">
+      <div class="donut"><svg viewBox="0 0 156 156" id="donut"></svg><div class="ctr"><span class="lb">支出</span><span class="v num" id="total"></span></div></div>
+      <ul class="legend" id="legend"></ul>
+    </div>
+  </section>
+
+  <section class="card pad16 rise" style="--i:3; margin-top:16px">
+    <div class="card-h"><h2>分类排行</h2></div>
+    <div class="rank" id="rank"></div>
+  </section>
+
+  <section class="card pad16 rise" style="--i:4; margin: 16px 0 130px">
+    <div class="card-h"><h2>每日支出</h2><span style="font-size:12.5px;color:var(--ink-3t)">日均 <span class="num" id="avg" style="color:var(--ink-2)"></span></span></div>
+    <div class="chart" id="chart"></div>
+  </section>
+</main>
+
+<nav class="dock" aria-label="主导航">
+  <button class="tab"><script>document.write(ic('book'))</script>明细</button>
+  <button class="tab on"><script>document.write(ic('pie'))</script>统计</button>
+  <span class="tab fab-slot"></span>
+  <button class="tab"><script>document.write(ic('wallet'))</script>预算</button>
+  <button class="tab"><script>document.write(ic('user'))</script>我的</button>
+  <button class="fab" aria-label="记一笔">记</button>
+</nav>
+<div class="hi"></div>
+
+<script>
+// —— 示例数据（虚构）：2026 年 11 月支出，单位「分」 ——
+const CATS = [ // [名, 印章字, 分]
+  ['居住', '居', 280000], ['餐饮', '餐', 164250], ['购物', '购', 98600], ['娱乐', '乐', 42800],
+  ['日用', '日', 35680], ['交通', '行', 31200], ['订阅', '订', 10500]];
+const COLORS = ['--c-1', '--c-2', '--c-3', '--c-4', '--c-5', '--c-6', '--c-7'];
+const total = CATS.reduce((a, c) => a + c[2], 0);
+const yuan = c => (c / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+document.getElementById('total').innerHTML = '<span class="yen" style="font-size:.62em">¥</span>' + yuan(total);
+// 环形图（自绘 SVG；段间留 3px 缝）
+const R = 62, C = 2 * Math.PI * R; let off = 0; const svg = document.getElementById('donut');
+svg.innerHTML = `<circle cx="78" cy="78" r="${R}" stroke="var(--paper-2)"/>` + CATS.map((c, i) => {
+  const len = C * c[2] / total, gap = 3;
+  const s = `<circle cx="78" cy="78" r="${R}" stroke="var(${COLORS[i]})" stroke-dasharray="${Math.max(len - gap, 1)} ${C}" stroke-dashoffset="${-off}"/>`; off += len; return s; }).join('');
+document.getElementById('legend').innerHTML = CATS.slice(0, 5).map((c, i) => `<li><i style="background:var(${COLORS[i]})"></i><span>${c[0]}</span><b class="num">${(c[2] / total * 100).toFixed(1)}%</b></li>`).join('');
+document.getElementById('rank').innerHTML = CATS.slice(0, 5).map((c, i) => `<div class="r"><span class="seal sm">${c[1]}</span><div class="mid"><div class="nm"><span>${c[0]}<span class="pc">${(c[2] / total * 100).toFixed(1)}%</span></span><span class="am num">${yuan(c[2])}</span></div><div class="bar"><i style="--i:${i};width:${c[2] / CATS[0][2] * 100}%;background:var(${COLORS[i]})"></i></div></div></div>`).join('');
+// 每日支出：房租在 1 日，柱高封顶并画「截断」标记
+let d = [212, 86, 64, 138, 45, 320, 96, 58, 142, 74, 1046, 88, 52, 167, 230, 76, 48, 125, 64, 210, 342, 58, 92, 136, 71, 188, 54, 420, 96, 61].map(v => v * 100);
+const rest = total - 280000, k = rest / d.reduce((a, b) => a + b, 0); d = d.map(v => Math.round(v * k)); d[29] += rest - d.reduce((a, b) => a + b, 0);
+d[0] += 280000;
+document.getElementById('avg').textContent = '¥' + yuan(total / 30);
+const W = 314, H = 150, yTop = 26, base = 126, MAXV = 110000, bw = 6.4, step = (W - bw) / 29, hl = 10;
+const y = v => base - Math.min(v, MAXV) / MAXV * (base - yTop);
+let g = [0, .5, 1].map(f => `<line x1="0" x2="${W}" y1="${base - f * (base - yTop)}" y2="${base - f * (base - yTop)}" stroke="var(--line)" stroke-dasharray="${f ? '2 4' : ''}"/>`).join('');
+g += `<line x1="0" x2="${W}" y1="${y(total / 30)}" y2="${y(total / 30)}" stroke="var(--ink-3)" stroke-dasharray="4 3" stroke-width="1"/>`;
+d.forEach((v, i) => { const x = i * step, h = base - y(v), sel = i === hl;
+  g += `<rect x="${x}" y="${y(v)}" width="${bw}" height="${h}" rx="3" fill="${sel ? 'var(--ink)' : 'var(--c-8)'}"><animate attributeName="height" from="0" to="${h}" dur=".42s" begin="${.3 + i * .012}s" fill="freeze" calcMode="spline" keySplines=".2 .8 .2 1" keyTimes="0;1"/><animate attributeName="y" from="${base}" to="${y(v)}" dur=".42s" begin="${.3 + i * .012}s" fill="freeze" calcMode="spline" keySplines=".2 .8 .2 1" keyTimes="0;1"/></rect>`; });
+g += `<path d="M-1 ${y(MAXV) + 12} l8 -5" stroke="var(--paper-hi)" stroke-width="3"/>`; // 截断标记
+[1, 8, 15, 22, 30].forEach(n => { g += `<text x="${(n - 1) * step + bw / 2}" y="${base + 18}" text-anchor="middle" font-size="11" fill="var(--ink-3t)" font-family="var(--f-sans)">${n}</text>`; });
+document.getElementById('chart').innerHTML = `<svg viewBox="0 0 ${W} ${H}">${g}</svg><div class="tip" style="left:${hl * step + bw / 2 + 0}px; top:${y(d[hl]) - 54}px"><b class="num">¥${yuan(d[hl])}</b>11月11日 周三</div>`;
+</script>
+</body></html>

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=390, initial-scale=1">
+<title>记一笔（设计预览 · 示例数据）</title><link rel="stylesheet" href="shared/redesign.css"><script>if(location.hash.includes("still"))document.documentElement.classList.add("still")</script></head>
+<body>
+<script src="shared/icons.js"></script>
+<div class="paper"></div>
+<div class="sb"><span>11:30</span><i></i></div>
+<span class="sample-tag">示例数据</span>
+<div class="sheet" data-testid="sheet">
+  <div class="top rise" style="--i:0">
+    <button class="link">取消</button>
+    <div class="seg"><button class="on">支出</button><button>收入</button></div>
+    <button class="time"><script>document.write(ic('clock'))</script>现在</button>
+  </div>
+
+  <section class="amt-card rise" style="--i:1">
+    <div class="row">
+      <span class="chip-cat"><span class="seal">餐</span>餐饮</span>
+      <div class="amount num" data-testid="amount"><span class="yen">¥</span>38.50<span class="caret"></span></div>
+    </div>
+    <div class="expr" data-testid="expr"><span>32 + 6.5</span><span class="num">= 38.50</span></div>
+  </section>
+
+  <div class="grid rise" style="--i:2">
+    <button class="cat on"><span class="seal">餐</span>餐饮</button>
+    <button class="cat"><span class="seal">行</span>交通</button>
+    <button class="cat"><span class="seal">购</span>购物</button>
+    <button class="cat"><span class="seal">日</span>日用</button>
+    <button class="cat"><span class="seal">居</span>居住</button>
+    <button class="cat"><span class="seal">乐</span>娱乐</button>
+    <button class="cat"><span class="seal">订</span>订阅</button>
+    <button class="cat more"><span class="seal">···</span>更多</button>
+  </div>
+
+  <div class="spacer"></div>
+  <div class="meta rise" style="--i:3">
+    <div class="chips"><span class="c on">微信</span><span class="c">支付宝</span><span class="c">银行卡</span></div>
+    <div class="note">备注（可不填）</div>
+  </div>
+
+  <div class="pad rise" style="--i:4">
+    <button class="key" data-key="1">1</button><button class="key" data-key="2">2</button><button class="key" data-key="3">3</button>
+    <button class="key fn" data-key="back"><script>document.write(ic('back'))</script></button>
+    <button class="key" data-key="4">4</button><button class="key" data-key="5">5</button><button class="key pressed" data-key="6">6</button>
+    <button class="key fn" data-key="+"><script>document.write(ic('plus'))</script></button>
+    <button class="key" data-key="7">7</button><button class="key" data-key="8">8</button><button class="key" data-key="9">9</button>
+    <button class="key fn" data-key="-"><script>document.write(ic('minus'))</script></button>
+    <button class="key fn">再记</button><button class="key" data-key="0">0</button><button class="key" data-key=".">.</button>
+    <button class="key done">完成</button>
+  </div>
+</div>
+<div class="hi"></div>
+</body></html>

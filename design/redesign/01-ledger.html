@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=390, initial-scale=1">
+<title>明细（设计预览 · 示例数据）</title><link rel="stylesheet" href="shared/redesign.css"><script>if(location.hash.includes("still"))document.documentElement.classList.add("still")</script></head>
+<body>
+<script>if(new URLSearchParams(location.search).get('hero')==='paper')document.addEventListener('DOMContentLoaded',()=>document.querySelector('.hero').classList.add('paper'))</script>
+<script src="shared/icons.js"></script>
+<div class="paper"></div>
+<div class="sb"><span>11:30</span><i></i></div>
+<span class="sample-tag">示例数据</span>
+<main class="page">
+  <header class="hd rise" style="--i:0"><h1>十二月<small>2026</small></h1></header>
+
+  <section class="hero rise" style="--i:1" aria-label="本月合计">
+    <div class="overline">本月支出</div>
+    <div class="big num"><span class="yen">¥</span><span id="cnt" data-to="317900">3,179.00</span></div>
+    <div class="cols">
+      <div><div class="lb">收入</div><b class="num in">+12,000.00</b></div>
+      <div><div class="lb">结余</div><b class="num">8,821.00</b></div>
+    </div>
+  </section>
+
+  <section class="day rise" style="--i:2">
+    <h2 class="day-h"><span class="d">12月3日<span>周四　今天</span></span><span class="t num">支出 ¥54.00</span></h2>
+    <div class="card">
+      <button class="item fresh"><span class="seal stamp">餐</span><span class="m"><span class="n">示例·午饭 兰州拉面</span><span class="s">餐饮　微信　11:05</span></span><span class="a num">−32.00</span></button>
+      <button class="item"><span class="seal">行</span><span class="m"><span class="n">示例·地铁通勤</span><span class="s">交通　支付宝　09:15</span></span><span class="a num">−4.00</span></button>
+      <button class="item"><span class="seal">餐</span><span class="m"><span class="n">示例·早餐 豆浆油条</span><span class="s">餐饮　微信　08:42</span></span><span class="a num">−18.00</span></button>
+    </div>
+  </section>
+
+  <section class="day rise" style="--i:3">
+    <h2 class="day-h"><span class="d">12月1日<span>周二</span></span><span class="t num">收入 +12,000.00　支出 ¥3,093.00</span></h2>
+    <div class="card">
+      <button class="item"><span class="seal in">薪</span><span class="m"><span class="n">示例·11月工资</span><span class="s">工资　银行卡　09:00</span></span><span class="a num in">+12,000.00</span></button>
+      <button class="item"><span class="seal">居</span><span class="m"><span class="n">示例·12月房租</span><span class="s">居住　银行卡　10:12</span></span><span class="a num">−2,800.00</span></button>
+    </div>
+  </section>
+</main>
+
+<nav class="dock" aria-label="主导航">
+  <button class="tab on"><script>document.write(ic('book'))</script>明细</button>
+  <button class="tab"><script>document.write(ic('pie'))</script>统计</button>
+  <span class="tab fab-slot"></span>
+  <button class="tab"><script>document.write(ic('wallet'))</script>预算</button>
+  <button class="tab"><script>document.write(ic('user'))</script>我的</button>
+  <button class="fab" aria-label="记一笔">记</button>
+</nav>
+<div class="hi"></div>
+<script>
+// 数字滚动：约 600ms ease-out；prefers-reduced-motion 直接显示终值
+const el = document.getElementById('cnt'), to = +el.dataset.to;
+const fmt = c => (c / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !location.hash.includes('still')) {
+  const t0 = performance.now() + 200;
+  (function f(t) { const p = Math.min(1, Math.max(0, (t - t0) / 600)); el.textContent = fmt(to * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(f); })(performance.now());
+}
+</script>
+</body></html>

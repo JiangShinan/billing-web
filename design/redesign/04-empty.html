@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=390, initial-scale=1">
+<title>空状态（设计预览）</title><link rel="stylesheet" href="shared/redesign.css">
+<script>if(location.hash.includes("still"))document.documentElement.classList.add("still")</script>
+<style>
+.slot { position: absolute; left: 0; right: 0; display: flex; justify-content: center; }
+.arrow { position: absolute; left: 50%; bottom: 100px; margin-left: -34px; width: 90px; height: 92px; color: var(--ink-3); }
+.empty .art { animation: float 5s ease-in-out infinite; }
+@keyframes float { 50% { transform: translateY(-4px); } }
+.hero.zero .big { opacity: .92; }
+</style></head>
+<body>
+<script src="shared/icons.js"></script>
+<div class="paper"></div>
+<div class="sb"><span>11:30</span><i></i></div>
+<span class="sample-tag">预览</span>
+<main class="page" id="pg"></main>
+<nav class="dock" aria-label="主导航" id="dock"></nav>
+<div class="hi"></div>
+<script>
+const v = new URLSearchParams(location.search).get('v') || 'ledger';
+const tab = (n, label, on) => `<button class="tab${on ? ' on' : ''}">${ic(n)}${label}</button>`;
+const dock = a => `${tab('book', '明细', a === 0)}${tab('pie', '统计', a === 1)}<span class="tab fab-slot"></span>${tab('wallet', '预算', a === 2)}${tab('user', '我的', a === 3)}<button class="fab" aria-label="记一笔">记</button>`;
+const arrow = `<svg class="arrow" viewBox="0 0 90 92" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6c30 4 48 22 42 52-1 8-4 16-9 22" stroke-dasharray="1 7"/><path d="M42 72l9 10 11-9"/></svg>`;
+const V = {
+  ledger: { a: 0, html: `
+    <header class="hd"><h1>十二月<small>2026</small></h1></header>
+    <section class="hero zero rise" style="--i:1"><div class="overline">本月支出</div><div class="big num"><span class="yen">¥</span>0.00</div>
+      <div class="cols"><div><div class="lb">收入</div><b class="num">0.00</b></div><div><div class="lb">结余</div><b class="num">0.00</b></div></div></section>
+    <div class="empty rise" style="--i:2;margin-top:26px" data-testid="empty"><img class="art" src="assets/empty-ledger.webp" alt=""><h2>这个月还没有记录</h2><p>点下方「记」，记下第一笔</p></div>${arrow}` },
+  stats: { a: 1, html: `
+    <header class="hd"><h1>统计</h1><div class="seg-month"><button>${ic('left')}</button><b>十二月</b><button disabled>${ic('right')}</button></div></header>
+    <div class="stats-seg"><div class="seg"><button class="on">支出</button><button>收入</button></div></div>
+    <div class="empty rise" style="--i:1;margin-top:46px" data-testid="empty"><img class="art" src="assets/empty-stats.webp" alt=""><h2>这个月还没有支出</h2><p>记上几笔之后，这里会出现分类占比和每日走势</p></div>` },
+  budget: { a: 2, html: `
+    <header class="hd"><h1>预算</h1><div class="seg-month"><button>${ic('left')}</button><b>十二月</b><button disabled>${ic('right')}</button></div></header>
+    <div class="empty rise" style="--i:1;margin-top:96px" data-testid="empty"><img class="art" src="assets/empty-budget.webp" alt=""><h2>还没有设预算</h2><p>给每月花销定个数，快超出时会提醒你</p><button class="cta ghost">设置月预算</button></div>` },
+}[v];
+document.getElementById('pg').innerHTML = V.html; document.getElementById('dock').innerHTML = dock(V.a);
+</script>
+</body></html>
