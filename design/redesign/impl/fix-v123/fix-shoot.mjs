@@ -52,7 +52,7 @@ for (const [dev, w, h, st, sb] of DEV) {
     const range = document.createRange(); range.selectNodeContents(d);
     return { text: d.textContent, dLines: r.height < lh * 1.6 ? 1 : 2, dH: Math.round(r.height), tLines: Math.round(el.querySelector('.t').getBoundingClientRect().height / 16) };
   }));
-  check(dev, 'V1 日期标题不折行', dh.every((x) => x.dLines === 1), dh.map((x) => `${x.text}:${x.dLines}行`).join(' | '));
+  check(dev, 'V1 日期标题不折行', dh.length > 0 && dh.every((x) => x.dLines === 1), dh.length ? dh.map((x) => `${x.text}:${x.dLines}行`).join(' | ') : '选择器未匹配到元素: .day-h');
   await shot(p, dev, '1-ledger-day-header');
   await p.locator('.day-h').last().screenshot({ path: `${out}/${dev}-1-day-h-element.png` });
 

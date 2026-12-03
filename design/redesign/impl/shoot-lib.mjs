@@ -97,19 +97,20 @@ export const lastClearOfDock = (p, sel) =>
     return { bottom: Math.round(r.bottom), dockTop: Math.round(top), clear: r.bottom <= top + 0.5, hit: !!hit && el.contains(hit) };
   }, sel);
 
-/** 选择器内每个元素文字是否单行（高度 < 1.6 倍行高） */
+/** 选择器内每个元素文字是否单行（高度 < 1.6 倍行高）。匹配 0 个元素视为失败，避免空数组 every 空跑通过。 */
 export const singleLine = (p, sel) =>
-  p.evaluate((s) =>
-    [...document.querySelectorAll(s)].map((el) => {
+  p.evaluate((s) => {
+    const els = [...document.querySelectorAll(s)];
+    if (!els.length) return [{ text: `选择器未匹配到元素: ${s}`, selector: s, lines: 0, ok: false }];
+    return els.map((el) => {
       const lh = parseFloat(getComputedStyle(el).lineHeight) || parseFloat(getComputedStyle(el).fontSize) * 1.3;
       const range = document.createRange();
       range.selectNodeContents(el);
       const rects = [...range.getClientRects()].filter((r) => r.width > 0);
       const lines = new Set(rects.map((r) => Math.round(r.top))).size;
       return { text: el.textContent.trim().slice(0, 16), lines, ok: lines <= 1 || el.getBoundingClientRect().height < lh * 1.6 };
-    }),
-    sel,
-  );
+    });
+  }, sel);
 
 /** 范围内所有可见按钮 / 链接 / 开关 / 输入的热区（宽高都 ≥ 44；行内文字链接只看高） */
 export const hitTargets = (p, scope = 'body') =>
