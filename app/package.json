@@ -14,7 +14,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "e2e:iphone": "node tests/iphone/run.mjs"
+    "e2e:iphone": "node tests/iphone/run.mjs",
+    "e2e:layout": "node tests/layout/run.mjs"
   },
   "dependencies": {
     "dexie": "^4.4.7",

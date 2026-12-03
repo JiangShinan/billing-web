@@ -1,0 +1,95 @@
+// 布局检查的共享 fixture：固定时间、按机型注入 safe-area、分享 mock、剪贴板记录、合成数据（备注一律「示例·」开头）。
+import { test as base, expect, type Page } from '@playwright/test';
+import { installShareMock } from '../qa/share-mock';
+import { NOW, backupFile, tab, tx } from '../iphone/fixtures';
+import type { LayoutOptions } from '../helpers/layout-geometry';
+
+export { expect, tab, NOW };
+export { failWrites, QUOTA } from '../qa/idb-fault';
+
+type Safe = { top: number; bottom: number };
+
+export const test = base.extend<{ safe: Safe; layoutOpts: LayoutOptions; app: Page }>({
+  safe: async ({}, use, info) => use((info.project.metadata as { safe: Safe }).safe),
+  layoutOpts: async ({ safe }, use) => use({ safe }),
+  page: async ({ page, safe }, use) => {
+    await page.clock.setFixedTime(NOW);
+    // Linux WebKit 的 env(safe-area-inset-*) 恒为 0；样式统一走 --safe-t / --safe-b，按机型在 <html> 上覆盖
+    await page.addInitScript(
+      ([t, b]) => {
+        const apply = () => {
+          const r = document.documentElement;
+          if (!r) return false;
+          r.style.setProperty('--safe-t', `${t}px`);
+          r.style.setProperty('--safe-b', `${b}px`);
+          return true;
+        };
+        if (!apply()) new MutationObserver((_, o) => apply() && o.disconnect()).observe(document, { childList: true });
+      },
+      [safe.top, safe.bottom] as const,
+    );
+    await installShareMock(page, 'resolve');
+    await page.addInitScript(() => {
+      const w = window as unknown as { __qaClip: string[] };
+      w.__qaClip = [];
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: async (s: string) => void w.__qaClip.push(s) },
+      });
+    });
+    await use(page);
+  },
+  /** 打开首页（空账本） */
+  app: async ({ page }, use) => {
+    await page.goto('/');
+    await expect(page.getByRole('heading', { level: 1, name: /十一月/ })).toBeVisible();
+    await use(page);
+  },
+});
+
+// ---- 合成数据：「示例·」前缀，覆盖支出 / 收入 / 多天 / 长备注 / 大金额 / 上月 ----
+const LONG_NOTE = '示例·这是一条很长很长的备注，用来检查单行省略和换行会不会把金额挤出屏幕外面去';
+export const RICH = () => [
+  tx(1, 'expense', 3200, 'cat_exp_food', '2026-11-30T12:05:00', '示例·午餐'),
+  tx(2, 'expense', 1800, 'cat_exp_transport', '2026-11-30T08:40:00', '示例·地铁'),
+  tx(3, 'income', 50000, 'cat_inc_reimburse', '2026-11-29T18:00:00', '示例·报销'),
+  tx(4, 'expense', 12900, 'cat_exp_shopping', '2026-11-29T20:15:00', '示例·日用品'),
+  tx(5, 'expense', 1234567, 'cat_exp_housing', '2026-11-28T09:00:00', '示例·房租'),
+  tx(6, 'expense', 4500, 'cat_exp_food', '2026-11-27T19:30:00', LONG_NOTE),
+  tx(7, 'income', 800000, 'cat_inc_salary', '2026-11-25T10:00:00', '示例·工资'),
+  tx(8, 'expense', 2600, 'cat_exp_fun', '2026-11-22T21:00:00', '示例·电影'),
+  tx(9, 'expense', 8800, 'cat_exp_medical', '2026-11-18T15:00:00', '示例·药店'),
+  tx(10, 'expense', 3900, 'cat_exp_daily', '2026-11-15T11:00:00', '示例·超市'),
+  tx(11, 'expense', 1500, 'cat_exp_transport', '2026-11-12T08:30:00', ''),
+  tx(12, 'expense', 6600, 'cat_exp_gift', '2026-11-08T20:00:00', '示例·聚餐份子'),
+  tx(13, 'expense', 2300, 'cat_exp_food', '2026-11-03T12:10:00', '示例·外卖'),
+  tx(14, 'expense', 40000, 'cat_exp_learning', '2026-11-02T10:00:00', '示例·网课'),
+  tx(15, 'expense', 9900, 'cat_exp_food', '2026-10-30T19:00:00', '示例·上月聚餐'),
+  tx(16, 'expense', 15000, 'cat_exp_shopping', '2026-10-12T14:00:00', '示例·上月购物'),
+];
+/** 极端大金额：PRD 上限 ¥9,999,999.99（FR-1.1），支出 + 收入各一条，检查合计卡 / 行 / 图表会不会撑坏 */
+export const EXTREME = () => [
+  tx(1, 'expense', 999999999, 'cat_exp_housing', '2026-11-30T12:05:00', '示例·极端大金额支出'),
+  tx(2, 'income', 999999999, 'cat_inc_salary', '2026-11-29T18:00:00', '示例·极端大金额收入'),
+  tx(3, 'expense', 5, 'cat_exp_food', '2026-11-28T08:40:00', '示例·五分钱'),
+];
+/** 数据不足 7 天：只有本月最近 3 天 */
+export const THIN = () => RICH().slice(0, 4);
+
+/** 通过「我的 → 从 JSON 恢复」导入合成账本，刷新后停在明细 */
+export async function seedRows(page: Page, rows: object[]) {
+  await tab(page, '我的');
+  await page.getByTestId('import-json').setInputFiles(backupFile(rows));
+  await expect(page.getByTestId('toast')).toContainText('已恢复');
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1, name: /十一月/ })).toBeVisible();
+  await expect(page.getByTestId('tx-row').first()).toBeVisible();
+}
+
+export async function keys(page: Page, s: string) {
+  for (const ch of s) await page.locator(`[data-key="${ch === '<' ? 'back' : ch}"]`).click();
+}
+/** 等 toast 出现；返回的 toast 已经停止入场动画 */
+export async function showsToast(page: Page, text: string | RegExp) {
+  await expect(page.getByTestId('toast')).toContainText(text);
+}
