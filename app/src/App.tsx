@@ -24,6 +24,8 @@ import { ComingSoon } from './pages/ComingSoon';
 import budgetArt from './assets/art/empty-budget-v1.webp';
 import { RecordSheet } from './components/RecordSheet';
 import type { RowHandlers } from './components/LedgerRow';
+import { MonthGrid } from './components/MonthGrid';
+import { useViewMonth } from './view-month';
 import { Toast, type ToastData } from './components/Toast';
 import { UpdateBanner, useBannerOpen } from './components/UpdateBanner';
 import { userFacingError } from './core/user-errors';
@@ -44,7 +46,8 @@ let toastSeq = 0;
 
 export function App() {
   const now = useNow();
-  const month = monthKey(now);
+  const { month, cur, setMonth, step } = useViewMonth(now);
+  const [grid, setGrid] = useState(false);
   const [tab, setTab] = useState<Tab>('ledger');
   /** 「我的」下的子页（分类管理）；切换底栏页签时回到「我的」首页 */
   const [meSub, setMeSub] = useState<'categories' | null>(null);
@@ -101,6 +104,7 @@ export function App() {
       try {
         const t = await addTransaction(input);
         setFreshId(t.id);
+        setMonth(monthKey(t.occurred_at)); // 记在哪个月就看哪个月，免得「记了却没看到」
         const catName = cats.get(t.category_id)?.name ?? '';
         notify(`已记 ${catName} ${formatMoney(t.amount_cents)}`, {
           label: '撤销',
@@ -114,7 +118,7 @@ export function App() {
         return false;
       }
     },
-    [cats, notify, fail],
+    [cats, notify, fail, setMonth],
   );
 
   /** 编辑保存（FR-1.4）：只改这一笔；toast“已修改 … 撤销”，撤销 = 整条恢复到编辑前的快照（不是软删除） */
@@ -203,8 +207,28 @@ export function App() {
             </button>
           </div>
         )}
-        {tab === 'ledger' && <LedgerPage month={month} now={now} txs={txs} cats={cats} freshId={freshId} rows={rows} />}
-        {tab === 'stats' && <StatsPage now={now} cats={cats} onError={(e) => fail(e, '读取统计')} rows={rows} />}
+        {tab === 'ledger' && <LedgerPage
+          month={month}
+          cur={cur}
+          now={now}
+          txs={txs}
+          cats={cats}
+          freshId={freshId}
+          rows={rows}
+          onStep={step}
+          onBackToCur={() => setMonth(cur)}
+          onOpenGrid={() => setGrid(true)}
+        />}
+        {tab === 'stats' && <StatsPage
+          month={month}
+          now={now}
+          cats={cats}
+          onStep={step}
+          onBackToCur={() => setMonth(cur)}
+          onOpenGrid={() => setGrid(true)}
+          onError={(e) => fail(e, '读取统计')}
+          rows={rows}
+        />}
         {tab === 'budget' && <ComingSoon title="预算" glyph="预" desc="总预算、分类预算、超支提醒" art={budgetArt} />}
         {tab === 'me' && meSub === null && (
           <MePage
@@ -265,6 +289,17 @@ export function App() {
         )}
       </div>
       {/* toast 在外壳外：导出页打开、外壳 inert 时，5g「已复制全部」仍能看见、能点、能被读屏读到 */}
+      {grid && (
+        <MonthGrid
+          viewing={month}
+          cur={cur}
+          onPick={(m) => {
+            setMonth(m);
+            setGrid(false);
+          }}
+          onClose={() => setGrid(false)}
+        />
+      )}
       <Toast toast={toast} onDone={() => setToast(null)} />
     </>
   );
