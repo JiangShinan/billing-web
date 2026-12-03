@@ -1,0 +1,80 @@
+{
+  "phase": "before",
+  "phones": {
+    "iphonese": {
+      "toast": {
+        "x": 24,
+        "y": 535,
+        "w": 327,
+        "h": 48,
+        "top": 535,
+        "bottom": 583,
+        "left": 24,
+        "right": 351
+      },
+      "version": {
+        "x": 24,
+        "y": 519.046875,
+        "w": 327,
+        "h": 44,
+        "top": 519.046875,
+        "bottom": 563.046875,
+        "left": 24,
+        "right": 351
+      },
+      "gap": -63.953125,
+      "overlap": true,
+      "text": "已复制版本号"
+    },
+    "iphone14": {
+      "toast": {
+        "x": 24,
+        "y": 712,
+        "w": 342,
+        "h": 48,
+        "top": 712,
+        "bottom": 760,
+        "left": 24,
+        "right": 366
+      },
+      "version": {
+        "x": 24,
+        "y": 695.65625,
+        "w": 342,
+        "h": 44,
+        "top": 695.65625,
+        "bottom": 739.65625,
+        "left": 24,
+        "right": 366
+      },
+      "gap": -64.34375,
+      "overlap": true,
+      "text": "已复制版本号"
+    },
+    "iphone15pm": {
+      "toast": {
+        "x": 24,
+        "y": 800,
+        "w": 382,
+        "h": 48,
+        "top": 800,
+        "bottom": 848,
+        "left": 24,
+        "right": 406
+      },
+      "version": {
+        "x": 24,
+        "y": 784,
+        "w": 382,
+        "h": 44,
+        "top": 784,
+        "bottom": 828,
+        "left": 24,
+        "right": 406
+      },
+      "gap": -64,
+      "overlap": true,
+      "text": "已复制版本号"
+    }
+  }
+}

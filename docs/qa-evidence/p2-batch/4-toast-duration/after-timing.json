@@ -1,0 +1,23 @@
+{
+  "iphonese": {
+    "visibleAt1500": true,
+    "gone": true,
+    "visibleMs": 1558,
+    "goneMs": 1877,
+    "textOk": true
+  },
+  "iphone14": {
+    "visibleAt1500": true,
+    "gone": true,
+    "visibleMs": 1618,
+    "goneMs": 1907,
+    "textOk": true
+  },
+  "iphone15pm": {
+    "visibleAt1500": true,
+    "gone": true,
+    "visibleMs": 1641,
+    "goneMs": 1933,
+    "textOk": true
+  }
+}

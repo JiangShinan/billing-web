@@ -171,7 +171,7 @@ cd ~/jizhang-trial
 
 `m3-update.sh` 在 macOS bash 3.2、UTF-8 locale 下，大约第 140 行曾报 `VER�: unbound variable`。原因是 `"$VER（"` 这种**变量名后紧跟全角括号**，bash 3.2 把后面的字节算进变量名。临时绕过曾是 `LC_ALL=C LANG=C`。正式修复已把 `ops/` 下脚本的常规参数展开改成 `${VAR}` 写法（特殊变量 `$1` / `$@` / `$?` 等未改语义）。
 
-#### 坑 2：`serve.mjs` 只绑 127.0.0.1，局域网 IP 访问失败（已在本提交修复）
+#### 坑 2：`serve.mjs` 只绑 127.0.0.1，局域网 IP 访问失败（已在提交 8c75e15 修复）
 
 源码 `app/scripts/serve.mjs` 原先写死 `.listen(port, '127.0.0.1', ...)`。Jason 用 `http://192.168.1.115:4321` 访问，绑环回就连不上。PM 曾在 **已安装的 release 副本**里手工改成 `0.0.0.0`，那份手工修改只存在于当时的已装副本。现已给 `serve.mjs` 增加 `--host`（默认仍 `127.0.0.1`），`m3-up-mac.sh` / `m3-update.sh` 可透传，值写入 `run/host` 以便下次沿用。局域网试用显式传 `--host 0.0.0.0`。不要把旧副本上的手工修改当成唯一来源。
 
@@ -195,7 +195,7 @@ cd ~/jizhang-trial
 | QA | **`9b5a233`**（在 `7cca718` 祖先中） | iPhone 套件 `pnpm e2e:iphone`：52 条，37 通过 / 0 失败 / 15 预期失败（这是在前端小批次**之前**的代码上跑的）。`qa-iphone.yml` 已按运维意见改完。文档 07e 有「暂停时未做」 |
 | 后端 | **`63971ec`**（文档）+ `1663de4`（代码） | `checkCategoryChange` 已进 `@jizhang/schema/system-categories`。迭代 2 门槛（服务端单条拒绝 + openapi 枚举）未做，记在 08 §2.5。未改 `api/src` 同步逻辑、未改 `app/` |
 | 设计 | **`6920a7e`**（规范 v1.2.8） | 分类类型创建后不可改；系统分类不能删/隐藏的面板文案在 `db713c7`（v1.2.7）；报错文案在 `31d2787`（v1.2.6）。高保真与美术指导已定稿 |
-| 运维 | **`d71c581`** | Mac 一键更新/回滚与从旧 `m3-mac` 迁移文档，并实测换包后数据保留。交付物曾在 `ops/mac-trial/out/`。Pages 部署任务继续暂停。bash `${VAR}` 已在 `86a6f6e` 修复，`--host` 已在本提交加上 |
+| 运维 | **`d71c581`** | Mac 一键更新/回滚与从旧 `m3-mac` 迁移文档，并实测换包后数据保留。交付物曾在 `ops/mac-trial/out/`。Pages 部署任务继续暂停。bash `${VAR}` 已在 `86a6f6e` 修复，`--host` 已在 `8c75e15` 加上 |
 
 说明：仓库里设计类提交的 git author 常常是「记账App-运维」，因为共享 box 的 `user.name` 会被后提交的角色覆盖。认提交号和路径，不要只认 author。
 
@@ -246,7 +246,7 @@ cd ~/jizhang-trial
 
 **5. 运维：修脚本后，从干净 main 打新包**
 
-- `${VAR}` 已在 `86a6f6e` 修复，`serve.mjs --host` 已在本提交加上（默认 127.0.0.1）。**尚未**从干净 main 打包发给 Jason；等前端重构完再打新包。更新时 `LC_ALL=C` 不再必须，加上仍然无害。
+- `${VAR}` 已在 `86a6f6e` 修复，`serve.mjs --host` 已在 `8c75e15` 加上（默认 127.0.0.1）。**尚未**从干净 main 打包发给 Jason；等前端重构完再打新包。更新时 `LC_ALL=C` 不再必须，加上仍然无害。
 
 **6. 后端：迭代 2 打开同步的门槛（不要在未完成时打开同步）**
 
@@ -357,7 +357,7 @@ cd ~/jizhang-trial
 - **现在不要部署 Cloudflare Pages，也不要申请 Token。** `pages-deploy.sh` 已写好（wrangler 钉在 4.169.1），等 Jason 注册并经 PM 转交 Token 再一键上。box 出网只放行 HTTP(S)，cloudflared quick tunnel / tunnelmole / localhost.run 都曾被拦，不要再试。
 - Terraform 已在本地 `init` / `fmt` / `validate`（不连后端），从未对真实账号 plan/apply。State 方案见 ADR-0010。
 - GitHub 私有仓和 Actions 还没建；`ci.yml` 与 `qa-iphone.yml` 会在 remote 有了之后才跑。`qa-iphone.yml` 已 review：`persist-credentials: false`、触发路径含 `shared/schema/**`、不读 secret、contents: read。截图基线在 Linux box 生成，GitHub runner 字体可能不同，按 07e 处理。
-- 试用包与 Mac 更新见 §4.3–4.4。bash `${VAR}` 已在 `86a6f6e` 修复，`--host` 已在本提交加上。已装版本仍是 `a58833c`，落后于当前 main；等通知再从干净 main 打新包，不要自行发给 Jason。
+- 试用包与 Mac 更新见 §4.3–4.4。bash `${VAR}` 已在 `86a6f6e` 修复，`--host` 已在 `8c75e15` 加上。已装版本仍是 `a58833c`，落后于当前 main；等通知再从干净 main 打新包，不要自行发给 Jason。
 - 密钥：只允许放在 `ops/secrets/`（gitignore）或将来的 GitHub / Wrangler secrets。本文和文档只写路径，不写值。除 MiniMax 外，Cloudflare / GitHub token 都还没有。
 - CI 口径：Node 24、pnpm 10、actionlint 1.7.12、gitleaks、shared/schema typecheck + 12 KB 门禁。
 
@@ -403,17 +403,17 @@ cd ~/jizhang-trial
 | `shared/schema/README.md` | 共享模块用法（前端必读） |
 | `app/README.md`、`api/README.md` | 目录级快速上手 |
 
-证据与截图：`docs/qa-evidence/`（部分入库）；`design/m3-screens`、`design/qa-regression-p1`；暂停前 P2 对比图在 `/workspace/jizhang-shots/p2-batch/`（未入库）。
+证据与截图：`docs/qa-evidence/`（含 `m3/`、`upgrade/`，以及已入库的 P2/P3 对比 `docs/qa-evidence/p2-batch/`）；`design/m3-screens`、`design/qa-regression-p1`。原始未筛选截图仍可能在 `/workspace/jizhang-shots/`，box 刷新可能丢失。
 
 ---
 
 ## 14. 复工时建议立刻核对的风险 / 缺口
 
 1. **试用包落后于 main**：Jason 手机上跑的是 `a58833c`，不含 P2/P3 和后续修复。要体验新版必须先修脚本、再打新包、再更新（并告知普通刷新即可）。
-2. **`serve.mjs --host` 与 bash `${VAR}` 已分别在本提交、`86a6f6e` 修复。** 已装的 `a58833c` 仍是旧脚本；下次必须用含这两处修复的新包更新，否则已装副本上手工改过的 `0.0.0.0` 可能被覆盖丢失。
+2. **`serve.mjs --host` 与 bash `${VAR}` 已分别在提交 `8c75e15`、`86a6f6e` 修复。** 已装的 `a58833c` 仍是旧脚本；下次必须用含这两处修复的新包更新，否则已装副本上手工改过的 `0.0.0.0` 可能被覆盖丢失。
 3. **Mac 局域网 IP 会变**，数据按 origin 隔离。正式版不要再用裸 HTTP IP 作为长期方案。
 4. **MiniMax key 只在 box 的 `ops/secrets/`**，不在 Jason 的克隆里；不要把 key 写进文档或提交。生图结束后要轮换。
-5. **`/workspace/jizhang-shots/` 和部分 design/generated 原稿不在 git**，box 刷新会丢。需要的对比图应补入库或重新截。
+5. **`/workspace/jizhang-shots/` 和部分 design/generated 原稿不在 git**，box 刷新会丢。P2/P3 有价值的对比图已入库 `docs/qa-evidence/p2-batch/`；其余需要的图仍应补入库或重新截。
 6. **没有 GitHub remote、没有 Cloudflare 账号**。CI、Pages、远程 D1 都还不能真跑。
 7. **playbook / 部分运维文档有过时句子**（4321 仍在跑、默认从 trycloudflare 访问）。以本文 §2、§4 为准。
 8. 07e 的预期失败表在前端小批次之后尚未刷新；回归摘标记时以「代码已修 + 用例意图」为准，不要盲目保留 `test.fail`。
