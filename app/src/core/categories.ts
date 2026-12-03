@@ -73,3 +73,75 @@ export function isUntouchedSeed(c: Category): boolean {
 export function normalizeSeed(c: Category): Category {
   return isUntouchedSeed(c) ? { ...c, created_at: 0, updated_at: 0, device_id: SEED_DEVICE_ID } : c;
 }
+
+// ---- 分类管理（design-system §11，US-16～18）：纯函数，不碰数据库 ----
+
+/** 分类名最多 6 个字（PM 裁定 Q4）。按字符（码点）数，不按 UTF-16 长度 */
+export const CATEGORY_NAME_MAX = 6;
+export const charCount = (s: string) => [...s].length;
+/** 去掉首尾空白，超过 6 个字的部分截掉（输入框用：第 6 个字以后不再接受） */
+export const clampCategoryName = (s: string) => [...s.replace(/^\s+/, '')].slice(0, CATEGORY_NAME_MAX).join('');
+
+export type NameProblem = { kind: 'empty' } | { kind: 'too-long' } | { kind: 'duplicate'; name: string };
+/**
+ * 名称校验（§11.3）：空 → 禁用保存但不报错；重名只和**未删除**的同类型分类比较（不含自己）。
+ */
+export function checkCategoryName(
+  name: string,
+  type: TxType,
+  all: readonly Category[],
+  selfId?: string,
+): NameProblem | null {
+  const n = name.trim();
+  if (!n) return { kind: 'empty' };
+  if (charCount(n) > CATEGORY_NAME_MAX) return { kind: 'too-long' };
+  const dup = all.find((c) => c.id !== selfId && c.type === type && c.deleted_at === null && c.name.trim() === n);
+  return dup ? { kind: 'duplicate', name: n } : null;
+}
+
+/** 某个类型、未删除的分类，按 sort_order（同值按 id）排好 */
+export function categoriesOfType(all: readonly Category[], type: TxType): Category[] {
+  return all
+    .filter((c) => c.type === type && c.deleted_at === null)
+    .sort((a, b) => a.sort_order - b.sort_order || (a.id < b.id ? -1 : 1));
+}
+
+/** 新分类排在末尾：全部分类（含已删除，避免撤销删除后撞号）里最大的 sort_order + 1 */
+export const nextSortOrder = (all: readonly Category[]) => all.reduce((m, c) => Math.max(m, c.sort_order), -1) + 1;
+
+/**
+ * 上移 / 下移（§11.2 的无障碍替代）：在同类型、同一分组（显示 / 已隐藏）里和相邻的一条交换 sort_order。
+ * 返回要写入的两条 [id, 新 sort_order]；到头了返回 null。两条 sort_order 相同时把被移动的那条挪过对方 1 位。
+ */
+export function moveCategoryOrder(all: readonly Category[], id: string, dir: -1 | 1): [string, number][] | null {
+  const self = all.find((c) => c.id === id);
+  if (!self) return null;
+  const group = categoriesOfType(all, self.type).filter((c) => c.hidden === self.hidden);
+  const i = group.findIndex((c) => c.id === id);
+  const other = group[i + dir];
+  if (i < 0 || !other) return null;
+  if (other.sort_order === self.sort_order) return [[self.id, self.sort_order + dir]];
+  return [
+    [self.id, other.sort_order],
+    [other.id, self.sort_order],
+  ];
+}
+
+/** 印章字默认取名称的第一个字（§11.3）；名称为空时用「？」占位 */
+export const defaultSealGlyph = (name: string) => [...name.trim()][0] ?? '？';
+
+/**
+ * 印章字推荐（§11.4）：第一组是 JZ Serif 子集里有的字（默认分类的 18 个印章字 + 子集里常用的单字），保证显示成宋体；
+ * 第二组是名称里的每个字（多半不在子集里，会用系统字体显示）。
+ */
+export const SUBSET_SEAL_GLYPHS = [
+  ...new Set(SEEDS.map((s) => s[3])),
+  ...'空记账月日年明细统计预算数据关于开放新增收编辑设未单过改笔超已结排每支',
+].filter((g, i, a) => a.indexOf(g) === i);
+const SUBSET_SET = new Set(SUBSET_SEAL_GLYPHS);
+export const isSubsetGlyph = (g: string) => SUBSET_SET.has(g);
+export const nameGlyphs = (name: string) => [...new Set([...name.trim()])].filter((g) => !/\s/.test(g));
+
+/** 排序模式（PM 裁定 Q8）：支出、收入分别记，存本机 settings（不同步） */
+export type CategoryOrderMode = 'auto' | 'manual';
+export const orderModeKey = (type: TxType) => `category_order_mode:${type}`;

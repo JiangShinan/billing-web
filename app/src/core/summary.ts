@@ -50,13 +50,22 @@ export function groupByDay(txs: readonly Transaction[]): DayGroup[] {
   return groups;
 }
 
-/** 常用分类置顶（US-05 / FR-1.3）：最近 30 天使用次数降序，次数相同按默认顺序。 */
+/**
+ * 常用分类置顶（US-05 / FR-1.3）：最近 30 天使用次数降序，次数相同按默认顺序。
+ * mode = 'manual'（分类管理里调过顺序，PM 裁定 Q8）时严格按分类列表顺序（sort_order）。
+ */
 export function rankCategories(
   cats: readonly Category[],
   txs: readonly Transaction[],
   type: TxType,
   now: number,
+  mode: 'auto' | 'manual' = 'auto',
 ): Category[] {
+  if (mode === 'manual') {
+    return cats
+      .filter((c) => c.type === type && c.hidden === 0 && c.deleted_at === null)
+      .sort((a, b) => a.sort_order - b.sort_order || (a.id < b.id ? -1 : 1));
+  }
   const since = now - 30 * 86_400_000;
   const freq = new Map<string, number>();
   for (const t of txs) {

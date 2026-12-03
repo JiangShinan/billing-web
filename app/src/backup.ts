@@ -13,6 +13,12 @@ import type { Budget, Category, CategoryRule, ImportBatch, SyncFields, Transacti
 import { dayKey } from './core/time';
 import { toCsv } from './core/csv';
 import { normalizeSeed } from './core/categories';
+import {
+  checkCategoryChange,
+  checkCategoryRef,
+  type CategoryChangeCheck,
+  type CategoryLike,
+} from '@jizhang/schema/system-categories';
 import type { SyncTable } from './core/sync';
 import { wins } from './core/clock';
 
@@ -123,7 +129,8 @@ export function restoreMessage(r: RestoreResult): string {
  * 逐字段白名单校验用根目录 shared/schema 的 parseBackupFile（与后端同一套规则）：校验 schema 版本、
  * 逐条校验（坏行单独跳过）、剥离未知字段、拒收比现在快 5 分钟以上的记录。它带着 zod/mini（约 9 KB gzip），
  * 所以**动态 import**，只在用户选了文件以后加载，不进首包。
- * 前端自己的业务规则：系统分类（is_system = 1，如“待分类”）不能被备份覆盖或删除；备份也不能新增系统分类。
+ * 分类规则：checkCategoryChange（所有分类 type 不可改；系统分类不能删 / 隐藏 / 降级；备份不能新增系统分类）。
+ * 引用修正：checkCategoryRef（只修历史脏数据，见 fixCategoryRef）。
  */
 export async function restoreBackup(data: unknown): Promise<RestoreResult> {
   const { parseBackupFile } = await import('@jizhang/schema');
@@ -140,7 +147,9 @@ export async function restoreBackup(data: unknown): Promise<RestoreResult> {
   const res: RestoreResult = { added: 0, updated: 0, skipped: rejected.length, unchanged: 0, rejected: [...rejected] };
   const tables = BACKUP_TABLES.map((t) => table(t));
   await db.transaction('rw', [...tables, db.outbox], async () => {
-    for (const name of BACKUP_TABLES) {
+    // 分类先处理：后面交易 / 预算 / 规则的引用检查（checkCategoryRef）要看到“恢复后的”分类
+    const cats = new Map((await db.categories.toArray()).map((c) => [c.id, c as Category]));
+    for (const name of RESTORE_ORDER) {
       const t = table(name);
       const rows = records[name] as unknown as Record<string, unknown>[];
       if (!rows.length) continue;
@@ -154,22 +163,32 @@ export async function restoreBackup(data: unknown): Promise<RestoreResult> {
       rows.forEach((r, index) => {
         const cur = existing.get(r.id as string);
         if (name === 'categories') {
-          // 系统分类受保护：本机的不能被改写 / 删除（同一份种子算“已是最新”，不算坏行）；备份里也不能冒出新的系统分类
-          if (cur?.is_system === 1) {
-            if (wins(r as unknown as SyncFields, cur as unknown as SyncFields)) {
+          // handoff §6.2 / ADR-0018：分类写入一律过 checkCategoryChange（所有分类 type 不可改 + 系统分类规则，
+          // 本机缺失时也按固定 id 检查）。违规：本机版本较新或相同 → 本来就不会写，算“已是最新”；否则跳过并记 rejected，
+          // **保留本地版本、不写入**。
+          const chk = checkCategoryChange(cur as unknown as CategoryLike | undefined, r as unknown as CategoryLike);
+          if (!chk.ok) {
+            if (cur && !wins(r as unknown as SyncFields, cur as unknown as SyncFields)) res.unchanged++;
+            else {
               res.skipped++;
-              res.rejected.push({ table: name, index, id: r.id as string, reason: '系统分类不能被覆盖或删除' });
-            } else res.unchanged++;
+              res.rejected.push({ table: name, index, id: r.id as string, reason: categoryRejectReason(chk) });
+            }
             return;
           }
-          if (r.is_system === 1) {
+          // 本机已有的系统分类仍不让备份覆盖（a749e5c 起的保守做法，QA regress-iter1 用例依赖；改名请在分类管理里改）
+          if (cur?.is_system === 1 && wins(r as unknown as SyncFields, cur as unknown as SyncFields)) {
             res.skipped++;
-            res.rejected.push({ table: name, index, id: r.id as string, reason: '备份不能新增系统分类' });
+            res.rejected.push({
+              table: name,
+              index,
+              id: r.id as string,
+              reason: '系统分类不能被备份覆盖（保留本机版本）',
+            });
             return;
           }
           // F1：旧版本导出的“从未改过的种子分类”带着安装时间戳，先还原成标准种子，免得它在 LWW 里压过别处的修改
           Object.assign(r, normalizeSeed(r as unknown as Category));
-        }
+        } else if (name !== 'import_batches') fixCategoryRef(name, r, cats);
         // F7 / B1：服务器备份的交易没有 raw（校验后为 null），合并时保留本机 raw，不用 null 覆盖
         const row = name === 'transactions' ? withLocalRaw(r, cur) : r;
         if (!cur) {
@@ -180,6 +199,7 @@ export async function restoreBackup(data: unknown): Promise<RestoreResult> {
           put.push(row);
         } else res.unchanged++;
       });
+      if (name === 'categories') for (const c of put) cats.set(c.id as string, c as unknown as Category);
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       await (t as any).bulkPut(put);
       // F3：恢复进来的记录保留原时间戳，但要登记为待推送（服务端可能没有）
@@ -189,6 +209,38 @@ export async function restoreBackup(data: unknown): Promise<RestoreResult> {
     }
   });
   return res;
+}
+
+const RESTORE_ORDER: readonly BackupTable[] = ['categories', ...BACKUP_TABLES.filter((t) => t !== 'categories')];
+
+const REASON_TEXT: Record<string, string> = {
+  ID_CHANGED: '改 id',
+  TYPE_CHANGED: '改类型',
+  NOT_SYSTEM: '降级成普通分类',
+  DELETED: '删除',
+  HIDDEN: '隐藏',
+  FAKE_SYSTEM: '冒充系统分类',
+};
+/** rejected.reason：人话 + 规则码（给 QA / 排查，不直接给用户看） */
+function categoryRejectReason(chk: Extract<CategoryChangeCheck, { ok: false }>): string {
+  const what = [...new Set(chk.violations.map((v) => REASON_TEXT[v.reason] ?? v.reason))].join('、');
+  const head = chk.code === 'SYSTEM_CATEGORY' ? `系统分类不能${what}` : '分类创建后不能改类型';
+  return `${head}（${chk.codes.join(', ')}：${chk.violations.map((v) => v.reason).join(', ')}）`;
+}
+
+/**
+ * 历史脏数据的引用修正（checkCategoryRef，handoff §6.2）：只修“指不到 / 类型不符”，改挂同类型兜底分类
+ * （支出 → 待分类，收入 → 其他收入）。指向**已删除**分类的交易和预算是正常的（§11.5：历史账目不动、预算停用），不改；
+ * 导入规则指向已删除分类时改挂兜底（§11.5 第 4 条）。总预算（category_id = null）不检查。时间戳不变。
+ */
+function fixCategoryRef(name: BackupTable, r: Record<string, unknown>, cats: Map<string, Category>) {
+  const id = r.category_id;
+  if (typeof id !== 'string') return;
+  const type = name === 'transactions' && (r.type === 'expense' || r.type === 'income') ? r.type : undefined;
+  const ref = checkCategoryRef(cats.get(id), type);
+  if (ref.ok) return;
+  if (ref.problem === 'DELETED' && name !== 'category_rules') return;
+  r.category_id = ref.fallback;
 }
 
 /** 备份里的交易没带 raw（或为 null）时，沿用本机已有的 raw */

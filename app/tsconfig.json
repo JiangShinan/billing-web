@@ -18,6 +18,7 @@
     "paths": {
       "@jizhang/schema": ["../shared/schema/src/index.ts"],
       "@jizhang/schema/limits": ["../shared/schema/src/limits.ts"],
+      "@jizhang/schema/system-categories": ["../shared/schema/src/system-categories.ts"],
       "zod": ["./node_modules/zod"],
       "zod/*": ["./node_modules/zod/*"]
     }

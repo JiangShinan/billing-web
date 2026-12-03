@@ -7,6 +7,8 @@ const shared = (p: string) => fileURLToPath(new URL(`../shared/schema/src/${p}`,
 export const sharedSchemaResolve = {
   alias: [
     { find: /^@jizhang\/schema\/limits$/, replacement: shared('limits.ts') },
+    // 不含 zod 的系统分类规则（checkCategoryChange 等），可以进首包（handoff §6.2）
+    { find: /^@jizhang\/schema\/system-categories$/, replacement: shared('system-categories.ts') },
     { find: /^@jizhang\/schema$/, replacement: shared('index.ts') },
   ],
   // shared/ 没有自己的 node_modules：让它的 `zod/mini` 从 app 的依赖解析，只打一份 zod
