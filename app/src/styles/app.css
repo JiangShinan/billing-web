@@ -587,7 +587,7 @@ button {
 .sheet-body {
   flex: 1;
   overflow-y: auto;
-  padding: var(--safe-t) var(--s-6) var(--s-3);
+  padding: var(--safe-t) var(--pad-x) var(--s-3);
   display: flex;
   flex-direction: column;
 }
@@ -595,7 +595,7 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 52px;
+  height: 58px;
   flex: none;
 }
 .top .x {
@@ -606,22 +606,33 @@ button {
   display: flex;
   align-items: center;
 }
+/* Segment 胶囊（v1.3 §14.5）：纸底凹槽 + 选中项浮起白片 */
 .seg {
   display: flex;
-  gap: var(--s-6);
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--paper-3);
+  box-shadow: inset 0 1px 2px rgba(60, 50, 30, 0.12);
 }
 .seg button {
-  font-size: 1.125rem;
-  padding: 8px 2px;
-  color: var(--ink-2);
-  border-bottom: 2px solid transparent;
+  position: relative;
+  font-size: 1rem;
   min-height: 44px;
   min-width: 44px;
+  width: 76px;
+  padding: 0 18px;
+  border-radius: 999px;
+  color: var(--ink-2);
+  transition:
+    background var(--d-fast),
+    color var(--d-fast),
+    box-shadow var(--d-fast);
 }
 .seg button[aria-pressed='true'] {
   color: var(--ink);
   font-weight: 700;
-  border-bottom-color: var(--zhu);
+  background: var(--paper-hi);
+  box-shadow: var(--sh-1);
 }
 .when {
   position: relative;
@@ -632,7 +643,11 @@ button {
   justify-content: flex-end;
   font-size: var(--t-sub);
   color: var(--ink-2);
-  gap: 4px;
+  gap: 5px;
+}
+.when .ic {
+  width: 20px;
+  height: 20px;
 }
 .when input {
   position: absolute;
@@ -640,30 +655,47 @@ button {
   opacity: 0;
   width: 100%;
 }
+/* 金额卡：分类小印 + 大号宋体金额，下方虚线后是算式 */
+.amt-card {
+  flex: none;
+  margin-top: var(--s-2);
+  background: var(--paper-hi);
+  border-radius: var(--r-card);
+  box-shadow: var(--sh-1);
+  padding: 14px 18px 10px;
+}
 .amt {
-  padding: var(--s-3) 0 var(--s-2);
-  border-bottom: 2px solid var(--ink);
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: var(--s-3);
-  flex: none;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed var(--line);
 }
 .amt .lbl {
   font-size: var(--t-sub);
   color: var(--ink-2);
   white-space: nowrap;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--paper-2);
 }
 .amt .lbl b {
   color: var(--ink);
   font-weight: 600;
 }
 .amt .v {
-  font: 700 3.25rem/1.05 var(--f-serif);
-  font-variant-numeric: tabular-nums;
+  font: 700 3.25rem/1.1 var(--f-serif);
+  font-variant-numeric: tabular-nums lining-nums;
   white-space: nowrap;
   text-align: right;
   min-width: 0;
+}
+.amt .v .yen {
+  font-size: 0.55em;
+  margin-right: 4px;
+  vertical-align: 0.35em;
+  color: var(--ink-2);
 }
 .amt .v.m {
   font-size: 2.5rem;
@@ -678,7 +710,7 @@ button {
   display: inline-block;
   width: 2px;
   height: 0.85em;
-  background: var(--zhu);
+  background: var(--ink);
   margin-left: 4px;
   vertical-align: -0.08em;
   animation: blink 1.1s steps(1) infinite;
@@ -694,13 +726,12 @@ button {
   }
 }
 .expr {
-  min-height: 22px;
+  min-height: 30px;
   font-size: var(--t-sub);
   color: var(--ink-2);
   text-align: right;
-  padding-top: 4px;
+  padding-top: 8px;
   font-variant-numeric: tabular-nums;
-  flex: none;
 }
 .expr.err {
   color: var(--zhu);
@@ -709,7 +740,7 @@ button {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: var(--s-2) 0;
-  padding: var(--s-3) 0 var(--s-2);
+  padding: var(--s-4) 0 var(--s-2);
   flex: none;
   margin-top: auto; /* 留白上移，分类贴键盘，落进拇指热区（D-03 / v1.1 §4.1） */
 }
@@ -717,33 +748,44 @@ button {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   font-size: var(--t-sub);
-  padding: 6px 0;
+  padding: 4px 0;
   min-height: 76px;
   border-radius: var(--r-2);
+  color: var(--ink-2);
 }
 .cat .seal {
-  width: 44px;
-  height: 44px;
-  font-size: 1.3125rem;
+  width: 52px;
+  height: 52px;
+  font-size: 1.5rem;
   transition:
     background var(--d-fast),
-    color var(--d-fast);
+    color var(--d-fast),
+    transform var(--d-fast),
+    box-shadow var(--d-fast);
+}
+.cat:active .seal {
+  transform: scale(0.94);
 }
 .cat[aria-pressed='true'] .seal {
   background: var(--zhu);
   border-color: var(--zhu);
   color: var(--on-zhu);
+  box-shadow:
+    0 0 0 2px var(--zhu) inset,
+    0 0 0 3px rgba(246, 241, 228, 0.55) inset,
+    0 6px 14px -6px rgba(179, 38, 30, 0.6);
 }
 .cat[aria-pressed='true'] {
   color: var(--zhu);
   font-weight: 700;
 }
 .cat.more .seal {
-  border-style: dashed;
+  border: 1.5px dashed var(--ink-3);
+  box-shadow: none;
+  background: transparent;
   color: var(--ink-2);
-  border-color: var(--ink-3);
   font-family: var(--f-sans);
   font-weight: 400;
   font-size: 1.25rem;
@@ -752,23 +794,22 @@ button {
   display: flex;
   gap: var(--s-2);
   align-items: center;
-  padding: var(--s-3) var(--s-6) var(--s-2);
-  border-top: 1px dashed var(--rule);
+  padding: var(--s-2) var(--pad-x) 0;
   flex: none;
-  background: var(--paper);
 }
+/* 渠道胶囊：视觉 36，用绝对定位把可点范围扩到 44（§2 / QA P2） */
 .chip {
   position: relative;
   font-size: var(--t-sub);
-  border: 1px solid var(--ink);
-  padding: 0 10px;
-  border-radius: var(--r-1);
+  background: var(--paper-hi);
+  box-shadow: inset 0 0 0 1px var(--line);
+  padding: 0 14px;
+  border-radius: 999px;
   white-space: nowrap;
   min-height: 36px;
   display: flex;
   align-items: center;
 }
-/* 视觉保持 36，用绝对定位把可点范围扩到 44（§2 / QA P2） */
 .chip::before {
   content: '';
   position: absolute;
@@ -794,48 +835,65 @@ button {
   min-width: 0;
   min-height: 44px;
   font-size: 16px;
-  border-bottom: 1px solid var(--ink);
-  padding: 0 2px;
+  border-bottom: 1px solid var(--line);
+  padding: 0 4px;
   border-radius: 0;
 }
-.note::placeholder {
-  color: var(--ink-3);
+.note:focus {
+  border-bottom-color: var(--ink);
 }
+.note::placeholder {
+  color: var(--ink-3t);
+}
+/* 键盘：浅纸托盘 + 纸片键（v1.3 §14.5），备注行底边到托盘顶 12px（D-03） */
 .keys {
   flex: none;
-  background: var(--paper-2);
-  padding-bottom: var(--safe-b);
+  margin-top: 12px;
+  background: linear-gradient(var(--paper-3), var(--paper-2));
+  border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  box-shadow:
+    0 -1px 0 rgba(255, 255, 255, 0.6) inset,
+    0 -8px 20px -14px rgba(60, 50, 30, 0.35);
+  padding: 12px 12px calc(var(--safe-b) + 8px);
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  border-top: 1.5px solid var(--ink);
+  gap: 8px;
 }
 .k {
-  height: 60px;
+  height: 54px;
   display: grid;
   place-items: center;
   font: 600 1.625rem/1 var(--f-serif);
-  border-right: 1px solid var(--rule);
-  border-bottom: 1px solid var(--rule);
-  transition: background var(--d-fast);
+  border-radius: var(--r-key);
+  background: var(--paper-hi);
+  box-shadow: var(--sh-key);
+  transition:
+    background var(--d-fast),
+    transform var(--d-fast);
 }
-.k:nth-child(4n) {
-  border-right: 0;
+.k .ic {
+  width: 24px;
+  height: 24px;
 }
 .k:active {
   background: var(--paper-3);
+  transform: translateY(1px);
 }
 .k.fn {
   font: 400 var(--t-body)/1 var(--f-sans);
   color: var(--ink-2);
+  background: var(--paper-2);
 }
 .k.op {
   font: 400 1.5rem/1 var(--f-sans);
   color: var(--ink-2);
+  background: var(--paper-2);
 }
 .k.ok {
-  background: var(--zhu);
+  background: linear-gradient(var(--zhu), var(--zhu-press));
   color: var(--on-zhu);
   font: 700 1.25rem/1 var(--f-sans);
+  box-shadow: 0 6px 14px -6px rgba(179, 38, 30, 0.6);
 }
 .k.ok:active {
   background: var(--zhu-press);
@@ -846,6 +904,7 @@ button {
 .k.ok:disabled {
   background: var(--paper-3);
   color: var(--ink-3);
+  box-shadow: none;
 }
 
 /* 操作单 */

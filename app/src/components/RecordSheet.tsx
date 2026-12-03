@@ -216,20 +216,22 @@ export function RecordSheet({ ranked, lastChannel, onSave, onClose, saveError, o
             </button>
           </div>
         ) : null}
-        <div className="amt">
-          <span className="lbl">{selected ? <b>{selected.name}</b> : '选分类'}</span>
-          <output
-            className={`v num${expr === '' ? ' placeholder' : ''}${size}`}
-            aria-live="polite"
-            data-testid="amount"
-          >
-            <span className="yen">¥</span>
-            {amountText}
-            <span className="caret" aria-hidden />
-          </output>
-        </div>
-        <div className={`expr${err ? ' err' : ''}`} data-testid="expr">
-          {err || (hasOperator(expr) ? displayExpr(expr) : '')}
+        <div className="amt-card">
+          <div className="amt">
+            <span className="lbl">{selected ? <b>{selected.name}</b> : '选分类'}</span>
+            <output
+              className={`v num${expr === '' ? ' placeholder' : ''}${size}`}
+              aria-live="polite"
+              data-testid="amount"
+            >
+              <span className="yen">¥</span>
+              {amountText}
+              <span className="caret" aria-hidden />
+            </output>
+          </div>
+          <div className={`expr${err ? ' err' : ''}`} data-testid="expr">
+            {err || (hasOperator(expr) ? displayExpr(expr) : '')}
+          </div>
         </div>
         <div className="cats" role="group" aria-label="分类（金额已输入时，点分类直接保存）">
           {shown.map((c) => (
