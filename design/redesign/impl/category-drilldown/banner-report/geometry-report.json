@@ -1,0 +1,398 @@
+{
+ "14": {
+  "带提示条：统计 h1 在提示条下沿之下且点得到": {
+   "ok": true,
+   "info": {
+    "h1": {
+     "top": 153,
+     "bottom": 183
+    },
+    "bannerBottom": 111
+   }
+  },
+  "带提示条：可见的排行行不被提示条盖住，行高 ≥44": {
+   "ok": true,
+   "info": {
+    "rankHit": [
+     {
+      "top": 451,
+      "covered": false,
+      "h": 73
+     },
+     {
+      "top": 526,
+      "covered": false,
+      "h": 73
+     },
+     {
+      "top": 600,
+      "covered": false,
+      "h": 73
+     },
+     {
+      "top": 674,
+      "covered": false,
+      "h": 73
+     }
+    ],
+    "bannerBottom": 111
+   }
+  },
+  "带提示条：下钻页「‹ 统计」在提示条下沿之下，点击区 ≥44，没被盖": {
+   "ok": true,
+   "info": {
+    "back": {
+     "top": 131,
+     "bottom": 175
+    },
+    "bannerBottom": 111,
+    "backHit": {
+     "w": 71,
+     "h": 44,
+     "visualW": 70,
+     "visualH": 44,
+     "covered": false
+    }
+   }
+  },
+  "带提示条：下钻页标题在提示条下沿之下且点得到": {
+   "ok": true,
+   "info": {
+    "title": {
+     "top": 183,
+     "bottom": 211.6
+    },
+    "bannerBottom": 111
+   }
+  },
+  "带提示条：下钻页标题 / 概要 / 返回键不折行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "统计",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "餐饮",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "· 11月",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "29 笔 · 合计 ¥903.5",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "带提示条：滚到底最后一行在 Dock 上方且点得到": {
+   "ok": true,
+   "info": {
+    "bottom": 704,
+    "dockTop": 722,
+    "clear": true,
+    "hit": true
+   }
+  },
+  "带提示条：下钻页打开行操作面板时提示条收起让路": {
+   "ok": true,
+   "info": {
+    "h": 0
+   }
+  },
+  "带提示条：toast 出现时最后一行不被 toast / 提示条盖住，且点得到": {
+   "ok": true,
+   "info": {
+    "toastG": {
+     "toastTop": 660,
+     "lastBottom": 648,
+     "bannerBottom": 111,
+     "overlapToast": false,
+     "overlapBanner": false
+    },
+    "lastHit": {
+     "w": 350,
+     "h": 65.5,
+     "visualW": 350,
+     "visualH": 64,
+     "covered": false
+    }
+   }
+  },
+  "带提示条：关掉行操作面板后提示条仍在（下钻页不收起提示条）": {
+   "ok": true,
+   "info": {
+    "bannerStill": true
+   }
+  }
+ },
+ "SE": {
+  "带提示条：统计 h1 在提示条下沿之下且点得到": {
+   "ok": true,
+   "info": {
+    "h1": {
+     "top": 106,
+     "bottom": 136
+    },
+    "bannerBottom": 64
+   }
+  },
+  "带提示条：可见的排行行不被提示条盖住，行高 ≥44": {
+   "ok": true,
+   "info": {
+    "rankHit": [
+     {
+      "top": 274,
+      "covered": false,
+      "h": 73
+     },
+     {
+      "top": 349,
+      "covered": false,
+      "h": 73
+     },
+     {
+      "top": 423,
+      "covered": false,
+      "h": 73
+     },
+     {
+      "top": 497,
+      "covered": false,
+      "h": 73
+     }
+    ],
+    "bannerBottom": 64
+   }
+  },
+  "带提示条：下钻页「‹ 统计」在提示条下沿之下，点击区 ≥44，没被盖": {
+   "ok": true,
+   "info": {
+    "back": {
+     "top": 84,
+     "bottom": 128
+    },
+    "bannerBottom": 64,
+    "backHit": {
+     "w": 71,
+     "h": 44,
+     "visualW": 70,
+     "visualH": 44,
+     "covered": false
+    }
+   }
+  },
+  "带提示条：下钻页标题在提示条下沿之下且点得到": {
+   "ok": true,
+   "info": {
+    "title": {
+     "top": 136,
+     "bottom": 164.6
+    },
+    "bannerBottom": 64
+   }
+  },
+  "带提示条：下钻页标题 / 概要 / 返回键不折行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "统计",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "餐饮",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "· 11月",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "29 笔 · 合计 ¥903.5",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "带提示条：滚到底最后一行在 Dock 上方且点得到": {
+   "ok": true,
+   "info": {
+    "bottom": 549,
+    "dockTop": 567,
+    "clear": true,
+    "hit": true
+   }
+  },
+  "带提示条：下钻页打开行操作面板时提示条收起让路": {
+   "ok": true,
+   "info": {
+    "h": 0
+   }
+  },
+  "带提示条：toast 出现时最后一行不被 toast / 提示条盖住，且点得到": {
+   "ok": true,
+   "info": {
+    "toastG": {
+     "toastTop": 505,
+     "lastBottom": 493,
+     "bannerBottom": 64,
+     "overlapToast": false,
+     "overlapBanner": false
+    },
+    "lastHit": {
+     "w": 335,
+     "h": 65.5,
+     "visualW": 335,
+     "visualH": 64,
+     "covered": false
+    }
+   }
+  },
+  "带提示条：关掉行操作面板后提示条仍在（下钻页不收起提示条）": {
+   "ok": true,
+   "info": {
+    "bannerStill": true
+   }
+  }
+ },
+ "15PM": {
+  "带提示条：统计 h1 在提示条下沿之下且点得到": {
+   "ok": true,
+   "info": {
+    "h1": {
+     "top": 165,
+     "bottom": 195
+    },
+    "bannerBottom": 123
+   }
+  },
+  "带提示条：可见的排行行不被提示条盖住，行高 ≥44": {
+   "ok": true,
+   "info": {
+    "rankHit": [
+     {
+      "top": 539,
+      "covered": false,
+      "h": 73
+     },
+     {
+      "top": 614,
+      "covered": false,
+      "h": 73
+     },
+     {
+      "top": 688,
+      "covered": false,
+      "h": 73
+     },
+     {
+      "top": 762,
+      "covered": false,
+      "h": 73
+     }
+    ],
+    "bannerBottom": 123
+   }
+  },
+  "带提示条：下钻页「‹ 统计」在提示条下沿之下，点击区 ≥44，没被盖": {
+   "ok": true,
+   "info": {
+    "back": {
+     "top": 143,
+     "bottom": 187
+    },
+    "bannerBottom": 123,
+    "backHit": {
+     "w": 71,
+     "h": 44,
+     "visualW": 70,
+     "visualH": 44,
+     "covered": false
+    }
+   }
+  },
+  "带提示条：下钻页标题在提示条下沿之下且点得到": {
+   "ok": true,
+   "info": {
+    "title": {
+     "top": 195,
+     "bottom": 223.6
+    },
+    "bannerBottom": 123
+   }
+  },
+  "带提示条：下钻页标题 / 概要 / 返回键不折行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "统计",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "餐饮",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "· 11月",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "29 笔 · 合计 ¥903.5",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "带提示条：滚到底最后一行在 Dock 上方且点得到": {
+   "ok": true,
+   "info": {
+    "bottom": 792,
+    "dockTop": 810,
+    "clear": true,
+    "hit": true
+   }
+  },
+  "带提示条：下钻页打开行操作面板时提示条收起让路": {
+   "ok": true,
+   "info": {
+    "h": 0
+   }
+  },
+  "带提示条：toast 出现时最后一行不被 toast / 提示条盖住，且点得到": {
+   "ok": true,
+   "info": {
+    "toastG": {
+     "toastTop": 748,
+     "lastBottom": 736,
+     "bannerBottom": 123,
+     "overlapToast": false,
+     "overlapBanner": false
+    },
+    "lastHit": {
+     "w": 390,
+     "h": 65.5,
+     "visualW": 390,
+     "visualH": 64,
+     "covered": false
+    }
+   }
+  },
+  "带提示条：关掉行操作面板后提示条仍在（下钻页不收起提示条）": {
+   "ok": true,
+   "info": {
+    "bannerStill": true
+   }
+  }
+ }
+}

@@ -136,7 +136,9 @@ export function App() {
         {tab === 'ledger' && (
           <LedgerPage month={month} now={now} txs={txs} cats={cats} freshId={freshId} onRowTap={setRowTx} />
         )}
-        {tab === 'stats' && <StatsPage now={now} cats={cats} onError={(e) => fail(e, '读取统计')} onRowTap={setRowTx} />}
+        {tab === 'stats' && (
+          <StatsPage now={now} cats={cats} onError={(e) => fail(e, '读取统计')} onRowTap={setRowTx} />
+        )}
         {tab === 'budget' && <ComingSoon title="预算" glyph="预" desc="总预算、分类预算、超支提醒" art={budgetArt} />}
         {tab === 'me' && meSub === null && (
           <MePage

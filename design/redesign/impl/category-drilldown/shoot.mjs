@@ -112,7 +112,8 @@ for (const dev of DEVICES) {
   const lastBox = await p.locator('.drill .item').last().boundingBox();
   info.toast = { lastHit: lastAfter, toastTop: Math.round(toastBox.y), lastBottom: Math.round(lastBox.y + lastBox.height) };
   await shot(p, out, D, '4b-drill-toast-bottom');
-  check(D, '[提示·需要 --toast-clear] toast 显示时滚到底：最后一行是否被 toast 盖住（只记录，不判失败）', true, info.toast);
+  const toastClear = lastAfter.w >= 43.5 && lastAfter.h >= 43.5 && !lastAfter.covered && lastBox.y + lastBox.height <= toastBox.y + 0.5;
+  check(D, 'toast 显示时滚到底：最后一行完整露出且点得到（--toast-clear，不被 toast 盖住）', toastClear, info.toast);
   await p.getByTestId('toast').getByRole('button', { name: '撤销' }).click();
   await p.waitForTimeout(300);
   await p.evaluate(() => (document.querySelector('main.drill').scrollTop = 0));

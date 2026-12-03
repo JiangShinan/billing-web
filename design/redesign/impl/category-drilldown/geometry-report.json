@@ -41,6 +41,19 @@
     }
    ]
   },
+  "排行：长名 + 已删除 —— 名字单独省略，「已删除」标签完整、占比可见": {
+   "ok": true,
+   "info": {
+    "nameTruncated": true,
+    "tagW": 43,
+    "tagScrollOk": true,
+    "tagText": "已删除",
+    "tagBeforeAmount": true,
+    "pctInside": true,
+    "nameBeforeTag": true,
+    "tagH": 18
+   }
+  },
   "排行：「点分类看明细」单行": {
    "ok": true,
    "info": [
@@ -224,18 +237,18 @@
     "dockTop": 744
    }
   },
-  "[提示·需要 --toast-clear] toast 显示时滚到底：最后一行是否被 toast 盖住（只记录，不判失败）": {
+  "toast 显示时滚到底：最后一行完整露出且点得到（--toast-clear，不被 toast 盖住）": {
    "ok": true,
    "info": {
     "lastHit": {
-     "w": 0,
-     "h": 0,
+     "w": 350,
+     "h": 65.5,
      "visualW": 350,
      "visualH": 64,
-     "covered": true
+     "covered": false
     },
     "toastTop": 660,
-    "lastBottom": 704
+    "lastBottom": 648
    }
   },
   "返回：统计页滚动位置不变，焦点回到「餐饮」行": {
@@ -309,6 +322,19 @@
      "ok": true
     }
    ]
+  },
+  "排行：长名 + 已删除 —— 名字单独省略，「已删除」标签完整、占比可见": {
+   "ok": true,
+   "info": {
+    "nameTruncated": true,
+    "tagW": 43,
+    "tagScrollOk": true,
+    "tagText": "已删除",
+    "tagBeforeAmount": true,
+    "pctInside": true,
+    "nameBeforeTag": true,
+    "tagH": 18
+   }
   },
   "排行：「点分类看明细」单行": {
    "ok": true,
@@ -493,18 +519,18 @@
     "dockTop": 589
    }
   },
-  "[提示·需要 --toast-clear] toast 显示时滚到底：最后一行是否被 toast 盖住（只记录，不判失败）": {
+  "toast 显示时滚到底：最后一行完整露出且点得到（--toast-clear，不被 toast 盖住）": {
    "ok": true,
    "info": {
     "lastHit": {
-     "w": 0,
-     "h": 0,
+     "w": 335,
+     "h": 65.5,
      "visualW": 335,
      "visualH": 64,
-     "covered": true
+     "covered": false
     },
     "toastTop": 505,
-    "lastBottom": 549
+    "lastBottom": 493
    }
   },
   "返回：统计页滚动位置不变，焦点回到「餐饮」行": {
@@ -578,6 +604,19 @@
      "ok": true
     }
    ]
+  },
+  "排行：长名 + 已删除 —— 名字单独省略，「已删除」标签完整、占比可见": {
+   "ok": true,
+   "info": {
+    "nameTruncated": true,
+    "tagW": 43,
+    "tagScrollOk": true,
+    "tagText": "已删除",
+    "tagBeforeAmount": true,
+    "pctInside": true,
+    "nameBeforeTag": true,
+    "tagH": 18
+   }
   },
   "排行：「点分类看明细」单行": {
    "ok": true,
@@ -762,18 +801,18 @@
     "dockTop": 832
    }
   },
-  "[提示·需要 --toast-clear] toast 显示时滚到底：最后一行是否被 toast 盖住（只记录，不判失败）": {
+  "toast 显示时滚到底：最后一行完整露出且点得到（--toast-clear，不被 toast 盖住）": {
    "ok": true,
    "info": {
     "lastHit": {
-     "w": 0,
-     "h": 0,
+     "w": 390,
+     "h": 65.5,
      "visualW": 390,
      "visualH": 64,
-     "covered": true
+     "covered": false
     },
     "toastTop": 748,
-    "lastBottom": 792
+    "lastBottom": 551
    }
   },
   "返回：统计页滚动位置不变，焦点回到「餐饮」行": {
