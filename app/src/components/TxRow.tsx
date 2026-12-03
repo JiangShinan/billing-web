@@ -3,6 +3,8 @@ import type { Category, Transaction } from '../core/types';
 import { formatYuan } from '../core/money';
 import { clock } from '../core/time';
 import { CHANNEL_LABEL } from '../labels';
+import { isExcluded } from '../core/exclude';
+import { ExcludeBadge } from './ExcludeToggle';
 
 interface Props {
   tx: Transaction;
@@ -20,12 +22,13 @@ export const TxRow = memo(function TxRow({ tx, cat, fresh, onTap }: Props) {
     .map((x) => '　' + x)
     .join('');
   const amount = `${income ? '+' : '\u2212'}${formatYuan(tx.amount_cents)}`;
+  const excl = isExcluded(tx);
   return (
     <button
       type="button"
-      className={`item${fresh ? ' fresh' : ''}`}
+      className={`item${fresh ? ' fresh' : ''}}${excl ? ' excl' : ''}`}
       onClick={() => onTap(tx)}
-      aria-label={`${income ? '收入' : '支出'} ${name} ${formatYuan(tx.amount_cents)} 元 ${tx.note}`}
+      aria-label={`${income ? '收入' : '支出'} ${name} ${formatYuan(tx.amount_cents)} 元 ${tx.note}${excl ? '，不计入统计' : ''}`}
       data-testid="tx-row"
     >
       <span className={`seal${income ? ' in' : ''}`} aria-hidden>
@@ -34,6 +37,7 @@ export const TxRow = memo(function TxRow({ tx, cat, fresh, onTap }: Props) {
       <span className="m">
         <span className="n">{tx.note || name}</span>
         <span className="s">
+          {excl && <ExcludeBadge />}
           <span className="s-n">{name}</span>
           <span className="s-r">{rest}</span>
         </span>

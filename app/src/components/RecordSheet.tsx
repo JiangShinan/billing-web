@@ -17,6 +17,7 @@ import { KEYBOARD_INSET_THRESHOLD, subscribeVisualViewport } from '../core/visua
 import { Icon } from './Icon';
 import { amountExprOf, describeChanges, editFieldsOf, isDirty, type EditFields } from '../core/edit';
 import { ConfirmSheet } from './ConfirmSheet';
+import { ExcludeChip } from './ExcludeToggle';
 
 interface Props {
   /** 编辑模式（FR-1.4）：预填这一笔；cat 是它原来的分类（已删除 / 已隐藏时仍要显示名字） */
@@ -66,6 +67,9 @@ export function RecordSheet({ edit, ranked, lastChannel, onSave, onClose, saveEr
   const [note, setNote] = useState(orig?.note ?? '');
   const [channel, setChannel] = useState<Channel | null>(orig ? orig.channel : lastChannel);
   const [occurredAt, setOccurredAt] = useState<number | null>(orig?.occurred_at ?? null); // null = 保存时取“现在”
+  // US-14 不计入统计：记一笔默认关（FR-1.5）；改一笔用这一笔当前的值预填
+  const origExcl = !!edit && edit.tx.exclude_from_stats === 1;
+  const [excluded, setExcluded] = useState(origExcl);
   const [closing, setClosing] = useState(false);
   const [busy, setBusy] = useState(false);
   const phaseRef = useRef<SheetSavePhase>('idle');
@@ -106,7 +110,7 @@ export function RecordSheet({ edit, ranked, lastChannel, onSave, onClose, saveEr
     note,
     channel,
   };
-  const dirty = !!orig && !!nowFields && isDirty(orig, nowFields);
+  const dirty = !!orig && !!nowFields && (isDirty(orig, nowFields) || excluded !== origExcl);
 
   const close = useCallback(() => {
     phaseRef.current = 'closing';
@@ -131,6 +135,7 @@ export function RecordSheet({ edit, ranked, lastChannel, onSave, onClose, saveEr
           note,
           channel,
           occurred_at: occurredAt ?? Date.now(),
+          exclude_from_stats: excluded ? 1 : 0,
         },
         keepOpen,
       );
@@ -141,9 +146,10 @@ export function RecordSheet({ edit, ranked, lastChannel, onSave, onClose, saveEr
       if (keepOpen) {
         setExpr('');
         setNote('');
+        setExcluded(false); // 再记：回到默认「计入」，免得下一笔被误标
       } else close();
     },
-    [parsed, type, note, channel, occurredAt, onSave, close, orig, dirty],
+    [parsed, type, note, channel, occurredAt, excluded, onSave, close, orig, dirty],
   );
 
   // 编辑：金额选中时，数字 / 小数点整段替换；运算符接在原金额后；退格先取消选中再逐位删
@@ -357,6 +363,7 @@ export function RecordSheet({ edit, ranked, lastChannel, onSave, onClose, saveEr
           onChange={(e) => setNote(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
         />
+        <ExcludeChip value={excluded} onChange={setExcluded} disabled={locked} />
       </div>
       {edit ? (
         <div className="edit-row">
