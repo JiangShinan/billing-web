@@ -1,5 +1,6 @@
 // 共享工具：在页面里制造 IndexedDB 写入故障 / 写入变慢（给 iPhone 回归套件复用）。
 import type { Page } from '@playwright/test';
+import { waitDbReady } from '../helpers/idb-ready';
 
 /** 让写入失败：拦截 IDBObjectStore 的 put 和 add（Dexie 的 put/add/bulkPut 最终都走这两个），打开后抛 error（默认 QuotaExceededError） */
 export async function failWrites(page: Page, on: boolean, error: { name: string; message: string } = QUOTA) {
@@ -33,6 +34,7 @@ export const OTHER = { name: 'UnknownError', message: 'QA 模拟：未知错误'
 
 /** 让写入变慢：另开一个连接，对 store 持有读写事务 ms 毫秒（同 store 的读写事务串行，App 的写入要排队） */
 export async function holdStore(page: Page, ms: number, store = 'transactions', db = 'jizhang') {
+  await waitDbReady(page, db);
   await page.evaluate(
     ([s, d, t]) =>
       new Promise<void>((started) => {
@@ -54,8 +56,9 @@ export async function holdStore(page: Page, ms: number, store = 'transactions', 
   );
 }
 
-export const countRows = (page: Page, store = 'transactions') =>
-  page.evaluate(
+export const countRows = async (page: Page, store = 'transactions') => {
+  await waitDbReady(page);
+  return page.evaluate(
     (s) =>
       new Promise<number>((res) => {
         const r = indexedDB.open('jizhang');
@@ -69,3 +72,4 @@ export const countRows = (page: Page, store = 'transactions') =>
       }),
     store,
   );
+};

@@ -2,6 +2,7 @@
 // 只用合成数据；不读任何 secrets；不依赖 Xcode / 模拟器（Playwright 自带的 WebKit + iPhone 14 设备参数）。
 import { test as base, expect, type Page } from '@playwright/test';
 import { installShareMock } from '../qa/share-mock';
+import { waitDbReady } from '../helpers/idb-ready';
 
 /** iPhone 14 竖屏、主屏全屏（standalone）时的安全区：顶部刘海 47pt，底部 Home 指示条 34pt */
 export const SAFE = { top: 47, bottom: 34 } as const;
@@ -55,6 +56,7 @@ export const test = base.extend<{ app: Page }>({
   app: async ({ page }, use) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1, name: /十一月/ })).toBeVisible();
+    await waitDbReady(page);
     await use(page);
   },
 });
