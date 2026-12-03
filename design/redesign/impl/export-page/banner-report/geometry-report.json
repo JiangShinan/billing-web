@@ -1,0 +1,647 @@
+{
+ "14": {
+  "「我的」h1 在提示条下沿之下且点得到": {
+   "ok": true,
+   "info": {
+    "h1": {
+     "top": 139,
+     "bottom": 169,
+     "left": 24,
+     "right": 86.40625
+    },
+    "bannerBottom": 111
+   }
+  },
+  "「分类管理」入口点击区 ≥44 且不被提示条盖": {
+   "ok": true,
+   "info": {
+    "w": 318,
+    "h": 48,
+    "visualW": 318,
+    "visualH": 48,
+    "covered": false
+   }
+  },
+  "「我的」滚到底：版本行在 Dock 上方且点得到": {
+   "ok": true,
+   "info": {
+    "bottom": 704,
+    "dockTop": 722,
+    "clear": true,
+    "hit": true
+   }
+  },
+  "「我的」滚到底：恢复说明在提示条下沿与 Dock 之间": {
+   "ok": true,
+   "info": {
+    "hint": {
+     "top": 359.515625,
+     "bottom": 395.515625,
+     "dockTop": 744
+    },
+    "bannerBottom": 111
+   }
+  },
+  "恢复说明行数（多行允许，只记录）": {
+   "ok": true,
+   "info": [
+    {
+     "text": "只合并、不覆盖：按记录 id 合",
+     "lines": 2,
+     "ok": false
+    }
+   ]
+  },
+  "「全部导出」按钮点击区 ≥44，在提示条与 Dock 之间，没被盖": {
+   "ok": true,
+   "info": {
+    "eh": {
+     "w": 350,
+     "h": 50,
+     "visualW": 350,
+     "visualH": 50,
+     "covered": false
+    },
+    "eb": {
+     "top": 455.5,
+     "bottom": 505.5,
+     "left": 20,
+     "right": 370
+    },
+    "bannerBottom": 111,
+    "dockTop": 744
+   }
+  },
+  "导出页：全屏盖住提示条（提示条中心点命中的是导出页），页头在刘海区下方": {
+   "ok": true,
+   "info": {
+    "xpTop": 0,
+    "xpBottom": 844,
+    "innerH": 844,
+    "bannerCentreInsideXp": true,
+    "h1Top": 105,
+    "backTop": 59
+   }
+  },
+  "导出页（有提示条）：返回「我的」 没被盖住，点击区 ≥44": {
+   "ok": true,
+   "info": {
+    "w": 68.5,
+    "h": 44,
+    "visualW": 68,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "导出页（有提示条）：标题「导出」 没被盖住": {
+   "ok": true,
+   "info": {
+    "w": 63,
+    "h": 40,
+    "visualW": 62.4,
+    "visualH": 33,
+    "covered": false
+   }
+  },
+  "导出页（有提示条）：主按钮 没被盖住，点击区 ≥44": {
+   "ok": true,
+   "info": {
+    "w": 350,
+    "h": 52,
+    "visualW": 350,
+    "visualH": 52,
+    "covered": false
+   }
+  },
+  "导出页（有提示条）：单选整行 ≥44": {
+   "ok": true,
+   "info": [
+    65,
+    65
+   ]
+  },
+  "导出页（有提示条）：标题 / 摘要 / 按钮 / 返回键不折行": {
+   "ok": true,
+   "info": {
+    "sl": [
+     {
+      "text": "导出",
+      "lines": 1,
+      "ok": true
+     },
+     {
+      "text": "CSV 表格",
+      "lines": 1,
+      "ok": true
+     },
+     {
+      "text": "JSON 完整备份",
+      "lines": 1,
+      "ok": true
+     },
+     {
+      "text": "全部记录 · 10 条",
+      "lines": 1,
+      "ok": true
+     },
+     {
+      "text": "2026年11月1日 – 11月",
+      "lines": 1,
+      "ok": true
+     },
+     {
+      "text": "生成 CSV 文件",
+      "lines": 1,
+      "ok": true
+     }
+    ],
+    "backLines": 1
+   }
+  },
+  "导出页：主按钮在 Home 指示条上方，Dock 被盖住": {
+   "ok": true,
+   "info": {
+    "fb": {
+     "top": 754,
+     "bottom": 806,
+     "left": 20,
+     "right": 370
+    },
+    "dockTop": 744
+   }
+  },
+  "5g（有提示条）：toast 在「复制全部」之上、不重叠": {
+   "ok": true,
+   "info": {
+    "toastTop": 579,
+    "toastBottom": 629,
+    "btnTop": 754,
+    "toastBottomVar": "215px",
+    "overlap": false
+   }
+  },
+  "导出页（无提示条）：返回「我的」点击区 ≥44": {
+   "ok": true,
+   "info": {
+    "w": 68.5,
+    "h": 44,
+    "visualW": 68,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "导出页（无提示条）：主按钮点击区 ≥44": {
+   "ok": true,
+   "info": {
+    "w": 350,
+    "h": 52,
+    "visualW": 350,
+    "visualH": 52,
+    "covered": false
+   }
+  },
+  "导出页：有 / 无提示条时页头位置一致（导出页不随提示条移动）": {
+   "ok": true,
+   "info": {
+    "with": {
+     "h1Top": 105,
+     "backTop": 59
+    },
+    "without": {
+     "h1Top": 105,
+     "backTop": 59
+    }
+   }
+  }
+ },
+ "SE": {
+  "「我的」h1 在提示条下沿之下且点得到": {
+   "ok": true,
+   "info": {
+    "h1": {
+     "top": 92,
+     "bottom": 122,
+     "left": 24,
+     "right": 86.40625
+    },
+    "bannerBottom": 64
+   }
+  },
+  "「分类管理」入口点击区 ≥44 且不被提示条盖": {
+   "ok": true,
+   "info": {
+    "w": 303,
+    "h": 48,
+    "visualW": 303,
+    "visualH": 48,
+    "covered": false
+   }
+  },
+  "「我的」滚到底：版本行在 Dock 上方且点得到": {
+   "ok": true,
+   "info": {
+    "bottom": 549,
+    "dockTop": 567,
+    "clear": true,
+    "hit": true
+   }
+  },
+  "「我的」滚到底：恢复说明在提示条下沿与 Dock 之间": {
+   "ok": true,
+   "info": {
+    "hint": {
+     "top": 186.515625,
+     "bottom": 240.515625,
+     "dockTop": 589
+    },
+    "bannerBottom": 64
+   }
+  },
+  "恢复说明行数（多行允许，只记录）": {
+   "ok": true,
+   "info": [
+    {
+     "text": "只合并、不覆盖：按记录 id 合",
+     "lines": 3,
+     "ok": false
+    }
+   ]
+  },
+  "「全部导出」按钮点击区 ≥44，在提示条与 Dock 之间，没被盖": {
+   "ok": true,
+   "info": {
+    "eh": {
+     "w": 335,
+     "h": 50,
+     "visualW": 335,
+     "visualH": 50,
+     "covered": false
+    },
+    "eb": {
+     "top": 343.5,
+     "bottom": 393.5,
+     "left": 20,
+     "right": 355
+    },
+    "bannerBottom": 64,
+    "dockTop": 589
+   }
+  },
+  "导出页：全屏盖住提示条（提示条中心点命中的是导出页），页头在刘海区下方": {
+   "ok": true,
+   "info": {
+    "xpTop": 0,
+    "xpBottom": 667,
+    "innerH": 667,
+    "bannerCentreInsideXp": true,
+    "h1Top": 58,
+    "backTop": 12
+   }
+  },
+  "导出页（有提示条）：返回「我的」 没被盖住，点击区 ≥44": {
+   "ok": true,
+   "info": {
+    "w": 68.5,
+    "h": 44,
+    "visualW": 68,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "导出页（有提示条）：标题「导出」 没被盖住": {
+   "ok": true,
+   "info": {
+    "w": 63,
+    "h": 40,
+    "visualW": 62.4,
+    "visualH": 33,
+    "covered": false
+   }
+  },
+  "导出页（有提示条）：主按钮 没被盖住，点击区 ≥44": {
+   "ok": true,
+   "info": {
+    "w": 335,
+    "h": 52,
+    "visualW": 335,
+    "visualH": 52,
+    "covered": false
+   }
+  },
+  "导出页（有提示条）：单选整行 ≥44": {
+   "ok": true,
+   "info": [
+    65,
+    82
+   ]
+  },
+  "导出页（有提示条）：标题 / 摘要 / 按钮 / 返回键不折行": {
+   "ok": true,
+   "info": {
+    "sl": [
+     {
+      "text": "导出",
+      "lines": 1,
+      "ok": true
+     },
+     {
+      "text": "CSV 表格",
+      "lines": 1,
+      "ok": true
+     },
+     {
+      "text": "JSON 完整备份",
+      "lines": 1,
+      "ok": true
+     },
+     {
+      "text": "全部记录 · 10 条",
+      "lines": 1,
+      "ok": true
+     },
+     {
+      "text": "2026年11月1日 – 11月",
+      "lines": 1,
+      "ok": true
+     },
+     {
+      "text": "生成 CSV 文件",
+      "lines": 1,
+      "ok": true
+     }
+    ],
+    "backLines": 1
+   }
+  },
+  "导出页：主按钮在 Home 指示条上方，Dock 被盖住": {
+   "ok": true,
+   "info": {
+    "fb": {
+     "top": 599,
+     "bottom": 651,
+     "left": 20,
+     "right": 355
+    },
+    "dockTop": 589
+   }
+  },
+  "5g（有提示条）：toast 在「复制全部」之上、不重叠": {
+   "ok": true,
+   "info": {
+    "toastTop": 424,
+    "toastBottom": 474,
+    "btnTop": 599,
+    "toastBottomVar": "193px",
+    "overlap": false
+   }
+  },
+  "导出页（无提示条）：返回「我的」点击区 ≥44": {
+   "ok": true,
+   "info": {
+    "w": 68.5,
+    "h": 44,
+    "visualW": 68,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "导出页（无提示条）：主按钮点击区 ≥44": {
+   "ok": true,
+   "info": {
+    "w": 335,
+    "h": 52,
+    "visualW": 335,
+    "visualH": 52,
+    "covered": false
+   }
+  },
+  "导出页：有 / 无提示条时页头位置一致（导出页不随提示条移动）": {
+   "ok": true,
+   "info": {
+    "with": {
+     "h1Top": 58,
+     "backTop": 12
+    },
+    "without": {
+     "h1Top": 58,
+     "backTop": 12
+    }
+   }
+  }
+ },
+ "15PM": {
+  "「我的」h1 在提示条下沿之下且点得到": {
+   "ok": true,
+   "info": {
+    "h1": {
+     "top": 151,
+     "bottom": 181,
+     "left": 24,
+     "right": 86.40625
+    },
+    "bannerBottom": 123
+   }
+  },
+  "「分类管理」入口点击区 ≥44 且不被提示条盖": {
+   "ok": true,
+   "info": {
+    "w": 358,
+    "h": 48,
+    "visualW": 358,
+    "visualH": 48,
+    "covered": false
+   }
+  },
+  "「我的」滚到底：版本行在 Dock 上方且点得到": {
+   "ok": true,
+   "info": {
+    "bottom": 792,
+    "dockTop": 810,
+    "clear": true,
+    "hit": true
+   }
+  },
+  "「我的」滚到底：恢复说明在提示条下沿与 Dock 之间": {
+   "ok": true,
+   "info": {
+    "hint": {
+     "top": 447.515625,
+     "bottom": 483.515625,
+     "dockTop": 832
+    },
+    "bannerBottom": 123
+   }
+  },
+  "恢复说明行数（多行允许，只记录）": {
+   "ok": true,
+   "info": [
+    {
+     "text": "只合并、不覆盖：按记录 id 合",
+     "lines": 2,
+     "ok": false
+    }
+   ]
+  },
+  "「全部导出」按钮点击区 ≥44，在提示条与 Dock 之间，没被盖": {
+   "ok": true,
+   "info": {
+    "eh": {
+     "w": 390,
+     "h": 50,
+     "visualW": 390,
+     "visualH": 50,
+     "covered": false
+    },
+    "eb": {
+     "top": 505.5,
+     "bottom": 555.5,
+     "left": 20,
+     "right": 410
+    },
+    "bannerBottom": 123,
+    "dockTop": 832
+   }
+  },
+  "导出页：全屏盖住提示条（提示条中心点命中的是导出页），页头在刘海区下方": {
+   "ok": true,
+   "info": {
+    "xpTop": 0,
+    "xpBottom": 932,
+    "innerH": 932,
+    "bannerCentreInsideXp": true,
+    "h1Top": 117,
+    "backTop": 71
+   }
+  },
+  "导出页（有提示条）：返回「我的」 没被盖住，点击区 ≥44": {
+   "ok": true,
+   "info": {
+    "w": 68.5,
+    "h": 44,
+    "visualW": 68,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "导出页（有提示条）：标题「导出」 没被盖住": {
+   "ok": true,
+   "info": {
+    "w": 63,
+    "h": 40,
+    "visualW": 62.4,
+    "visualH": 33,
+    "covered": false
+   }
+  },
+  "导出页（有提示条）：主按钮 没被盖住，点击区 ≥44": {
+   "ok": true,
+   "info": {
+    "w": 390,
+    "h": 52,
+    "visualW": 390,
+    "visualH": 52,
+    "covered": false
+   }
+  },
+  "导出页（有提示条）：单选整行 ≥44": {
+   "ok": true,
+   "info": [
+    65,
+    65
+   ]
+  },
+  "导出页（有提示条）：标题 / 摘要 / 按钮 / 返回键不折行": {
+   "ok": true,
+   "info": {
+    "sl": [
+     {
+      "text": "导出",
+      "lines": 1,
+      "ok": true
+     },
+     {
+      "text": "CSV 表格",
+      "lines": 1,
+      "ok": true
+     },
+     {
+      "text": "JSON 完整备份",
+      "lines": 1,
+      "ok": true
+     },
+     {
+      "text": "全部记录 · 10 条",
+      "lines": 1,
+      "ok": true
+     },
+     {
+      "text": "2026年11月1日 – 11月",
+      "lines": 1,
+      "ok": true
+     },
+     {
+      "text": "生成 CSV 文件",
+      "lines": 1,
+      "ok": true
+     }
+    ],
+    "backLines": 1
+   }
+  },
+  "导出页：主按钮在 Home 指示条上方，Dock 被盖住": {
+   "ok": true,
+   "info": {
+    "fb": {
+     "top": 842,
+     "bottom": 894,
+     "left": 20,
+     "right": 410
+    },
+    "dockTop": 832
+   }
+  },
+  "5g（有提示条）：toast 在「复制全部」之上、不重叠": {
+   "ok": true,
+   "info": {
+    "toastTop": 667,
+    "toastBottom": 717,
+    "btnTop": 842,
+    "toastBottomVar": "215px",
+    "overlap": false
+   }
+  },
+  "导出页（无提示条）：返回「我的」点击区 ≥44": {
+   "ok": true,
+   "info": {
+    "w": 68.5,
+    "h": 44,
+    "visualW": 68,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "导出页（无提示条）：主按钮点击区 ≥44": {
+   "ok": true,
+   "info": {
+    "w": 390,
+    "h": 52,
+    "visualW": 390,
+    "visualH": 52,
+    "covered": false
+   }
+  },
+  "导出页：有 / 无提示条时页头位置一致（导出页不随提示条移动）": {
+   "ok": true,
+   "info": {
+    "with": {
+     "h1Top": 117,
+     "backTop": 71
+    },
+    "without": {
+     "h1Top": 117,
+     "backTop": 71
+    }
+   }
+  }
+ }
+}

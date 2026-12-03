@@ -7,10 +7,18 @@ const NOW = new Date('2026-11-30T12:30:00+08:00');
 
 async function seed(page: Page, n: number) {
   await page.evaluate(async (count) => {
-    const db = await new Promise<IDBDatabase>((res) => {
-      const r = indexedDB.open('jizhang');
-      r.onsuccess = () => res(r.result);
-    });
+    // 应用的 Dexie 还没建完表时 open 会拿到空库（高负载下偶发）：等表出现再写
+    const open = () =>
+      new Promise<IDBDatabase>((res) => {
+        const r = indexedDB.open('jizhang');
+        r.onsuccess = () => res(r.result);
+      });
+    let db = await open();
+    for (let i = 0; i < 100 && !db.objectStoreNames.contains('transactions'); i++) {
+      db.close();
+      await new Promise((r) => setTimeout(r, 50));
+      db = await open();
+    }
     const tx = db.transaction('transactions', 'readwrite');
     const st = tx.objectStore('transactions');
     const base = Date.parse('2026-11-01T00:00:00+08:00');

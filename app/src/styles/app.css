@@ -2470,6 +2470,9 @@ li + li > .c-item::before {
   min-height: 44px;
   margin-left: -8px;
   padding: 0 10px 0 4px;
+  /* 抬到页头上面：h1 行盒会向上多出几像素，不抬的话会截走返回键下沿 4px 的点击 */
+  position: relative;
+  z-index: 1;
   font-size: var(--t-body);
   color: var(--ink-2);
 }
