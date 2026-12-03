@@ -359,6 +359,47 @@
   "统计无横向溢出": {
    "ok": true,
    "info": {}
+  },
+  "保存到 10 月：跳到十月，toast 第二行「已记到 10 月」": {
+   "ok": true,
+   "info": {
+    "det": "已记到 10 月"
+   }
+  },
+  "toast 在 Dock 之上": {
+   "ok": true,
+   "info": {
+    "toast": {
+     "l": 20,
+     "r": 370,
+     "t": 653.109375,
+     "b": 710
+    },
+    "dockTop": 722
+   }
+  },
+  "热区 toast 撤销 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 56,
+    "h": 44,
+    "visualW": 56,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "toast 两行各自不折行": {
+   "ok": true,
+   "info": {
+    "firstLineRows": 1,
+    "tl2": [
+     {
+      "text": "已记到 10 月",
+      "lines": 1,
+      "ok": true
+     }
+    ]
+   }
   }
  },
  "SE": {
@@ -721,6 +762,47 @@
   "统计无横向溢出": {
    "ok": true,
    "info": {}
+  },
+  "保存到 10 月：跳到十月，toast 第二行「已记到 10 月」": {
+   "ok": true,
+   "info": {
+    "det": "已记到 10 月"
+   }
+  },
+  "toast 在 Dock 之上": {
+   "ok": true,
+   "info": {
+    "toast": {
+     "l": 20,
+     "r": 355,
+     "t": 498.109375,
+     "b": 555
+    },
+    "dockTop": 567
+   }
+  },
+  "热区 toast 撤销 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 56,
+    "h": 44,
+    "visualW": 56,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "toast 两行各自不折行": {
+   "ok": true,
+   "info": {
+    "firstLineRows": 1,
+    "tl2": [
+     {
+      "text": "已记到 10 月",
+      "lines": 1,
+      "ok": true
+     }
+    ]
+   }
   }
  },
  "15PM": {
@@ -1083,6 +1165,47 @@
   "统计无横向溢出": {
    "ok": true,
    "info": {}
+  },
+  "保存到 10 月：跳到十月，toast 第二行「已记到 10 月」": {
+   "ok": true,
+   "info": {
+    "det": "已记到 10 月"
+   }
+  },
+  "toast 在 Dock 之上": {
+   "ok": true,
+   "info": {
+    "toast": {
+     "l": 20,
+     "r": 410,
+     "t": 741.109375,
+     "b": 798
+    },
+    "dockTop": 810
+   }
+  },
+  "热区 toast 撤销 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 56,
+    "h": 44,
+    "visualW": 56,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "toast 两行各自不折行": {
+   "ok": true,
+   "info": {
+    "firstLineRows": 1,
+    "tl2": [
+     {
+      "text": "已记到 10 月",
+      "lines": 1,
+      "ok": true
+     }
+    ]
+   }
   }
  }
 }

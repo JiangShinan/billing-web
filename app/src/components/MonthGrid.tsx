@@ -1,13 +1,18 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { earliestMonth, yearTransactions } from '../db';
 import { useLive } from '../hooks';
 import { monthCells, summarizeYear, yearBounds } from '../core/view-month';
 import { Icon } from './Icon';
 
+/** 收起动画时长，和 .sheet.closing 一致 */
+const CLOSE_MS = 180;
+
 interface Props {
   viewing: string;
   cur: string;
+  /** 选了某个月：立刻切月（面板后面的页面先换），面板随后自己收起再调 onClose */
   onPick: (month: string) => void;
+  /** 收起动画（180ms）播完后调用；开启「减少动态效果」时立即调用 */
   onClose: () => void;
 }
 
@@ -26,6 +31,20 @@ export function MonthGrid({ viewing, cur, onPick, onClose }: Props) {
   }, [txs, year, viewing, cur]);
 
   const root = useRef<HTMLDivElement>(null);
+  const [closing, setClosing] = useState(false);
+  const closingRef = useRef(false);
+  const dismiss = useCallback(() => {
+    if (closingRef.current) return;
+    closingRef.current = true;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return onClose();
+    setClosing(true);
+    setTimeout(onClose, CLOSE_MS);
+  }, [onClose]);
+  const pick = (m: string) => {
+    if (closingRef.current) return;
+    onPick(m);
+    dismiss();
+  };
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
     const first = root.current?.querySelector<HTMLElement>('[data-sel="1"]') ?? root.current;
@@ -34,10 +53,10 @@ export function MonthGrid({ viewing, cur, onPick, onClose }: Props) {
   }, []);
   // Esc 挂在 document 上：年份按钮到头后变成 disabled，焦点会掉回 body，挂在对话框上的 onKeyDown 就收不到了
   useEffect(() => {
-    const onKey = (e: globalThis.KeyboardEvent) => e.key === 'Escape' && onClose();
+    const onKey = (e: globalThis.KeyboardEvent) => e.key === 'Escape' && dismiss();
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, [dismiss]);
   // 焦点落在刚变成 disabled 的年份按钮上时，把焦点拉回面板，键盘 / 读屏用户不丢位置
   useEffect(() => {
     if (
@@ -49,10 +68,10 @@ export function MonthGrid({ viewing, cur, onPick, onClose }: Props) {
 
   return (
     <>
-      <div className="scrim" onClick={onClose} aria-hidden />
+      <div className={`scrim${closing ? ' closing' : ''}`} onClick={dismiss} aria-hidden />
       <div
         ref={root}
-        className="action mgrid"
+        className={`action mgrid${closing ? ' closing' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-label="选择月份"
@@ -61,7 +80,7 @@ export function MonthGrid({ viewing, cur, onPick, onClose }: Props) {
       >
         <div className="mg-top">
           <h2>选择月份</h2>
-          <button type="button" className="mg-close" onClick={onClose}>
+          <button type="button" className="mg-close" onClick={dismiss}>
             关闭
           </button>
         </div>
@@ -88,7 +107,7 @@ export function MonthGrid({ viewing, cur, onPick, onClose }: Props) {
                     aria-disabled={c.state === 'future' || undefined}
                     data-month={c.month}
                     data-sel={c.state === 'viewing' ? '1' : undefined}
-                    onClick={() => c.state !== 'future' && onPick(c.month)}
+                    onClick={() => c.state !== 'future' && pick(c.month)}
                   >
                     {c.isCurrent && <i className="mg-tag">本月</i>}
                     <span className="mn">{c.n}月</span>
@@ -100,7 +119,7 @@ export function MonthGrid({ viewing, cur, onPick, onClose }: Props) {
           ))}
         </div>
         {viewing !== cur && (
-          <button type="button" className="btn primary mg-cur" data-testid="month-grid-cur" onClick={() => onPick(cur)}>
+          <button type="button" className="btn primary mg-cur" data-testid="month-grid-cur" onClick={() => pick(cur)}>
             回到本月
           </button>
         )}

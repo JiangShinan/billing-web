@@ -1599,6 +1599,26 @@ html[data-toast-slot-on] .toast button {
   white-space: nowrap;
 }
 
+/* 月份面板收起：180ms，和 .sheet.closing 一致。收起期间面板不接点击，遮罩继续挡住下面的页面（免得这 180ms 里点到头部又被收起吞掉）。
+   减少动态效果时 JS 直接卸载，这里也兜底不播 */
+.mgrid.closing {
+  animation: down 180ms var(--ease) forwards;
+  pointer-events: none;
+}
+.scrim.closing {
+  animation: fade-out 180ms var(--ease) forwards;
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mgrid.closing,
+  .scrim.closing {
+    animation: none;
+  }
+}
 /* 月份面板（§7A.1 / 04-month）：叠在 .scrim 上的底部面板，固定定位，不依赖外壳 */
 .mgrid h2 {
   font: 700 1.25rem/1.2 var(--f-serif);

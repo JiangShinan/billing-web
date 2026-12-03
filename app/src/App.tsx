@@ -104,12 +104,20 @@ export function App() {
       try {
         const t = await addTransaction(input);
         setFreshId(t.id);
-        setMonth(monthKey(t.occurred_at)); // 记在哪个月就看哪个月，免得「记了却没看到」
+        // 记到了别的月（补记上月）→ 跳过去，免得「记了却没看到」；toast 第二行写明，和编辑的「已移到 N 月」同一写法
+        const mk = monthKey(t.occurred_at);
+        const jumped = mk !== month ? `已记到 ${Number(mk.slice(5))} 月` : undefined;
+        if (jumped) setMonth(mk);
         const catName = cats.get(t.category_id)?.name ?? '';
-        notify(`已记 ${catName} ${formatMoney(t.amount_cents)}`, {
-          label: '撤销',
-          run: () => setDeleted(t.id, true).catch((e) => fail(e, '撤销')),
-        });
+        notify(
+          `已记 ${catName} ${formatMoney(t.amount_cents)}`,
+          {
+            label: '撤销',
+            run: () => setDeleted(t.id, true).catch((e) => fail(e, '撤销')),
+          },
+          false,
+          jumped,
+        );
         if (!keepOpen) setTab('ledger');
         void navigator.storage?.persist?.(); // 尽量申请持久存储，降低被系统清理的风险
         return true;
@@ -118,7 +126,7 @@ export function App() {
         return false;
       }
     },
-    [cats, notify, fail, setMonth],
+    [cats, notify, fail, setMonth, month],
   );
 
   /** 编辑保存（FR-1.4）：只改这一笔；toast“已修改 … 撤销”，撤销 = 整条恢复到编辑前的快照（不是软删除） */
@@ -293,10 +301,7 @@ export function App() {
         <MonthGrid
           viewing={month}
           cur={cur}
-          onPick={(m) => {
-            setMonth(m);
-            setGrid(false);
-          }}
+          onPick={setMonth}
           onClose={() => setGrid(false)}
         />
       )}

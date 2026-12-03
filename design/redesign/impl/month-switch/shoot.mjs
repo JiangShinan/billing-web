@@ -175,6 +175,28 @@ for (const dev of DEVICES) {
   check(name, '日柱：缝落在 .bars 内（事件由 .bars 接住）', dx);
   check(name, '日柱：纵向高度 ≥44', colHit.h >= 44, colHit);
   check(name, '统计无横向溢出', await noOverflow(p));
+
+  // ---- 保存到别的月：跳过去 + toast 第二行「已记到 10 月」 ----
+  await tab(p, '明细');
+  await p.waitForTimeout(300);
+  await p.getByTestId('fab').click();
+  await p.getByLabel('发生时间').fill('2026-10-08T09:30');
+  await p.locator('[data-key="8"]').click();
+  await p.locator('[data-key="done"]').click();
+  const toast = p.getByTestId('toast');
+  await toast.getByTestId('toast-detail').waitFor();
+  await p.waitForTimeout(450);
+  await p.screenshot({ path: `${OUT}/${name}-toast-detail.png` });
+  const det = await toast.getByTestId('toast-detail').innerText();
+  check(name, '保存到 10 月：跳到十月，toast 第二行「已记到 10 月」', det === '已记到 10 月' && (await p.getByRole('heading', { name: /十月/ }).count()) > 0, { det });
+  const tbx = await box(toast);
+  const dTop = await dock();
+  check(name, 'toast 在 Dock 之上', tbx.b <= dTop + 0.5, { toast: tbx, dockTop: dTop });
+  await hit(name, 'toast 撤销', toast.getByRole('button', { name: '撤销' }));
+  const tl2 = await singleLine(p, '[data-testid="toast"] small');
+  const tl1 = await toast.evaluate((el) => { const s = el.querySelector('span'); const r = document.createRange(); r.setStart(s.firstChild, 0); r.setEnd(s.firstChild, s.firstChild.length); return new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size; });
+  check(name, 'toast 两行各自不折行', tl1 === 1 && tl2.every((x) => x.ok), { firstLineRows: tl1, tl2 });
+  metrics[name] = { ...(metrics[name] || {}), toast: { box: tbx, dockTop: dTop } };
   await p.context().close();
 }
 await browser.close();
