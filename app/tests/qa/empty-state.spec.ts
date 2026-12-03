@@ -17,7 +17,18 @@ for (const tab of ['明细', '统计', '预算']) {
   test(`空状态布局：${tab}`, async ({ page }, info) => {
     await open(page);
     if (tab !== '明细') await page.getByRole('button', { name: tab }).click();
-    await page.waitForTimeout(300);
+    // .empty.rise 入场是 rise-in，时长 --d-slow（420ms）；只等 300ms 时元素还在 translateY(10px)，
+    // 上下留白会量偏（加回约 10px 才是 flex 2:3）。等动画结束再量；不要等子元素上无限循环的 float。
+    const empty = page.locator('.empty.rise');
+    await expect(empty).toBeVisible();
+    await empty.evaluate((el) =>
+      Promise.all(
+        el
+          .getAnimations()
+          .filter((a): a is CSSAnimation => a instanceof CSSAnimation && a.animationName === 'rise-in')
+          .map((a) => a.finished),
+      ),
+    );
     const g = await page.evaluate(() => {
       const r = (e: Element | null) => (e ? e.getBoundingClientRect() : null);
       const empty = r(document.querySelector('.empty'));

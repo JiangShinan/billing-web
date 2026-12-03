@@ -17,7 +17,7 @@ const tapTwice = (page: import('@playwright/test').Page, sel: string, text: stri
 
 for (const gap of [60, 120]) {
   test(`TC-03-3a 金额合法时 ${gap}ms 内连点两次分类只应保存 1 笔`, async ({ page }, info) => {
-    await open(page, false);
+    await open(page);
     await page.getByTestId('fab').click();
     await keys(page, '35');
     await tapTwice(page, '.cat', '餐饮', gap);
@@ -28,7 +28,7 @@ for (const gap of [60, 120]) {
 }
 
 test('TC-03-3b 60ms 内连点两次“完成”只应保存 1 笔', async ({ page }) => {
-  await open(page, false);
+  await open(page);
   await page.getByTestId('fab').click();
   await keys(page, '35');
   await tapTwice(page, '[data-key="done"]', '完成', 60);
@@ -37,7 +37,7 @@ test('TC-03-3b 60ms 内连点两次“完成”只应保存 1 笔', async ({ pag
 });
 
 test('TC-03-3d Mac 物理键盘连按两次回车只应保存 1 笔', async ({ page }) => {
-  await open(page, false);
+  await open(page);
   await page.getByTestId('fab').click();
   await page.keyboard.type('35');
   await page.keyboard.press('Enter');
@@ -49,7 +49,7 @@ test('TC-03-3d Mac 物理键盘连按两次回车只应保存 1 笔', async ({ p
 
 test('TC-03-3c Mac 物理键盘：输入 12.5 + 回车保存 1 笔', async ({ page, browserName }) => {
   test.skip(browserName !== 'webkit');
-  await open(page, false);
+  await open(page);
   await page.getByTestId('fab').click();
   await page.keyboard.type('12.5');
   await page.keyboard.press('Enter');
@@ -60,7 +60,7 @@ test('TC-03-3c Mac 物理键盘：输入 12.5 + 回车保存 1 笔', async ({ pa
 });
 
 test('TC-UI 长备注（200 字）不撑破布局', async ({ page }, info) => {
-  await open(page, false);
+  await open(page);
   await page.getByTestId('fab').click();
   await keys(page, '1234567');
   await page.getByLabel('备注').fill('合成长备注'.repeat(50));
@@ -73,7 +73,7 @@ test('TC-UI 长备注（200 字）不撑破布局', async ({ page }, info) => {
 });
 
 test('TC-UI 超长算式显示不溢出', async ({ page }, info) => {
-  await open(page, false);
+  await open(page);
   await page.getByTestId('fab').click();
   await keys(page, '1234567.89+1234567.89+1234567.8');
   const box = await page.getByTestId('amount').boundingBox();
