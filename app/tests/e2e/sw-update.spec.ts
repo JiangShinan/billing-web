@@ -216,7 +216,7 @@ test.describe('提示条占位置，不盖内容', () => {
     const start = frames.findIndex((f) => f.top < tops[0]! - 1);
     const end = frames.findIndex((f) => Math.abs(f.top - (tops.at(-1) ?? 0)) < 1);
     const tStart = frames[Math.max(start - 1, 0)]!.t;
-    const tEnd = (end >= 0 ? frames[end]!.t : frames.at(-1)!.t);
+    const tEnd = end >= 0 ? frames[end]!.t : frames.at(-1)!.t;
     const dur = tEnd - tStart;
     expect(dur, `过渡总时长 ${Math.round(dur)}ms（≥ 200ms，不是瞬间）`).toBeGreaterThanOrEqual(200);
     expect(Math.max(...steps), '收起过程单调上移').toBeLessThanOrEqual(0.5);
