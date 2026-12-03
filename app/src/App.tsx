@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
 import type { Category, Channel, Transaction, TxType } from './core/types';
 import { monthKey } from './core/time';
 import { formatMoney } from './core/money';
@@ -22,6 +22,7 @@ import budgetArt from './assets/art/empty-budget-v1.webp';
 import { RecordSheet } from './components/RecordSheet';
 import { RowActions } from './components/RowActions';
 import { Toast, type ToastData } from './components/Toast';
+import { UpdateBanner } from './components/UpdateBanner';
 import { userFacingError } from './core/user-errors';
 import { Icon, type IconName } from './components/Icon';
 
@@ -80,13 +81,6 @@ export function App() {
     }),
     [catList, recent, now, orderModes],
   );
-
-  // 新版本就绪 → 提示刷新（main.tsx 派发）
-  useEffect(() => {
-    const on = (e: Event) => notify('有新版本', { label: '刷新', run: (e as CustomEvent<() => void>).detail }, true);
-    window.addEventListener('jz:need-refresh', on);
-    return () => window.removeEventListener('jz:need-refresh', on);
-  }, [notify]);
 
   const onSave = useCallback(
     async (input: NewTx, keepOpen: boolean) => {
@@ -191,6 +185,8 @@ export function App() {
         <RowActions tx={rowTx} cat={cats.get(rowTx.category_id)} onDelete={onDelete} onClose={() => setRowTx(null)} />
       )}
       <Toast toast={toast} onDone={() => setToast(null)} />
+      {/* 新版本提示条：全局挂载在顶部（Dock 和 toast 都在底部，互不遮挡）；记一笔面板 / 行操作单打开时先让路，免得刷新丢掉没存的输入 */}
+      <UpdateBanner suppressed={sheet || !!rowTx} />
     </div>
   );
 }

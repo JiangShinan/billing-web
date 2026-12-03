@@ -596,6 +596,58 @@ html[data-toast-slot-on] .toast button {
   }
 }
 
+/* 新版本提示条：顶部悬浮（Dock 和 toast 在底部，不会互相遮挡；z-index 高于面板 / toast）。按钮热区 ≥44×44 */
+.upd {
+  position: fixed;
+  z-index: 90;
+  top: calc(var(--safe-t) + 8px);
+  left: var(--pad-x);
+  right: var(--pad-x);
+  display: flex;
+  align-items: center;
+  gap: var(--s-1);
+  min-height: 56px;
+  padding: 6px 6px 6px var(--s-4);
+  background: var(--paper-hi);
+  color: var(--ink);
+  border-radius: 14px;
+  /* 纸色底 + 描边 + 深阴影：压在深色 hero 卡和纸色页面上都分得出来（墨色底会和 hero 糊成一块） */
+  box-shadow:
+    0 0 0 1px var(--ink-3) inset,
+    0 10px 24px -6px rgba(30, 27, 22, 0.5);
+  font-size: var(--t-sub);
+  animation: drop var(--d-base) var(--ease);
+}
+.upd-text {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.35;
+}
+.upd button {
+  min-height: 44px;
+  min-width: 56px;
+  padding: 0 var(--s-3);
+  border-radius: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.upd-later {
+  color: var(--ink-2);
+}
+.upd-go {
+  background: linear-gradient(160deg, var(--ink-hero-1), var(--ink-hero-2));
+  color: var(--paper);
+}
+.upd-go:disabled {
+  opacity: 0.6;
+}
+@keyframes drop {
+  from {
+    transform: translateY(-12px);
+    opacity: 0;
+  }
+}
+
 /* 面板内联错误：顶栏下方，不挡住“取消”（D-02 / v1.1 §3A.5） */
 .sheet-err {
   flex: none;

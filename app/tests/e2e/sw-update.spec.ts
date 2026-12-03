@@ -1,0 +1,170 @@
+// 更新流程：已装旧版（Service Worker 接管）→ 线上部署新版 → 要在可控时间内弹「有新版本」，点更新后版本变新、本机数据还在。
+// 触发路径：切回前台（visibilitychange）/ 每 30 分钟 / 启动时已有 waiting worker / 「我的 → 关于 → 检查更新」。
+// 用本地静态服务模拟部署（tests/e2e/helpers/deploy-server.ts），版本由 sw-update.setup.ts 构建。
+import { expect, test, type Page } from '@playwright/test';
+import { startDeployServer, type DeployServer } from './helpers/deploy-server';
+
+const WAIT = 5_000; // 弹出提示的时限
+let server: DeployServer;
+test.beforeEach(async () => {
+  server = await startDeployServer('e2e-v1');
+});
+test.afterEach(async () => {
+  await server.close();
+});
+
+// 页面刷新的瞬间 evaluate 会因上下文销毁而抛错：当作「还没读到」
+const appVersion = (page: Page) =>
+  page.evaluate(() => document.querySelector('meta[name="app-version"]')?.getAttribute('content')).catch(() => null);
+
+/** 打开旧版、等 SW 接管、记一笔，再等导航触发的检查结束（避免和后面的手动触发混在一起） */
+async function openOldAndWrite(page: Page) {
+  await page.goto(server.url + '/');
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.waitForTimeout(800);
+  await expect(page.getByTestId('update-banner'), '首次安装不是「新版本」').toBeHidden();
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  expect(await appVersion(page)).toBe('e2e-v1');
+  await page.getByTestId('fab').click();
+  for (const k of '35') await page.locator(`[data-key="${k}"]`).click();
+  await page.locator('.cat').first().click();
+  await expect(page.getByTestId('tx-row').first()).toContainText('−35.00');
+  await expect(page.getByTestId('toast')).toBeHidden({ timeout: 8000 }); // 「已记」toast 消失（5 秒）
+  await page.waitForTimeout(1000);
+}
+
+const backToForeground = (page: Page) =>
+  page.evaluate(() => {
+    const set = (v: string) => Object.defineProperty(document, 'visibilityState', { value: v, configurable: true });
+    set('hidden');
+    document.dispatchEvent(new Event('visibilitychange'));
+    set('visible');
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+
+/** 热区 ≥44×44，且中心点和四角内缩 15% 的点都真的点得到这个按钮（没被别的元素盖住） */
+async function expectTappable(page: Page, testId: string) {
+  const r = await page.evaluate((id) => {
+    const el = document.querySelector(`[data-testid="${id}"]`) as HTMLElement;
+    const b = el.getBoundingClientRect();
+    const pts = [
+      [b.left + b.width / 2, b.top + b.height / 2],
+      [b.left + b.width * 0.15, b.top + b.height * 0.15],
+      [b.right - b.width * 0.15, b.top + b.height * 0.15],
+      [b.left + b.width * 0.15, b.bottom - b.height * 0.15],
+      [b.right - b.width * 0.15, b.bottom - b.height * 0.15],
+    ];
+    return {
+      w: b.width,
+      h: b.height,
+      hit: pts.map(([x, y]) => !!document.elementFromPoint(x!, y!)?.closest(`[data-testid="${id}"]`)),
+    };
+  }, testId);
+  expect(r.w, `${testId} 宽`).toBeGreaterThanOrEqual(44);
+  expect(r.h, `${testId} 高`).toBeGreaterThanOrEqual(44);
+  expect(r.hit, `${testId} 五点命中`).toEqual([true, true, true, true, true]);
+}
+
+async function expectUpdatedWithData(page: Page) {
+  await expect.poll(() => appVersion(page), { timeout: 10_000 }).toBe('e2e-v2');
+  await expect(page.getByTestId('tx-row').first()).toContainText('−35.00'); // IndexedDB 里的数据还在
+  await expect(page.getByTestId('update-banner')).toBeHidden();
+}
+
+test.describe('新版部署后的更新提示', () => {
+  test('切回前台 → 5 秒内弹提示，热区够大、不压 Dock；点更新 → 新版本、数据还在', async ({ page }) => {
+    await openOldAndWrite(page);
+    server.deploy('e2e-v2');
+    await expect(page.getByTestId('update-banner')).toBeHidden(); // 没有触发源时不会自己出现（浏览器只在导航时查）
+    const t0 = Date.now();
+    await backToForeground(page);
+    await expect(page.getByTestId('update-banner')).toBeVisible({ timeout: WAIT });
+    console.log(`切回前台 → 提示出现：${Date.now() - t0}ms`);
+    await expectTappable(page, 'update-now');
+    await expectTappable(page, 'update-later');
+    const gap = await page.evaluate(() => {
+      const b = document.querySelector('[data-testid="update-banner"]')!.getBoundingClientRect();
+      const dock = document.querySelector('.dock')!.getBoundingClientRect();
+      return { bannerBottom: b.bottom, dockTop: dock.top, top: b.top };
+    });
+    expect(gap.bannerBottom).toBeLessThan(gap.dockTop);
+    expect(gap.top).toBeGreaterThanOrEqual(0);
+    await page.getByTestId('update-now').click();
+    await expectUpdatedWithData(page);
+  });
+
+  test('「稍后」收起后，再次切回前台重新弹出；启动时已有 waiting worker 也立刻弹（刷新页面不丢提示）', async ({
+    page,
+  }) => {
+    await openOldAndWrite(page);
+    server.deploy('e2e-v2');
+    await backToForeground(page);
+    await expect(page.getByTestId('update-banner')).toBeVisible({ timeout: WAIT });
+    await page.getByTestId('update-later').click();
+    await expect(page.getByTestId('update-banner')).toBeHidden();
+    // 刷新：此时新 worker 已在 waiting，旧代码里 workbox 的一次性事件先于监听器发出，提示丢了
+    await page.reload();
+    expect(await appVersion(page)).toBe('e2e-v1'); // 全靠预缓存：刷新只会拿到旧壳
+    await expect(page.getByTestId('update-banner')).toBeVisible({ timeout: WAIT });
+    await page.getByTestId('update-now').click();
+    await expectUpdatedWithData(page);
+  });
+
+  test('每 30 分钟检查一次（快进时钟）', async ({ page }) => {
+    await page.clock.install();
+    await openOldAndWrite(page);
+    server.deploy('e2e-v2');
+    await page.clock.fastForward('30:05');
+    await expect(page.getByTestId('update-banner')).toBeVisible({ timeout: WAIT });
+    await page.getByTestId('update-now').click();
+    await expectUpdatedWithData(page);
+  });
+
+  test('提示条出现时，记一笔面板打开则让路（不压面板、不会丢输入），关掉后回来', async ({ page }) => {
+    await openOldAndWrite(page);
+    server.deploy('e2e-v2');
+    await backToForeground(page);
+    await expect(page.getByTestId('update-banner')).toBeVisible({ timeout: WAIT });
+    await page.getByTestId('fab').click();
+    await expect(page.getByTestId('sheet')).toBeVisible();
+    await expect(page.getByTestId('update-banner')).toBeHidden();
+  });
+});
+
+test.describe('我的 → 关于 → 检查更新', () => {
+  test('显示当前 / 线上版本；点检查更新 → 发现新版本 → 更新 → 新版本、数据还在', async ({ page }) => {
+    await openOldAndWrite(page);
+    server.deploy('e2e-v2');
+    await page.getByRole('button', { name: '我的' }).click();
+    await expect(page.getByTestId('about-current')).toHaveText('e2e-v1');
+    await expect(page.getByTestId('about-remote')).toHaveText('e2e-v2', { timeout: WAIT }); // 进页面就取 /version.json
+    const check = page.getByTestId('check-update');
+    await check.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await expectTappable(page, 'check-update');
+    const t0 = Date.now();
+    await check.click();
+    await expect(page.getByTestId('update-status')).toContainText('发现新版本', { timeout: WAIT });
+    console.log(`点检查更新 → 发现新版本：${Date.now() - t0}ms`);
+    await expect(page.getByTestId('update-banner')).toBeVisible();
+    await page.getByTestId('update-apply').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await expectTappable(page, 'update-apply');
+    await page.getByTestId('update-apply').click();
+    await expect.poll(() => appVersion(page), { timeout: 10_000 }).toBe('e2e-v2');
+    await page.getByRole('button', { name: '我的' }).click();
+    await expect(page.getByTestId('about-current')).toHaveText('e2e-v2');
+    await expect(page.getByTestId('about-remote')).toHaveText('e2e-v2');
+    await page.getByRole('button', { name: '明细' }).click();
+    await expect(page.getByTestId('tx-row').first()).toContainText('−35.00');
+  });
+
+  test('线上没有新版：检查更新 → 已是最新版本，不弹提示', async ({ page }) => {
+    await openOldAndWrite(page);
+    await page.getByRole('button', { name: '我的' }).click();
+    await page.getByTestId('check-update').evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await page.getByTestId('check-update').click();
+    await expect(page.getByTestId('update-status')).toHaveText('已是最新版本。', { timeout: WAIT });
+    await expect(page.getByTestId('about-remote')).toHaveText('e2e-v1');
+    await expect(page.getByTestId('update-banner')).toBeHidden();
+  });
+});

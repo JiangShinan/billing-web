@@ -54,6 +54,7 @@ for (const dev of DEVICES) {
   );
   const sheetLabel = await p.evaluate(() => {
     const els = [...document.querySelectorAll('.c-row .m')].filter((e) => e.querySelector('small'));
+    if (!els.length) return [{ text: '选择器未匹配到元素: .c-row .m (含 small)', selector: '.c-row .m (含 small)', lines: 0, ok: false }];
     return els.map((el) => {
       const t = [...el.childNodes].find((n) => n.nodeType === 3);
       const text = (t ? t.textContent : el.textContent).trim().replace(/\s+/g, ' ').slice(0, 16);

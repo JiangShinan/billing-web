@@ -1,0 +1,386 @@
+{
+ "14": {
+  "update-now 实际点击区 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 56,
+    "h": 44,
+    "visualW": 56,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "update-later 实际点击区 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 56,
+    "h": 44,
+    "visualW": 56,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "提示条在 Dock 之上、不重叠": {
+   "ok": true,
+   "info": {
+    "bn": {
+     "top": 55,
+     "bottom": 111,
+     "left": 20,
+     "right": 370
+    },
+    "dock": {
+     "top": 744,
+     "bottom": 810,
+     "left": 14,
+     "right": 376
+    }
+   }
+  },
+  "提示文字行数": {
+   "ok": true,
+   "info": {
+    "textHeight": 19,
+    "note": "单行"
+   }
+  },
+  "提示条与 toast 不重叠": {
+   "ok": true,
+   "info": {
+    "tt": {
+     "top": 598.421875,
+     "bottom": 648.421875,
+     "left": 20,
+     "right": 370
+    },
+    "bn2": {
+     "top": 55,
+     "bottom": 111,
+     "left": 20,
+     "right": 370
+    }
+   }
+  },
+  "toast 在时 update-now 仍点得到": {
+   "ok": true,
+   "info": {
+    "w": 56,
+    "h": 44,
+    "visualW": 56,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "check-update 实际点击区 ≥44×44（滚到底）": {
+   "ok": true,
+   "info": {
+    "w": 350,
+    "h": 49.5,
+    "visualW": 350,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "线上版本取到 /version.json": {
+   "ok": true,
+   "info": {
+    "rem": "e2e-v2",
+    "cur": "e2e-v1"
+   }
+  },
+  "check-update 实际点击区 ≥44×44（发现新版本后）": {
+   "ok": true,
+   "info": {
+    "w": 350,
+    "h": 50,
+    "visualW": 350,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "update-apply 实际点击区 ≥44×44（发现新版本后）": {
+   "ok": true,
+   "info": {
+    "w": 350,
+    "h": 49.5,
+    "visualW": 350,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "滚到底：最后一行（版本行）在 Dock 上方且点得到": {
+   "ok": true,
+   "info": {
+    "bottom": 704,
+    "dockTop": 722,
+    "clear": true,
+    "hit": true
+   }
+  },
+  "滚到底：app-version 在 Dock 上方": {
+   "ok": true,
+   "info": {
+    "bottom": 704,
+    "dockTop": 722,
+    "clear": true,
+    "hit": true
+   }
+  }
+ },
+ "SE": {
+  "update-now 实际点击区 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 56,
+    "h": 44,
+    "visualW": 56,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "update-later 实际点击区 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 56,
+    "h": 44,
+    "visualW": 56,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "提示条在 Dock 之上、不重叠": {
+   "ok": true,
+   "info": {
+    "bn": {
+     "top": 8,
+     "bottom": 64,
+     "left": 20,
+     "right": 355
+    },
+    "dock": {
+     "top": 589,
+     "bottom": 655,
+     "left": 14,
+     "right": 361
+    }
+   }
+  },
+  "提示文字行数": {
+   "ok": true,
+   "info": {
+    "textHeight": 19,
+    "note": "单行"
+   }
+  },
+  "提示条与 toast 不重叠": {
+   "ok": true,
+   "info": {
+    "tt": {
+     "top": 443.421875,
+     "bottom": 493.421875,
+     "left": 20,
+     "right": 355
+    },
+    "bn2": {
+     "top": 8,
+     "bottom": 64,
+     "left": 20,
+     "right": 355
+    }
+   }
+  },
+  "toast 在时 update-now 仍点得到": {
+   "ok": true,
+   "info": {
+    "w": 56,
+    "h": 44,
+    "visualW": 56,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "check-update 实际点击区 ≥44×44（滚到底）": {
+   "ok": true,
+   "info": {
+    "w": 335,
+    "h": 49.5,
+    "visualW": 335,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "线上版本取到 /version.json": {
+   "ok": true,
+   "info": {
+    "rem": "e2e-v2",
+    "cur": "e2e-v1"
+   }
+  },
+  "check-update 实际点击区 ≥44×44（发现新版本后）": {
+   "ok": true,
+   "info": {
+    "w": 335,
+    "h": 50,
+    "visualW": 335,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "update-apply 实际点击区 ≥44×44（发现新版本后）": {
+   "ok": true,
+   "info": {
+    "w": 335,
+    "h": 49.5,
+    "visualW": 335,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "滚到底：最后一行（版本行）在 Dock 上方且点得到": {
+   "ok": true,
+   "info": {
+    "bottom": 549,
+    "dockTop": 567,
+    "clear": true,
+    "hit": true
+   }
+  },
+  "滚到底：app-version 在 Dock 上方": {
+   "ok": true,
+   "info": {
+    "bottom": 549,
+    "dockTop": 567,
+    "clear": true,
+    "hit": true
+   }
+  }
+ },
+ "15PM": {
+  "update-now 实际点击区 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 56,
+    "h": 44,
+    "visualW": 56,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "update-later 实际点击区 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 56,
+    "h": 44,
+    "visualW": 56,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "提示条在 Dock 之上、不重叠": {
+   "ok": true,
+   "info": {
+    "bn": {
+     "top": 67,
+     "bottom": 123,
+     "left": 20,
+     "right": 410
+    },
+    "dock": {
+     "top": 832,
+     "bottom": 898,
+     "left": 14,
+     "right": 416
+    }
+   }
+  },
+  "提示文字行数": {
+   "ok": true,
+   "info": {
+    "textHeight": 19,
+    "note": "单行"
+   }
+  },
+  "提示条与 toast 不重叠": {
+   "ok": true,
+   "info": {
+    "tt": {
+     "top": 686.421875,
+     "bottom": 736.421875,
+     "left": 20,
+     "right": 410
+    },
+    "bn2": {
+     "top": 67,
+     "bottom": 123,
+     "left": 20,
+     "right": 410
+    }
+   }
+  },
+  "toast 在时 update-now 仍点得到": {
+   "ok": true,
+   "info": {
+    "w": 56,
+    "h": 44,
+    "visualW": 56,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "check-update 实际点击区 ≥44×44（滚到底）": {
+   "ok": true,
+   "info": {
+    "w": 390,
+    "h": 49.5,
+    "visualW": 390,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "线上版本取到 /version.json": {
+   "ok": true,
+   "info": {
+    "rem": "e2e-v2",
+    "cur": "e2e-v1"
+   }
+  },
+  "check-update 实际点击区 ≥44×44（发现新版本后）": {
+   "ok": true,
+   "info": {
+    "w": 390,
+    "h": 50,
+    "visualW": 390,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "update-apply 实际点击区 ≥44×44（发现新版本后）": {
+   "ok": true,
+   "info": {
+    "w": 390,
+    "h": 49.5,
+    "visualW": 390,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "滚到底：最后一行（版本行）在 Dock 上方且点得到": {
+   "ok": true,
+   "info": {
+    "bottom": 792,
+    "dockTop": 810,
+    "clear": true,
+    "hit": true
+   }
+  },
+  "滚到底：app-version 在 Dock 上方": {
+   "ok": true,
+   "info": {
+    "bottom": 792,
+    "dockTop": 810,
+    "clear": true,
+    "hit": true
+   }
+  }
+ }
+}
