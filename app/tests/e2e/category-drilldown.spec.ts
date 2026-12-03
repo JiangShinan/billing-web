@@ -1,5 +1,6 @@
 // 统计页分类排行 → 下钻到该分类本月明细（US-25，design-system §9.1）。合成数据，WebKit iPhone 14。
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { waitDbReady } from '../helpers/idb-ready';
 
 const NOW = new Date('2026-11-30T12:30:00+08:00');
 const at = (s: string) => Date.parse(s + '+08:00');
@@ -58,6 +59,7 @@ test.beforeEach(async ({ page }) => {
   await page.clock.setFixedTime(NOW);
   await page.goto('/');
   await expect(page.getByRole('heading', { name: /十一月/ })).toBeVisible();
+  await waitDbReady(page); // 标题先于建库出现，裸开库前要等库建好（见 helpers/idb-ready.ts）
   await seed(page);
   await page.reload(); // 直接写 IndexedDB 不会通知 Dexie 的查询缓存
   await expect(page.getByRole('heading', { name: /十一月/ })).toBeVisible();
