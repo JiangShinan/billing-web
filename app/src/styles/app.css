@@ -1044,19 +1044,6 @@ html[data-toast-slot-on] .toast button {
   background: transparent;
   box-shadow: none;
 }
-.action.discard h2 {
-  font: 700 1.25rem/1.3 var(--f-sans); /* 动态文案用 sans，不进宋体子集 */
-  margin-bottom: var(--s-2);
-}
-.action.discard p {
-  font-size: var(--t-sub);
-  color: var(--ink-2);
-  line-height: 1.5;
-}
-.action.discard .btn:first-of-type {
-  margin-top: var(--s-4);
-}
-
 /* 改一笔比记一笔多一行类型切换（≈56px）：844 高的机型（iPhone 14 / 13）会刚好多出几 px 而出现滚动条，
    这里把行距收一点，保证内容整屏放得下、不需要滚动 */
 @media (max-height: 860px) {
