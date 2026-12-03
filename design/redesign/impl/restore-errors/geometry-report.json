@@ -78,6 +78,18 @@
     }
    }
   },
+  "环图页脚「5/30 天」整段 nowrap，「天」不单独掉到下一行（.st-ov-f 未改）": {
+   "ok": true,
+   "info": {
+    "ok": true,
+    "daysText": "5/30 天",
+    "daysLines": 1,
+    "lastLineWidth": 346,
+    "paraLines": 1,
+    "paraText": "收入 ¥10,011,999.99 结余 ¥8,850.90 记账 5/30 天",
+    "className": "st-ov-f"
+   }
+  },
   "统计「今天」日期行单行，不把「天」拆到下一行": {
    "ok": true,
    "info": {
@@ -202,6 +214,18 @@
     }
    }
   },
+  "环图页脚「5/30 天」整段 nowrap，「天」不单独掉到下一行（.st-ov-f 未改）": {
+   "ok": true,
+   "info": {
+    "ok": true,
+    "daysText": "5/30 天",
+    "daysLines": 1,
+    "lastLineWidth": 85,
+    "paraLines": 2,
+    "paraText": "收入 ¥10,011,999.99 结余 ¥8,850.90 记账 5/30 天",
+    "className": "st-ov-f"
+   }
+  },
   "统计「今天」日期行单行，不把「天」拆到下一行": {
    "ok": true,
    "info": {
@@ -324,6 +348,18 @@
      "overflowsView": false,
      "text": "¥8,850.90"
     }
+   }
+  },
+  "环图页脚「5/30 天」整段 nowrap，「天」不单独掉到下一行（.st-ov-f 未改）": {
+   "ok": true,
+   "info": {
+    "ok": true,
+    "daysText": "5/30 天",
+    "daysLines": 1,
+    "lastLineWidth": 346,
+    "paraLines": 1,
+    "paraText": "收入 ¥10,011,999.99 结余 ¥8,850.90 记账 5/30 天",
+    "className": "st-ov-f"
    }
   },
   "统计「今天」日期行单行，不把「天」拆到下一行": {

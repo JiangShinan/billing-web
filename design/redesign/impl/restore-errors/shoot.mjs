@@ -136,8 +136,45 @@ for (const dev of DEVICES) {
   check(D, '明细英雄区：上限金额（¥9,999,999.99）支出 / 收入 / 结余都不溢出卡片或视口', hero.expense.ok && hero.income.ok && hero.balance.ok, hero);
   await shot(p, out, D, '3-hero-max');
 
-  // ---------- 5. 统计页「今天」在极端金额下不单字折行（日柱状图热区不改） ----------
+  // ---------- 6. 环图页脚「5/30 天」在极端金额下「天」不单独掉行 ----------
   await tab(p, '统计');
+  await p.locator('.st-ov-f .days').waitFor();
+  await p.locator('.st-ov-f').scrollIntoViewIfNeeded();
+  await settle(p);
+  const footer = await p.evaluate(() => {
+    const wrap = document.querySelector('.st-ov-f');
+    const days = wrap?.querySelector('.days');
+    if (!wrap || !days) return { ok: false, reason: 'missing' };
+    const range = document.createRange();
+    range.selectNodeContents(days);
+    const rects = [...range.getClientRects()].filter((r) => r.width > 0);
+    const lines = new Set(rects.map((r) => Math.round(r.top))).size;
+    const p2 = wrap.querySelectorAll('p')[1];
+    range.selectNodeContents(p2);
+    const prects = [...range.getClientRects()].filter((r) => r.width > 0);
+    const byTop = new Map();
+    for (const r of prects) {
+      const k = Math.round(r.top);
+      byTop.set(k, (byTop.get(k) || '') + (document.caretPositionFromPoint ? '' : ''));
+    }
+    // 用行框宽判断末行是不是只有一个字那么窄
+    const tops = [...new Set(prects.map((r) => Math.round(r.top)))].sort((a, b) => a - b);
+    const lastTop = tops[tops.length - 1];
+    const lastW = prects.filter((r) => Math.round(r.top) === lastTop).reduce((w, r) => w + r.width, 0);
+    return {
+      ok: lines === 1 && /\d+\/\d+\s*天/.test(days.textContent || '') && lastW > 24,
+      daysText: days.textContent.trim(),
+      daysLines: lines,
+      lastLineWidth: Math.round(lastW),
+      paraLines: tops.length,
+      paraText: p2.textContent.replace(/\s+/g, ' ').trim(),
+      className: wrap.className,
+    };
+  });
+  check(D, '环图页脚「5/30 天」整段 nowrap，「天」不单独掉到下一行（.st-ov-f 未改）', footer.ok && footer.className === 'st-ov-f', footer);
+  await shot(p, out, D, '6-donut-footer');
+
+  // ---------- 5. 统计页「今天」在极端金额下不单字折行（日柱状图热区不改） ----------
   await p.locator('.st-info .dt').waitFor();
   await p.locator('.st-info').scrollIntoViewIfNeeded();
   await settle(p);
@@ -169,7 +206,7 @@ for (const dev of DEVICES) {
   await p.getByRole('button', { name: '取消' }).click();
   await sheet.waitFor({ state: 'hidden' });
 
-  metrics[D] = { toastGeo, errBox, errHit, hero, today, amt, amtMax };
+  metrics[D] = { toastGeo, errBox, errHit, hero, footer, today, amt, amtMax };
   await p.context().close();
 }
 

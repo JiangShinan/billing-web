@@ -57,6 +57,15 @@
     "text": "¥8,850.90"
    }
   },
+  "footer": {
+   "ok": true,
+   "daysText": "5/30 天",
+   "daysLines": 1,
+   "lastLineWidth": 346,
+   "paraLines": 1,
+   "paraText": "收入 ¥10,011,999.99 结余 ¥8,850.90 记账 5/30 天",
+   "className": "st-ov-f"
+  },
   "today": [
    {
     "text": "11月30日 周一 · 今天",
@@ -145,6 +154,15 @@
     "text": "¥8,850.90"
    }
   },
+  "footer": {
+   "ok": true,
+   "daysText": "5/30 天",
+   "daysLines": 1,
+   "lastLineWidth": 85,
+   "paraLines": 2,
+   "paraText": "收入 ¥10,011,999.99 结余 ¥8,850.90 记账 5/30 天",
+   "className": "st-ov-f"
+  },
   "today": [
    {
     "text": "11月30日 周一 · 今天",
@@ -232,6 +250,15 @@
     "overflowsView": false,
     "text": "¥8,850.90"
    }
+  },
+  "footer": {
+   "ok": true,
+   "daysText": "5/30 天",
+   "daysLines": 1,
+   "lastLineWidth": 346,
+   "paraLines": 1,
+   "paraText": "收入 ¥10,011,999.99 结余 ¥8,850.90 记账 5/30 天",
+   "className": "st-ov-f"
   },
   "today": [
    {
