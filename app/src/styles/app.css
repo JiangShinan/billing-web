@@ -1560,6 +1560,9 @@ html[data-toast-slot-on] .toast button {
 .st-ov-f p:first-child {
   color: var(--ink);
 }
+.st-ov-f .days {
+  white-space: nowrap; /* 「5/30 天」整段不拆，「天」不单独掉到下一行 */
+}
 /* 数据不足 7 天：纸色提示卡 + 上月同期对比 */
 .stats .st-thin {
   background: var(--paper-2);

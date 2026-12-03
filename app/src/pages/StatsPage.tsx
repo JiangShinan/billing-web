@@ -391,7 +391,9 @@ function Overview(props: {
           <p>{props.cmpLine}</p>
           <p>
             {type === 'expense' ? '收入' : '支出'} {formatMoney(props.other)}　结余 {formatMoney(props.balance)}　记账{' '}
-            {props.recorded}/{props.elapsed} 天
+            <span className="days">
+              {props.recorded}/{props.elapsed} 天
+            </span>
           </p>
         </div>
       )}
