@@ -95,8 +95,7 @@ const COPY: [string, { name: string; message: string }, string][] = [
 ];
 for (const [name, err, text] of COPY) {
   test(`保存失败文案（31d2787）：${name} →「${text}」，界面不出现技术细节`, async ({ page }) => {
-    // 设计 31d2787 已定，前端未实现（当前把异常名和原始消息拼给用户，07a O-2）；负责人：前端。修好后去掉 test.fail
-    test.fail(true, '31d2787 保存失败文案未实现（前端）');
+    // 31d2787 / user-errors.ts 已实现三句人话文案，技术细节不进界面；本条现在必须通过。
     const e = await failSave(page, err);
     await expect(e.locator('span').first()).toHaveText(text, { timeout: 2000 });
     const body = await page.locator('body').innerText();

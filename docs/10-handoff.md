@@ -242,7 +242,7 @@ cd ~/jizhang-trial
 
 **4. 前端：字体子集缺「…」**
 
-- QA 新发现的 P3：「我的」页记录条数加载占位「…」不在 JZ Serif 子集里，会短暂显示成系统字体。补字（注意 20 KB 上限、关闭 hinting）或改用子集已有字符。
+- QA 新发现的 P3：「我的」页记录条数加载占位「…」不在 JZ Serif 子集里，会短暂显示成系统字体。补字（注意 21.5 KB 上限、关闭 hinting）或改用子集已有字符。
 
 **5. 运维：修脚本后，从干净 main 打新包**
 
@@ -302,7 +302,7 @@ cd ~/jizhang-trial
 ### 7.4 体积、字体、PWA
 
 - 首包不得把 zod 打进去。
-- JZ Serif 子集：28 个标题/印章用字，关闭 CFF hinting，总大小封顶约 20 KB。字表见 [design/font-glyphs.md](../design/font-glyphs.md)。改用字必须重跑 `subset-font.py`，并用 `pnpm e2e:iphone` 的 canvas 逐字检测（系统兜底字体外形接近，截图比不出来）。
+- JZ Serif 子集：28 个标题/印章用字，关闭 CFF hinting，总大小封顶 21.5 KB。字表见 [design/font-glyphs.md](../design/font-glyphs.md)。改用字必须重跑 `subset-font.py`，并用 `pnpm e2e:iphone` 的 canvas 逐字检测（系统兜底字体外形接近，截图比不出来）。
 - 运维会在构建时注入版本号到 `version.json` 和 HTML meta；不要再弄丢 `vite.config.ts` 里的注入（曾经在 `a749e5c` 丢过，`3836227` 已恢复）。
 - iPhone 套件升级用例默认从 git `680cda2` 构建旧包，在同一 origin 做原地升级，验证数据不丢。改数据库升级逻辑时必须还能从 M3 旧包升上来。
 

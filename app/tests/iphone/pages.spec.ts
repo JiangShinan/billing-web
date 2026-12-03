@@ -65,6 +65,13 @@ test('我的（顶部）', async ({ app }) => {
 
 test('我的（滚到底：版本号）', async ({ app }) => {
   await tab(app, '我的');
-  await app.getByTestId('app-version').scrollIntoViewIfNeeded();
+  // 不要用 scrollIntoViewIfNeeded：版本行虽已在视口矩形内（被悬浮 Dock 盖住）也不会滚，截到的仍是页面顶部。
+  const scroller = app.locator('main.scroll');
+  await scroller.evaluate((el) => {
+    el.scrollTop = el.scrollHeight;
+  });
+  await expect
+    .poll(async () => scroller.evaluate((el) => el.scrollTop + el.clientHeight >= el.scrollHeight - 1))
+    .toBe(true);
   await snap(app, 'me-bottom');
 });

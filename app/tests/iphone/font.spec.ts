@@ -180,9 +180,8 @@ test('28 字在 App 固定文案里都以 JZ Serif 出现（分类管理、导�
 });
 
 test('「我的 › 记录条数」加载占位「…」（宋体 .num）也在子集里', async ({ app }) => {
-  // 占位符「…」不在 serif-chars.txt 里，加载那一下会落到兜底字体（真机上是 Songti SC / 系统字体）。P3，负责人：前端：
-  // 把「…」加进子集（体积余量约 100 B），或者占位改用 sans / 已有的「—」。修好后去掉 test.fail
-  test.fail(true, '「…」不在字体子集里（前端，P3）');
+  // 占位符「…」曾不在 serif-chars.txt 里，加载那一下会落到兜底字体（真机上是 Songti SC / 系统字体）。
+  // v1.3 已把「…」补进子集（7d2a939），本条现在必须通过。
   await tab(app, '我的');
   const ff = await app.getByTestId('me-count').evaluate((e) => getComputedStyle(e).fontFamily);
   expect(ff).toMatch(/^["']?JZ Serif/);

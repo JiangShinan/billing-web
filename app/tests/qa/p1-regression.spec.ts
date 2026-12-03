@@ -24,7 +24,7 @@ test.beforeAll(() => {
   return preflight();
 });
 
-test('D-01 数字 0–9 等宽：111.11 与 888.88 宽度相同；字体子集 ≤ 20 KB', async ({ page, request }, info) => {
+test('D-01 数字 0–9 等宽：111.11 与 888.88 宽度相同；字体子集 ≤ 21.5 KB', async ({ page, request }, info) => {
   await open(page);
   await page.evaluate(() => document.fonts.ready);
   const m = await page.evaluate(async () => {
@@ -64,7 +64,7 @@ test('D-01 数字 0–9 等宽：111.11 与 888.88 宽度相同；字体子集 �
   expect(Math.abs(m.w111 - m.w888), `111.11=${m.w111} 888.88=${m.w888}`).toBeLessThanOrEqual(0.05);
   const ws = Object.values(m.digits);
   expect(Math.max(...ws) - Math.min(...ws), JSON.stringify(m.digits)).toBeLessThanOrEqual(0.05);
-  expect(bytes).toBeLessThanOrEqual(20 * 1024);
+  expect(bytes).toBeLessThanOrEqual(Math.floor(21.5 * 1024)); // D-01：Jason 同意放宽到 21.5 KB（v1.3）
 });
 
 test('D-02 保存失败：错误不遮住“取消”，“取消”在最上层且能点', async ({ page }, info) => {
@@ -157,8 +157,9 @@ test('D-03 分类区下沉：分类 / 备注行贴近键盘（约 12px），留�
 });
 
 test('点击区复测：各状态实际点击区 ≥ 44×44（::before 扩展计入；被弹层盖住的不算）', async ({ page }, info) => {
-  // 遗留 P2（docs/07a：seg 宽 40、渠道 chip 高 36、备注高 37、toast 撤销高 40），负责人：前端。修好后会意外通过，届时去掉
-  test.fail(true, '点击区 P2 遗留（07a）');
+  // 07a 曾记录的 P2 遗留（seg 宽 40、渠道 chip 高 36、备注高 37、toast 撤销高 40）已随 redesign 修好，13 / 14 / 15 Pro Max 实测通过。
+  // SE（375×667）仍失败：「再记」后 toast 盖住分类区，居住 / 娱乐 / 订阅 / 更多 只剩 11.5px 可点；前端修好后去掉这一行。
+  test.fail(info.project.name === 'iphonese-webkit', 'SE：toast 盖住分类区，点击区 < 44（前端）');
   await open(page);
   const toastGone = () => expect(page.getByTestId('toast')).toBeHidden({ timeout: 8000 });
   const states: [string, () => Promise<void>][] = [

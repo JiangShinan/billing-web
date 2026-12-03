@@ -34,8 +34,7 @@ test('版本号：短按（200ms）不复制', async ({ app }) => {
 });
 
 test('版本号：复制提示显示 2 秒后消失', async ({ app }) => {
-  // 当前所有提示统一 5 秒（Toast.tsx）；负责人：前端
-  test.fail(true, '复制提示 2 秒未实现（统一 5 秒）（前端）');
+  // 复制提示 2 秒（其余提示仍是 5 秒）；redesign 已实现，本条现在必须通过。
   await tab(app, '我的');
   await press(app, 650);
   const t = app.getByTestId('toast');
