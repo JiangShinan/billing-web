@@ -1,130 +1,409 @@
 {
  "14": {
-  "常驻入口：热区高 ≥44、宽占满、单行": {
-   "ok": true,
-   "info": {
-    "x": 20,
-    "y": 483.75,
-    "width": 350,
-    "height": 44
-   }
-  },
-  "导出页：热区 ≥44": {
+  "备份提醒：按钮热区 ≥44、文案不截断": {
    "ok": true,
    "info": []
   },
-  "导出页：标题 / 提示 / 格式行不折行": {
+  "「我的」只有一个导出按钮「全部导出」": {
    "ok": true,
-   "info": []
+   "info": [
+    "全部导出"
+   ]
   },
-  "「复制全部」在 Home 指示条上方；Dock 被盖住；内容区够高": {
+  "5a：热区 ≥44（单选整行 ≥44）、主按钮在 Home 指示条上方、盖住 Dock": {
    "ok": true,
    "info": {
-    "btnBottom": 806,
-    "limit": 810,
-    "btnH": 52,
-    "dockCovered": true,
-    "bodyH": 473
+    "g": {
+     "lastBottom": 806,
+     "limit": 810,
+     "dockCovered": true,
+     "n": 1
+    },
+    "rows": [
+     65,
+     65
+    ],
+    "bad5a": []
    }
   },
-  "5g toast「已复制全部（10 条）」不挡「复制全部」": {
+  "5a：标题 / 摘要不折行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "导出",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "CSV 表格",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "JSON 完整备份",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "全部记录 · 10 条",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "2026年11月1日 – 11月",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "生成 CSV 文件",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "5c：分享… / 文字链 / 重新选择 热区 ≥44，最后一个按钮在 Home 指示条上方": {
    "ok": true,
    "info": {
-    "toastBottom": 648,
+    "g": {
+     "lastBottom": 806,
+     "limit": 810,
+     "dockCovered": true,
+     "n": 3
+    },
+    "bad": []
+   }
+  },
+  "5c：文件名、文件信息、按钮不折行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "文件已生成，可以分享或保存",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "jizhang-export-2",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "1016 B · 10 条 · ",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "分享…",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "下载没反应？查看并复制内容",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "重新选择",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "5g toast 不挡「复制全部」": {
+   "ok": true,
+   "info": {
+    "toastBottom": 629,
     "btnTop": 754,
     "overlap": false
    }
   },
-  "1,210 条：打开 < 1.5 s，读屏名带千分位": {
+  "已过期：主按钮变「重新生成」，文字链隐藏": {
+   "ok": true,
+   "info": {}
+  },
+  "5b：进度行单行、「取消」热区 ≥44、选项禁用": {
    "ok": true,
    "info": {
-    "openMs": 123
+    "line": [
+     {
+      "text": "正在生成 CSV · 已处理 8",
+      "lines": 1,
+      "ok": true
+     }
+    ],
+    "hit": [],
+    "dis": true
    }
   }
  },
  "SE": {
-  "常驻入口：热区高 ≥44、宽占满、单行": {
-   "ok": true,
-   "info": {
-    "x": 20,
-    "y": 436.75,
-    "width": 335,
-    "height": 44
-   }
-  },
-  "导出页：热区 ≥44": {
+  "备份提醒：按钮热区 ≥44、文案不截断": {
    "ok": true,
    "info": []
   },
-  "导出页：标题 / 提示 / 格式行不折行": {
+  "「我的」只有一个导出按钮「全部导出」": {
    "ok": true,
-   "info": []
+   "info": [
+    "全部导出"
+   ]
   },
-  "「复制全部」在 Home 指示条上方；Dock 被盖住；内容区够高": {
+  "5a：热区 ≥44（单选整行 ≥44）、主按钮在 Home 指示条上方、盖住 Dock": {
    "ok": true,
    "info": {
-    "btnBottom": 651,
-    "limit": 667,
-    "btnH": 52,
-    "dockCovered": true,
-    "bodyH": 365
+    "g": {
+     "lastBottom": 651,
+     "limit": 667,
+     "dockCovered": true,
+     "n": 1
+    },
+    "rows": [
+     65,
+     82
+    ],
+    "bad5a": []
    }
   },
-  "5g toast「已复制全部（10 条）」不挡「复制全部」": {
+  "5a：标题 / 摘要不折行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "导出",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "CSV 表格",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "JSON 完整备份",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "全部记录 · 10 条",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "2026年11月1日 – 11月",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "生成 CSV 文件",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "5c：分享… / 文字链 / 重新选择 热区 ≥44，最后一个按钮在 Home 指示条上方": {
    "ok": true,
    "info": {
-    "toastBottom": 493,
+    "g": {
+     "lastBottom": 651,
+     "limit": 667,
+     "dockCovered": true,
+     "n": 3
+    },
+    "bad": []
+   }
+  },
+  "5c：文件名、文件信息、按钮不折行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "文件已生成，可以分享或保存",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "jizhang-export-2",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "1016 B · 10 条 · ",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "分享…",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "下载没反应？查看并复制内容",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "重新选择",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "5g toast 不挡「复制全部」": {
+   "ok": true,
+   "info": {
+    "toastBottom": 474,
     "btnTop": 599,
     "overlap": false
    }
   },
-  "1,210 条：打开 < 1.5 s，读屏名带千分位": {
+  "已过期：主按钮变「重新生成」，文字链隐藏": {
+   "ok": true,
+   "info": {}
+  },
+  "5b：进度行单行、「取消」热区 ≥44、选项禁用": {
    "ok": true,
    "info": {
-    "openMs": 125
+    "line": [
+     {
+      "text": "正在生成 CSV · 已处理 8",
+      "lines": 1,
+      "ok": true
+     }
+    ],
+    "hit": [],
+    "dis": true
    }
   }
  },
  "15PM": {
-  "常驻入口：热区高 ≥44、宽占满、单行": {
-   "ok": true,
-   "info": {
-    "x": 20,
-    "y": 508.75,
-    "width": 390,
-    "height": 44
-   }
-  },
-  "导出页：热区 ≥44": {
+  "备份提醒：按钮热区 ≥44、文案不截断": {
    "ok": true,
    "info": []
   },
-  "导出页：标题 / 提示 / 格式行不折行": {
+  "「我的」只有一个导出按钮「全部导出」": {
    "ok": true,
-   "info": []
+   "info": [
+    "全部导出"
+   ]
   },
-  "「复制全部」在 Home 指示条上方；Dock 被盖住；内容区够高": {
+  "5a：热区 ≥44（单选整行 ≥44）、主按钮在 Home 指示条上方、盖住 Dock": {
    "ok": true,
    "info": {
-    "btnBottom": 894,
-    "limit": 898,
-    "btnH": 52,
-    "dockCovered": true,
-    "bodyH": 549
+    "g": {
+     "lastBottom": 894,
+     "limit": 898,
+     "dockCovered": true,
+     "n": 1
+    },
+    "rows": [
+     65,
+     65
+    ],
+    "bad5a": []
    }
   },
-  "5g toast「已复制全部（10 条）」不挡「复制全部」": {
+  "5a：标题 / 摘要不折行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "导出",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "CSV 表格",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "JSON 完整备份",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "全部记录 · 10 条",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "2026年11月1日 – 11月",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "生成 CSV 文件",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "5c：分享… / 文字链 / 重新选择 热区 ≥44，最后一个按钮在 Home 指示条上方": {
    "ok": true,
    "info": {
-    "toastBottom": 736,
+    "g": {
+     "lastBottom": 894,
+     "limit": 898,
+     "dockCovered": true,
+     "n": 3
+    },
+    "bad": []
+   }
+  },
+  "5c：文件名、文件信息、按钮不折行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "文件已生成，可以分享或保存",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "jizhang-export-2",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "1016 B · 10 条 · ",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "分享…",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "下载没反应？查看并复制内容",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "重新选择",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "5g toast 不挡「复制全部」": {
+   "ok": true,
+   "info": {
+    "toastBottom": 717,
     "btnTop": 842,
     "overlap": false
    }
   },
-  "1,210 条：打开 < 1.5 s，读屏名带千分位": {
+  "已过期：主按钮变「重新生成」，文字链隐藏": {
+   "ok": true,
+   "info": {}
+  },
+  "5b：进度行单行、「取消」热区 ≥44、选项禁用": {
    "ok": true,
    "info": {
-    "openMs": 120
+    "line": [
+     {
+      "text": "正在生成 CSV · 已处理 8",
+      "lines": 1,
+      "ok": true
+     }
+    ],
+    "hit": [],
+    "dis": true
    }
   }
  }

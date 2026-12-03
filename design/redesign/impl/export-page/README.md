@@ -1,15 +1,18 @@
-# feat/export-page 自查截图（5f / 5g 全屏导出页）
+# feat/export-page 自查截图（导出收口：5a–5c「全部导出」+ 5f/5g + 每月备份提醒）
 
-WebKit，@2x，时钟固定 2026-11-30 12:40（+08），demo.json 10 条；第 6 张导入 1,200 条合成数据。
-脚本：`node shoot.mjs <port>`（先 `pnpm build` 并用 dist 起服务），检查结果在 geometry-report.json（3 机型 18/18 通过）。
+WebKit，@2x，时钟固定 2026-11-30 12:40（+08），demo.json 10 条（最早 11-01，满足提醒条件）；5b 用 1,200 条合成数据（脚本把分批之间的 0ms 让步拉长到 500ms 才截得到进度）。
+脚本：`node shoot.mjs <port>`（先 `pnpm build`，用 dist 起服务）。检查结果见 geometry-report.json（3 机型 × 11 项全部通过）。
 
 | 文件 | 内容 |
 | --- | --- |
-| *-1-me-entry | 「我的」导出区：文件准备好后出现常驻入口「下载没反应？查看并复制内容」（热区 ≥44） |
-| *-2-me-bottom | 滚到底，Dock 不挡内容 |
-| *-3-preview-json | 5f 全屏导出页（JSON），盖住 Dock，Safari 提示，复制全部在 Home 指示条上方 |
-| *-4-preview-csv | 切到 CSV：内容与 CSV 文件逐字节一致（BOM + CRLF） |
-| *-5-copied-toast | 5g 复制后 toast「已复制全部（10 条）」在按钮上方，不重叠 |
-| *-6-big-csv-scrolled | 1,210 条，上下左右滚动；读屏名带千分位 |
+| *-1-me-reminder | 「我的」顶部每月备份提醒（黛青轻提示：去备份 / 本月不再提醒）；卡片里「每月备份提醒」开关 |
+| *-2-me-export | 唯一的「全部导出」；恢复按钮「从 JSON 恢复（合并，不覆盖）」 |
+| *-2b-me-bottom | 滚到底：恢复说明（只合并、不覆盖）与版本行 |
+| *-3-5a-choose / 3b-5a-json | 5a 选格式（CSV 默认 / JSON），将导出、时间跨度、文件名说明；没有范围选择 |
+| *-8-5b-generating | 5b 生成中：底部「正在生成 CSV · 已处理 x / N 条」+ 进度线 +「取消」，选项变灰 |
+| *-4-5c-ready / 9-5c-big | 5c 已生成：文件卡、两步说明、「分享…」、文字链「下载没反应？查看并复制内容」、「重新选择」 |
+| *-7-5c-expired | 另一个标签页记了一笔 → 「已过期」，主按钮「重新生成」，文字链隐藏 |
+| *-5-5f-preview-csv | 5f 全屏导出页（盖住 Dock） |
+| *-6-5g-copied | 5g toast「已复制全部（10 条）」不挡「复制全部」 |
 
-实现要点：内容区用 `role="textbox"` 只读容器包 `<pre>`（textarea 会把 CRLF 规范成 LF）；复制失败时全选内容并提示长按拷贝；Escape / 关闭 返回并把焦点还给入口。
+偏离高保真的地方：主按钮用 v1.3 墨底（高保真 5a/5c 是 v1.2 的朱红）；「格式」小标题用 sans 700（「格」「式」不在衬线子集里）。
