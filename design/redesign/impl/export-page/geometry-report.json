@@ -1,0 +1,131 @@
+{
+ "14": {
+  "常驻入口：热区高 ≥44、宽占满、单行": {
+   "ok": true,
+   "info": {
+    "x": 20,
+    "y": 483.75,
+    "width": 350,
+    "height": 44
+   }
+  },
+  "导出页：热区 ≥44": {
+   "ok": true,
+   "info": []
+  },
+  "导出页：标题 / 提示 / 格式行不折行": {
+   "ok": true,
+   "info": []
+  },
+  "「复制全部」在 Home 指示条上方；Dock 被盖住；内容区够高": {
+   "ok": true,
+   "info": {
+    "btnBottom": 806,
+    "limit": 810,
+    "btnH": 52,
+    "dockCovered": true,
+    "bodyH": 473
+   }
+  },
+  "5g toast「已复制全部（10 条）」不挡「复制全部」": {
+   "ok": true,
+   "info": {
+    "toastBottom": 648,
+    "btnTop": 754,
+    "overlap": false
+   }
+  },
+  "1,210 条：打开 < 1.5 s，读屏名带千分位": {
+   "ok": true,
+   "info": {
+    "openMs": 123
+   }
+  }
+ },
+ "SE": {
+  "常驻入口：热区高 ≥44、宽占满、单行": {
+   "ok": true,
+   "info": {
+    "x": 20,
+    "y": 436.75,
+    "width": 335,
+    "height": 44
+   }
+  },
+  "导出页：热区 ≥44": {
+   "ok": true,
+   "info": []
+  },
+  "导出页：标题 / 提示 / 格式行不折行": {
+   "ok": true,
+   "info": []
+  },
+  "「复制全部」在 Home 指示条上方；Dock 被盖住；内容区够高": {
+   "ok": true,
+   "info": {
+    "btnBottom": 651,
+    "limit": 667,
+    "btnH": 52,
+    "dockCovered": true,
+    "bodyH": 365
+   }
+  },
+  "5g toast「已复制全部（10 条）」不挡「复制全部」": {
+   "ok": true,
+   "info": {
+    "toastBottom": 493,
+    "btnTop": 599,
+    "overlap": false
+   }
+  },
+  "1,210 条：打开 < 1.5 s，读屏名带千分位": {
+   "ok": true,
+   "info": {
+    "openMs": 125
+   }
+  }
+ },
+ "15PM": {
+  "常驻入口：热区高 ≥44、宽占满、单行": {
+   "ok": true,
+   "info": {
+    "x": 20,
+    "y": 508.75,
+    "width": 390,
+    "height": 44
+   }
+  },
+  "导出页：热区 ≥44": {
+   "ok": true,
+   "info": []
+  },
+  "导出页：标题 / 提示 / 格式行不折行": {
+   "ok": true,
+   "info": []
+  },
+  "「复制全部」在 Home 指示条上方；Dock 被盖住；内容区够高": {
+   "ok": true,
+   "info": {
+    "btnBottom": 894,
+    "limit": 898,
+    "btnH": 52,
+    "dockCovered": true,
+    "bodyH": 549
+   }
+  },
+  "5g toast「已复制全部（10 条）」不挡「复制全部」": {
+   "ok": true,
+   "info": {
+    "toastBottom": 736,
+    "btnTop": 842,
+    "overlap": false
+   }
+  },
+  "1,210 条：打开 < 1.5 s，读屏名带千分位": {
+   "ok": true,
+   "info": {
+    "openMs": 120
+   }
+  }
+ }
+}
