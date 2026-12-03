@@ -188,6 +188,43 @@ export async function addTransaction(input: NewTx): Promise<Transaction> {
   });
 }
 
+/**
+ * 编辑一笔（FR-1.4）：只改 type / 金额 / 分类 / 时间 / 备注 / 渠道，其余字段（来源、不计入、导入信息）原样保留。
+ * 走 patchRecord：updated_at 单调递增、device_id 改为本机、入发件箱；不改 last_channel。
+ * 返回写入前的整条记录（撤销用的快照）和写入后的记录。记录不存在或已被删除时报错，不会把删掉的记录复活。
+ */
+export async function updateTransaction(
+  id: string,
+  input: NewTx,
+): Promise<{ before: Transaction; after: Transaction }> {
+  if (!Number.isInteger(input.amount_cents) || input.amount_cents <= 0) throw new Error('金额必须是正的整数分');
+  return db.transaction('rw', [db.transactions, db.settings, db.outbox], async () => {
+    const before = await db.transactions.get(id);
+    if (!before || before.deleted_at !== null) throw new Error('记录不存在');
+    const after = await patchRecord<Transaction>('transactions', id, {
+      type: input.type,
+      amount_cents: input.amount_cents,
+      category_id: input.category_id,
+      occurred_at: input.occurred_at,
+      note: (input.note ?? '').trim().slice(0, 200),
+      channel: input.channel ?? null,
+    });
+    return { before, after };
+  });
+}
+
+/** 撤销编辑：把可编辑字段整体恢复成编辑前的快照（不是软删除），同样打戳，LWW 照常 */
+export async function restoreTransaction(before: Transaction): Promise<Transaction> {
+  return patchRecord<Transaction>('transactions', before.id, {
+    type: before.type,
+    amount_cents: before.amount_cents,
+    category_id: before.category_id,
+    occurred_at: before.occurred_at,
+    note: before.note,
+    channel: before.channel,
+  });
+}
+
 /** 软删除 / 撤销删除：deleted_at 置为现在或 null，并统一打戳（F5：updated_at 单调递增、device_id 改为本机） */
 export async function setDeleted(id: string, deleted: boolean): Promise<void> {
   await patchRecord<Transaction>('transactions', id, { deleted_at: deleted ? nowMs() : null });

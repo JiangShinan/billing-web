@@ -6,11 +6,13 @@ import { CHANNEL_LABEL } from '../labels';
 interface Props {
   tx: Transaction;
   cat: Category | undefined;
+  /** 缺省 = 不显示“编辑这笔”（退款冲减等金额键盘表示不了的记录） */
+  onEdit?: () => void;
   onDelete: () => void;
   onClose: () => void;
 }
 
-export function RowActions({ tx, cat, onDelete, onClose }: Props) {
+export function RowActions({ tx, cat, onEdit, onDelete, onClose }: Props) {
   const income = tx.type === 'income';
   return (
     <>
@@ -44,13 +46,17 @@ export function RowActions({ tx, cat, onDelete, onClose }: Props) {
             {formatYuan(tx.amount_cents)}
           </span>
         </div>
+        {onEdit ? (
+          <button type="button" className="btn primary" onClick={onEdit} data-testid="row-edit">
+            编辑这笔
+          </button>
+        ) : null}
         <button type="button" className="btn danger" onClick={onDelete}>
           删除这笔
         </button>
         <button type="button" className="btn" onClick={onClose}>
           取消
         </button>
-        <p className="hint">修改金额、分类等完整编辑在迭代 1 提供；现在可以删除后重记。</p>
       </div>
     </>
   );

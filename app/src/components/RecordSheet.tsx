@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { Category, Channel, TxType } from '../core/types';
+import type { Category, Channel, Transaction, TxType } from '../core/types';
 import {
   applyKey,
   displayExpr,
@@ -15,8 +15,12 @@ import type { NewTx } from '../db';
 import { resolveSave, tryBeginSave, type SheetSavePhase } from '../core/sheet-save-gate';
 import { KEYBOARD_INSET_THRESHOLD, subscribeVisualViewport } from '../core/visual-viewport';
 import { Icon } from './Icon';
+import { amountExprOf, describeChanges, editFieldsOf, isDirty, type EditFields } from '../core/edit';
+import { DiscardSheet } from './DiscardSheet';
 
 interface Props {
+  /** 编辑模式（FR-1.4）：预填这一笔；cat 是它原来的分类（已删除 / 已隐藏时仍要显示名字） */
+  edit?: { tx: Transaction; cat: Category | undefined; catName: (id: string) => string };
   ranked: Record<TxType, Category[]>;
   lastChannel: Channel | null;
   onSave: (t: NewTx, keepOpen: boolean) => Promise<boolean>;
@@ -51,14 +55,17 @@ const KEYS: { k: Key | 'again' | 'done'; label: string; cls?: string }[] = [
 ];
 const VISIBLE = 8;
 
-export function RecordSheet({ ranked, lastChannel, onSave, onClose, saveError, onDismissError }: Props) {
-  const [type, setType] = useState<TxType>('expense');
-  const [expr, setExpr] = useState('');
-  const [catId, setCatId] = useState<string | null>(null);
+export function RecordSheet({ edit, ranked, lastChannel, onSave, onClose, saveError, onDismissError }: Props) {
+  const orig = useMemo<EditFields | null>(() => (edit ? editFieldsOf(edit.tx) : null), [edit]);
+  const [type, setType] = useState<TxType>(orig?.type ?? 'expense');
+  const [expr, setExpr] = useState(orig ? amountExprOf(orig.amount_cents) : '');
+  const [amtSel, setAmtSel] = useState(!!orig); // 编辑：金额整段选中，按数字键整段替换
+  const [discard, setDiscard] = useState(false);
+  const [catId, setCatId] = useState<string | null>(orig?.category_id ?? null);
   const [expanded, setExpanded] = useState(false);
-  const [note, setNote] = useState('');
-  const [channel, setChannel] = useState<Channel | null>(lastChannel);
-  const [occurredAt, setOccurredAt] = useState<number | null>(null); // null = 保存时取“现在”
+  const [note, setNote] = useState(orig?.note ?? '');
+  const [channel, setChannel] = useState<Channel | null>(orig ? orig.channel : lastChannel);
+  const [occurredAt, setOccurredAt] = useState<number | null>(orig?.occurred_at ?? null); // null = 保存时取“现在”
   const [closing, setClosing] = useState(false);
   const [busy, setBusy] = useState(false);
   const phaseRef = useRef<SheetSavePhase>('idle');
@@ -76,12 +83,30 @@ export function RecordSheet({ ranked, lastChannel, onSave, onClose, saveError, o
     [],
   );
 
-  const cats = ranked[type];
+  const cats = useMemo(() => {
+    const list = ranked[type];
+    if (!orig || type !== orig.type) return list;
+    // 编辑：原分类若排在“更多”里，临时放到第 1 格，打开就能看到选中态
+    const i = list.findIndex((c) => c.id === orig.category_id);
+    return i >= VISIBLE - 1 && list.length > VISIBLE ? [list[i]!, ...list.slice(0, i), ...list.slice(i + 1)] : list;
+  }, [ranked, type, orig]);
   const parsed = useMemo(() => parseAmountExpr(expr), [expr]);
-  // 默认选中排第一的分类（最常用），点“完成”就记到它上面；界面上要看得见
-  const selected = cats.find((c) => c.id === catId) ?? cats[0] ?? null;
+  // 记一笔：默认选中排第一的分类（最常用），点“完成”就记到它上面；界面上要看得见。
+  // 编辑：不默认选，只认原分类或用户点的；原分类已删除 / 已隐藏时网格无选中，但不改分类照常能保存
+  const selected = cats.find((c) => c.id === catId) ?? (edit ? null : (cats[0] ?? null));
+  const keptOrig = !!orig && !selected && catId === orig.category_id;
+  const catOk = selected?.id ?? (keptOrig ? orig.category_id : null);
   const overflow = cats.length > VISIBLE;
   const shown = expanded || !overflow ? cats : cats.slice(0, VISIBLE - 1);
+  const nowFields: EditFields | null = orig && {
+    type,
+    amount_cents: parsed.ok ? parsed.cents : -1,
+    category_id: catOk ?? '',
+    occurred_at: occurredAt ?? orig.occurred_at,
+    note,
+    channel,
+  };
+  const dirty = !!orig && !!nowFields && isDirty(orig, nowFields);
 
   const close = useCallback(() => {
     phaseRef.current = 'closing';
@@ -92,6 +117,7 @@ export function RecordSheet({ ranked, lastChannel, onSave, onClose, saveError, o
   const save = useCallback(
     async (categoryId: string, keepOpen: boolean) => {
       if (!parsed.ok) return;
+      if (orig && !dirty) return close(); // 没改动：不写库，不动 updated_at
       const begun = tryBeginSave(phaseRef.current);
       if (!begun) return;
       phaseRef.current = begun;
@@ -117,28 +143,39 @@ export function RecordSheet({ ranked, lastChannel, onSave, onClose, saveError, o
         setNote('');
       } else close();
     },
-    [parsed, type, note, channel, occurredAt, onSave, close],
+    [parsed, type, note, channel, occurredAt, onSave, close, orig, dirty],
   );
 
-  const press = (k: (typeof KEYS)[number]['k']) => {
-    if (k === 'done' || k === 'again') {
-      if (selected) void save(selected.id, k === 'again');
-      return;
+  // 编辑：金额选中时，数字 / 小数点整段替换；运算符接在原金额后；退格先取消选中再逐位删
+  const keyInput = (k: Key) => {
+    if (amtSel) {
+      setAmtSel(false);
+      if (k !== '+' && k !== '-' && k !== 'back') return setExpr(applyKey('', k));
     }
     setExpr((e) => applyKey(e, k));
   };
+  const press = (k: (typeof KEYS)[number]['k']) => {
+    if (k === 'done' || k === 'again') {
+      if (catOk) void save(catOk, k === 'again');
+      return;
+    }
+    keyInput(k);
+  };
+  /** 编辑：有改动时取消 / Esc 先问；没改动直接关 */
+  const requestClose = () => (dirty ? setDiscard(true) : close());
 
   // 物理键盘（Mac 上用）
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement).tagName === 'INPUT') return;
       if (e.key === 'Escape') {
-        if (phaseRef.current !== 'busy') close();
+        if (discard) setDiscard(false);
+        else if (phaseRef.current !== 'busy') requestClose();
         return;
       }
-      if (phaseRef.current !== 'idle') return;
-      if (/^[0-9.+-]$/.test(e.key)) setExpr((x) => applyKey(x, e.key as Key));
-      else if (e.key === 'Backspace') setExpr((x) => applyKey(x, 'back'));
+      if (phaseRef.current !== 'idle' || discard) return;
+      if (/^[0-9.+-]$/.test(e.key)) keyInput(e.key as Key);
+      else if (e.key === 'Backspace') keyInput('back');
       else if (e.key === 'Enter') press('done');
     };
     window.addEventListener('keydown', onKey);
@@ -148,15 +185,17 @@ export function RecordSheet({ ranked, lastChannel, onSave, onClose, saveError, o
   const tapCategory = (c: Category) => {
     if (phaseRef.current !== 'idle') return;
     setCatId(c.id);
-    if (parsed.ok) void save(c.id, false); // US-03：金额合法时，点分类即保存
+    if (!edit && parsed.ok) void save(c.id, false); // US-03：金额合法时，点分类即保存（编辑不这样：预填金额总是合法）
   };
   const switchType = (t: TxType) => {
     setType(t);
-    setCatId(null);
+    setCatId(orig && t === orig.type ? orig.category_id : null); // 编辑：切回原类型就回到原分类
+
     setExpanded(false);
   };
 
   const when = occurredAt ?? Date.now();
+  const whenChanged = !!orig && occurredAt !== orig.occurred_at;
   const whenLabel =
     occurredAt === null ? '现在' : `${relativeDay(dayKey(when), Date.now()) || dayTitle(dayKey(when))} ${clock(when)}`;
   const amountText =
@@ -168,31 +207,40 @@ export function RecordSheet({ ranked, lastChannel, onSave, onClose, saveError, o
           ? formatMoney(parsed.cents, { symbol: false })
           : expr;
   const size = amountText.length > 12 ? ' l' : amountText.length > 8 ? ' m' : '';
-  const err = !parsed.ok && expr !== '' ? ERR[parsed.error] : '';
+  const origYuan = orig ? `原 ¥${formatMoney(orig.amount_cents, { symbol: false })}` : '';
+  const amtChanged = !!orig && (!parsed.ok || parsed.cents !== orig.amount_cents);
+  const err = !parsed.ok && expr !== '' ? ERR[parsed.error] + (orig ? `（${origYuan}）` : '') : '';
+  const hint = err || (hasOperator(expr) ? displayExpr(expr) : '');
+  const goneTag = keptOrig ? (!edit?.cat || edit.cat.deleted_at !== null ? '已删除' : '已隐藏') : '';
 
   return (
     <div
       className={`sheet${closing ? ' closing' : ''}${kbOpen ? ' kb-open' : ''}`}
       role="dialog"
       aria-modal="true"
-      aria-label="记一笔"
+      aria-label={edit ? '修改记录' : '记一笔'}
+      data-mode={edit ? 'edit' : undefined}
       data-testid="sheet"
       aria-busy={locked || undefined}
     >
       <div className="sheet-body">
         <div className="top">
-          <button type="button" className="x" onClick={close} disabled={busy}>
+          <button type="button" className="x" onClick={requestClose} disabled={busy}>
             取消
           </button>
-          <div className="seg" role="group" aria-label="类型">
-            <button type="button" aria-pressed={type === 'expense'} onClick={() => switchType('expense')}>
-              支出
-            </button>
-            <button type="button" aria-pressed={type === 'income'} onClick={() => switchType('income')}>
-              收入
-            </button>
-          </div>
-          <label className="when">
+          {edit ? (
+            <h2 className="edit-title">改一笔</h2>
+          ) : (
+            <div className="seg" role="group" aria-label="类型">
+              <button type="button" aria-pressed={type === 'expense'} onClick={() => switchType('expense')}>
+                支出
+              </button>
+              <button type="button" aria-pressed={type === 'income'} onClick={() => switchType('income')}>
+                收入
+              </button>
+            </div>
+          )}
+          <label className={`when${whenChanged ? ' changed' : ''}`}>
             <Icon name="clock" />
             {whenLabel}
             <input
@@ -206,8 +254,8 @@ export function RecordSheet({ ranked, lastChannel, onSave, onClose, saveError, o
         {saveError ? (
           <div className="sheet-err" role="alert" data-testid="sheet-error">
             <span>{saveError}</span>
-            {saveError.startsWith('保存失败') && selected && parsed.ok ? (
-              <button type="button" onClick={() => void save(selected.id, lastKeepOpen.current)}>
+            {saveError.startsWith('保存失败') && catOk && parsed.ok ? (
+              <button type="button" onClick={() => void save(catOk, lastKeepOpen.current)}>
                 重试
               </button>
             ) : null}
@@ -218,9 +266,20 @@ export function RecordSheet({ ranked, lastChannel, onSave, onClose, saveError, o
         ) : null}
         <div className="amt-card" data-toast-slot>
           <div className="amt">
-            <span className="lbl">{selected ? <b>{selected.name}</b> : '选分类'}</span>
+            <span className={`lbl${edit ? ' edit-lbl' : ''}`}>
+              {selected ? (
+                <b>{selected.name}</b>
+              ) : keptOrig ? (
+                <>
+                  <b>{edit!.catName(orig.category_id)}</b>
+                  <em>{goneTag}</em>
+                </>
+              ) : (
+                '选分类'
+              )}
+            </span>
             <output
-              className={`v num${expr === '' ? ' placeholder' : ''}${size}`}
+              className={`v num${expr === '' ? ' placeholder' : ''}${size}${amtSel ? ' sel' : ''}`}
               aria-live="polite"
               data-testid="amount"
             >
@@ -230,7 +289,8 @@ export function RecordSheet({ ranked, lastChannel, onSave, onClose, saveError, o
             </output>
           </div>
           <div className={`expr${err ? ' err' : ''}`} data-testid="expr">
-            {err || (hasOperator(expr) ? displayExpr(expr) : '')}
+            {hint}
+            {!err && amtChanged ? <span className="was">{hint ? '　' : ''}{origYuan}</span> : null}
           </div>
         </div>
         <div className="cats" data-toast-clear role="group" aria-label="分类（金额已输入时，点分类直接保存）">
@@ -293,21 +353,47 @@ export function RecordSheet({ ranked, lastChannel, onSave, onClose, saveError, o
           onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
         />
       </div>
+      {edit ? (
+        <div className="edit-row">
+          <div className="seg" role="group" aria-label="类型">
+            <button type="button" aria-pressed={type === 'expense'} onClick={() => switchType('expense')} disabled={locked}>
+              支出
+            </button>
+            <button type="button" aria-pressed={type === 'income'} onClick={() => switchType('income')} disabled={locked}>
+              收入
+            </button>
+          </div>
+        </div>
+      ) : null}
       <div className="keys" role="group" aria-label="数字键盘">
-        {KEYS.map(({ k, label, cls }) => (
+        {KEYS.map(({ k, label, cls }) =>
+          edit && k === 'again' ? (
+            <span key={k} className="k blank" aria-hidden />
+          ) : (
           <button
             type="button"
             key={k}
             className={`k${cls ? ' ' + cls : ''}`}
             onClick={() => press(k)}
-            disabled={locked || ((k === 'done' || k === 'again') && !parsed.ok)}
+            disabled={locked || ((k === 'done' || k === 'again') && (!parsed.ok || (!!edit && !catOk)))}
             aria-label={k === 'back' ? '退格' : label}
             data-key={k}
           >
-            {k === 'back' ? <Icon name="delete" /> : k === 'done' && busy ? '保存中' : label}
+            {k === 'back' ? <Icon name="delete" /> : k === 'done' ? (busy ? '保存中' : edit ? '保存' : label) : label}
           </button>
-        ))}
+          ),
+        )}
       </div>
+      {discard && orig && nowFields ? (
+        <DiscardSheet
+          text={describeChanges(orig, nowFields, edit!.catName)}
+          onDiscard={() => {
+            setDiscard(false);
+            close();
+          }}
+          onKeep={() => setDiscard(false)}
+        />
+      ) : null}
     </div>
   );
 }
