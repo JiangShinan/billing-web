@@ -1,0 +1,323 @@
+{
+ "14": {
+  "before 上个月 点击区 ≥44×44（43.5×44，视觉 44×44）": {
+   "ok": true,
+   "info": {
+    "w": 43.5,
+    "h": 44,
+    "visualW": 44,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "before 下个月 点击区 ≥44×44（44×44，视觉 44×44）": {
+   "ok": true,
+   "info": {
+    "w": 44,
+    "h": 44,
+    "visualW": 44,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "before 支出 点击区 ≥44×44（75.5×44，视觉 76×44）": {
+   "ok": true,
+   "info": {
+    "w": 75.5,
+    "h": 44,
+    "visualW": 76,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "before 收入 点击区 ≥44×44（76×44，视觉 76×44）": {
+   "ok": true,
+   "info": {
+    "w": 76,
+    "h": 44,
+    "visualW": 76,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "before 图例1 点击区 ≥44×44（132×29.5，视觉 132×30）": {
+   "ok": false,
+   "info": {
+    "w": 132,
+    "h": 29.5,
+    "visualW": 132,
+    "visualH": 30,
+    "covered": false
+   }
+  },
+  "before 图例2 点击区 ≥44×44（132×29.5，视觉 132×30）": {
+   "ok": false,
+   "info": {
+    "w": 132,
+    "h": 29.5,
+    "visualW": 132,
+    "visualH": 30,
+    "covered": false
+   }
+  },
+  "before 图例3 点击区 ≥44×44（132×29.5，视觉 132×30）": {
+   "ok": false,
+   "info": {
+    "w": 132,
+    "h": 29.5,
+    "visualW": 132,
+    "visualH": 30,
+    "covered": false
+   }
+  },
+  "before 图例4 点击区 ≥44×44（132×30，视觉 132×30）": {
+   "ok": false,
+   "info": {
+    "w": 132,
+    "h": 30,
+    "visualW": 132,
+    "visualH": 30,
+    "covered": false
+   }
+  },
+  "before 图例名称单行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "居住",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "购物",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "餐饮",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "交通",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  }
+ },
+ "SE": {
+  "before 上个月 点击区 ≥44×44（43.5×44，视觉 44×44）": {
+   "ok": true,
+   "info": {
+    "w": 43.5,
+    "h": 44,
+    "visualW": 44,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "before 下个月 点击区 ≥44×44（44×44，视觉 44×44）": {
+   "ok": true,
+   "info": {
+    "w": 44,
+    "h": 44,
+    "visualW": 44,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "before 支出 点击区 ≥44×44（75.5×44，视觉 76×44）": {
+   "ok": true,
+   "info": {
+    "w": 75.5,
+    "h": 44,
+    "visualW": 76,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "before 收入 点击区 ≥44×44（77×44，视觉 76×44）": {
+   "ok": true,
+   "info": {
+    "w": 77,
+    "h": 44,
+    "visualW": 76,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "before 图例1 点击区 ≥44×44（117×29.5，视觉 117×30）": {
+   "ok": false,
+   "info": {
+    "w": 117,
+    "h": 29.5,
+    "visualW": 117,
+    "visualH": 30,
+    "covered": false
+   }
+  },
+  "before 图例2 点击区 ≥44×44（117×29.5，视觉 117×30）": {
+   "ok": false,
+   "info": {
+    "w": 117,
+    "h": 29.5,
+    "visualW": 117,
+    "visualH": 30,
+    "covered": false
+   }
+  },
+  "before 图例3 点击区 ≥44×44（117×29.5，视觉 117×30）": {
+   "ok": false,
+   "info": {
+    "w": 117,
+    "h": 29.5,
+    "visualW": 117,
+    "visualH": 30,
+    "covered": false
+   }
+  },
+  "before 图例4 点击区 ≥44×44（117×30，视觉 117×30）": {
+   "ok": false,
+   "info": {
+    "w": 117,
+    "h": 30,
+    "visualW": 117,
+    "visualH": 30,
+    "covered": false
+   }
+  },
+  "before 图例名称单行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "居住",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "购物",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "餐饮",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "交通",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  }
+ },
+ "15PM": {
+  "before 上个月 点击区 ≥44×44（43.5×44，视觉 44×44）": {
+   "ok": true,
+   "info": {
+    "w": 43.5,
+    "h": 44,
+    "visualW": 44,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "before 下个月 点击区 ≥44×44（44×44，视觉 44×44）": {
+   "ok": true,
+   "info": {
+    "w": 44,
+    "h": 44,
+    "visualW": 44,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "before 支出 点击区 ≥44×44（75.5×44，视觉 76×44）": {
+   "ok": true,
+   "info": {
+    "w": 75.5,
+    "h": 44,
+    "visualW": 76,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "before 收入 点击区 ≥44×44（76×44，视觉 76×44）": {
+   "ok": true,
+   "info": {
+    "w": 76,
+    "h": 44,
+    "visualW": 76,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "before 图例1 点击区 ≥44×44（172×29.5，视觉 172×30）": {
+   "ok": false,
+   "info": {
+    "w": 172,
+    "h": 29.5,
+    "visualW": 172,
+    "visualH": 30,
+    "covered": false
+   }
+  },
+  "before 图例2 点击区 ≥44×44（172×29.5，视觉 172×30）": {
+   "ok": false,
+   "info": {
+    "w": 172,
+    "h": 29.5,
+    "visualW": 172,
+    "visualH": 30,
+    "covered": false
+   }
+  },
+  "before 图例3 点击区 ≥44×44（172×29.5，视觉 172×30）": {
+   "ok": false,
+   "info": {
+    "w": 172,
+    "h": 29.5,
+    "visualW": 172,
+    "visualH": 30,
+    "covered": false
+   }
+  },
+  "before 图例4 点击区 ≥44×44（172×30，视觉 172×30）": {
+   "ok": false,
+   "info": {
+    "w": 172,
+    "h": 30,
+    "visualW": 172,
+    "visualH": 30,
+    "covered": false
+   }
+  },
+  "before 图例名称单行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "居住",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "购物",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "餐饮",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "交通",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  }
+ }
+}

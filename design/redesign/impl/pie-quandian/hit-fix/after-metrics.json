@@ -1,0 +1,224 @@
+{
+ "14": [
+  {
+   "name": "上个月",
+   "label": "上个月",
+   "w": 43.5,
+   "h": 44,
+   "visualW": 44,
+   "visualH": 44,
+   "covered": false
+  },
+  {
+   "name": "下个月",
+   "label": "下个月",
+   "w": 44,
+   "h": 44,
+   "visualW": 44,
+   "visualH": 44,
+   "covered": false
+  },
+  {
+   "name": "支出",
+   "label": "支出",
+   "w": 75.5,
+   "h": 44,
+   "visualW": 76,
+   "visualH": 44,
+   "covered": false
+  },
+  {
+   "name": "收入",
+   "label": "收入",
+   "w": 76,
+   "h": 44,
+   "visualW": 76,
+   "visualH": 44,
+   "covered": false
+  },
+  {
+   "name": "图例1",
+   "label": "居住",
+   "w": 132,
+   "h": 43.5,
+   "visualW": 132,
+   "visualH": 44,
+   "covered": false
+  },
+  {
+   "name": "图例2",
+   "label": "购物",
+   "w": 132,
+   "h": 43.5,
+   "visualW": 132,
+   "visualH": 44,
+   "covered": false
+  },
+  {
+   "name": "图例3",
+   "label": "餐饮",
+   "w": 132,
+   "h": 43.5,
+   "visualW": 132,
+   "visualH": 44,
+   "covered": false
+  },
+  {
+   "name": "图例4",
+   "label": "交通",
+   "w": 132,
+   "h": 44,
+   "visualW": 132,
+   "visualH": 44,
+   "covered": false
+  }
+ ],
+ "SE": [
+  {
+   "name": "上个月",
+   "label": "上个月",
+   "w": 43.5,
+   "h": 44,
+   "visualW": 44,
+   "visualH": 44,
+   "covered": false
+  },
+  {
+   "name": "下个月",
+   "label": "下个月",
+   "w": 44,
+   "h": 44,
+   "visualW": 44,
+   "visualH": 44,
+   "covered": false
+  },
+  {
+   "name": "支出",
+   "label": "支出",
+   "w": 75.5,
+   "h": 44,
+   "visualW": 76,
+   "visualH": 44,
+   "covered": false
+  },
+  {
+   "name": "收入",
+   "label": "收入",
+   "w": 77,
+   "h": 44,
+   "visualW": 76,
+   "visualH": 44,
+   "covered": false
+  },
+  {
+   "name": "图例1",
+   "label": "居住",
+   "w": 117,
+   "h": 43.5,
+   "visualW": 117,
+   "visualH": 44,
+   "covered": false
+  },
+  {
+   "name": "图例2",
+   "label": "购物",
+   "w": 117,
+   "h": 43.5,
+   "visualW": 117,
+   "visualH": 44,
+   "covered": false
+  },
+  {
+   "name": "图例3",
+   "label": "餐饮",
+   "w": 117,
+   "h": 43.5,
+   "visualW": 117,
+   "visualH": 44,
+   "covered": false
+  },
+  {
+   "name": "图例4",
+   "label": "交通",
+   "w": 117,
+   "h": 44,
+   "visualW": 117,
+   "visualH": 44,
+   "covered": false
+  }
+ ],
+ "15PM": [
+  {
+   "name": "上个月",
+   "label": "上个月",
+   "w": 43.5,
+   "h": 44,
+   "visualW": 44,
+   "visualH": 44,
+   "covered": false
+  },
+  {
+   "name": "下个月",
+   "label": "下个月",
+   "w": 44,
+   "h": 44,
+   "visualW": 44,
+   "visualH": 44,
+   "covered": false
+  },
+  {
+   "name": "支出",
+   "label": "支出",
+   "w": 75.5,
+   "h": 44,
+   "visualW": 76,
+   "visualH": 44,
+   "covered": false
+  },
+  {
+   "name": "收入",
+   "label": "收入",
+   "w": 76,
+   "h": 44,
+   "visualW": 76,
+   "visualH": 44,
+   "covered": false
+  },
+  {
+   "name": "图例1",
+   "label": "居住",
+   "w": 172,
+   "h": 43.5,
+   "visualW": 172,
+   "visualH": 44,
+   "covered": false
+  },
+  {
+   "name": "图例2",
+   "label": "购物",
+   "w": 172,
+   "h": 43.5,
+   "visualW": 172,
+   "visualH": 44,
+   "covered": false
+  },
+  {
+   "name": "图例3",
+   "label": "餐饮",
+   "w": 172,
+   "h": 43.5,
+   "visualW": 172,
+   "visualH": 44,
+   "covered": false
+  },
+  {
+   "name": "图例4",
+   "label": "交通",
+   "w": 172,
+   "h": 44,
+   "visualW": 172,
+   "visualH": 44,
+   "covered": false
+  }
+ ]
+}
