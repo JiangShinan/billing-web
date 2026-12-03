@@ -113,7 +113,7 @@ export function App() {
     [cats, notify, fail],
   );
 
-  /** 编辑保存（FR-1.4）：只改这一笔；toast“已修改 …　撤销”，撤销 = 整条恢复到编辑前的快照（不是软删除） */
+  /** 编辑保存（FR-1.4）：只改这一笔；toast“已修改 … 撤销”，撤销 = 整条恢复到编辑前的快照（不是软删除） */
   const onEditSave = useCallback(
     async (input: NewTx) => {
       const t = editTx;

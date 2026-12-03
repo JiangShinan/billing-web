@@ -974,6 +974,90 @@ html[data-toast-slot-on] .toast button {
   box-shadow: none;
 }
 
+/* 改一笔（编辑记录，FR-1.4）：复用记一笔面板，只多下面这些 */
+.edit-title {
+  font: 700 1.125rem/1.2 var(--f-serif);
+  letter-spacing: 0.04em;
+}
+.when.changed {
+  color: var(--ink);
+  font-weight: 700;
+}
+/* 预填的金额整段选中：按数字键整段替换，按退格进入逐位编辑 */
+.amt .v.sel {
+  background: var(--paper-3);
+  border-radius: 6px;
+  padding: 0 6px;
+}
+.amt .v.sel .caret {
+  display: none;
+}
+.expr .was {
+  color: var(--ink-2);
+}
+.expr.err .was {
+  color: var(--zhu);
+}
+/* 原分类已删除 / 已隐藏：名字照常显示，后面跟一个小标；名字太长只截名字，小标保持完整 */
+.amt .lbl.edit-lbl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 1 auto;
+  min-width: 0; /* 金额优先：名字只占金额剩下的位置，放不下就省略号 */
+}
+.sheet[data-mode='edit'] .amt .v {
+  flex: none;
+}
+.amt .lbl.edit-lbl b {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.amt .lbl.edit-lbl em {
+  flex: none;
+  font-style: normal;
+  font-size: var(--t-cap);
+  color: var(--ink-2);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0 4px;
+}
+.edit-row {
+  flex: none;
+  display: flex;
+  padding: var(--s-2) var(--pad-x) 0;
+}
+.k.blank {
+  background: transparent;
+  box-shadow: none;
+}
+.action.discard h2 {
+  font: 700 1.25rem/1.3 var(--f-sans); /* 动态文案用 sans，不进宋体子集 */
+  margin-bottom: var(--s-2);
+}
+.action.discard p {
+  font-size: var(--t-sub);
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+.action.discard .btn:first-of-type {
+  margin-top: var(--s-4);
+}
+
+/* 改一笔比记一笔多一行类型切换（≈56px）：844 高的机型（iPhone 14 / 13）会刚好多出几 px 而出现滚动条，
+   这里把行距收一点，保证内容整屏放得下、不需要滚动 */
+@media (max-height: 860px) {
+  .sheet[data-mode='edit'] .edit-row {
+    padding-top: 0;
+  }
+  .sheet[data-mode='edit'] .keys {
+    margin-top: 8px;
+  }
+  .sheet[data-mode='edit'] .cats {
+    padding-top: var(--s-3);
+  }
+}
 /* 中等高度（iPhone 14 / 13 的 844 等）：只在出现错误条时会多出 ~26px，把错误条和键盘各收一点 */
 @media (max-height: 860px) {
   .sheet-err {
@@ -1040,6 +1124,9 @@ html[data-toast-slot-on] .toast button {
   }
   .meta {
     padding-top: 4px;
+  }
+  .edit-row {
+    padding-top: 2px;
   }
   .keys {
     margin-top: 8px;
