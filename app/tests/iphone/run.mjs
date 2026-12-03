@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // pnpm e2e:iphone 的入口：一条命令跑完 iPhone 回归套件（第一层），最后合并成一份 HTML 报告。
-//   阶段 1（main）：tests/iphone/*，被测 = 本工作区 dist，在 127.0.0.1:4300 上（没有在跑就自动起 node scripts/serve.mjs 4300）
+//   阶段 1（main）：tests/iphone/*，被测 = 本工作区 dist，在 127.0.0.1:4300 上（自动起 node scripts/serve.mjs 4300；端口已被占用时报错，QA_REUSE_SERVER=1 才复用）
 //   阶段 2（upgrade）：旧包 → 新包原地升级（tests/qa/upgrade.spec.ts）。需要 4300 空闲（阶段 1 自己起的服务会在阶段 1 结束时停掉）
 // 参数原样传给 playwright，例如：pnpm e2e:iphone --update-snapshots、pnpm e2e:iphone -g 版本号
 // 环境变量：

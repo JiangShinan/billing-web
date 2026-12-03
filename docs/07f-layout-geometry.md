@@ -3,7 +3,7 @@
 - 日期：2026-12-03（UTC+8）｜负责人：测试运维｜被测：main `d957bdc`
 - 数据：全部合成数据（备注一律「示例·」开头，`app/tests/layout/fixtures.ts`），不读真实账单，不读 secrets
 - 机型：WebKit，iPhone SE 375×667（safe 20/0）、iPhone 14 390×844（47/34）、iPhone 15 Pro Max 430×932（59/34）。safe-area 按机型注入 `--safe-t/--safe-b`
-- 规模：38 个状态 × 3 机型 = 114 次检查（共量了约 1800 个可点元素、3600 个文字块、980 个对齐组），另有 17 条工具自测（反向验证）。测量前等 `document.fonts.ready` 和有限次入场动画结束。
+- 规模：约 40 个状态 × 3 机型（含更新提示条 5 个状态、记一笔面板上的 toast 1 个）的检查（共量了约 1800 个可点元素、3600 个文字块、980 个对齐组），另有 17 条工具自测（反向验证）。测量前等 `document.fonts.ready` 和有限次入场动画结束。
 
 ## 怎么跑
 
@@ -71,16 +71,18 @@ LAYOUT_PORT=4351 pnpm e2e:layout      # 4350 被占用时换端口（占用时�
 | **点击区四种遮挡**①滚到底后去掉底部留白，版本按钮落到 Dock 下面 | `dock-covers`（同时验证「没滚到底时 Dock 下的滚动内容不算」） |
 | ②一个 h1 盒子盖住上面按钮下缘 18px | `covered`（「被 h1#__inject 盖住」） |
 | ③相邻行盒子互相压住 | `covered` |
-| ④toast 压到记一笔面板的分类格上（可点击 / 点击穿透两种） | `toast-covers` |
+| ④toast 压到记一笔面板的分类格上（可点击 / 点击穿透两种；toast 用「再记」在面板上弹出） | `toast-covers` |
+| ⑤更新提示条从占位变成悬浮，盖住页标题 | `covered` / `overlap` / `out-of-viewport` |
+| ⑥更新提示条按钮（`update-now` / `update-later`）压到 30px 高 | `hit-area` |
 | 报告格式 | 失败信息含元素、坐标、`px²`；标注截图落盘；过期的已知问题条目会让用例失败 |
 
 ## 在 main `d957bdc` 上的自测结果（真问题，已登记 `known.ts`，附标注截图 `docs/qa-evidence/layout/`）
 
 | # | 问题 | 规则 | 范围 | 建议 | 截图 |
 |---|---|---|---|---|---|
-| 1 | 「我的」页 toast 压在 Dock 上（盖住 4–5 个按钮，含「记」FAB），toast 可点击会拦截 Dock，粘性的「有新版本」直到点「刷新」。原因：toast 的 bottom 由 `[data-toast-anchor]`（版本行）推算，版本行在视口外时 toast 贴屏幕底 | `toast-covers` | 导出 / 恢复 / 分享被拒 / 有新版本 / 版本复制；哪台机型中招随「我的」页版面（版本行是否在首屏）变化，ed1c706 上：有新版本 3 机型、恢复成功 3 机型、分享被拒 3 机型、导出后 14 + 15PM、版本复制仅 15PM（已登记在 known.ts，逐机型核对） | 前端：锚点只取视口内的；或「我的」页不设锚点、toast 固定在 Dock 上方 | `toast-covers-dock-me-iphone14.png` |
-| 2 | 统计页分类图例每行是 button，高 30px | `hit-area` | 统计所有有数据状态，3 机型 | 前端加高到 ≥44 或改成非按钮 | `stats-legend-30px-iphone14.png` |
-| 3 | 统计页日柱状图 28–31 根柱子，每根宽 8–10px，点击区宽 ≈10 | `hit-area` | 同上 | **需 PM / 设计决定**：每根 ≥44 宽不可能，是否改成拖选 / 前后一天按钮 | `stats-bars-10px-iphonese.png` |
+| 1 | 「我的」页 toast 压在 Dock 上（盖住 4–5 个按钮，含「记」FAB），toast 可点击会拦截 Dock。原因：toast 的 bottom 由 `[data-toast-anchor]`（版本行）推算，版本行在视口外时 toast 贴屏幕底。旧的粘性「有新版本」toast 已被更新提示条取代（占位，不盖内容），不再属于这一类 | `toast-covers` | 导出后、恢复成功、分享被拒，3 机型（142a53b 实测；「版本号复制」在新版面下三机型都不再中招，登记已删） | 前端：锚点只取视口内的；或「我的」页不设锚点、toast 固定在 Dock 上方 | `toast-covers-dock-me-iphone14.png` |
+| 2 | ~~统计页分类图例每行是 button，高 30px~~ | `hit-area` | — | **已修**（饼图分支 b956433 把行高提到 44），`known.ts` 里的 R.LEGEND 豁免已删除 | — |
+| 3 | 统计页日柱状图 28–31 根柱子，每根宽 8–10px，点击区宽 ≈10 | `hit-area` | 同上 | **PM 已拍板**：先在 `known.ts`（R.BARS）豁免；v1.0「切换月份」里改成点击就近吸附| `stats-bars-10px-iphonese.png` |
 | 4 | 错误条「知道了」按钮盒子 42×44，实际点击区 43×45，宽差 1px | `hit-area` | 明细删除失败、我的恢复失败，3 机型 | 前端 min-width:44 | `errbar-ok-button-43px-iphone14.png` |
 | 5 | PRD 上限金额（¥9,999,999.99）下合计卡的大号金额超出容器（支出超出 74px，被卡片裁掉），收入也超 | `overflow`、`out-of-viewport` | 明细，3 机型 | 前端：金额按位数缩字号 | `hero-extreme-amount-iphonese.png` |
 | 6 | 记一笔金额 12 位字符走 `.m` 号，390 宽下 ¥1,235,667.39 超出输出框 21px（SE / 15PM 不超） | `overflow` | 记一笔，仅 iPhone 14 | 前端：字号分档按宽度而不是字符数 | `sheet-amount-overflow-iphone14.png` |
@@ -89,6 +91,12 @@ LAYOUT_PORT=4351 pnpm e2e:layout      # 4350 被占用时换端口（占用时�
 提示（不算失败）：toast 暂时盖住明细最下面的行 / 我的页「从 JSON 恢复」按钮（滚动内容），见各状态报告里的「提示」。
 
 没有查出：重叠、对齐偏差、横向滚动、刘海 / Home 指示条冲突、记一笔面板和行操作弹层的任何问题（这些规则的灵敏度由上面的反向验证保证）。
+
+## 更新提示条怎么触发
+
+提示条状态在 `update-store` 模块里，没有外部入口。`fixtures.ts` 的 `showUpdateBanner()` 用真实路径触发：初始化脚本把 `ServiceWorkerRegistration.prototype.waiting` 换成「`window.__fakeWaiting` 为真时返回一个假 worker」，页面里置位后，启动轮询（前 15 秒）或切回前台的检查读到 waiting，就 `markUpdateReady`。用例只看、不点「更新」（点了会给假 worker postMessage 并刷新）。测的状态：明细 / 我的 / 统计带提示条、点「稍后」后内容回位、记一笔面板打开时提示条让路。
+
+滚动扫描时一行只露出滚动区边缘 <8px 的一条（其余已滚出），设备像素取整会让邻行抢走这一条，这种露出的细条不参与遮挡判定（点不了，滚进来时按完整样本再量）。
 
 ## 已知局限
 

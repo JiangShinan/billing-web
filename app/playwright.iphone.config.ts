@@ -1,12 +1,14 @@
 // iPhone 自动化回归套件（第一层）。一条命令：pnpm e2e:iphone（= node tests/iphone/run.mjs，会依次跑本配置的两个阶段并合并报告）。
 // - 机型：Playwright 自带 WebKit + iPhone 14 设备参数（UA、DPR 3、触屏），视口 390×844 = 主屏全屏（standalone）时的可用区域
-// - 被测：127.0.0.1:4300 上的 dist（node scripts/serve.mjs 4300；已在跑就复用）
+// - 被测：127.0.0.1:4300 上的 dist（node scripts/serve.mjs 4300）。默认不复用已有进程：端口上有别人的服务就直接报错，
+//   免得连到别的工作区的构建；确实想复用时设 QA_REUSE_SERVER=1
 // - 不依赖 Xcode、iOS 模拟器或真机；不读任何 secrets；只用合成数据
 // - 阶段 QA_PHASE=main：tests/iphone/*；QA_PHASE=upgrade：tests/qa/upgrade.spec.ts（旧包 → 新包原地升级，自己占用 4300，所以单独一个阶段）
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = Number(process.env.QA_PORT ?? 4300);
 const BASE = `http://127.0.0.1:${PORT}`;
+const REUSE = process.env.QA_REUSE_SERVER === '1';
 const PHASE = process.env.QA_PHASE ?? 'main';
 const OUT = 'test-results/iphone';
 const iphone14 = { ...devices['iPhone 14'], viewport: { width: 390, height: 844 } };
@@ -34,7 +36,7 @@ export default defineConfig({
   },
   webServer:
     PHASE === 'main'
-      ? { command: `node scripts/serve.mjs ${PORT}`, url: BASE, reuseExistingServer: true, timeout: 20_000 }
+      ? { command: `node scripts/serve.mjs ${PORT}`, url: BASE, reuseExistingServer: REUSE, timeout: 20_000 }
       : undefined,
   projects:
     PHASE === 'main'

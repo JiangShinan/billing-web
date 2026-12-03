@@ -15,7 +15,7 @@ pnpm e2e:iphone                                   # 没有 dist/ 会先 pnpm bui
 ```
 
 - 机型：Playwright 自带的 WebKit + iPhone 14 设备参数（UA、DPR 3、触屏）。视口 390×844，对应主屏全屏（standalone）时的可用区域。
-- 被测地址：`http://127.0.0.1:4300`。本工作区 `dist/` 由 `node scripts/serve.mjs 4300` 提供；端口上已有服务就直接复用。
+- 被测地址：`http://127.0.0.1:4300`。本工作区 `dist/` 由 `node scripts/serve.mjs 4300` 提供；默认**不复用**端口上已有的服务（有就直接报错，免得连到别的工作区的构建）；确实想复用时设 `QA_REUSE_SERVER=1`。
 - **不依赖 Xcode、iOS 模拟器或真机，也不需要 macOS**，Linux 和 CI 的 ubuntu runner 都能跑。
 - 报告：`app/test-results/iphone/report/index.html`（`npx playwright show-report test-results/iphone/report`）。每条用例结束时的截图都在报告里，截图基线不一致时报告里有 expected / actual / diff 三张图。升级用例的截图在 `app/test-results/iphone/upgrade-evidence/`。
 - 常用参数会原样传给 Playwright：`pnpm e2e:iphone -g 版本号`、`pnpm e2e:iphone --update-snapshots`。这两种情况会跳过升级阶段。

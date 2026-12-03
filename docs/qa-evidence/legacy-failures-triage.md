@@ -5,6 +5,8 @@
 > 22 = explore 14 + us-gherkin 3 + TC-BAK-2 2 + 规则 20 2 + empty-state 1。本文**没有改动任何用例的断言**，只给分类和建议。
 > 复核方式：日期类用例用「固定时钟」临时副本复跑，全部通过（临时副本已删除）；导入报错 4 条读源码确认调用路径；empty-state 反复跑 3 次并按动画时序推算。
 
+> **处理进度**：② 的 18 条已改（explore / us-gherkin 改用固定时钟，empty-state 等入场动画结束再量），① 的 4 条按 PM 指示保持失败，等 restore-errors 合入后再按新文案改。
+
 ## 汇总
 
 | 类别 | 条数 | 用例 | 一句话 |
@@ -69,6 +71,23 @@
   矮屏 664 下留白总量只有约 46px，所以 10px 的动画位移就够翻转大小关系；14（844）留白大，不受影响。这也解释了为什么它偶发。
 - **未做的验证**：没有再用「等动画结束」的副本复跑。结论来自源码 + 数值推算；如要 100% 确认，把 `waitForTimeout(300)` 换成「等 `document.getAnimations()` 里有限动画结束」跑几次即可。
 - **建议动作**：QA 更新用例（等入场动画结束再量，或 `emulateMedia({ reducedMotion: 'reduce' })`）。产品无问题。
+
+## 后续追加：并行 / 高负载下的偶发失败（不在上面的 22 条里）
+
+### D. 行操作面板截图偶发（②，用例等待不足）
+- **用例**：`tests/iphone/pages.spec.ts` 「行操作面板」（基线 `row-actions.png`）。sw-update 分支的回归里失败过一次：对比图（`/workspace/jizhang-qa-shots/row-actions-flake/expected-actual-diff-from-sw-update-run.png`）里实际截图比基线多往上滚了约 100px，下面整页都错位。与端口无关。
+- **原因**：`seed()` 之后页面刚 reload，各行还在 `.rise` 入场动画里（`rise-in` 420ms，`translateY(10px)` + 渐显）。此时 `tx-row` 点击要等元素稳定、滚到可点位置，滚动区（`main.scroll`）被带着往上滚了一截，行操作面板弹出后底下的列表已经偏了，截图和基线对不上。机器越忙，点击越容易落在动画里，所以偶发。
+- **修法（只改测试）**：点击前等所有「有限时长」的动画播完——注意 `.rise` 是 `animation-fill-mode: both`，播完仍留在 `document.getAnimations()` 里（`playState = finished`），所以数的是「还没 finished 的」而不是数组长度；再断言 `main.scroll` 的 `scrollTop === 0` 才点；截图前再断言一次 `scrollTop === 0`。
+- **验证**：`--workers=4 --repeat-each=12`，12 / 12 通过。修复前的失败是开发从 trace 里看到的，这里没有用旧版本在高负载下复现。
+- **产品**：无问题。
+
+### E. sw-update「单帧最大位移 < 30px」偶发（②，阈值与帧间隔无关）
+- **用例**：`tests/e2e/sw-update.spec.ts`「点「稍后」内容平滑回位」。高负载下失败的那帧：两帧间隔 91ms，h1 移了 32.9px。
+- **原因**：提示条收起是 `--upd-dur` 320ms 的过渡（`cubic-bezier(0.45, 0, 0.25, 1)`），内容共位移 72px。过渡本身是平滑的，但固定的「每帧 < 30px」只在帧间隔约 16ms 时成立；帧间隔拉到 91ms，平滑过渡在最快的一段一帧就能走 30px 以上（这条缓动在 91ms 窗口里最多走总位移的约 73%，即约 53px）。不是页面在跳。
+- **修法（只改测试）**：新增 `tests/e2e/helpers/frame-steps.ts`，按帧间隔折算上限：单帧位移 ≤ 总位移 × 缓动曲线在「一个帧间隔长的窗口」里最多走的进度 × 1.1 + 1px。帧时间改用 rAF 的时间戳。「中间过渡帧 ≥ 4」也随帧率折算（卡到 91ms 时一共只有约 3 帧），但至少 1 帧；一帧跳完 = 0 帧，仍然失败。
+- **反向验证**：① `tests/e2e/frame-steps.spec.ts`（纯计算，7 条）：16ms / 91ms / 全程 91ms 的平滑过渡都通过，其中一组数据单帧位移 > 30px（旧阈值会失败）；16ms 帧里一帧跳 72px、91ms 帧里一帧跳 72px（上限约 58px）、16ms 间隔分两帧各 36px，都被抓到。② 真实页面上临时注入 `*{transition:none !important}` 再点「稍后」：WebKit 和 Chromium 都失败（`第 3 帧位移 -72.0px / 间隔 17ms，上限 11.7px`）；用例已还原，没有提交这段注入。
+- **验证**：`sw-update-webkit` + `sw-update-chromium`（`-g 提示条占位置`）5 / 5 通过。
+- **产品**：无问题。
 
 ## 不属于上述 22 条、但相关的说明
 

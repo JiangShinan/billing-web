@@ -3,6 +3,7 @@
 // 用本地静态服务模拟部署（tests/e2e/helpers/deploy-server.ts），版本由 sw-update.setup.ts 构建。
 import { expect, test, type Page } from '@playwright/test';
 import { startDeployServer, type DeployServer } from './helpers/deploy-server';
+import { UPD_DUR_MS, analyzeFrames } from './helpers/frame-steps';
 
 const WAIT = 5_000; // 弹出提示的时限
 let server: DeployServer;
@@ -178,33 +179,47 @@ test.describe('提示条占位置，不盖内容', () => {
     // 点「稍后」：逐帧记 h1 位置——不能突然跳，终点 = 没有提示条时的位置
     await nav('明细');
     await page.waitForTimeout(450);
-    // 逐帧记 [rAF 时间戳, h1.top]。判据按时间折算（px/ms），不按“每帧”——高负载下帧间隔会拉到 90ms+，
-    // 过渡是按时间走的，帧稀了单帧位移自然变大，但速度不变；真“突然跳一下”则速度大、或总时长≈0。
+    // 逐帧记 { t: rAF 时间戳, top: h1.top }。两条互补判据（高负载下帧间隔会拉到 90ms+）：
+    // 1) frame-steps：单帧位移按「缓动最大速度 × 帧间隔」折算，平滑过渡永远过，一帧跳完会被抓到；
+    // 2) 过渡总时长 ≥ 200ms（不是瞬间到位）。过渡按时间走，帧稀了单帧位移变大但速度不变。
     await page.evaluate(() => {
       const h = document.querySelector('h1')!;
-      const w = window as unknown as { __tops: [number, number][] };
-      w.__tops = [];
-      let t0 = 0;
+      const w = window as unknown as { __frames: { t: number; top: number }[] };
+      w.__frames = [];
+      let t0 = -1;
       const f = (t: number) => {
-        t0 ||= t;
-        w.__tops.push([t, h.getBoundingClientRect().top]);
+        if (t0 < 0) t0 = t;
+        w.__frames.push({ t, top: h.getBoundingClientRect().top });
         if (t - t0 < 900) requestAnimationFrame(f);
       };
       requestAnimationFrame(f);
     });
     await page.getByTestId('update-later').click();
     await page.waitForTimeout(1100);
-    const frames = await page.evaluate(() => (window as unknown as { __tops: [number, number][] }).__tops);
-    const tops = frames.map((f) => f[1]);
-    const steps = frames.slice(1).map((f, i) => ({ dy: f[1] - frames[i]![1], dt: Math.max(f[0] - frames[i]![0], 1) }));
-    // 过渡曲线最陡处约 0.5px/ms（72px / 320ms，慢进慢出）；真跳变（72px 压在一帧内）≥ 4px/ms
-    const maxSpeed = Math.max(...steps.map((x) => Math.abs(x.dy) / x.dt));
-    expect(maxSpeed, `最大速度 ${maxSpeed.toFixed(2)}px/ms（不跳：< 1.5）`).toBeLessThan(1.5);
-    const start = frames.findIndex((f) => f[1] < tops[0]! - 1);
-    const end = frames.findIndex((f) => Math.abs(f[1] - (tops.at(-1) ?? 0)) < 1);
-    const dur = frames[end]![0] - frames[start - 1]![0]; // 从最后一个未动帧到首个到位帧
+    const frames = await page.evaluate(
+      () => (window as unknown as { __frames: { t: number; top: number }[] }).__frames,
+    );
+    const tops = frames.map((f) => f.top);
+    const steps = tops.slice(1).map((v, i) => v - tops[i]!);
+    // 单帧位移按帧间隔折算（见 helpers/frame-steps.ts）：高负载下两帧相隔 91ms 时，平滑位移一帧就能走 30px+
+    const rep = analyzeFrames(frames);
+    expect(
+      rep.worst,
+      `单帧位移不得超过「缓动最大速度 × 帧间隔」：${rep.worst ? `第 ${rep.worst.index} 帧位移 ${rep.worst.step.toFixed(1)}px / 间隔 ${rep.worst.dt.toFixed(0)}ms，上限 ${rep.worst.limit.toFixed(1)}px` : ''}`,
+    ).toBeNull();
+    // 过渡帧个数：帧率正常（间隔 ~16ms）时 ≥4；机器卡到帧间隔变大时按 320ms / 最大间隔 折算，但至少 1 帧（一帧跳完 = 0 帧）
+    const needBetween = Math.max(1, Math.min(4, Math.floor(UPD_DUR_MS / Math.max(rep.maxDt, 1)) - 1));
+    expect(rep.between, `中间过渡帧 ≥ ${needBetween}（最大帧间隔 ${rep.maxDt.toFixed(0)}ms）`).toBeGreaterThanOrEqual(
+      needBetween,
+    );
+    // 过渡总时长：从最后一个未动帧到首个到位帧 ≥ 200ms（不是瞬间跳完）
+    const start = frames.findIndex((f) => f.top < tops[0]! - 1);
+    const end = frames.findIndex((f) => Math.abs(f.top - (tops.at(-1) ?? 0)) < 1);
+    const tStart = frames[Math.max(start - 1, 0)]!.t;
+    const tEnd = (end >= 0 ? frames[end]!.t : frames.at(-1)!.t);
+    const dur = tEnd - tStart;
     expect(dur, `过渡总时长 ${Math.round(dur)}ms（≥ 200ms，不是瞬间）`).toBeGreaterThanOrEqual(200);
-    expect(Math.max(...steps.map((x) => x.dy)), '收起过程单调上移').toBeLessThanOrEqual(0.5);
+    expect(Math.max(...steps), '收起过程单调上移').toBeLessThanOrEqual(0.5);
     expect(Math.abs((tops.at(-1) ?? 0) - before), '回到无提示条的位置').toBeLessThan(1);
     await expect(page.getByTestId('update-banner')).toBeHidden();
     await nav('统计');
