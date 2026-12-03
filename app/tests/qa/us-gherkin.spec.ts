@@ -143,7 +143,7 @@ test('US-07 TC-07-1 本月合计卡：支出 ¥1,234.50 收入 ¥100.00 结余 �
 });
 
 test('删除 + 5 秒撤销（试用指南 §3）', async ({ page }) => {
-  await open(page, false);
+  await open(page);
   await record(page, '9', '购物');
   await page.getByTestId('tx-row').first().click();
   await page.getByRole('button', { name: '删除这笔' }).click();
