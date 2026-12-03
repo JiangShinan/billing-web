@@ -3,6 +3,11 @@
 # 凭据只从环境变量或 ops/secrets/cloudflare.env 读取，绝不打印 token。
 # 用法：CLOUDFLARE_API_TOKEN=... CLOUDFLARE_ACCOUNT_ID=... PAGES_PROJECT=jizhang ./ops/pages-deploy.sh
 # 生产项目是 jizhang（https://jizhang-a8a.pages.dev）。未设 PAGES_PROJECT 时默认 jizhang-trial（历史试用名）。
+# /version.json 自检：间隔递增重试，合计约 2 分钟；CDN 仍未生效只打 WARN，部署 API 成功则零退出。
+# 本地验证自检（不部署、不读 secrets）：PAGES_DEPLOY_VERSION_CHECK_ONLY=1 \
+#   PAGES_DEPLOY_VERSION_CHECK_URL=http://127.0.0.1:<port>/version.json \
+#   PAGES_DEPLOY_VERSION_CHECK_LOCAL=/path/to/version.json ./ops/pages-deploy.sh
+# 测试可设 PAGES_DEPLOY_VERSION_CHECK_INTERVALS="1 1 1" 缩短间隔。
 set -euo pipefail
 # 禁止 xtrace，避免 token 进入日志
 set +x
@@ -65,36 +70,44 @@ for raw in open(path, encoding="utf-8"):
 PY
 }
 
-if [[ -z "${CLOUDFLARE_API_TOKEN:-}" || -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]]; then
-  if [[ -f "${SECRETS_FILE}" ]]; then
-    info "从 ops/secrets/cloudflare.env 读取缺失的环境变量（不打印内容）"
-    eval "$(load_secrets_file "${SECRETS_FILE}")"
+# 只跑 /version.json 自检时不读 secrets、不校验 token、不部署。
+_VERSION_CHECK_ONLY=0
+if [[ "${PAGES_DEPLOY_VERSION_CHECK_ONLY:-}" == "1" ]]; then
+  _VERSION_CHECK_ONLY=1
+fi
+
+if [[ "${_VERSION_CHECK_ONLY}" -eq 0 ]]; then
+  if [[ -z "${CLOUDFLARE_API_TOKEN:-}" || -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]]; then
+    if [[ -f "${SECRETS_FILE}" ]]; then
+      info "从 ops/secrets/cloudflare.env 读取缺失的环境变量（不打印内容）"
+      eval "$(load_secrets_file "${SECRETS_FILE}")"
+    fi
   fi
-fi
 
-[[ -n "${CLOUDFLARE_API_TOKEN:-}" ]] || die "未设置 CLOUDFLARE_API_TOKEN。请写入环境变量或 ${SECRETS_FILE}（权限 600）。见 docs/ops/pages-deploy.md"
-[[ -n "${CLOUDFLARE_ACCOUNT_ID:-}" ]] || die "未设置 CLOUDFLARE_ACCOUNT_ID。请写入环境变量或 ${SECRETS_FILE}。见 docs/ops/pages-deploy.md"
+  [[ -n "${CLOUDFLARE_API_TOKEN:-}" ]] || die "未设置 CLOUDFLARE_API_TOKEN。请写入环境变量或 ${SECRETS_FILE}（权限 600）。见 docs/ops/pages-deploy.md"
+  [[ -n "${CLOUDFLARE_ACCOUNT_ID:-}" ]] || die "未设置 CLOUDFLARE_ACCOUNT_ID。请写入环境变量或 ${SECRETS_FILE}。见 docs/ops/pages-deploy.md"
 
-# 生产项目是 jizhang（地址 https://jizhang-a8a.pages.dev）。默认仍为历史试用名，部署生产必须显式设置 PAGES_PROJECT=jizhang。
-PAGES_PROJECT="${PAGES_PROJECT:-jizhang-trial}"
-if [[ ! "${PAGES_PROJECT}" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?$ ]]; then
-  die "PAGES_PROJECT 非法（只允许小写字母、数字、中间连字符）：已拒绝（不打印原值）"
-fi
-if [[ ! "${CLOUDFLARE_ACCOUNT_ID}" =~ ^[a-fA-F0-9]{32}$ ]]; then
-  die "CLOUDFLARE_ACCOUNT_ID 格式不像 Cloudflare Account ID（32 位十六进制）。已拒绝（不打印原值）"
-fi
+  # 生产项目是 jizhang（地址 https://jizhang-a8a.pages.dev）。默认仍为历史试用名，部署生产必须显式设置 PAGES_PROJECT=jizhang。
+  PAGES_PROJECT="${PAGES_PROJECT:-jizhang-trial}"
+  if [[ ! "${PAGES_PROJECT}" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?$ ]]; then
+    die "PAGES_PROJECT 非法（只允许小写字母、数字、中间连字符）：已拒绝（不打印原值）"
+  fi
+  if [[ ! "${CLOUDFLARE_ACCOUNT_ID}" =~ ^[a-fA-F0-9]{32}$ ]]; then
+    die "CLOUDFLARE_ACCOUNT_ID 格式不像 Cloudflare Account ID（32 位十六进制）。已拒绝（不打印原值）"
+  fi
 
-export CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID
+  export CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID
 
-if [[ ! -d "${DIST}" || ! -f "${DIST}/index.html" ]]; then
-  die "找不到 ${DIST}/index.html，请先在 app/ 构建试用版"
-fi
+  if [[ ! -d "${DIST}" || ! -f "${DIST}/index.html" ]]; then
+    die "找不到 ${DIST}/index.html，请先在 app/ 构建试用版"
+  fi
 
-if [[ ! -f "${DIST}/_headers" ]]; then
-  warn "${DIST}/_headers 不存在。前端请按 docs/ops/pages-deploy.md 把文件放入 app/public/ 后重新构建（在 app/ 执行 pnpm build）。本次仍继续部署。"
-fi
-if [[ ! -f "${DIST}/_redirects" ]]; then
-  warn "${DIST}/_redirects 不存在。前端请按 docs/ops/pages-deploy.md 把文件放入 app/public/ 后重新构建。本次仍继续部署。"
+  if [[ ! -f "${DIST}/_headers" ]]; then
+    warn "${DIST}/_headers 不存在。前端请按 docs/ops/pages-deploy.md 把文件放入 app/public/ 后重新构建（在 app/ 执行 pnpm build）。本次仍继续部署。"
+  fi
+  if [[ ! -f "${DIST}/_redirects" ]]; then
+    warn "${DIST}/_redirects 不存在。前端请按 docs/ops/pages-deploy.md 把文件放入 app/public/ 后重新构建。本次仍继续部署。"
+  fi
 fi
 
 # 从 index.html 读取构建期注入的 app-version。heredoc 放在函数体内，避免 macOS bash 3.2 解析 $() 内嵌 heredoc 失败。
@@ -109,6 +122,7 @@ PY
 
 # 普通 pnpm build 不会写 version.json（试用包由 m3-pack.sh 写）。部署前补一份，供 /version.json 健康检查。
 # 优先用 JIZHANG_VERSION，其次用 index.html 里的 meta，保证与构建注入的版本一致。
+if [[ "${_VERSION_CHECK_ONLY}" -eq 0 ]]; then
 APP_META_VERSION="$(read_app_version_meta "${DIST}/index.html")"
 if [[ ! -f "${DIST}/version.json" ]]; then
   info "dist 没有 version.json，正在生成…"
@@ -179,6 +193,7 @@ if [[ -x "${OPS_DIR}/node_modules/.bin/wrangler" ]]; then
 else
   WRANGLER=(npx --yes "wrangler@${WRANGLER_VERSION}")
   info "本地未缓存 wrangler，将使用 npx wrangler@${WRANGLER_VERSION}"
+fi
 fi
 
 # 用 /user/tokens/verify 校验 User API Token（不需要 User Details / Memberships）。
@@ -252,6 +267,7 @@ sys.exit(1)
 PY
 }
 
+if [[ "${_VERSION_CHECK_ONLY}" -eq 0 ]]; then
 info "正在校验 token…"
 if ! verify_user_token; then
   info "GET /user/tokens/verify 未通过（常见于 Account API Token），改为校验 Pages 权限…"
@@ -343,6 +359,7 @@ case "${MANIFEST_PATH}" in
   /*) ;;
   *) MANIFEST_PATH="/${MANIFEST_PATH}" ;;
 esac
+fi
 
 # 从 curl -D 头文件读取 Content-Type。同样避免 $() 内嵌 heredoc。
 read_content_type() {
@@ -427,7 +444,81 @@ raise SystemExit(0)
 PY
 }
 
-info "部署命令已结束，开始对 ${BASE} 做 HTTP 自检（含短暂重试）…"
+# 给 URL 加 cache-bust 查询参数（已有 query 则用 &）。
+append_cache_bust() {
+  python3 - "${1}" <<'PY'
+import sys, time
+url = sys.argv[1]
+bust = str(int(time.time() * 1000))
+sep = "&" if "?" in url else "?"
+print(url + sep + "t=" + bust)
+PY
+}
+
+# 间隔递增重试公网 /version.json，默认合计约 2 分钟。
+# 本地文件问题仍返回 1；远端未与本地一致（CDN 未生效等）耗尽重试后打 WARN 并返回 2，
+# 不把部署 API 已成功的发布判失败。
+check_version_json_retry() {
+  local url="$1" local_path="$2"
+  local i=0 out rc bust_url total=0 s n
+  local -a intervals
+  if [[ -n "${PAGES_DEPLOY_VERSION_CHECK_INTERVALS:-}" ]]; then
+    IFS=' ' read -r -a intervals <<< "${PAGES_DEPLOY_VERSION_CHECK_INTERVALS}"
+  else
+    intervals=(3 5 8 12 18 24 30 20)
+  fi
+  n=${#intervals[@]}
+  for s in "${intervals[@]}"; do
+    total=$((total + s))
+  done
+  while true; do
+    bust_url="$(append_cache_bust "${url}")"
+    set +e
+    out="$(check_version_json "${bust_url}" "${local_path}")"
+    rc=$?
+    set -e
+    if [[ ${rc} -eq 0 || ${rc} -eq 2 ]]; then
+      echo "${out}"
+      return "${rc}"
+    fi
+    # 本地文件读失败 / 缺字段：不是 CDN 延迟，立刻失败
+    case "${out}" in
+      *"无法读取本地"*|*"缺少 version 字段"*)
+        echo "${out}"
+        return 1
+        ;;
+    esac
+    if [[ ${i} -ge ${n} ]]; then
+      echo "${out}" | python3 -c 'import sys; sys.stdout.write(sys.stdin.read().replace("FAIL ", "WARN ", 1))'
+      warn "公网 /version.json 在约 ${total} 秒内仍未与本地一致（CDN 可能尚未生效）。部署 API 已成功，本次自检记为告警，不视为部署失败。"
+      return 2
+    fi
+    echo "第 $((i + 1)) 次：/version.json 尚未与本地一致，${intervals[i]}s 后重试…"
+    echo "${out}"
+    sleep "${intervals[i]}"
+    i=$((i + 1))
+  done
+}
+
+# 本地假服务验证自检逻辑：不读 secrets、不部署，只对给定 URL 做 /version.json 重试核对。
+if [[ "${_VERSION_CHECK_ONLY}" -eq 1 ]]; then
+  [[ -n "${PAGES_DEPLOY_VERSION_CHECK_URL:-}" ]] || die "PAGES_DEPLOY_VERSION_CHECK_ONLY=1 时需要 PAGES_DEPLOY_VERSION_CHECK_URL"
+  [[ -n "${PAGES_DEPLOY_VERSION_CHECK_LOCAL:-}" ]] || die "PAGES_DEPLOY_VERSION_CHECK_ONLY=1 时需要 PAGES_DEPLOY_VERSION_CHECK_LOCAL"
+  set +e
+  out="$(check_version_json_retry "${PAGES_DEPLOY_VERSION_CHECK_URL}" "${PAGES_DEPLOY_VERSION_CHECK_LOCAL}")"
+  rc=$?
+  set -e
+  echo "${out}"
+  if [[ ${rc} -eq 1 ]]; then
+    die "version.json 自检失败（本地文件不可用或未通过核对）"
+  fi
+  if [[ ${rc} -eq 2 ]]; then
+    warn "version.json 自检记为告警（见上）。"
+  fi
+  exit 0
+fi
+
+info "部署命令已结束，开始对 ${BASE} 做 HTTP 自检（含短暂重试；/version.json 间隔递增，约 2 分钟）…"
 ok=0
 warns=0
 fails=0
@@ -464,10 +555,11 @@ echo "${out}"
 if [[ ${rc} -eq 1 ]]; then fails=1; elif [[ ${rc} -eq 2 ]]; then warns=1; fi
 
 set +e
-out="$(check_version_json "${BASE}/version.json" "${DIST}/version.json")"
+out="$(check_version_json_retry "${BASE}/version.json" "${DIST}/version.json")"
 rc=$?
 set -e
 echo "${out}"
+# rc=1 仅本地文件问题；远端 CDN 未生效时 retry 已转为 2（WARN），不把部署判失败。
 if [[ ${rc} -eq 1 ]]; then fails=1; elif [[ ${rc} -eq 2 ]]; then warns=1; fi
 
 if [[ "${fails}" -ne 0 ]]; then

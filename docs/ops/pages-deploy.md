@@ -12,7 +12,7 @@
 3. **凭据不入库、不进日志、不进聊天长期存放。** 脚本禁止 xtrace，输出会脱敏；只读环境变量或 `ops/secrets/cloudflare.env`（目录 700、文件 600，已被 `ops/secrets/.gitignore` 忽略）。
 4. **固定工具版本，幂等发布。** 使用钉死的 wrangler；项目已存在则跳过 create；重复执行是覆盖式部署，不是重复建项目。
 5. **先校验 Token，再改云上资源。** User API Token 用 `GET /user/tokens/verify`（不额外要 User Details / Memberships）。Account API Token 该接口会 401，脚本回退到 `GET /accounts/<id>/pages/projects`，能列出即可继续。
-6. **发布后用公网 HTTP 自检。** 首页、`index.html` 里引用的 manifest、`/sw.js` 必须 200；`/version.json` 必须 200、正文是合法 JSON，且 `version` / `git` 与本地 `app/dist/version.json` 一致。content-type 不符只告警。自检地址以项目的实际 `subdomain` 为准（项目名被全局占用时可能是 `https://<name>-xxxx.pages.dev`），不要假定一定是 `https://<project>.pages.dev`。
+6. **发布后用公网 HTTP 自检。** 首页、`index.html` 里引用的 manifest、`/sw.js` 必须 200；`/version.json` 带 cache-bust 查询参数核对，必须 200、正文是合法 JSON，且 `version` / `git` 与本地 `app/dist/version.json` 一致。若尚未一致，按间隔递增重试（默认 3s、5s、8s、12s、18s、24s、30s、20s，合计约 2 分钟）。耗尽后仍未生效只打 WARN，只要部署 API 已成功就零退出（部署 API 失败仍非零）。content-type 不符只告警。自检地址以项目的实际 `subdomain` 为准（项目名被全局占用时可能是 `https://<name>-xxxx.pages.dev`），不要假定一定是 `https://<project>.pages.dev`。
 7. **PWA 缓存与安全头是正确性的一部分，不是装饰。** `sw.js` / manifest / `index.html` 必须可被重新验证，否则用户会卡在旧版本；CSP 与试用静态服务保持一致。
 8. **先写回滚路径。** Pages 生产回滚走 Dashboard 部署列表或官方 Rollback API；`wrangler rollback` 只适用于 Workers，不能用来回滚 Pages。
 
@@ -220,7 +220,7 @@ curl -sS -X POST \
 - 查询项目：`GET /accounts/<id>/pages/projects/<name>`；404 则执行 `wrangler pages project create <name> --production-branch main`；已存在则跳过。
 - 部署：`wrangler pages deploy app/dist --project-name <name> --branch main --commit-dirty=true`，只上传 `app/dist` 静态产物。本地 wrangler 必须是钉死的 4.169.1，否则改用 `npx wrangler@4.169.1`。
 - 若 `app/dist` 缺少 `_headers` 或 `_redirects`，打印警告后继续。若缺少 `version.json`（普通 `pnpm build` 不会写它），按 `JIZHANG_VERSION`、否则 `index.html` 的 `app-version` meta、否则当前 git HEAD 生成后再部署。若已有 `version.json` 但与 meta 不一致，打印警告。
-- 最后从项目 API 读取实际 `subdomain`，`curl` 检查首页、manifest（从 `app/dist/index.html` 解析，当前为 `/manifest.webmanifest`）、`/sw.js`；`/version.json` 还要和本地 `app/dist/version.json` 的 `version` / `git` 一致，否则视为自检失败。
+- 最后从项目 API 读取实际 `subdomain`，`curl` 检查首页、manifest（从 `app/dist/index.html` 解析，当前为 `/manifest.webmanifest`）、`/sw.js`；`/version.json` 带 cache-bust 与本地 `app/dist/version.json` 的 `version` / `git` 核对，间隔递增重试约 2 分钟。CDN 仍未生效只打 WARN，部署 API 成功则零退出；只有本地 `version.json` 读失败或部署 API 失败才非零退出。
 - 任何输出都会去掉 Token 原文。脚本禁止 xtrace。
 
 ## 6. 假 Token 负向测试（已做）
