@@ -16,6 +16,8 @@ import { useLive } from '../hooks';
 import { VersionLine } from '../components/VersionLine';
 import { Icon } from '../components/Icon';
 import { AboutUpdate } from '../components/AboutUpdate';
+import { ExportPreview } from '../components/ExportPreview';
+import { ENTRY_TEXT, type ExportExt } from '../core/export-preview';
 
 interface Props {
   notify: (text: string) => void;
@@ -33,6 +35,9 @@ export function MePage({ notify, fail, onOpenCategories }: Props) {
   const [busy, setBusy] = useState(false);
   /** 分享失败后可重试的格式（BUG-M3-04） */
   const [retry, setRetry] = useState<'json' | 'csv' | null>(null);
+  /** 全屏导出页（§3A.8 第 3 步）：打开时显示的格式 = 最近一次点的导出格式，没点过用 JSON */
+  const [preview, setPreview] = useState(false);
+  const [lastExt, setLastExt] = useState<ExportExt>('json');
   useEffect(() => {
     void navigator.storage?.persisted?.().then(setPersisted);
   }, []);
@@ -52,6 +57,7 @@ export function MePage({ notify, fail, onOpenCategories }: Props) {
   const exportAs = (ext: 'json' | 'csv') => {
     if (!files || busy) return;
     const label = ext === 'json' ? 'JSON' : 'CSV';
+    setLastExt(ext);
     let pending: Promise<DeliverResult>;
     try {
       pending = deliverFile(exportFile(files, ext));
@@ -139,6 +145,12 @@ export function MePage({ notify, fail, onOpenCategories }: Props) {
       <p className="hint" aria-live="polite" data-testid="export-status">
         {files ? `导出文件已准备好（${files.count} 条记录）` : '正在准备导出文件…'}
       </p>
+      {files && (
+        // 常驻入口（§3A.8 v1.2.4）：文件生成完以后始终显示；视觉一行字，热区高 ≥ 44、宽占满
+        <button type="button" className="xp-entry" onClick={() => setPreview(true)} data-testid="export-preview-entry">
+          {ENTRY_TEXT}
+        </button>
+      )}
       {retry && (
         <button
           type="button"
@@ -168,6 +180,9 @@ export function MePage({ notify, fail, onOpenCategories }: Props) {
       <AboutUpdate version={__APP_VERSION__} buildTime={__BUILD_TIME__} />
       <div className="ver-space" aria-hidden="true" />
       <VersionLine version={__APP_VERSION__} notify={notify} />
+      {preview && files && (
+        <ExportPreview files={files} initial={lastExt} notify={notify} onClose={() => setPreview(false)} />
+      )}
     </main>
   );
 }
