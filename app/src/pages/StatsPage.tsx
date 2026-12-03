@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties } from 'react';
+import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Category, Transaction, TxType } from '../core/types';
 import {
   categoryTotals,
@@ -11,6 +11,8 @@ import {
 } from '../core/stats';
 import type { Slice } from '../core/stats';
 import { monthTotals } from '../core/summary';
+import { arcStroke, GEOM, layoutDonut, midRadius, mixHex, polar, ringPath } from '../core/donut-layout';
+import { CHART_HEX, OTHER_HEX, PAPER_HI, TEXTURES, type Texture } from '../core/chart-colors';
 import { formatMoney, formatYuan } from '../core/money';
 import {
   addMonths,
@@ -204,13 +206,26 @@ export function StatsPage({ now, cats, onError }: Props) {
   );
 }
 
-/* ---------- 总览 + 环形图 ---------- */
+/* ---------- 总览 + 环形图（丙 · 古籍圈点，几何见 core/donut-layout） ---------- */
 
-function arc(cx: number, cy: number, r0: number, r1: number, a0: number, a1: number) {
-  const p = (r: number, a: number) => `${(cx + r * Math.sin(a)).toFixed(2)} ${(cy - r * Math.cos(a)).toFixed(2)}`;
-  const large = a1 - a0 > Math.PI ? 1 : 0;
-  return `M${p(r1, a0)}A${r1} ${r1} 0 ${large} 1 ${p(r1, a1)}L${p(r0, a1)}A${r0} ${r0} 0 ${large} 0 ${p(r0, a0)}Z`;
-}
+const PATTERN: Record<Texture, ReactNode> = {
+  solid: null,
+  diag: <path d="M-1 1l2-2M0 6l6-6M5 7l2-2" />,
+  dots: <circle cx="3" cy="3" r="0.9" />,
+  hline: <path d="M0 3h6" />,
+  cross: <path d="M0 0l6 6M6 0l-6 6" />,
+  vline: <path d="M3 0v6" />,
+  anti: <path d="M-1 5l2 2M0 0l6 6M5 -1l2 2" />,
+  grain: <circle cx="1.5" cy="1.5" r="0.6" />,
+};
+const texture = (i: number, key: string): Texture => (key === OTHER ? 'grain' : TEXTURES[i % TEXTURES.length]!);
+const baseHex = (i: number, key: string) => (key === OTHER ? OTHER_HEX : CHART_HEX[Math.min(i, CHART_HEX.length - 1)]!);
+/** 古籍淡彩：系列色向纸色混；选中段更浓。“其他”本身已很浅，少混一些 */
+const tint = (i: number, key: string, on: boolean) =>
+  mixHex(baseHex(i, key), PAPER_HI, key === OTHER ? (on ? 0 : 0.25) : on ? 0.22 : 0.5);
+/** 圆心金额字号分档：内圈可用宽度约 86px（r0 − 墨线 − 留白），按字符数缩小，保证不压内墨线 */
+const amtSize = (y: string) => (y.length <= 6 ? '' : y.length <= 8 ? ' s' : y.length <= 10 ? ' xs' : ' xxs');
+const deg = (r: number) => ((r * 180) / Math.PI).toFixed(6);
 
 function Overview(props: {
   loading: boolean;
@@ -232,24 +247,15 @@ function Overview(props: {
   const { loading, type, label, month, total, slices, cats, sel, onSel } = props;
   const name = (k: string) => (k === OTHER ? '其他' : (cats.get(k)?.name ?? '未分类'));
   const picked = slices.find((s) => s.key === sel) ?? null;
-  const R1 = 84,
-    R0 = 56,
-    C = 100;
-  let acc = 0;
-  const shapes = slices.map((s, i) => {
-    const a0 = (acc / 1000) * 2 * Math.PI;
-    acc += s.share;
-    const a1 = (acc / 1000) * 2 * Math.PI;
-    const mid = (a0 + a1) / 2;
-    const on = s.key === sel;
-    const dx = on ? 4 * Math.sin(mid) : 0,
-      dy = on ? -4 * Math.cos(mid) : 0;
-    return { s, i, a0, a1, on, dx, dy };
-  });
+  const g = GEOM;
+  const rm = midRadius(g);
+  const lay = useMemo(() => layoutDonut(slices.map((s) => s.cents)), [slices]);
+  const yuan = formatYuan(total);
   const aria = slices
     .slice(0, 3)
     .map((s) => `${name(s.key)} ${formatPermille(s.share, { decimals: 1 })}`)
     .join('，');
+  const toggle = (k: string) => onSel(k === sel ? null : k);
   return (
     <section className="card st-ov rise" style={{ '--i': 2 } as CSSProperties} aria-label={`本月${label}`}>
       <div className="st-ov-h">
@@ -262,31 +268,87 @@ function Overview(props: {
       </div>
       <div className="st-ov-b">
         <div className="donut">
-          <svg viewBox="0 0 200 200" role="img" aria-label={loading ? '加载中' : aria}>
+          <svg
+            viewBox={`0 0 ${g.c * 2} ${g.c * 2}`}
+            role="img"
+            aria-label={loading ? '加载中' : aria}
+            data-c={g.c}
+            data-r0={g.r0}
+            data-r1={g.r1}
+            data-rule={g.rule}
+          >
             {loading ? (
-              <circle cx={C} cy={C} r={(R0 + R1) / 2} fill="none" stroke="var(--paper-2)" strokeWidth={R1 - R0} />
-            ) : slices.length === 1 ? (
-              <circle
-                className={`sl${sel === slices[0]!.key ? ' on' : ''}`}
-                cx={C}
-                cy={C}
-                r={(R0 + R1) / 2}
-                fill="none"
-                style={{ stroke: color(0, slices[0]!.key) }}
-                strokeWidth={R1 - R0}
-                onClick={() => onSel(sel ? null : slices[0]!.key)}
-              />
+              <path className="dn-base" d={ringPath(g, 0, 2 * Math.PI)} fill="var(--paper-2)" />
             ) : (
-              shapes.map(({ s, i, a0, a1, on, dx, dy }) => (
-                <path
-                  key={s.key}
-                  className={`sl${on ? ' on' : ''}${s.key === OTHER || i === 4 ? ' edge' : ''}`}
-                  d={arc(C, C, R0, R1, a0, a1)}
-                  fill={color(i, s.key)}
-                  transform={on ? `translate(${dx.toFixed(2)} ${dy.toFixed(2)})` : undefined}
-                  onClick={() => onSel(on ? null : s.key)}
-                />
-              ))
+              <g className="dn-g">
+                <defs>
+                  {slices.map((s, i) => {
+                    const t = texture(i, s.key);
+                    return PATTERN[t] ? (
+                      <pattern key={s.key} id={`dn-tx-${i}`} width="6" height="6" patternUnits="userSpaceOnUse">
+                        {PATTERN[t]}
+                      </pattern>
+                    ) : null;
+                  })}
+                </defs>
+                {/* 底环：整圈垫第 1 段的颜色，扇区接缝处即使抗锯齿也只会透出色带，不会透出白纸 */}
+                <path className="dn-base" d={ringPath(g, 0, 2 * Math.PI)} fill={tint(0, slices[0]?.key ?? '', false)} />
+                {slices.map((s, i) => {
+                  const { a0, a1 } = lay[i]!;
+                  const on = s.key === sel;
+                  const d = ringPath(g, a0, a1);
+                  return (
+                    <g key={s.key} className={`sl${on ? ' on' : ''}`} onClick={() => toggle(s.key)}>
+                      <path
+                        className="dn-fill"
+                        d={d}
+                        fill={tint(i, s.key, on)}
+                        data-key={s.key}
+                        data-a0={deg(a0)}
+                        data-a1={deg(a1)}
+                      />
+                      {PATTERN[texture(i, s.key)] && <path className="dn-tx" d={d} fill={`url(#dn-tx-${i})`} />}
+                    </g>
+                  );
+                })}
+                {/* 界行：分界用墨线画在扇区上面，不留纸色缝 */}
+                {slices.length > 1 &&
+                  lay.map(({ a0 }, i) => {
+                    const [x0, y0] = polar(g, g.r0, a0);
+                    const [x1, y1] = polar(g, g.r1, a0);
+                    return <line key={i} className="dn-div" x1={x0} y1={y0} x2={x1} y2={y1} />;
+                  })}
+                {/* 墨线双栏：内外边缘描在色带边界上，盖住扇区的抗锯齿边 */}
+                <circle className="dn-rule" cx={g.c} cy={g.c} r={g.r1} strokeWidth={g.rule} />
+                <circle className="dn-rule" cx={g.c} cy={g.c} r={g.r0} strokeWidth={g.rule} />
+                <circle className="dn-rule2" cx={g.c} cy={g.c} r={g.r1 + 3} />
+                <circle className="dn-rule2" cx={g.c} cy={g.c} r={g.r0 - 3} />
+                {picked &&
+                  (() => {
+                    const i = slices.indexOf(picked);
+                    const { a0, a1 } = lay[i]!;
+                    const pad = slices.length > 1 ? Math.min(0.05, (a1 - a0) / 6) : 0;
+                    return <path className="dn-mark" d={arcStroke(g, g.r1 + 6, a0 + pad, a1 - pad)} />;
+                  })()}
+                {/* 朱圈：每段一个，落在环宽正中、段中线上；最小角度保证两两不重叠 */}
+                {slices.map((s, i) => {
+                  const on = s.key === sel;
+                  const { x, y } = lay[i]!;
+                  return (
+                    <g key={s.key} className={`qd${on ? ' on' : ''}`} data-key={s.key}>
+                      <circle
+                        className="qd-o"
+                        cx={x.toFixed(2)}
+                        cy={y.toFixed(2)}
+                        r={on ? g.dot : g.dot - 1.2}
+                        strokeWidth={g.dotStroke}
+                        data-rm={rm}
+                      />
+                      {on && <circle className="qd-i" cx={x.toFixed(2)} cy={y.toFixed(2)} r={1.5} />}
+                    </g>
+                  );
+                })}
+              </g>
             )}
           </svg>
           {!loading && (
@@ -299,9 +361,9 @@ function Overview(props: {
               ) : (
                 <>
                   <span className="cl">{label}</span>
-                  <b className={`num${formatYuan(total).length > 8 ? ' s' : ''}`}>
+                  <b className={`num${amtSize(yuan)}`}>
                     <span className="yen">¥</span>
-                    {formatYuan(total)}
+                    {yuan}
                   </b>
                 </>
               )}
@@ -312,9 +374,12 @@ function Overview(props: {
           {!loading &&
             slices.map((s, i) => (
               <li key={s.key}>
-                <button type="button" aria-pressed={s.key === sel} onClick={() => onSel(s.key === sel ? null : s.key)}>
-                  <i style={{ background: color(i, s.key) }} className={s.key === OTHER || i === 4 ? 'edge' : ''} />
-                  <span className="ln">{name(s.key)}</span>
+                <button type="button" aria-pressed={s.key === sel} onClick={() => toggle(s.key)}>
+                  <i style={{ backgroundColor: tint(i, s.key, false) }} className={`tx-${texture(i, s.key)}`} />
+                  <span className="ln">
+                    {name(s.key)}
+                    {s.merged && s.merged.length > 1 && <span className="sr-only">（含 {s.merged.length} 类）</span>}
+                  </span>
                   <span className="lp num">{formatPermille(s.share, { decimals: 1 })}</span>
                 </button>
               </li>
