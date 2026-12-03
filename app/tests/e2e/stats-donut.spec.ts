@@ -5,6 +5,7 @@
 //   ④ 扇区首尾相接、角度和正好 360°，沿环宽正中一圈逐点取样都打在扇区上（无白缝）。
 // 设 PIE_SHOTS=<目录> 时顺便按设备像素比截图（整屏 + 环形图区域），供人工放大检查。
 import { expect, test, type Page } from '@playwright/test';
+import { waitDbReady } from '../helpers/idb-ready';
 
 const NOW = new Date('2026-12-03T12:30:00+08:00');
 const DEC = Date.parse('2026-12-01T09:00:00+08:00');
@@ -78,19 +79,15 @@ const DEVICES = [
 ];
 
 async function seed(page: Page, rows: [string, number][]) {
+  // 等 App（Dexie）把库建好、升级完再裸开。不能自己轮询裸开库：库不存在时第一次裸开会抢先建出空 v1 库，
+  // Dexie 随后升级时不再灌默认分类（categories 为 0）。见 docs/07g-idb-race.md
+  await waitDbReady(page);
   await page.evaluate(
     async ({ rows, base }) => {
-      // 等 App（Dexie）先把库建好再写，否则会抢先建出一个没有表的空库
-      let db: IDBDatabase;
-      for (;;) {
-        db = await new Promise<IDBDatabase>((res) => {
-          const r = indexedDB.open('jizhang');
-          r.onsuccess = () => res(r.result);
-        });
-        if (db.objectStoreNames.contains('transactions')) break;
-        db.close();
-        await new Promise((r) => setTimeout(r, 100));
-      }
+      const db = await new Promise<IDBDatabase>((res) => {
+        const r = indexedDB.open('jizhang');
+        r.onsuccess = () => res(r.result);
+      });
       const tx = db.transaction('transactions', 'readwrite');
       const st = tx.objectStore('transactions');
       rows.forEach(([cat, cents], i) => {

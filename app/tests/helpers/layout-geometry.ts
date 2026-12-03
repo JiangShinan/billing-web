@@ -327,6 +327,9 @@ function pageAudit(o: PageOpts): AuditResult {
         (h.closest('label') === el && !!ctrl));
     const cw = clip.right - clip.left;
     const ch = clip.bottom - clip.top;
+    // 滚动扫描时一行只露出滚动区边缘 <8px 的一条（其余已滚出）：这条边按设备像素取整后会被邻行 / 边缘抢走，
+    // 样本只有 3 行，一行被抢就报 67% 被盖。露出这么一条本来也点不了，等它滚进来时会按完整样本再量。
+    if (scrolls(el) && (ch < 8 || cw < 8) && (ch < raw.bottom - raw.top - 1 || cw < raw.right - raw.left - 1)) continue;
     const nx = Math.min(24, Math.max(3, Math.ceil(cw / 6)));
     const ny = Math.min(24, Math.max(3, Math.ceil(ch / 6)));
     const natural = scrolls(el);

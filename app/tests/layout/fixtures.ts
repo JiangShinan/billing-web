@@ -29,6 +29,23 @@ export const test = base.extend<{ safe: Safe; layoutOpts: LayoutOptions; app: Pa
       },
       [safe.top, safe.bottom] as const,
     );
+    // 更新提示条没有外部入口（状态在 update-store 模块里）。用「registration.waiting 有值」这条真实路径触发：
+    // 页面把 window.__fakeWaiting 置 true 后，启动轮询 / 切回前台的检查读到 waiting，就会 markUpdateReady。
+    // 点「更新」会给假 worker postMessage 并刷新页面，所以布局用例只看、不点「更新」。
+    await page.addInitScript(() => {
+      const w = window as unknown as { __fakeWaiting?: boolean };
+      if (typeof ServiceWorkerRegistration === 'undefined') return;
+      const proto = ServiceWorkerRegistration.prototype;
+      const orig = Object.getOwnPropertyDescriptor(proto, 'waiting');
+      Object.defineProperty(proto, 'waiting', {
+        configurable: true,
+        get() {
+          return w.__fakeWaiting
+            ? ({ state: 'installed', postMessage() {} } as unknown as ServiceWorker)
+            : orig?.get?.call(this);
+        },
+      });
+    });
     await installShareMock(page, 'resolve');
     await page.addInitScript(() => {
       const w = window as unknown as { __qaClip: string[] };
@@ -94,4 +111,44 @@ export async function keys(page: Page, s: string) {
 /** 等 toast 出现；返回的 toast 已经停止入场动画 */
 export async function showsToast(page: Page, text: string | RegExp) {
   await expect(page.getByTestId('toast')).toContainText(text);
+}
+
+/** 等所有有限时长的动画 / 过渡结束（无限循环的装饰动画，如空状态插画的 float，不等） */
+export const settleAnimations = (page: Page) =>
+  page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
+  );
+
+/** 让「有新版本」提示条出现（update-banner 可见、展开动画结束）。不点「更新」。 */
+export async function showUpdateBanner(page: Page) {
+  await page.evaluate(() => ((window as unknown as { __fakeWaiting: boolean }).__fakeWaiting = true));
+  const banner = page.getByTestId('update-banner');
+  await expect(async () => {
+    // 启动轮询只有 15 秒；之后靠切回前台的检查再读一次 waiting
+    await page.evaluate(() => {
+      const set = (v: string) => Object.defineProperty(document, 'visibilityState', { value: v, configurable: true });
+      set('hidden');
+      document.dispatchEvent(new Event('visibilitychange'));
+      set('visible');
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await expect(banner).toBeVisible({ timeout: 1500 });
+  }).toPass({ timeout: 20_000 });
+  // 展开是 grid 0fr→1fr 的高度过渡（--upd-dur 320ms）；等动画跑完再量
+  await settleAnimations(page);
+  await expect(page.getByTestId('update-now')).toBeVisible();
+}
+
+/** 记一笔面板打开时弹出一个 toast：输入 35，点「再记一笔」，面板保持打开，toast「已记」 */
+export async function toastOverSheet(page: Page) {
+  await page.getByTestId('fab').click();
+  await expect(page.getByTestId('sheet')).toBeVisible();
+  await keys(page, '35');
+  await page.locator('[data-key="again"]').click();
+  await expect(page.getByTestId('toast')).toBeVisible();
 }

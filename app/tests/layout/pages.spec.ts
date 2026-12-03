@@ -6,7 +6,21 @@ import type { Page } from '@playwright/test';
 import { setShareMode } from '../qa/share-mock';
 import { expectLayoutClean } from '../helpers/layout-geometry';
 import { KNOWN } from './known';
-import { EXTREME, RICH, THIN, expect, failWrites, keys, seedRows, showsToast, tab, test } from './fixtures';
+import {
+  EXTREME,
+  RICH,
+  THIN,
+  expect,
+  failWrites,
+  keys,
+  seedRows,
+  settleAnimations,
+  showUpdateBanner,
+  showsToast,
+  tab,
+  test,
+  toastOverSheet,
+} from './fixtures';
 import { backupFile } from '../iphone/fixtures';
 
 const scrollEnd = (page: Page) =>
@@ -254,23 +268,47 @@ test.describe('预算', () => {
   });
 });
 
-test.describe('其他 toast', () => {
-  test('有新版本（粘性 toast，带「刷新」）', async ({ app, layoutOpts }, info) => {
+test.describe('更新提示条', () => {
+  // 提示条是应用外壳的第一行（占位，不盖内容）：要看它有没有压住标题 / 把内容挤出屏、按钮热区是否 ≥44×44
+  test('有新版本·明细', async ({ app, layoutOpts }, info) => {
     await seedRows(app, RICH());
-    await app.evaluate(() => window.dispatchEvent(new CustomEvent('jz:need-refresh', { detail: () => {} })));
-    await showsToast(app, '有新版本');
-    await check('其他·有新版本 toast·明细', { page: app, opts: layoutOpts, info });
+    await showUpdateBanner(app);
+    await check('其他·更新提示条·明细', { page: app, opts: layoutOpts, info });
   });
-  test('有新版本 toast 压在「我的」页', async ({ app, layoutOpts }, info) => {
+  test('有新版本·我的', async ({ app, layoutOpts }, info) => {
     await tab(app, '我的');
-    await app.evaluate(() => window.dispatchEvent(new CustomEvent('jz:need-refresh', { detail: () => {} })));
-    await showsToast(app, '有新版本');
-    await check('其他·有新版本 toast·我的', { page: app, opts: layoutOpts, info });
+    await showUpdateBanner(app);
+    await check('其他·更新提示条·我的', { page: app, opts: layoutOpts, info });
   });
-  test('有新版本 toast 压在记一笔面板', async ({ app, layoutOpts }, info) => {
+  test('有新版本·统计', async ({ app, layoutOpts }, info) => {
+    await seedRows(app, RICH());
+    await tab(app, '统计');
+    await statsReady(app);
+    await showUpdateBanner(app);
+    await check('其他·更新提示条·统计', { page: app, opts: layoutOpts, info });
+  });
+  test('有新版本·点「稍后」后收起，内容回位', async ({ app, layoutOpts }, info) => {
+    await seedRows(app, RICH());
+    const top0 = await app.locator('h1').evaluate((e) => e.getBoundingClientRect().top);
+    await showUpdateBanner(app);
+    expect(await app.locator('h1').evaluate((e) => e.getBoundingClientRect().top)).toBeGreaterThan(top0);
+    await app.getByTestId('update-later').click();
+    await expect(app.getByTestId('update-banner')).toBeHidden();
+    await settleAnimations(app);
+    expect(Math.abs((await app.locator('h1').evaluate((e) => e.getBoundingClientRect().top)) - top0)).toBeLessThan(1);
+    await check('其他·更新提示条·稍后收起', { page: app, opts: layoutOpts, info });
+  });
+  test('记一笔面板打开时提示条让路（收起）', async ({ app, layoutOpts }, info) => {
+    await showUpdateBanner(app);
     await openSheet(app);
-    await app.evaluate(() => window.dispatchEvent(new CustomEvent('jz:need-refresh', { detail: () => {} })));
-    await showsToast(app, '有新版本');
-    await check('其他·有新版本 toast·记一笔', { page: app, opts: layoutOpts, info });
+    await expect(app.getByTestId('update-banner')).toBeHidden();
+    await check('其他·更新提示条·记一笔面板', { page: app, opts: layoutOpts, info });
+  });
+});
+
+test.describe('其他 toast', () => {
+  test('记一笔面板上的 toast（再记一笔）', async ({ app, layoutOpts }, info) => {
+    await toastOverSheet(app);
+    await check('其他·toast·记一笔面板', { page: app, opts: layoutOpts, info });
   });
 });

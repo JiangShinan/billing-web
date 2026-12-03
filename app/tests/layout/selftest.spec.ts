@@ -12,7 +12,7 @@ import {
   type Issue,
   type IssueKind,
 } from '../helpers/layout-geometry';
-import { RICH, expect, keys, seedRows, showsToast, tab, test } from './fixtures';
+import { RICH, expect, keys, seedRows, showUpdateBanner, tab, test, toastOverSheet } from './fixtures';
 
 // 页面有 CSP（style-src 不含 unsafe-inline），<style> 标签会被拦；用构造样式表（adoptedStyleSheets）注入，不改 CSP
 const css = (page: Page, text: string) =>
@@ -124,7 +124,11 @@ test.describe('反向验证：注入问题，检查必须报出', () => {
     expect(has(await auditLayout(app, layoutOpts), 'dock-covers', /./), '注入前不应有').toHaveLength(0);
     await css(app, 'main.scroll{padding-bottom:0 !important}.ver-space{display:none !important}');
     await scrollEnd(app);
-    const r = has(await auditLayout(app, layoutOpts), 'dock-covers', /app-version.*被 Dock 盖住/);
+    const r = has(
+      await auditLayout(app, layoutOpts),
+      'dock-covers',
+      /app-version.*被 Dock 盖住|Dock 盖住了.*app-version/,
+    );
     expect(r.length, '版本按钮被 Dock 盖住').toBeGreaterThan(0);
   });
 
@@ -164,10 +168,7 @@ test.describe('反向验证：注入问题，检查必须报出', () => {
   });
 
   test('遮挡④被 toast 盖住：toast 压在记一笔面板的分类格上', async ({ app, layoutOpts }) => {
-    await app.getByTestId('fab').click();
-    await expect(app.getByTestId('sheet')).toBeVisible();
-    await app.evaluate(() => window.dispatchEvent(new CustomEvent('jz:need-refresh', { detail: () => {} })));
-    await showsToast(app, '有新版本');
+    await toastOverSheet(app);
     expect(
       has(await auditLayout(app, layoutOpts), 'toast-covers', /./),
       '注入前 toast 在金额卡下沿，不盖分类',
@@ -183,10 +184,7 @@ test.describe('反向验证：注入问题，检查必须报出', () => {
   });
 
   test('遮挡④续：toast 点击穿透时视觉上盖住按钮也要报', async ({ app, layoutOpts }) => {
-    await app.getByTestId('fab').click();
-    await expect(app.getByTestId('sheet')).toBeVisible();
-    await app.evaluate(() => window.dispatchEvent(new CustomEvent('jz:need-refresh', { detail: () => {} })));
-    await showsToast(app, '有新版本');
+    await toastOverSheet(app);
     await settle(app);
     const y = await app
       .locator('.cat')
@@ -194,6 +192,37 @@ test.describe('反向验证：注入问题，检查必须报出', () => {
       .evaluate((e) => e.getBoundingClientRect().top + 4);
     await css(app, `html .toast{top:${y}px !important;bottom:auto !important}`);
     expect(has(await auditLayout(app, layoutOpts), 'toast-covers', /./).length).toBeGreaterThan(0);
+  });
+
+  test('遮挡⑤更新提示条盖住页标题（提示条从占位变成悬浮）', async ({ app, layoutOpts }) => {
+    await seedRows(app, RICH());
+    await showUpdateBanner(app);
+    expect(has(await auditLayout(app, layoutOpts), 'covered', /./), '注入前提示条是占位，不盖任何东西').toHaveLength(0);
+    await css(
+      app,
+      '.upd-wrap{position:fixed !important;top:0;left:0;right:0;z-index:50}.app{padding-top:0 !important}',
+    );
+    await settle(app);
+    const res = await auditLayout(app, layoutOpts);
+    expect(
+      has(res, 'covered', /./).length + has(res, 'out-of-viewport', /./).length + has(res, 'overlap', /./).length,
+      '悬浮后应报出盖住 / 重叠',
+    ).toBeGreaterThan(0);
+  });
+
+  test('热区⑥更新提示条按钮缩到 30px 高要报 hit-area', async ({ app, layoutOpts }) => {
+    await seedRows(app, RICH());
+    await showUpdateBanner(app);
+    expect(
+      has(await auditLayout(app, layoutOpts), 'hit-area', /./),
+      '注入前 update-now / update-later ≥44',
+    ).toHaveLength(0);
+    await css(
+      app,
+      '[data-testid="update-later"],[data-testid="update-now"]{min-height:0 !important;height:30px !important;flex:none !important}',
+    );
+    await settle(app);
+    expect(has(await auditLayout(app, layoutOpts), 'hit-area', /update-(now|later)/).length).toBeGreaterThan(0);
   });
 
   test('报告：失败时给出点名元素、坐标、重叠面积，并落盘标注截图', async ({ app, layoutOpts }, info) => {
