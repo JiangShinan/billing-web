@@ -12,7 +12,9 @@ import {
   THIN,
   expect,
   failWrites,
+  generateExport,
   keys,
+  meReady,
   seedRows,
   settleAnimations,
   showUpdateBanner,
@@ -163,12 +165,12 @@ test.describe('记一笔', () => {
 test.describe('我的', () => {
   test('顶部', async ({ app, layoutOpts }, info) => {
     await tab(app, '我的');
-    await expect(app.getByTestId('export-status')).toContainText('已准备好');
+    await meReady(app);
     await check('我的·顶部', { page: app, opts: layoutOpts, info });
   });
   test('滚到底', async ({ app, layoutOpts }, info) => {
     await tab(app, '我的');
-    await expect(app.getByTestId('export-status')).toContainText('已准备好');
+    await meReady(app);
     await scrollEnd(app);
     await check('我的·滚到底', { page: app, opts: layoutOpts, info });
   });
@@ -185,22 +187,24 @@ test.describe('我的', () => {
   test('导出后 toast', async ({ app, layoutOpts }, info) => {
     await seedRows(app, RICH());
     await tab(app, '我的');
-    await expect(app.getByTestId('export-status')).toContainText('已准备好');
-    await app.getByTestId('export-csv').click();
-    await showsToast(app, 'CSV');
-    await check('我的·导出后 toast', { page: app, opts: layoutOpts, info });
+    await meReady(app);
+    await generateExport(app, 'csv');
+    await app.getByTestId('export-share').click();
+    await showsToast(app, /已导出 CSV/);
+    await check('导出页·导出后 toast', { page: app, opts: layoutOpts, info });
   });
   test('分享被拒·重试按钮', async ({ app, layoutOpts }, info) => {
     await seedRows(app, RICH());
     await tab(app, '我的');
-    await expect(app.getByTestId('export-status')).toContainText('已准备好');
+    await meReady(app);
+    await generateExport(app, 'json');
     await setShareMode(app, 'NotAllowedError');
     const dl = app.waitForEvent('download');
-    await app.getByTestId('export-json').click();
+    await app.getByTestId('export-share').click();
     await dl;
     await showsToast(app, '分享未完成');
     await expect(app.getByTestId('export-retry')).toBeVisible();
-    await check('我的·分享被拒重试', { page: app, opts: layoutOpts, info });
+    await check('导出页·分享被拒重试', { page: app, opts: layoutOpts, info });
   });
   test('恢复成功 toast', async ({ app, layoutOpts }, info) => {
     await tab(app, '我的');
@@ -237,7 +241,19 @@ test.describe('统计', () => {
     await statsReady(app);
     await expect(app.locator('.bars .col').first()).toBeAttached();
     await scrollEnd(app);
-    await check('统计·有数据·滚到底', { page: app, opts: layoutOpts, info });
+    // 日柱在页顶：滚到底后可能完全离开视口，此时命中区检查看不到柱子，
+    // 不应再要求 known 里的 button.col 豁免「仍然出现」，否则会偶发误报已修好。
+    const barsInView = await app
+      .locator('.bars .col')
+      .first()
+      .evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return r.bottom > 8 && r.top < innerHeight - 8;
+      });
+    await expectLayoutClean(app, info, '统计·有数据·滚到底', {
+      ...layoutOpts,
+      known: barsInView ? KNOWN['统计·有数据·滚到底'] : undefined,
+    });
   });
   test('收入', async ({ app, layoutOpts }, info) => {
     await seedRows(app, RICH());

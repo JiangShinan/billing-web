@@ -95,6 +95,18 @@ export const EXTREME = () => [
 /** 数据不足 7 天：只有本月最近 3 天 */
 export const THIN = () => RICH().slice(0, 4);
 
+/** 「我的」页就绪：新流程「全部导出」入口出现（不再等 export-status「已准备好」） */
+export const meReady = (page: Page) => expect(page.getByTestId('export-all')).toBeVisible();
+
+/** 全部导出 → 选格式 → 生成，停在 5c（文件已生成） */
+export async function generateExport(page: Page, ext: 'json' | 'csv') {
+  await page.getByTestId('export-all').click();
+  await expect(page.getByRole('heading', { level: 1, name: '导出' })).toBeVisible();
+  await page.getByTestId(`export-${ext}`).check();
+  await page.getByTestId('export-generate').click();
+  await expect(page.getByTestId('export-status')).toContainText('文件已生成', { timeout: 15_000 });
+}
+
 /** 通过「我的 → 从 JSON 恢复」导入合成账本，刷新后停在明细 */
 export async function seedRows(page: Page, rows: object[]) {
   await tab(page, '我的');

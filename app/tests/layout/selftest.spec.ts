@@ -107,19 +107,19 @@ test.describe('反向验证：注入问题，检查必须报出', () => {
 
   test('点击区：真的比 44 小（把按钮压到 30 高）', async ({ app, layoutOpts }) => {
     await tab(app, '我的');
-    await expect(app.getByTestId('export-status')).toContainText('已准备好'); // 准备好之前按钮是 disabled，检查会跳过
-    expect(has(await auditLayout(app, layoutOpts), 'hit-area', /export-csv/)).toHaveLength(0);
+    await expect(app.getByTestId('export-all')).toBeVisible();
+    expect(has(await auditLayout(app, layoutOpts), 'hit-area', /export-all/)).toHaveLength(0);
     await css(
       app,
-      '[data-testid="export-csv"]{flex:none !important;min-height:30px !important;height:30px !important;padding:0 !important}',
+      '[data-testid="export-all"]{flex:none !important;min-height:30px !important;height:30px !important;padding:0 !important}',
     );
-    const r = has(await auditLayout(app, layoutOpts), 'hit-area', /export-csv.*实际点击区 \d+×(29|30|31)/);
+    const r = has(await auditLayout(app, layoutOpts), 'hit-area', /export-all.*实际点击区 \d+×(29|30|31)/);
     expect(r.length).toBeGreaterThan(0);
   });
 
   test('遮挡①被 Dock 盖住：滚到底最后一个按钮落在 Dock 下面', async ({ app, layoutOpts }) => {
     await tab(app, '我的');
-    await expect(app.getByTestId('export-status')).toContainText('已准备好');
+    await expect(app.getByTestId('export-all')).toBeVisible();
     await scrollEnd(app);
     expect(has(await auditLayout(app, layoutOpts), 'dock-covers', /./), '注入前不应有').toHaveLength(0);
     await css(app, 'main.scroll{padding-bottom:0 !important}.ver-space{display:none !important}');
@@ -140,20 +140,20 @@ test.describe('反向验证：注入问题，检查必须报出', () => {
 
   test('遮挡②被相邻 h1 抢走下缘', async ({ app, layoutOpts }) => {
     await tab(app, '我的');
-    await expect(app.getByTestId('export-status')).toContainText('已准备好');
+    await expect(app.getByTestId('export-all')).toBeVisible();
     expect(has(await auditLayout(app, layoutOpts), 'covered', /./)).toHaveLength(0);
     // 一个 h1 的盒子（line-height 过大 / 负 margin 一类写法的后果）向上伸出，盖住上面按钮下缘 18px
     await app.evaluate(() => {
       // 小屏（SE）上按钮在首屏之外：先滚到视口正中再量，注入的 fixed h1 才真的压在按钮下缘上
-      document.querySelector('[data-testid="export-csv"]')!.scrollIntoView({ block: 'center' });
-      const b = document.querySelector('[data-testid="export-csv"]')!.getBoundingClientRect();
+      document.querySelector('[data-testid="export-all"]')!.scrollIntoView({ block: 'center' });
+      const b = document.querySelector('[data-testid="export-all"]')!.getBoundingClientRect();
       const h = document.createElement('h1');
       h.id = '__inject';
       h.textContent = '标题';
       h.style.cssText = `position:fixed;z-index:20;margin:0;left:${b.left}px;width:${b.width}px;top:${b.bottom - 18}px;height:40px;pointer-events:auto`;
       document.body.appendChild(h);
     });
-    const r = has(await auditLayout(app, layoutOpts), 'covered', /export-csv.*被 h1#__inject.*盖住/);
+    const r = has(await auditLayout(app, layoutOpts), 'covered', /export-all.*被 h1#__inject.*盖住/);
     expect(r.length, 'h1 抢走按钮下缘').toBeGreaterThan(0);
   });
 
