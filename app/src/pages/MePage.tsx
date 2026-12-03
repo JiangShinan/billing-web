@@ -15,6 +15,7 @@ import { db } from '../db';
 import { useLive } from '../hooks';
 import { VersionLine } from '../components/VersionLine';
 import { Icon } from '../components/Icon';
+import { AboutUpdate } from '../components/AboutUpdate';
 
 interface Props {
   notify: (text: string) => void;
@@ -164,12 +165,7 @@ export function MePage({ notify, fail, onOpenCategories }: Props) {
       </label>
       <p className="hint">恢复时按记录 id 合并，同一条记录保留较新的版本。</p>
       <h2 className="sec">关于</h2>
-      <div className="card me-card">
-        <div className="kv">
-          <span>构建时间</span>
-          <span>{__BUILD_TIME__}</span>
-        </div>
-      </div>
+      <AboutUpdate version={__APP_VERSION__} buildTime={__BUILD_TIME__} />
       <div className="ver-space" aria-hidden="true" />
       <VersionLine version={__APP_VERSION__} notify={notify} />
     </main>
