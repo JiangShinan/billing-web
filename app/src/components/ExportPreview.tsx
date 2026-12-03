@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { trapTab } from '../core/tabbable';
 import type { ExportFiles } from '../backup';
 import {
   copiedText,
@@ -31,17 +32,18 @@ export function ExportPreview({ files, initial, notify, onCopied, onClose }: Pro
   const titleId = useId();
   const preRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const pageRef = useRef<HTMLDivElement>(null);
   const text = ext === 'json' ? files.json : files.csv;
 
+  // 打开时焦点给「关闭」；关闭后由导出页把焦点还给触发按钮（先去掉导出页 inert 再 focus）。Tab 在页内循环。
   useEffect(() => {
-    const prev = document.activeElement as HTMLElement | null;
     closeRef.current?.focus({ preventScroll: true });
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      prev?.focus?.({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+      trapTab(e, pageRef.current);
     };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
   useEffect(() => {
     if (preRef.current) preRef.current.scrollTop = 0;
@@ -72,7 +74,14 @@ export function ExportPreview({ files, initial, notify, onCopied, onClose }: Pro
 
   const [sizeNum, sizeUnit] = formatBytes(utf8Bytes(text)).split(' ');
   return (
-    <div className="xp" role="dialog" aria-modal="true" aria-labelledby={titleId} data-testid="export-preview">
+    <div
+      ref={pageRef}
+      className="xp"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
+      data-testid="export-preview"
+    >
       <header className="xp-hd">
         <h1 id={titleId}>导出数据</h1>
         <button type="button" ref={closeRef} className="xp-x" onClick={onClose}>

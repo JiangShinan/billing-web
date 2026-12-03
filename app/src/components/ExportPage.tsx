@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { createPortal, flushSync } from 'react-dom';
 import {
   dataVersion,
   deliverFile,
@@ -27,6 +28,7 @@ import {
 } from '../core/export-preview';
 import { exportSummary, recordJsonExported } from '../export-reminder-store';
 import { ExportPreview } from './ExportPreview';
+import { trapTab } from '../core/tabbable';
 import { Icon } from './Icon';
 
 /**
@@ -48,17 +50,6 @@ const FORMATS: { ext: ExportExt; title: string; desc: string }[] = [
   { ext: 'json', title: 'JSON 完整备份', desc: '含记录、分类、预算、规则、导入批次，可在本 App 恢复' },
 ];
 
-function tabbable(root: HTMLElement): HTMLElement[] {
-  const sel =
-    'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
-  return [...root.querySelectorAll<HTMLElement>(sel)].filter((el) => {
-    if (el instanceof HTMLInputElement && el.type === 'radio' && !el.checked) return false;
-    const r = el.getBoundingClientRect();
-    const st = getComputedStyle(el);
-    return r.width > 0 && r.height > 0 && st.visibility !== 'hidden' && st.display !== 'none';
-  });
-}
-
 export default function ExportPage({ initial, notify, onClose }: Props) {
   const titleId = useId();
   const [ext, setExt] = useState<ExportExt>(initial);
@@ -70,35 +61,36 @@ export default function ExportPage({ initial, notify, onClose }: Props) {
   const abort = useRef<AbortController | null>(null);
   const backRef = useRef<HTMLButtonElement>(null);
   const pageRef = useRef<HTMLDivElement>(null);
+  const previewEntryRef = useRef<HTMLButtonElement>(null);
+  const previewOpenerRef = useRef<HTMLElement | null>(null);
   const summary = useLive(exportSummary, []);
   const version = useLive(dataVersion, []);
   const mode = preferredDelivery();
   const files = phase.k === 'ready' ? phase.files : null;
   const expired = !!files && version !== undefined && version !== files.version;
 
-  // 打开时焦点给「我的」返回键；关闭后由 MePage 把焦点还给「全部导出」。
+  // 打开时焦点给「我的」返回键；关闭后由 MePage 把焦点还给打开它的那个控件。
   // Escape 返回（全屏导出页打开时由它自己处理）。Tab 在页内循环，避免落到浏览器外壳（inert 只挡住下面的 .app）。
   const previewOpen = useRef(false);
   previewOpen.current = preview;
+  const openPreview = () => {
+    const a = document.activeElement;
+    previewOpenerRef.current = a instanceof HTMLElement ? a : null;
+    setPreview(true);
+  };
+  const closePreview = () => {
+    // 同步关掉 5f、去掉导出页 inert，再把焦点还给触发按钮
+    flushSync(() => setPreview(false));
+    const el = previewOpenerRef.current;
+    previewOpenerRef.current = null;
+    const target = el && el.isConnected ? el : previewEntryRef.current;
+    target?.focus({ preventScroll: true });
+  };
   useEffect(() => {
     backRef.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !previewOpen.current) onClose();
-      if (e.key !== 'Tab' || previewOpen.current) return;
-      const root = pageRef.current;
-      if (!root) return;
-      const list = tabbable(root);
-      if (!list.length) return;
-      const first = list[0]!;
-      const last = list[list.length - 1]!;
-      const active = document.activeElement as HTMLElement | null;
-      if (e.shiftKey && (active === first || !root.contains(active))) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && (active === last || !root.contains(active))) {
-        e.preventDefault();
-        first.focus();
-      }
+      if (!previewOpen.current) trapTab(e, pageRef.current);
     };
     window.addEventListener('keydown', onKey);
     return () => {
@@ -184,6 +176,7 @@ export default function ExportPage({ initial, notify, onClose }: Props) {
       aria-modal="true"
       aria-labelledby={titleId}
       data-testid="export-page"
+      inert={preview}
     >
       <button type="button" ref={backRef} className="xpg-back" onClick={onClose} aria-label="返回我的">
         <Icon name="left" />
@@ -365,8 +358,9 @@ export default function ExportPage({ initial, notify, onClose }: Props) {
               // 常驻入口（§3A.8 v1.2.4）：生成完以后始终显示；视觉一行字，热区高 ≥ 44、宽占满
               <button
                 type="button"
+                ref={previewEntryRef}
                 className="xp-entry"
-                onClick={() => setPreview(true)}
+                onClick={openPreview}
                 data-testid="export-preview-entry"
               >
                 {ENTRY_TEXT}
@@ -386,15 +380,18 @@ export default function ExportPage({ initial, notify, onClose }: Props) {
           </>
         )}
       </div>
-      {preview && files && (
-        <ExportPreview
-          files={files}
-          initial={ext}
-          notify={notify}
-          onCopied={(x) => x === 'json' && recordJsonExported()}
-          onClose={() => setPreview(false)}
-        />
-      )}
+      {preview &&
+        files &&
+        createPortal(
+          <ExportPreview
+            files={files}
+            initial={ext}
+            notify={notify}
+            onCopied={(x) => x === 'json' && recordJsonExported()}
+            onClose={closePreview}
+          />,
+          document.body,
+        )}
     </div>
   );
 }

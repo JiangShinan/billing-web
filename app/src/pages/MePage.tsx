@@ -35,12 +35,21 @@ export function MePage({ notify, fail, onOpenCategories, onShellInert }: Props) 
     void navigator.storage?.persisted?.().then(setPersisted);
   }, []);
   const exportAllRef = useRef<HTMLButtonElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+  const openExport = (ext: ExportExt) => {
+    const a = document.activeElement;
+    openerRef.current = a instanceof HTMLElement ? a : null;
+    setExportOpen(ext);
+  };
   const closeExport = useCallback(() => {
-    // 同步卸掉导出页、去掉外壳 inert，再把焦点还给「全部导出」。
+    // 同步卸掉导出页、去掉外壳 inert，再把焦点还给打开它的那个控件。
     // 分两拍的话，focus() 会落在仍 inert 的子树里，被浏览器丢掉。不滚动，避免「我的」页位置跳一下。
     flushSync(() => setExportOpen(null));
     flushSync(() => onShellInert(false));
-    exportAllRef.current?.focus({ preventScroll: true });
+    const el = openerRef.current;
+    openerRef.current = null;
+    const target = el && el.isConnected ? el : exportAllRef.current;
+    target?.focus({ preventScroll: true });
   }, [onShellInert]);
   useLayoutEffect(() => {
     onShellInert(!!exportOpen);
@@ -87,7 +96,7 @@ export function MePage({ notify, fail, onOpenCategories, onShellInert }: Props) 
         <div className="remind rise" role="note" aria-label="备份提醒" data-testid="backup-reminder">
           <p>{REMINDER_TEXT}</p>
           <div>
-            <button type="button" onClick={() => setExportOpen('json')}>
+            <button type="button" onClick={() => openExport('json')}>
               去备份
             </button>
             <button type="button" onClick={() => saveReminder((s) => dismissThisMonth(s, Date.now()))}>
@@ -139,7 +148,7 @@ export function MePage({ notify, fail, onOpenCategories, onShellInert }: Props) 
         type="button"
         ref={exportAllRef}
         className="btn primary"
-        onClick={() => setExportOpen('csv')}
+        onClick={() => openExport('csv')}
         data-testid="export-all"
       >
         {EXPORT_ALL}
