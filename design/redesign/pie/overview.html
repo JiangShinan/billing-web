@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=1210, initial-scale=1">
+<title>统计页环形图 · 三个古风方向对照</title>
+<link rel="stylesheet" href="../shared/redesign.css">
+<link rel="stylesheet" href="shared/pie.css">
+<script>if (location.hash.includes('still')) document.documentElement.classList.add('still');</script>
+</head>
+<body class="board">
+<div class="paper"></div>
+<header class="board-head">
+  <h1>统计页环形图 · 三个方向</h1>
+  <p>示例数据为虚构。只用 SVG/CSS。扇区有纹理或朱圈，图例有文字，不靠颜色一种通道。推荐见下方。</p>
+</header>
+<div class="board-cols">
+  <article class="frame dir-a" id="fa">
+    <div class="cap"><span class="k">甲 · 铜钱</span><span class="s">外圆内方</span></div>
+    <div class="inner">
+      <div id="a-multi" aria-label="甲 多分类">
+        <div class="donut-row"><div><div class="donut"></div><div class="coin-cap"></div></div><ul class="legend"></ul></div>
+      </div>
+      <div class="single-row" id="a-single" style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)">
+        <div class="donut"></div>
+        <div class="single-note">单分类：完整一枚钱<br><span class="v num" style="font-size:18px">¥12,000.00</span><b>工资</b> 100%</div>
+      </div>
+    </div>
+  </article>
+  <article class="frame dir-b" id="fb">
+    <div class="cap"><span class="k">乙 · 印泥矿物</span><span class="s">印章双线 + 矿物色</span></div>
+    <div class="inner">
+      <div id="b-multi" aria-label="乙 多分类">
+        <div class="donut-row"><div class="donut"></div><ul class="legend"></ul></div>
+      </div>
+      <div class="single-row" id="b-single" style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)">
+        <div class="donut"></div>
+        <div class="single-note">单分类：完整印泥环<br><span class="v num" style="font-size:18px">¥12,000.00</span><b>工资</b> 100%</div>
+      </div>
+    </div>
+  </article>
+  <article class="frame dir-c" id="fc">
+    <div class="cap"><span class="k">丙 · 古籍圈点 <em>推荐</em></span><span class="s">朱墨套印</span></div>
+    <div class="inner">
+      <div id="c-multi" aria-label="丙 多分类">
+        <div class="donut-row"><div class="donut"></div><ul class="legend"></ul></div>
+      </div>
+      <div class="single-row" id="c-single" style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)">
+        <div class="donut"></div>
+        <div class="single-note">单分类：淡彩整环 + 朱圈<br><span class="v num" style="font-size:18px">¥12,000.00</span><b>工资</b> 100%</div>
+      </div>
+    </div>
+  </article>
+</div>
+<p class="board-foot"><strong>推荐丙 · 古籍圈点。</strong>它和现有账册、印章、纸面最合，圆心金额不被挤掉，小分类用朱圈标记也不糊成一团。甲的方孔钱面目最清楚，但合计要挪到钱下，钱文还占一圈位置。乙是现状的加深版，颗粒感和矿物色更像印泥，改动小、风险低，辨识度不如另外两套鲜明。</p>
+<script src="shared/pie.js"></script>
+<script>
+PiePreview.draw(document.getElementById('a-multi'), { kind: 'tongqian', rows: PiePreview.CATS, selected: 0, centerLabel: '支出' });
+PiePreview.draw(document.getElementById('a-single'), { kind: 'tongqian', rows: PiePreview.SINGLE, selected: null, centerLabel: '收入' });
+PiePreview.draw(document.getElementById('b-multi'), { kind: 'yinni', rows: PiePreview.CATS, selected: 0, centerLabel: '支出' });
+PiePreview.draw(document.getElementById('b-single'), { kind: 'yinni', rows: PiePreview.SINGLE, selected: null, centerLabel: '收入' });
+PiePreview.draw(document.getElementById('c-multi'), { kind: 'quandian', rows: PiePreview.CATS, selected: 0, centerLabel: '支出' });
+PiePreview.draw(document.getElementById('c-single'), { kind: 'quandian', rows: PiePreview.SINGLE, selected: null, centerLabel: '收入' });
+</script>
+</body></html>

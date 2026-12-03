@@ -1,0 +1,78 @@
+/* 古风环形图预览页：在 redesign.css 之上补充图表与对照布局 */
+html.still *, html.still *::before, html.still *::after { animation: none !important; }
+
+.page.pie-page { overflow: hidden; padding-bottom: 128px; }
+.donut text { writing-mode: horizontal-tb !important; direction: ltr; letter-spacing: 0; }
+.donut .coin-ch { fill: #5A3E22; font-family: var(--f-serif) !important; font-weight: 700 !important; }
+.ctr-fo { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 64px; text-align: center; color: var(--ink); writing-mode: horizontal-tb; }
+.ctr-fo .ctr-lb { font: 500 11px/1.2 var(--f-sans); color: var(--ink-2); }
+.ctr-fo .ctr-v { font: 700 18px/1.15 var(--f-serif); font-variant-numeric: tabular-nums lining-nums; margin-top: 3px; }
+.dir-tag { font: 500 11px/1 var(--f-sans); letter-spacing: .08em; color: var(--ink-2);
+  border: 1px solid var(--line); background: var(--paper-hi); border-radius: 999px; padding: 5px 10px; }
+.dir-tag b { font-weight: 700; color: var(--ink); letter-spacing: 0; }
+.pie-lead { font-size: 12.5px; color: var(--ink-2); line-height: 1.45; padding: 0 6px 8px; text-wrap: balance; }
+
+.stats-seg { display: flex; justify-content: center; margin: 0 0 12px; }
+.seg { display: flex; padding: 2px; border-radius: var(--r-pill); background: var(--paper-3); box-shadow: inset 0 1px 2px rgba(60,50,30,.12); }
+.seg button { font-size: 15px; min-height: 38px; min-width: 72px; padding: 0 16px; border-radius: var(--r-pill); color: var(--ink-2); }
+.seg button.on { color: var(--ink); font-weight: 700; background: var(--paper-hi); box-shadow: var(--sh-1); }
+
+.card.pad16 { padding: 14px 16px; }
+.card + .card { margin-top: 12px; }
+.card-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
+.card-h h2 { font: 700 20px/1.3 var(--f-serif); letter-spacing: .02em; }
+.card-h .delta { font: 700 13px/1 var(--f-serif); padding: 7px 10px; border-radius: 999px; background: var(--paper-2); }
+
+.donut-row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.donut { position: relative; flex: none; width: 168px; height: 168px; }
+.dir-a .donut { width: 176px; height: 176px; }
+.donut svg { width: 100%; height: 100%; overflow: visible; transform: none; }
+.donut .ctr-lb { font: 500 11px/1 var(--f-sans); fill: var(--ink-2); }
+.donut .ctr-v { font: 700 17px/1 var(--f-serif); fill: var(--ink); font-variant-numeric: tabular-nums lining-nums; }
+.donut .coin-ch { font: 700 13px/1 var(--f-serif); fill: #5A3E22; }
+
+.coin-cap { display: flex; align-items: baseline; justify-content: center; gap: 8px; margin-top: 6px; }
+.coin-cap .lb { font-size: 12px; color: var(--ink-2); }
+.coin-cap .v { font: 700 20px/1 var(--f-serif); font-variant-numeric: tabular-nums lining-nums; }
+
+.legend { flex: 1; min-width: 0; list-style: none; }
+.legend button { width: 100%; display: flex; align-items: center; gap: 6px; min-height: 30px; font-size: 13.5px; color: var(--ink); border-radius: 8px; padding: 0 2px; text-align: left; }
+.legend button[aria-pressed="true"] { background: var(--paper-2); font-weight: 600; }
+.legend .chip { width: 12px; height: 12px; border-radius: 3px; flex: none; background: var(--c); box-shadow: 0 0 0 1px rgba(30,27,22,.18); position: relative; overflow: hidden; }
+/* 图例色块上的纹理，与扇区同一套（不只靠颜色） */
+.legend .chip[data-p="1"] { background-image: repeating-linear-gradient(45deg, transparent 0 2px, rgba(246,241,228,.55) 2px 3px); }
+.legend .chip[data-p="2"] { background-image: radial-gradient(circle at 50% 50%, rgba(246,241,228,.75) 1.1px, transparent 1.2px); background-size: 5px 5px; }
+.legend .chip[data-p="3"] { background-image: repeating-linear-gradient(0deg, transparent 0 2.5px, rgba(246,241,228,.55) 2.5px 3.5px); }
+.legend .chip[data-p="4"] { background-image: repeating-linear-gradient(45deg, transparent 0 3px, rgba(246,241,228,.5) 3px 4px), repeating-linear-gradient(-45deg, transparent 0 3px, rgba(246,241,228,.4) 3px 4px); }
+.legend .chip[data-p="5"] { background-image: repeating-linear-gradient(90deg, transparent 0 2.5px, rgba(246,241,228,.55) 2.5px 3.5px); }
+.legend .chip[data-p="6"] { background-image: linear-gradient(45deg, rgba(246,241,228,.6) 25%, transparent 25% 50%, rgba(246,241,228,.6) 50% 75%, transparent 75%); background-size: 6px 6px; }
+.legend .ln { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.legend .ln .mn { font-size: 10.5px; color: var(--ink-3t); margin-left: 4px; font-style: normal; font-weight: 400; }
+.legend .lp { font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 13px; }
+.legend .seal.sm { width: 22px; height: 22px; font-size: 11px; border-radius: 6px; box-shadow: 0 0 0 1px var(--ink) inset, 0 0 0 2px var(--paper) inset, 0 0 0 2.5px rgba(30,27,22,.3) inset; }
+
+.single-row { display: flex; align-items: center; gap: 16px; margin-top: 8px; }
+.single-row .donut { width: 112px; height: 112px; }
+.single-note { font-size: 13px; color: var(--ink-2); line-height: 1.55; }
+.single-note b { color: var(--ink); font-weight: 600; }
+.single-note .v { font: 700 22px/1.2 var(--f-serif); color: var(--ink); display: block; margin: 4px 0 6px; font-variant-numeric: tabular-nums lining-nums; }
+
+.note { font-size: 12px; color: var(--ink-3t); line-height: 1.5; margin-top: 8px; padding: 0 2px; }
+
+/* —— 对照总览（宽画板） —— */
+body.board { width: 1210px; height: 920px; overflow: hidden; }
+.board .paper, .board .sb, .board .hi, .board .dock, .board .sample-tag { display: none; }
+.board-head { position: relative; z-index: 2; padding: 22px 28px 12px; display: flex; justify-content: space-between; align-items: end; }
+.board-head h1 { font: 700 26px/1.2 var(--f-sans); letter-spacing: .04em; }
+.board-head p { font-size: 13.5px; color: var(--ink-2); max-width: 640px; text-align: right; line-height: 1.5; }
+.board-cols { position: relative; z-index: 2; display: flex; gap: 16px; padding: 8px 20px 0; }
+.frame { width: 382px; background: var(--paper-hi); border-radius: 18px; box-shadow: var(--sh-2); overflow: hidden; }
+.frame .cap { padding: 12px 16px 8px; display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px dashed var(--line); }
+.frame .cap .k { font: 700 16px/1.3 var(--f-sans); }
+.frame .cap .k em { font-style: normal; font-size: 11px; color: var(--zhu); border: 1px solid var(--zhu); border-radius: 4px; padding: 1px 5px; margin-left: 8px; font-weight: 600; letter-spacing: .06em; }
+.frame .cap .s { font-size: 12px; color: var(--ink-2); }
+.frame .inner { padding: 10px 14px 16px; }
+.frame .donut { width: 168px; height: 168px; }
+.frame.dir-a .donut { width: 176px; height: 176px; }
+.board-foot { position: relative; z-index: 2; margin: 14px 20px 0; padding: 12px 16px; background: var(--paper-hi); border-radius: 12px; box-shadow: var(--sh-1); font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
+.board-foot strong { color: var(--ink); font-weight: 650; }

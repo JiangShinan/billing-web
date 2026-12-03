@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=390, initial-scale=1">
+<title>乙 · 印泥矿物</title>
+<link rel="stylesheet" href="../shared/redesign.css">
+<link rel="stylesheet" href="shared/pie.css">
+<script>if (location.hash.includes('still')) document.documentElement.classList.add('still');</script>
+</head>
+<body class="dir-b">
+<script src="../shared/icons.js"></script>
+<div class="paper"></div>
+<div class="sb"><span>11:30</span><i></i></div>
+<span class="sample-tag">示例数据</span>
+<main class="page pie-page">
+  <header class="hd rise">
+    <h1>统计</h1>
+    <span class="dir-tag">乙 · <b>印泥矿物</b></span>
+  </header>
+  <p class="pie-lead">正圆环，圆心放金额。矿物色加印泥颗粒，内外是印章双线。藤黄加墨线。</p>
+  <div class="stats-seg rise" style="--i:1"><div class="seg" role="group" aria-label="类型"><button class="on">支出</button><button>收入</button></div></div>
+
+  <section class="card pad16 rise" style="--i:2" id="multi" aria-label="本月支出">
+    <div class="card-h"><span class="overline" style="color:var(--ink-2)">2026年11月 · 示例</span><span class="delta">较上月 −12.4%</span></div>
+    <div class="donut-row">
+      <div class="donut"></div>
+      <ul class="legend"></ul>
+    </div>
+    <p class="note">图例色块带同一套纹理。长按或悬停可见矿物名（不进宋体子集）。</p>
+  </section>
+
+  <section class="card pad16 rise" style="--i:3" id="single" aria-label="单分类示例">
+    <div class="card-h"><h2>单分类</h2><span class="overline" style="color:var(--ink-2)">收入 · 示例</span></div>
+    <div class="single-row">
+      <div class="donut"></div>
+      <div class="single-note">
+        只有一类时画成完整的印泥环，圆心写合计。
+        <span class="v num">¥12,000.00</span>
+        <b>工资</b> 100%
+      </div>
+    </div>
+  </section>
+</main>
+<nav class="dock" aria-label="主导航">
+  <button class="tab"><script>document.write(ic('book'))</script>明细</button>
+  <button class="tab on"><script>document.write(ic('pie'))</script>统计</button>
+  <span class="tab fab-slot"></span>
+  <button class="tab"><script>document.write(ic('wallet'))</script>预算</button>
+  <button class="tab"><script>document.write(ic('user'))</script>我的</button>
+  <button class="fab" aria-label="记一笔">记</button>
+</nav>
+<div class="hi"></div>
+<script src="shared/pie.js"></script>
+<script>
+PiePreview.draw(document.getElementById('multi'), { kind: 'yinni', rows: PiePreview.CATS, selected: 0, centerLabel: '支出' });
+PiePreview.draw(document.getElementById('single'), { kind: 'yinni', rows: PiePreview.SINGLE, selected: null, centerLabel: '收入' });
+</script>
+</body></html>
