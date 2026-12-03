@@ -1539,17 +1539,25 @@ html[data-toast-slot-on] .toast button {
 .rk-n {
   font-size: 15.5px;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  display: flex;
+  align-items: baseline;
   white-space: nowrap;
 }
+/* 只有分类名被省略号截断；「已删除」标签和占比始终完整（flex: none），不会被截成一个空框 */
+.rk-nm {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .rk-n small {
+  flex: none;
   font-size: 12.5px;
   color: var(--ink-3t);
   margin-left: 6px;
   font-variant-numeric: tabular-nums;
 }
 .rk-n em {
+  flex: none;
   font-style: normal;
   font-size: 11px;
   color: var(--ink-2);

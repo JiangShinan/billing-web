@@ -428,7 +428,7 @@ function Ranking(props: {
                 <div className="rk-m">
                   <div className="rk-t">
                     <span className="rk-n">
-                      {c?.name ?? '未分类'}
+                      <span className="rk-nm">{c?.name ?? '未分类'}</span>
                       {c?.deleted_at ? <em>已删除</em> : null}
                       <small>{formatPermille(share, { decimals: 1 })}</small>
                     </span>
