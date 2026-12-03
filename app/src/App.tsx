@@ -3,13 +3,16 @@ import type { Category, Channel, Transaction, TxType } from './core/types';
 import { monthKey } from './core/time';
 import { formatMoney } from './core/money';
 import { rankCategories } from './core/summary';
+import { isEditable } from './core/edit';
 import {
   addTransaction,
   allCategories,
   getSetting,
   monthTransactions,
   recentTransactions,
+  restoreTransaction,
   setDeleted,
+  updateTransaction,
   type NewTx,
 } from './db';
 import { useLive, useNow } from './hooks';
@@ -47,6 +50,7 @@ export function App() {
   const [meSub, setMeSub] = useState<'categories' | null>(null);
   const [sheet, setSheet] = useState(false);
   const [rowTx, setRowTx] = useState<Transaction | null>(null);
+  const [editTx, setEditTx] = useState<Transaction | null>(null);
   const [toast, setToast] = useState<ToastData | null>(null);
   const [error, setError] = useState<string | null>(null);
   /** 导出页打开时外壳（提示条、页面、Dock）inert，导出页和 toast 在外壳外不受影响 */
@@ -70,10 +74,10 @@ export function App() {
   const catList = useLive(allCategories, [], (e) => fail(e, '读取分类'));
   const recent = useLive(
     () => recentTransactions(now - 30 * 86_400_000),
-    [sheet],
+    [sheet || !!editTx],
     (e) => fail(e, '读取常用分类'),
   );
-  const lastChannel = useLive(() => getSetting<Channel | null>('last_channel', 'wechat'), [sheet]);
+  const lastChannel = useLive(() => getSetting<Channel | null>('last_channel', 'wechat'), [sheet || !!editTx]);
   const orderModes = useLive(getOrderModes, []);
   const cats = useMemo(() => new Map((catList ?? []).map((c) => [c.id, c])), [catList]);
   const ranked = useMemo<Record<TxType, Category[]>>(
@@ -105,6 +109,33 @@ export function App() {
     [cats, notify, fail],
   );
 
+  /** 编辑保存（FR-1.4）：只改这一笔；toast“已修改 …　撤销”，撤销 = 整条恢复到编辑前的快照（不是软删除） */
+  const onEditSave = useCallback(
+    async (input: NewTx) => {
+      const t = editTx;
+      if (!t) return false;
+      try {
+        const { before, after } = await updateTransaction(t.id, input);
+        setFreshId(after.id);
+        const name = cats.get(after.category_id)?.name ?? '已删除分类';
+        const mk = monthKey(after.occurred_at);
+        const moved = mk !== monthKey(before.occurred_at) && mk !== month ? `（已移到 ${Number(mk.slice(5))} 月）` : '';
+        notify(`已修改 ${name} ${formatMoney(after.amount_cents)}${moved}`, {
+          label: '撤销',
+          run: () =>
+            restoreTransaction(before)
+              .then(() => setFreshId(before.id))
+              .catch((e) => fail(e, '撤销')),
+        });
+        return true;
+      } catch (e) {
+        fail(e, '保存');
+        return false;
+      }
+    },
+    [editTx, cats, month, notify, fail],
+  );
+
   const onDelete = useCallback(async () => {
     const t = rowTx;
     setRowTx(null);
@@ -117,15 +148,16 @@ export function App() {
     }
   }, [rowTx, notify, fail]);
 
+  const catName = useCallback((id: string) => cats.get(id)?.name ?? '已删除分类', [cats]);
   const ready = catList !== undefined && lastChannel !== undefined;
-  // 记一笔面板 / 行操作单打开时提示条先收起（免得刷新丢掉没存的输入）
-  const bannerOpen = useBannerOpen(sheet || !!rowTx);
+  // 记一笔 / 改一笔面板、行操作单打开时提示条先收起（免得刷新丢掉没存的输入）
+  const bannerOpen = useBannerOpen(sheet || !!rowTx || !!editTx);
   return (
     <>
       <div className={`app${bannerOpen ? ' upd-on' : ''}`} inert={shellInert}>
         {/* 新版本提示条：外壳第一行，占位置不盖内容；内容区在它下面（见 .upd-wrap / .app.upd-on） */}
         <UpdateBanner open={bannerOpen} />
-        {error && !sheet && (
+        {error && !sheet && !editTx && (
           <div className="errbar" role="alert" data-testid="errbar">
             <span>{error}</span>
             <button type="button" onClick={() => setError(null)}>
@@ -185,18 +217,33 @@ export function App() {
             )}
           </div>
         </nav>
-        {sheet && ready && (
+        {(sheet || editTx) && ready && (
           <RecordSheet
+            key={editTx?.id ?? 'new'}
+            edit={editTx ? { tx: editTx, cat: cats.get(editTx.category_id), catName } : undefined}
             ranked={ranked}
             lastChannel={lastChannel}
-            onSave={onSave}
-            onClose={() => setSheet(false)}
+            onSave={editTx ? onEditSave : onSave}
+            onClose={() => (editTx ? setEditTx(null) : setSheet(false))}
             saveError={error}
             onDismissError={() => setError(null)}
           />
         )}
         {rowTx && (
-          <RowActions tx={rowTx} cat={cats.get(rowTx.category_id)} onDelete={onDelete} onClose={() => setRowTx(null)} />
+          <RowActions
+            tx={rowTx}
+            cat={cats.get(rowTx.category_id)}
+            onEdit={
+              isEditable(rowTx)
+                ? () => {
+                    setEditTx(rowTx);
+                    setRowTx(null);
+                  }
+                : undefined
+            }
+            onDelete={onDelete}
+            onClose={() => setRowTx(null)}
+          />
         )}
       </div>
       {/* toast 在外壳外：导出页打开、外壳 inert 时，5g「已复制全部」仍能看见、能点、能被读屏读到 */}
