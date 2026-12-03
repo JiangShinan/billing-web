@@ -5,6 +5,7 @@ import {
   readToastAnchorBottom,
   rectsOverlap,
   toastBottomOffset,
+  toastClearance,
   toastSlotTop,
 } from '../toast-anchor';
 
@@ -67,5 +68,15 @@ describe('toastSlotTop（记一笔面板：toast 放在金额卡下面的空白�
   });
   it('没有禁区：贴在槽下面', () => {
     expect(toastSlotTop({ top: 0, bottom: 100 }, null)).toBe(108);
+  });
+});
+
+describe('toast 占用的底部留白（--toast-clear）', () => {
+  it('= toast 距视口底 + toast 高 + 间隙', () => {
+    expect(toastClearance(112, 50)).toBe(112 + 50 + TOAST_GAP);
+    expect(toastClearance(300, 50, 8)).toBe(358);
+  });
+  it('负值按 0 算', () => {
+    expect(toastClearance(-5, -1)).toBe(TOAST_GAP);
   });
 });

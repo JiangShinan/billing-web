@@ -1,0 +1,128 @@
+{
+ "14": {
+  "1-我的·分类管理（滚动位置 0）": {
+   "w": 318,
+   "h": 48,
+   "visualW": 318,
+   "visualH": 48,
+   "covered": false,
+   "ok": true
+  },
+  "2-分类页·‹ 我的": {
+   "w": 68.5,
+   "h": 44,
+   "visualW": 68,
+   "visualH": 44,
+   "covered": false,
+   "ok": true
+  },
+  "3-手动排序·恢复自动排序": {
+   "w": 84,
+   "h": 44,
+   "visualW": 84,
+   "visualH": 44,
+   "covered": false,
+   "ok": true
+  },
+  "4-toast 显示时·新增分类": {
+   "w": 350,
+   "h": 60,
+   "visualW": 350,
+   "visualH": 60,
+   "covered": false,
+   "ok": true
+  },
+  "4-toast 显示时·最后一行分类": {
+   "w": 350,
+   "h": 59.5,
+   "visualW": 350,
+   "visualH": 60,
+   "covered": false,
+   "ok": true
+  }
+ },
+ "SE": {
+  "1-我的·分类管理（滚动位置 0）": {
+   "w": 303,
+   "h": 48,
+   "visualW": 303,
+   "visualH": 48,
+   "covered": false,
+   "ok": true
+  },
+  "2-分类页·‹ 我的": {
+   "w": 68.5,
+   "h": 44,
+   "visualW": 68,
+   "visualH": 44,
+   "covered": false,
+   "ok": true
+  },
+  "3-手动排序·恢复自动排序": {
+   "w": 84,
+   "h": 44,
+   "visualW": 84,
+   "visualH": 44,
+   "covered": false,
+   "ok": true
+  },
+  "4-toast 显示时·新增分类": {
+   "w": 335,
+   "h": 60,
+   "visualW": 335,
+   "visualH": 60,
+   "covered": false,
+   "ok": true
+  },
+  "4-toast 显示时·最后一行分类": {
+   "w": 335,
+   "h": 59.5,
+   "visualW": 335,
+   "visualH": 60,
+   "covered": false,
+   "ok": true
+  }
+ },
+ "15PM": {
+  "1-我的·分类管理（滚动位置 0）": {
+   "w": 358,
+   "h": 48,
+   "visualW": 358,
+   "visualH": 48,
+   "covered": false,
+   "ok": true
+  },
+  "2-分类页·‹ 我的": {
+   "w": 68.5,
+   "h": 44,
+   "visualW": 68,
+   "visualH": 44,
+   "covered": false,
+   "ok": true
+  },
+  "3-手动排序·恢复自动排序": {
+   "w": 84,
+   "h": 44,
+   "visualW": 84,
+   "visualH": 44,
+   "covered": false,
+   "ok": true
+  },
+  "4-toast 显示时·新增分类": {
+   "w": 390,
+   "h": 60,
+   "visualW": 390,
+   "visualH": 60,
+   "covered": false,
+   "ok": true
+  },
+  "4-toast 显示时·最后一行分类": {
+   "w": 390,
+   "h": 59.5,
+   "visualW": 390,
+   "visualH": 60,
+   "covered": false,
+   "ok": true
+  }
+ }
+}

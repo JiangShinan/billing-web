@@ -108,6 +108,7 @@ export const singleLine = (p, sel) =>
       const lines = new Set(rects.map((r) => Math.round(r.top))).size;
       return { text: el.textContent.trim().slice(0, 16), lines, ok: lines <= 1 || el.getBoundingClientRect().height < lh * 1.6 };
     }),
+    sel,
   );
 
 /** 范围内所有可见按钮 / 链接 / 开关 / 输入的热区（宽高都 ≥ 44；行内文字链接只看高） */
@@ -133,3 +134,33 @@ export const hitTargets = (p, scope = 'body') =>
       })
       .filter((x) => x.h < 44 || x.w < 44);
   }, scope);
+
+/**
+ * 实际点击区（和 QA tests/qa/hit.ts 同一算法）：以元素中心为起点，沿水平 / 竖直方向每 0.5px 用 elementFromPoint 探测，
+ * 命中本元素（或子孙）的连续范围就是可点的宽和高。被 Dock / toast / 其他元素盖住的部分不算。
+ * locator 要唯一匹配一个元素。返回 { w, h, visualW, visualH, covered }（中心点被盖住时 w = h = 0）。
+ */
+export const sampledHit = (locator) =>
+  locator.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const hits = (x, y) => {
+      if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return false;
+      const t = document.elementFromPoint(x, y);
+      return !!t && (t === el || el.contains(t));
+    };
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    if (!hits(cx, cy)) return { w: 0, h: 0, visualW: Math.round(r.width), visualH: Math.round(r.height), covered: true };
+    const span = (dx, dy) => {
+      let d = 0;
+      while (d < 200 && hits(cx + dx * (d + 0.5), cy + dy * (d + 0.5))) d += 0.5;
+      return d;
+    };
+    return {
+      w: Math.round((span(-1, 0) + span(1, 0)) * 10) / 10,
+      h: Math.round((span(0, -1) + span(0, 1)) * 10) / 10,
+      visualW: Math.round(r.width * 10) / 10,
+      visualH: Math.round(r.height * 10) / 10,
+      covered: false,
+    };
+  });

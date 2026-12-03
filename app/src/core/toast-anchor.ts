@@ -34,6 +34,16 @@ export function toastBottomOffset(panelTop: number, viewportH: number, gap = TOA
   return Math.max(0, viewportH - panelTop + gap);
 }
 
+/**
+ * 页面滚动区底部要让出的高度（写到 :root 的 --toast-clear，单位 px）：toast 距视口底 + toast 高 + 间隙。
+ * 滚动区 padding-bottom 取 max(--page-bottom, --toast-clear)，toast 显示期间列表最后一行 / 「新增」按钮能滚到 toast 上面。
+ * 所有用 .scroll 的页面共用，不需要各页自己处理。
+ */
+export const TOAST_CLEAR_VAR = '--toast-clear';
+export function toastClearance(bottomPx: number, heightPx: number, gap = TOAST_GAP): number {
+  return Math.max(0, bottomPx) + Math.max(0, heightPx) + gap;
+}
+
 export function readToastAnchorBottom(
   anchors: Iterable<{ getBoundingClientRect: () => { top: number; height: number } }>,
   viewportH: number,

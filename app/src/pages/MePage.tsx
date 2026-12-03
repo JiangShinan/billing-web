@@ -82,8 +82,16 @@ export function MePage({ notify, fail, onOpenCategories }: Props) {
       <header className="hd">
         <h1 id="me-title">我的</h1>
       </header>
-      <h2 className="sec rise">数据</h2>
+      {/* 「记账」放最前：入口在任何机型、任何安全区下滚动位置 0 时都在 Dock 层上方，不用滚就能点 */}
+      <h2 className="sec rise">记账</h2>
       <div className="card me-card rise" style={{ '--i': 1 } as CSSProperties}>
+        <button type="button" className="kv kv-link" onClick={onOpenCategories}>
+          <span>分类管理</span>
+          <Icon name="right" />
+        </button>
+      </div>
+      <h2 className="sec sec-tight rise">数据</h2>
+      <div className="card me-card rise" style={{ '--i': 2 } as CSSProperties}>
         <div className="kv">
           <span>记录条数</span>
           <span className="num" data-testid="me-count">
@@ -103,7 +111,7 @@ export function MePage({ notify, fail, onOpenCategories }: Props) {
           <span>{persisted === null ? '未知' : persisted ? '已开启' : '未开启（建议加到主屏幕）'}</span>
         </div>
       </div>
-      <div className="notice rise" style={{ '--i': 2 } as CSSProperties}>
+      <div className="notice rise" style={{ '--i': 3 } as CSSProperties}>
         试用版的数据只存在这台手机上，并且按网址隔离。试用链接一变，新链接里就看不到旧数据。换链接前请先导出
         JSON，再到新链接里恢复。
       </div>
@@ -155,13 +163,6 @@ export function MePage({ notify, fail, onOpenCategories }: Props) {
         />
       </label>
       <p className="hint">恢复时按记录 id 合并，同一条记录保留较新的版本。</p>
-      <h2 className="sec">记账</h2>
-      <div className="card me-card">
-        <button type="button" className="kv kv-link" onClick={onOpenCategories}>
-          <span>分类管理</span>
-          <Icon name="right" />
-        </button>
-      </div>
       <h2 className="sec">关于</h2>
       <div className="card me-card">
         <div className="kv">
