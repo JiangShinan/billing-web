@@ -1,5 +1,6 @@
 # QA：iPhone 自动化回归套件（第一层）。
 #
+# - 另有一步 pnpm e2e:layout（布局几何检查，见 docs/07f-layout-geometry.md）
 # - 一条命令：pnpm e2e:iphone（WebKit + iPhone 14 设备参数，127.0.0.1:4300，截图基线、safe-area 注入、mock 分享、setOffline、升级用例）
 # - 不读任何 secrets，不需要任何云账号；permissions 只给 contents: read
 # - 不依赖 Xcode、iOS 模拟器或 macOS runner，ubuntu-latest 即可
@@ -69,6 +70,14 @@ jobs:
           CI: "true"
         run: pnpm e2e:iphone
 
+      # 布局几何检查：WebKit × SE/14/15 Pro Max，重叠 / 越界 / 对齐 / 点击区≥44×44 且不被遮挡（docs/07f-layout-geometry.md）。
+      # 已确认未修的真问题登记在 app/tests/layout/known.ts，所以现在是绿的；新增问题会红
+      - name: Layout geometry (pnpm e2e:layout)
+        working-directory: ${{ env.APP_PATH }}
+        env:
+          CI: "true"
+        run: pnpm e2e:layout
+
       - name: Upload HTML report and screenshots
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
@@ -77,5 +86,7 @@ jobs:
           path: |
             ${{ env.APP_PATH }}/test-results/iphone/report
             ${{ env.APP_PATH }}/test-results/iphone/upgrade-evidence
+            ${{ env.APP_PATH }}/test-results/layout-report
+            ${{ env.APP_PATH }}/test-results/layout-evidence
           if-no-files-found: warn
           retention-days: 14

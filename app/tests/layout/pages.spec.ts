@@ -1,0 +1,276 @@
+// 布局几何检查：所有页面 × 主要状态（SE 375×667 / 14 390×844 / 15 Pro Max 430×932，WebKit）。
+// 每个用例走到一个状态 → expectLayoutClean（重叠 / 越界 / 对齐 / 点击区≥44×44 且不被遮挡）。
+// 新增页面或状态：在这里加一个 test()，参考 docs/07f-layout-geometry.md「怎么给新页面加覆盖」。
+// 已确认的真问题登记在 known.ts（带原因），不放宽阈值、不加白名单；修好后条目会让用例失败，提醒移除。
+import type { Page } from '@playwright/test';
+import { setShareMode } from '../qa/share-mock';
+import { expectLayoutClean } from '../helpers/layout-geometry';
+import { KNOWN } from './known';
+import { EXTREME, RICH, THIN, expect, failWrites, keys, seedRows, showsToast, tab, test } from './fixtures';
+import { backupFile } from '../iphone/fixtures';
+
+const scrollEnd = (page: Page) =>
+  page.evaluate(() => {
+    const s = document.querySelector('main.scroll');
+    if (s) s.scrollTop = s.scrollHeight;
+  });
+/** 统计页数据加载完（图例出现、「加载中」骨架消失）；有数据的状态都要先等这个，否则量到的是骨架 */
+const statsReady = async (page: Page) => {
+  await expect(page.locator('.legend li').first()).toBeAttached();
+  await expect(page.locator('svg[aria-label="加载中"]')).toHaveCount(0);
+};
+const openSheet = async (page: Page) => {
+  await page.getByTestId('fab').click();
+  await expect(page.getByTestId('sheet')).toBeVisible();
+};
+
+type Ctx = { page: Page; opts: Parameters<typeof expectLayoutClean>[3]; info: Parameters<typeof expectLayoutClean>[1] };
+const check = (name: string, { page, opts, info }: Ctx) =>
+  expectLayoutClean(page, info, name, { ...opts, known: KNOWN[name] });
+
+test.describe('明细', () => {
+  test('空状态', async ({ app, layoutOpts }, info) => {
+    await check('明细·空状态', { page: app, opts: layoutOpts, info });
+  });
+  test('有数据·顶部', async ({ app, layoutOpts }, info) => {
+    await seedRows(app, RICH());
+    await check('明细·有数据·顶部', { page: app, opts: layoutOpts, info });
+  });
+  test('有数据·滚到底', async ({ app, layoutOpts }, info) => {
+    await seedRows(app, RICH());
+    await scrollEnd(app);
+    await check('明细·有数据·滚到底', { page: app, opts: layoutOpts, info });
+  });
+  test('行操作弹层', async ({ app, layoutOpts }, info) => {
+    await seedRows(app, RICH());
+    await app.getByTestId('tx-row').nth(4).click(); // 大金额那条
+    await expect(app.getByTestId('row-actions')).toBeVisible();
+    await check('明细·行操作', { page: app, opts: layoutOpts, info });
+  });
+  test('行操作弹层·长备注', async ({ app, layoutOpts }, info) => {
+    await seedRows(app, RICH());
+    await app.getByTestId('tx-row').nth(5).click();
+    await expect(app.getByTestId('row-actions')).toBeVisible();
+    await check('明细·行操作·长备注', { page: app, opts: layoutOpts, info });
+  });
+  test('删除后 toast（已删除·撤销）', async ({ app, layoutOpts }, info) => {
+    await seedRows(app, RICH());
+    await app.getByTestId('tx-row').first().click();
+    await app.getByRole('button', { name: '删除这笔' }).click();
+    await showsToast(app, '已删除');
+    await check('明细·删除后 toast', { page: app, opts: layoutOpts, info });
+  });
+  test('删除失败·错误条', async ({ app, layoutOpts }, info) => {
+    await seedRows(app, RICH());
+    await app.getByTestId('tx-row').first().click();
+    await failWrites(app, true);
+    await app.getByRole('button', { name: '删除这笔' }).click();
+    await expect(app.getByTestId('errbar')).toBeVisible();
+    await check('明细·删除失败错误条', { page: app, opts: layoutOpts, info });
+  });
+});
+
+test.describe('极端数据', () => {
+  test('明细·极端大金额', async ({ app, layoutOpts }, info) => {
+    await seedRows(app, EXTREME());
+    await check('明细·极端大金额', { page: app, opts: layoutOpts, info });
+  });
+  test('统计·极端大金额', async ({ app, layoutOpts }, info) => {
+    await seedRows(app, EXTREME());
+    await tab(app, '统计');
+    await statsReady(app);
+    await check('统计·极端大金额', { page: app, opts: layoutOpts, info });
+  });
+});
+
+test.describe('记一笔', () => {
+  test('初始', async ({ app, layoutOpts }, info) => {
+    await openSheet(app);
+    await check('记一笔·初始', { page: app, opts: layoutOpts, info });
+  });
+  test('输入金额后', async ({ app, layoutOpts }, info) => {
+    await openSheet(app);
+    await keys(app, '35');
+    await check('记一笔·输入金额后', { page: app, opts: layoutOpts, info });
+  });
+  test('长算式 + 大金额', async ({ app, layoutOpts }, info) => {
+    await openSheet(app);
+    await keys(app, '1234567.89+1000.5+99');
+    await check('记一笔·长算式', { page: app, opts: layoutOpts, info });
+  });
+  test('金额上限', async ({ app, layoutOpts }, info) => {
+    await openSheet(app);
+    await keys(app, '9999999.99');
+    await check('记一笔·金额上限', { page: app, opts: layoutOpts, info });
+  });
+  test('收入', async ({ app, layoutOpts }, info) => {
+    await openSheet(app);
+    await app.getByRole('button', { name: '收入' }).click();
+    await keys(app, '8000');
+    await check('记一笔·收入', { page: app, opts: layoutOpts, info });
+  });
+  test('更多分类展开', async ({ app, layoutOpts }, info) => {
+    await openSheet(app);
+    const more = app.locator('.cat.more');
+    if (await more.count()) await more.click();
+    await check('记一笔·更多分类', { page: app, opts: layoutOpts, info });
+  });
+  test('备注已填', async ({ app, layoutOpts }, info) => {
+    await openSheet(app);
+    await keys(app, '35');
+    await app.getByLabel('备注').fill('示例·这是一条比较长的备注，看看输入框会不会撑坏一行');
+    await app.getByLabel('支付渠道').selectOption({ index: 1 });
+    await check('记一笔·备注与渠道', { page: app, opts: layoutOpts, info });
+  });
+  test('保存失败·错误条', async ({ app, layoutOpts }, info) => {
+    await openSheet(app);
+    await keys(app, '35');
+    await failWrites(app, true);
+    await app.locator('.cat').first().click(); // 金额已输入时，点分类直接保存
+    await expect(app.getByTestId('sheet-error')).toBeVisible();
+    await check('记一笔·保存失败错误条', { page: app, opts: layoutOpts, info });
+  });
+  test('「再记」后 toast', async ({ app, layoutOpts }, info) => {
+    await openSheet(app);
+    await keys(app, '35');
+    await app.locator('[data-key="again"]').click();
+    await showsToast(app, '已记');
+    await check('记一笔·再记后 toast', { page: app, opts: layoutOpts, info });
+  });
+  test('保存后回明细 toast（已记·撤销）', async ({ app, layoutOpts }, info) => {
+    await openSheet(app);
+    await keys(app, '35');
+    await app.locator('.cat').first().click();
+    await showsToast(app, '已记');
+    await check('明细·已记 toast', { page: app, opts: layoutOpts, info });
+  });
+});
+
+test.describe('我的', () => {
+  test('顶部', async ({ app, layoutOpts }, info) => {
+    await tab(app, '我的');
+    await expect(app.getByTestId('export-status')).toContainText('已准备好');
+    await check('我的·顶部', { page: app, opts: layoutOpts, info });
+  });
+  test('滚到底', async ({ app, layoutOpts }, info) => {
+    await tab(app, '我的');
+    await expect(app.getByTestId('export-status')).toContainText('已准备好');
+    await scrollEnd(app);
+    await check('我的·滚到底', { page: app, opts: layoutOpts, info });
+  });
+  test('版本号复制 toast', async ({ app, layoutOpts }, info) => {
+    await tab(app, '我的');
+    const v = app.getByTestId('app-version');
+    await v.scrollIntoViewIfNeeded();
+    await v.dispatchEvent('pointerdown', { pointerType: 'touch', isPrimary: true });
+    await app.waitForTimeout(650);
+    await v.dispatchEvent('pointerup', { pointerType: 'touch', isPrimary: true });
+    await showsToast(app, /复制/);
+    await check('我的·版本号复制 toast', { page: app, opts: layoutOpts, info });
+  });
+  test('导出后 toast', async ({ app, layoutOpts }, info) => {
+    await seedRows(app, RICH());
+    await tab(app, '我的');
+    await expect(app.getByTestId('export-status')).toContainText('已准备好');
+    await app.getByTestId('export-csv').click();
+    await showsToast(app, 'CSV');
+    await check('我的·导出后 toast', { page: app, opts: layoutOpts, info });
+  });
+  test('分享被拒·重试按钮', async ({ app, layoutOpts }, info) => {
+    await seedRows(app, RICH());
+    await tab(app, '我的');
+    await expect(app.getByTestId('export-status')).toContainText('已准备好');
+    await setShareMode(app, 'NotAllowedError');
+    const dl = app.waitForEvent('download');
+    await app.getByTestId('export-json').click();
+    await dl;
+    await showsToast(app, '分享未完成');
+    await expect(app.getByTestId('export-retry')).toBeVisible();
+    await check('我的·分享被拒重试', { page: app, opts: layoutOpts, info });
+  });
+  test('恢复成功 toast', async ({ app, layoutOpts }, info) => {
+    await tab(app, '我的');
+    await app.getByTestId('import-json').setInputFiles(backupFile(RICH()));
+    await showsToast(app, '已恢复');
+    await check('我的·恢复成功 toast', { page: app, opts: layoutOpts, info });
+  });
+  test('恢复失败·错误条', async ({ app, layoutOpts }, info) => {
+    await tab(app, '我的');
+    await app.getByTestId('import-json').setInputFiles({
+      name: 'bad.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from('这不是 JSON'),
+    });
+    await expect(app.getByTestId('errbar')).toBeVisible();
+    await check('我的·恢复失败错误条', { page: app, opts: layoutOpts, info });
+  });
+});
+
+test.describe('统计', () => {
+  test('空状态', async ({ app, layoutOpts }, info) => {
+    await tab(app, '统计');
+    await check('统计·空状态', { page: app, opts: layoutOpts, info });
+  });
+  test('有数据·顶部', async ({ app, layoutOpts }, info) => {
+    await seedRows(app, RICH());
+    await tab(app, '统计');
+    await statsReady(app);
+    await check('统计·有数据·顶部', { page: app, opts: layoutOpts, info });
+  });
+  test('有数据·滚到底', async ({ app, layoutOpts }, info) => {
+    await seedRows(app, RICH());
+    await tab(app, '统计');
+    await statsReady(app);
+    await expect(app.locator('.bars .col').first()).toBeAttached();
+    await scrollEnd(app);
+    await check('统计·有数据·滚到底', { page: app, opts: layoutOpts, info });
+  });
+  test('收入', async ({ app, layoutOpts }, info) => {
+    await seedRows(app, RICH());
+    await tab(app, '统计');
+    await app.getByRole('button', { name: '收入', exact: true }).click();
+    await statsReady(app);
+    await check('统计·收入', { page: app, opts: layoutOpts, info });
+  });
+  test('数据不足 7 天', async ({ app, layoutOpts }, info) => {
+    await seedRows(app, THIN());
+    await tab(app, '统计');
+    await statsReady(app);
+    await check('统计·数据不足7天', { page: app, opts: layoutOpts, info });
+  });
+  test('上个月', async ({ app, layoutOpts }, info) => {
+    await seedRows(app, RICH());
+    await tab(app, '统计');
+    await app.getByRole('button', { name: '上个月' }).click();
+    await statsReady(app);
+    await check('统计·上个月', { page: app, opts: layoutOpts, info });
+  });
+});
+
+test.describe('预算', () => {
+  test('ComingSoon', async ({ app, layoutOpts }, info) => {
+    await tab(app, '预算');
+    await check('预算·ComingSoon', { page: app, opts: layoutOpts, info });
+  });
+});
+
+test.describe('其他 toast', () => {
+  test('有新版本（粘性 toast，带「刷新」）', async ({ app, layoutOpts }, info) => {
+    await seedRows(app, RICH());
+    await app.evaluate(() => window.dispatchEvent(new CustomEvent('jz:need-refresh', { detail: () => {} })));
+    await showsToast(app, '有新版本');
+    await check('其他·有新版本 toast·明细', { page: app, opts: layoutOpts, info });
+  });
+  test('有新版本 toast 压在「我的」页', async ({ app, layoutOpts }, info) => {
+    await tab(app, '我的');
+    await app.evaluate(() => window.dispatchEvent(new CustomEvent('jz:need-refresh', { detail: () => {} })));
+    await showsToast(app, '有新版本');
+    await check('其他·有新版本 toast·我的', { page: app, opts: layoutOpts, info });
+  });
+  test('有新版本 toast 压在记一笔面板', async ({ app, layoutOpts }, info) => {
+    await openSheet(app);
+    await app.evaluate(() => window.dispatchEvent(new CustomEvent('jz:need-refresh', { detail: () => {} })));
+    await showsToast(app, '有新版本');
+    await check('其他·有新版本 toast·记一笔', { page: app, opts: layoutOpts, info });
+  });
+});
