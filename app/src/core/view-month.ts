@@ -70,7 +70,12 @@ export function yuanRounded(cents: number): string {
   return `¥${y.toLocaleString('en-US')}`;
 }
 
-export function monthCells(year: number, summaries: readonly MonthSummary[], viewing: string, cur: string): MonthCell[] {
+export function monthCells(
+  year: number,
+  summaries: readonly MonthSummary[],
+  viewing: string,
+  cur: string,
+): MonthCell[] {
   return summaries.map((s, i) => {
     const n = i + 1;
     const future = s.month > cur;

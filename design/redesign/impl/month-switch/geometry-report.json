@@ -1,0 +1,1088 @@
+{
+ "14": {
+  "热区 明细 月份标题 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 155.5,
+    "h": 51,
+    "visualW": 154.7,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "热区 明细 ‹ ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 44.5,
+    "h": 44,
+    "visualW": 45,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "明细本月 › 禁用、没有「回到本月」": {
+   "ok": true,
+   "info": {}
+  },
+  "明细标题不折行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "十一月2026，选择月份",
+     "lines": 5,
+     "ok": true
+    }
+   ]
+  },
+  "热区 明细(历史月) 月份标题 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 124.5,
+    "h": 51,
+    "visualW": 123.5,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "热区 明细(历史月) ‹ ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 44.5,
+    "h": 44,
+    "visualW": 45,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "热区 明细(历史月) › ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 45,
+    "h": 44,
+    "visualW": 45,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "热区 明细(历史月) 回到本月 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 71.5,
+    "h": 44,
+    "visualW": 70,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "明细(历史月) 标题与右侧按钮不重叠": {
+   "ok": true,
+   "info": {
+    "title": {
+     "l": 24,
+     "r": 147.5,
+     "t": 67,
+     "b": 111
+    },
+    "back": {
+     "l": 199.984375,
+     "r": 270,
+     "t": 66,
+     "b": 110
+    },
+    "prev": {
+     "l": 274,
+     "r": 319,
+     "t": 66,
+     "b": 110
+    },
+    "next": {
+     "l": 319,
+     "r": 364,
+     "t": 66,
+     "b": 110
+    }
+   }
+  },
+  "明细(历史月) 右侧不超出屏幕": {
+   "ok": true,
+   "info": {
+    "nextRight": 364,
+    "W": 390
+   }
+  },
+  "明细(历史月) 头部不折行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "十月2026，选择月份",
+     "lines": 5,
+     "ok": true
+    },
+    {
+     "text": "回到本月",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "明细(历史月) 无横向溢出": {
+   "ok": true,
+   "info": {}
+  },
+  "面板整块在屏幕内、不被 Dock 挡（面板盖在 Dock 之上）": {
+   "ok": true,
+   "info": {
+    "panel": {
+     "l": 0,
+     "r": 390,
+     "t": 400,
+     "b": 844
+    },
+    "dockTop": 722
+   }
+  },
+  "面板底部可点（Dock 没盖在上面）": {
+   "ok": true,
+   "info": {}
+  },
+  "热区 格子 2026-01 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 82,
+    "h": 64,
+    "visualW": 81.5,
+    "visualH": 64,
+    "covered": false
+   }
+  },
+  "热区 格子 2026-09 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 82,
+    "h": 64,
+    "visualW": 81.5,
+    "visualH": 64,
+    "covered": false
+   }
+  },
+  "热区 格子 2026-10 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 82,
+    "h": 64,
+    "visualW": 81.5,
+    "visualH": 64,
+    "covered": false
+   }
+  },
+  "热区 格子 2026-11 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 82,
+    "h": 64,
+    "visualW": 81.5,
+    "visualH": 64,
+    "covered": false
+   }
+  },
+  "格子 2026-12（未来，不可点）尺寸 ≥44": {
+   "ok": true,
+   "info": {
+    "w": 82,
+    "h": 64,
+    "visualW": 81.5,
+    "visualH": 64,
+    "covered": false
+   }
+  },
+  "热区 面板 上一年 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 44,
+    "h": 44,
+    "visualW": 44,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "热区 面板 关闭 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 44,
+    "h": 44,
+    "visualW": 44,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "热区 面板 回到本月 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 350,
+    "h": 50,
+    "visualW": 350,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "面板文字都单行（含 ¥10,000,000 的格子）": {
+   "ok": true,
+   "info": []
+  },
+  "格子内容不溢出格子": {
+   "ok": true,
+   "info": []
+  },
+  "面板无横向溢出": {
+   "ok": true,
+   "info": {}
+  },
+  "空月份提示「9 月没有记录」": {
+   "ok": true,
+   "info": {}
+  },
+  "空月份提示不被 Dock 挡": {
+   "ok": true,
+   "info": {}
+  },
+  "热区 统计 月份标题 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 65.5,
+    "h": 44,
+    "visualW": 66,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "热区 统计 ‹ ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 44.5,
+    "h": 44,
+    "visualW": 45,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "统计标题不折行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "十一月",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "热区 统计(历史月) 回到本月 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 71.5,
+    "h": 44,
+    "visualW": 70,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "热区 统计(历史月) › ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 45,
+    "h": 44,
+    "visualW": 45,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "热区 统计(历史月) 月份标题 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 63.5,
+    "h": 44,
+    "visualW": 64,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "统计(历史月) 头部不折行、不超屏": {
+   "ok": true,
+   "info": {
+    "sb": {
+     "l": 319,
+     "r": 364,
+     "t": 67,
+     "b": 111
+    },
+    "tt": {
+     "l": 255,
+     "r": 319,
+     "t": 67,
+     "b": 111
+    }
+   }
+  },
+  "日柱：点第 7 根柱 → 7 日": {
+   "ok": true,
+   "info": "11月7日 周六"
+  },
+  "日柱：点 12/13 之间的缝 → 12 或 13 日": {
+   "ok": true,
+   "info": "11月12日 周四"
+  },
+  "日柱：点第 20 根上方空白 → 20 日": {
+   "ok": true,
+   "info": "11月20日 周五"
+  },
+  "日柱：点最左边缘 → 1 日": {
+   "ok": true,
+   "info": "11月1日 周日"
+  },
+  "日柱：点最右边缘 → 今天 30 日": {
+   "ok": true,
+   "info": "11月30日 周一 · 今天"
+  },
+  "日柱：缝落在 .bars 内（事件由 .bars 接住）": {
+   "ok": true,
+   "info": {}
+  },
+  "日柱：纵向高度 ≥44": {
+   "ok": true,
+   "info": {
+    "w": 9.5,
+    "h": 119.5,
+    "visualW": 8.5,
+    "visualH": 119,
+    "covered": false
+   }
+  },
+  "统计无横向溢出": {
+   "ok": true,
+   "info": {}
+  }
+ },
+ "SE": {
+  "热区 明细 月份标题 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 155.5,
+    "h": 51,
+    "visualW": 154.7,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "热区 明细 ‹ ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 44.5,
+    "h": 44,
+    "visualW": 45,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "明细本月 › 禁用、没有「回到本月」": {
+   "ok": true,
+   "info": {}
+  },
+  "明细标题不折行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "十一月2026，选择月份",
+     "lines": 5,
+     "ok": true
+    }
+   ]
+  },
+  "热区 明细(历史月) 月份标题 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 124.5,
+    "h": 51,
+    "visualW": 123.5,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "热区 明细(历史月) ‹ ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 44.5,
+    "h": 44,
+    "visualW": 45,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "热区 明细(历史月) › ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 45,
+    "h": 44,
+    "visualW": 45,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "热区 明细(历史月) 回到本月 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 71.5,
+    "h": 44,
+    "visualW": 70,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "明细(历史月) 标题与右侧按钮不重叠": {
+   "ok": true,
+   "info": {
+    "title": {
+     "l": 24,
+     "r": 147.5,
+     "t": 20,
+     "b": 64
+    },
+    "back": {
+     "l": 184.984375,
+     "r": 255,
+     "t": 19,
+     "b": 63
+    },
+    "prev": {
+     "l": 259,
+     "r": 304,
+     "t": 19,
+     "b": 63
+    },
+    "next": {
+     "l": 304,
+     "r": 349,
+     "t": 19,
+     "b": 63
+    }
+   }
+  },
+  "明细(历史月) 右侧不超出屏幕": {
+   "ok": true,
+   "info": {
+    "nextRight": 349,
+    "W": 375
+   }
+  },
+  "明细(历史月) 头部不折行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "十月2026，选择月份",
+     "lines": 5,
+     "ok": true
+    },
+    {
+     "text": "回到本月",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "明细(历史月) 无横向溢出": {
+   "ok": true,
+   "info": {}
+  },
+  "面板整块在屏幕内、不被 Dock 挡（面板盖在 Dock 之上）": {
+   "ok": true,
+   "info": {
+    "panel": {
+     "l": 0,
+     "r": 375,
+     "t": 257,
+     "b": 667
+    },
+    "dockTop": 567
+   }
+  },
+  "面板底部可点（Dock 没盖在上面）": {
+   "ok": true,
+   "info": {}
+  },
+  "热区 格子 2026-01 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 78,
+    "h": 64,
+    "visualW": 77.8,
+    "visualH": 64,
+    "covered": false
+   }
+  },
+  "热区 格子 2026-09 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 78,
+    "h": 64,
+    "visualW": 77.8,
+    "visualH": 64,
+    "covered": false
+   }
+  },
+  "热区 格子 2026-10 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 78,
+    "h": 64,
+    "visualW": 77.8,
+    "visualH": 64,
+    "covered": false
+   }
+  },
+  "热区 格子 2026-11 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 78,
+    "h": 64,
+    "visualW": 77.8,
+    "visualH": 64,
+    "covered": false
+   }
+  },
+  "格子 2026-12（未来，不可点）尺寸 ≥44": {
+   "ok": true,
+   "info": {
+    "w": 78,
+    "h": 64,
+    "visualW": 77.8,
+    "visualH": 64,
+    "covered": false
+   }
+  },
+  "热区 面板 上一年 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 44,
+    "h": 44,
+    "visualW": 44,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "热区 面板 关闭 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 44,
+    "h": 44,
+    "visualW": 44,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "热区 面板 回到本月 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 335,
+    "h": 50,
+    "visualW": 335,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "面板文字都单行（含 ¥10,000,000 的格子）": {
+   "ok": true,
+   "info": []
+  },
+  "格子内容不溢出格子": {
+   "ok": true,
+   "info": []
+  },
+  "面板无横向溢出": {
+   "ok": true,
+   "info": {}
+  },
+  "空月份提示「9 月没有记录」": {
+   "ok": true,
+   "info": {}
+  },
+  "空月份提示不被 Dock 挡": {
+   "ok": true,
+   "info": {}
+  },
+  "热区 统计 月份标题 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 65.5,
+    "h": 44,
+    "visualW": 66,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "热区 统计 ‹ ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 44.5,
+    "h": 44,
+    "visualW": 45,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "统计标题不折行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "十一月",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "热区 统计(历史月) 回到本月 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 71.5,
+    "h": 44,
+    "visualW": 70,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "热区 统计(历史月) › ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 45,
+    "h": 44,
+    "visualW": 45,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "热区 统计(历史月) 月份标题 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 63.5,
+    "h": 44,
+    "visualW": 64,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "统计(历史月) 头部不折行、不超屏": {
+   "ok": true,
+   "info": {
+    "sb": {
+     "l": 304,
+     "r": 349,
+     "t": 20,
+     "b": 64
+    },
+    "tt": {
+     "l": 240,
+     "r": 304,
+     "t": 20,
+     "b": 64
+    }
+   }
+  },
+  "日柱：点第 7 根柱 → 7 日": {
+   "ok": true,
+   "info": "11月7日 周六"
+  },
+  "日柱：点 12/13 之间的缝 → 12 或 13 日": {
+   "ok": true,
+   "info": "11月12日 周四"
+  },
+  "日柱：点第 20 根上方空白 → 20 日": {
+   "ok": true,
+   "info": "11月20日 周五"
+  },
+  "日柱：点最左边缘 → 1 日": {
+   "ok": true,
+   "info": "11月1日 周日"
+  },
+  "日柱：点最右边缘 → 今天 30 日": {
+   "ok": true,
+   "info": "11月30日 周一 · 今天"
+  },
+  "日柱：缝落在 .bars 内（事件由 .bars 接住）": {
+   "ok": true,
+   "info": {}
+  },
+  "日柱：纵向高度 ≥44": {
+   "ok": true,
+   "info": {
+    "w": 9.5,
+    "h": 119.5,
+    "visualW": 8,
+    "visualH": 119,
+    "covered": false
+   }
+  },
+  "统计无横向溢出": {
+   "ok": true,
+   "info": {}
+  }
+ },
+ "15PM": {
+  "热区 明细 月份标题 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 155.5,
+    "h": 51,
+    "visualW": 154.7,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "热区 明细 ‹ ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 44.5,
+    "h": 44,
+    "visualW": 45,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "明细本月 › 禁用、没有「回到本月」": {
+   "ok": true,
+   "info": {}
+  },
+  "明细标题不折行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "十一月2026，选择月份",
+     "lines": 5,
+     "ok": true
+    }
+   ]
+  },
+  "热区 明细(历史月) 月份标题 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 124.5,
+    "h": 51,
+    "visualW": 123.5,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "热区 明细(历史月) ‹ ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 44.5,
+    "h": 44,
+    "visualW": 45,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "热区 明细(历史月) › ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 45,
+    "h": 44,
+    "visualW": 45,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "热区 明细(历史月) 回到本月 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 71.5,
+    "h": 44,
+    "visualW": 70,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "明细(历史月) 标题与右侧按钮不重叠": {
+   "ok": true,
+   "info": {
+    "title": {
+     "l": 24,
+     "r": 147.5,
+     "t": 79,
+     "b": 123
+    },
+    "back": {
+     "l": 239.984375,
+     "r": 310,
+     "t": 78,
+     "b": 122
+    },
+    "prev": {
+     "l": 314,
+     "r": 359,
+     "t": 78,
+     "b": 122
+    },
+    "next": {
+     "l": 359,
+     "r": 404,
+     "t": 78,
+     "b": 122
+    }
+   }
+  },
+  "明细(历史月) 右侧不超出屏幕": {
+   "ok": true,
+   "info": {
+    "nextRight": 404,
+    "W": 430
+   }
+  },
+  "明细(历史月) 头部不折行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "十月2026，选择月份",
+     "lines": 5,
+     "ok": true
+    },
+    {
+     "text": "回到本月",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "明细(历史月) 无横向溢出": {
+   "ok": true,
+   "info": {}
+  },
+  "面板整块在屏幕内、不被 Dock 挡（面板盖在 Dock 之上）": {
+   "ok": true,
+   "info": {
+    "panel": {
+     "l": 0,
+     "r": 430,
+     "t": 488,
+     "b": 932
+    },
+    "dockTop": 810
+   }
+  },
+  "面板底部可点（Dock 没盖在上面）": {
+   "ok": true,
+   "info": {}
+  },
+  "热区 格子 2026-01 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 92,
+    "h": 64,
+    "visualW": 91.5,
+    "visualH": 64,
+    "covered": false
+   }
+  },
+  "热区 格子 2026-09 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 92,
+    "h": 64,
+    "visualW": 91.5,
+    "visualH": 64,
+    "covered": false
+   }
+  },
+  "热区 格子 2026-10 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 92,
+    "h": 64,
+    "visualW": 91.5,
+    "visualH": 64,
+    "covered": false
+   }
+  },
+  "热区 格子 2026-11 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 92,
+    "h": 64,
+    "visualW": 91.5,
+    "visualH": 64,
+    "covered": false
+   }
+  },
+  "格子 2026-12（未来，不可点）尺寸 ≥44": {
+   "ok": true,
+   "info": {
+    "w": 92,
+    "h": 64,
+    "visualW": 91.5,
+    "visualH": 64,
+    "covered": false
+   }
+  },
+  "热区 面板 上一年 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 44,
+    "h": 44,
+    "visualW": 44,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "热区 面板 关闭 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 44,
+    "h": 44,
+    "visualW": 44,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "热区 面板 回到本月 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 390,
+    "h": 50,
+    "visualW": 390,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "面板文字都单行（含 ¥10,000,000 的格子）": {
+   "ok": true,
+   "info": []
+  },
+  "格子内容不溢出格子": {
+   "ok": true,
+   "info": []
+  },
+  "面板无横向溢出": {
+   "ok": true,
+   "info": {}
+  },
+  "空月份提示「9 月没有记录」": {
+   "ok": true,
+   "info": {}
+  },
+  "空月份提示不被 Dock 挡": {
+   "ok": true,
+   "info": {}
+  },
+  "热区 统计 月份标题 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 65.5,
+    "h": 44,
+    "visualW": 66,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "热区 统计 ‹ ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 44.5,
+    "h": 44,
+    "visualW": 45,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "统计标题不折行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "十一月",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "热区 统计(历史月) 回到本月 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 71.5,
+    "h": 44,
+    "visualW": 70,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "热区 统计(历史月) › ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 45,
+    "h": 44,
+    "visualW": 45,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "热区 统计(历史月) 月份标题 ≥44×44": {
+   "ok": true,
+   "info": {
+    "w": 63.5,
+    "h": 44,
+    "visualW": 64,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "统计(历史月) 头部不折行、不超屏": {
+   "ok": true,
+   "info": {
+    "sb": {
+     "l": 359,
+     "r": 404,
+     "t": 79,
+     "b": 123
+    },
+    "tt": {
+     "l": 295,
+     "r": 359,
+     "t": 79,
+     "b": 123
+    }
+   }
+  },
+  "日柱：点第 7 根柱 → 7 日": {
+   "ok": true,
+   "info": "11月7日 周六"
+  },
+  "日柱：点 12/13 之间的缝 → 12 或 13 日": {
+   "ok": true,
+   "info": "11月12日 周四"
+  },
+  "日柱：点第 20 根上方空白 → 20 日": {
+   "ok": true,
+   "info": "11月20日 周五"
+  },
+  "日柱：点最左边缘 → 1 日": {
+   "ok": true,
+   "info": "11月1日 周日"
+  },
+  "日柱：点最右边缘 → 今天 30 日": {
+   "ok": true,
+   "info": "11月30日 周一 · 今天"
+  },
+  "日柱：缝落在 .bars 内（事件由 .bars 接住）": {
+   "ok": true,
+   "info": {}
+  },
+  "日柱：纵向高度 ≥44": {
+   "ok": true,
+   "info": {
+    "w": 10.5,
+    "h": 119.5,
+    "visualW": 9.9,
+    "visualH": 119,
+    "covered": false
+   }
+  },
+  "统计无横向溢出": {
+   "ok": true,
+   "info": {}
+  }
+ }
+}

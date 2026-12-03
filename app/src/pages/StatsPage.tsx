@@ -22,7 +22,6 @@ import {
   daysInMonth,
   monthKey,
   monthRange,
-  monthTitle,
   weekday,
 } from '../core/time';
 import { monthTransactions } from '../db';
@@ -253,7 +252,11 @@ function Overview(props: {
     .join('，');
   const toggle = (k: string) => onSel(k === sel ? null : k);
   return (
-    <section className="card st-ov rise" style={{ '--i': 2 } as CSSProperties} aria-label={`${props.isCur ? '本月' : `${Number(month.slice(5))} 月`}${label}`}>
+    <section
+      className="card st-ov rise"
+      style={{ '--i': 2 } as CSSProperties}
+      aria-label={`${props.isCur ? '本月' : `${Number(month.slice(5))} 月`}${label}`}
+    >
       <div className="st-ov-h">
         <span className="lb">
           {month.slice(0, 4)}年{Number(month.slice(5))}月 · {label}
@@ -481,6 +484,38 @@ function Daily(props: {
   const key = (d: number) => `${month}-${String(d).padStart(2, '0')}`;
   const ticks = [1, 8, 15, 22, n];
   const v = series[day - 1] ?? 0;
+
+  // 点击 / 拖动吸附到最近一根柱（柱只有 8–12px 宽，手指落在缝里、柱上方、未来区都选最近的已过日子）。
+  // 轻点在抬起时选；横向拖动（|dx|≥6 且 |dx|>|dy|）接管并逐日扫读；纵向滚动页面（pointercancel）不选。
+  const barsRef = useRef<HTMLDivElement>(null);
+  const press = useRef<{ id: number; x: number; y: number; scrub: boolean } | null>(null);
+  const pick = (clientX: number) => {
+    const el = barsRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const d = nearestDay(clientX, r.left, r.width, n, elapsed);
+    if (d !== null) props.onDay(d);
+  };
+  const onDown = (e: PE<HTMLDivElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    press.current = { id: e.pointerId, x: e.clientX, y: e.clientY, scrub: false };
+  };
+  const onMove = (e: PE<HTMLDivElement>) => {
+    const s = press.current;
+    if (!s || s.id !== e.pointerId) return;
+    if (!s.scrub) {
+      const dx = Math.abs(e.clientX - s.x);
+      if (dx < 6 || dx <= Math.abs(e.clientY - s.y)) return;
+      s.scrub = true;
+      barsRef.current?.setPointerCapture(e.pointerId);
+    }
+    pick(e.clientX);
+  };
+  const onUp = (e: PE<HTMLDivElement>) => {
+    const s = press.current;
+    press.current = null;
+    if (s && s.id === e.pointerId) pick(e.clientX);
+  };
   return (
     <section className="card st-daily rise" style={{ '--i': 5 } as CSSProperties} aria-labelledby="daily-title">
       <div className="st-daily-h">
@@ -497,7 +532,18 @@ function Daily(props: {
           {label} <b className="num">{formatMoney(v)}</b>
         </span>
       </p>
-      <div className="bars" role="group" aria-roledescription="按日柱状图" aria-label={`每日${label}`}>
+      {/* 指针选日是对按钮选日的补充：键盘和读屏仍走每根柱自己的按钮（onClick） */}
+      <div
+        ref={barsRef}
+        className="bars"
+        role="group"
+        aria-roledescription="按日柱状图"
+        aria-label={`每日${label}`}
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerCancel={() => (press.current = null)}
+      >
         {avg > 0 && <i className="avg-line" style={{ bottom: `${Math.min(avg / scale, 1) * 100}%` }} aria-hidden />}
         {series.map((val, i) => {
           const dd = i + 1;

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { earliestMonth, yearTransactions } from '../db';
 import { useLive } from '../hooks';
 import { monthCells, summarizeYear, yearBounds } from '../core/view-month';
@@ -28,12 +28,24 @@ export function MonthGrid({ viewing, cur, onPick, onClose }: Props) {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
-    root.current?.querySelector<HTMLElement>('[data-sel="1"]')?.focus() ?? root.current?.focus();
+    const first = root.current?.querySelector<HTMLElement>('[data-sel="1"]') ?? root.current;
+    first?.focus();
     return () => opener?.focus?.();
   }, []);
-  const onKey = (e: KeyboardEvent) => {
-    if (e.key === 'Escape') onClose();
-  };
+  // Esc 挂在 document 上：年份按钮到头后变成 disabled，焦点会掉回 body，挂在对话框上的 onKeyDown 就收不到了
+  useEffect(() => {
+    const onKey = (e: globalThis.KeyboardEvent) => e.key === 'Escape' && onClose();
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  // 焦点落在刚变成 disabled 的年份按钮上时，把焦点拉回面板，键盘 / 读屏用户不丢位置
+  useEffect(() => {
+    if (
+      !root.current?.contains(document.activeElement) ||
+      (document.activeElement as HTMLButtonElement | null)?.disabled
+    )
+      root.current?.focus();
+  }, [year]);
 
   return (
     <>
@@ -46,7 +58,6 @@ export function MonthGrid({ viewing, cur, onPick, onClose }: Props) {
         aria-label="选择月份"
         data-testid="month-grid"
         tabIndex={-1}
-        onKeyDown={onKey}
       >
         <div className="mg-top">
           <h2>选择月份</h2>
