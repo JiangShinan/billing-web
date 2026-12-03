@@ -10,10 +10,14 @@ body,
 }
 html {
   -webkit-text-size-adjust: 100%;
-  background: var(--paper);
+  /* 纸面（v1.3 §14）：顶部暖光 + 极淡纤维噪点（SVG feTurbulence，0 字节位图） */
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n' x='0' y='0' width='100%25' height='100%25'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .36  0 0 0 0 .2  0 0 0 .045 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
+    radial-gradient(120% 60% at 50% -10%, #fbf7ea 0%, rgba(251, 247, 234, 0) 70%), var(--paper);
+  background-color: var(--paper);
 }
 body {
-  background: var(--paper);
+  background: transparent;
   color: var(--ink);
   font: 400 var(--t-body)/1.45 var(--f-sans);
   -webkit-font-smoothing: antialiased;
@@ -146,7 +150,7 @@ button {
   margin-left: 6px;
 }
 .sum .row b.in {
-  color: var(--zhu);
+  color: var(--dai);
 }
 
 /* 流水 */
@@ -199,20 +203,28 @@ button {
     background: transparent;
   }
 }
+/* 印章（v1.3）：10 圆角、双线（外框 1.5px + 纸色间隔 + 35% 内线）；收入用黛青 */
 .seal {
-  width: 34px;
-  height: 34px;
-  border: 1.5px solid var(--ink);
-  color: var(--ink);
+  --seal-c: var(--ink);
+  --seal-bg: var(--paper);
+  --seal-in: rgba(30, 27, 22, 0.35);
+  width: 42px;
+  height: 42px;
+  border: 1.5px solid var(--seal-c);
+  color: var(--seal-c);
+  background: var(--seal-bg);
+  box-shadow:
+    0 0 0 2px var(--seal-bg) inset,
+    0 0 0 3px var(--seal-in) inset;
   border-radius: var(--r-seal);
   display: grid;
   place-items: center;
-  font: 700 1.0625rem/1 var(--f-serif);
+  font: 700 1.3125rem/1 var(--f-serif);
   flex: none;
 }
 .seal.in {
-  border-color: var(--zhu);
-  color: var(--zhu);
+  --seal-c: var(--dai);
+  --seal-in: rgba(45, 91, 87, 0.35);
 }
 .item .m {
   flex: 1;
@@ -235,7 +247,7 @@ button {
   white-space: nowrap;
 }
 .item .a.in {
-  color: var(--zhu);
+  color: var(--dai);
 }
 
 /* 空状态 / 占位：视觉重心落在标题下到 Tab 上的内容区中间略偏上（约 40%–45%） */
@@ -825,7 +837,7 @@ button {
   display: block;
 }
 .action .what .a.in {
-  color: var(--zhu);
+  color: var(--dai);
 }
 
 /* 「我的」页底部版本号（§8A.1）

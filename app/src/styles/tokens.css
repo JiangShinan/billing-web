@@ -1,4 +1,4 @@
-/* 设计 Token：A 纸本手账（与 design/design-system.md 同步，本文件为唯一可信来源） */
+/* 设计 Token：A 纸本手账 · 账册版 v1.3（与 design/design-system.md §14 同步，本文件为唯一可信来源） */
 @font-face {
   font-family: 'JZ Serif';
   src: url('/fonts/jz-serif.woff2') format('woff2');
@@ -19,6 +19,36 @@
   --warn: #8c5a2b;
   --on-zhu: #f6f1e4;
   --scrim: rgba(30, 27, 22, 0.32);
+  --ink-press: #3a342a;
+  --zhu-on-ink: #f08a7e;
+  /* v1.3 账册版 */
+  --paper-hi: #fbf8ee;
+  --line: #e6dcc6;
+  --ink-3t: #6f6858;
+  --dai: #2d5b57;
+  --dai-on-ink: #9ccbc1;
+  --dai-wash: #2d5b5714;
+  --ink-hero-1: #2b2720;
+  --ink-hero-2: #1e1b16;
+  --c-1: #b3261e;
+  --c-2: #1e1b16;
+  --c-3: #8c5a2b;
+  --c-4: #3e6a7a;
+  --c-5: #c59a2e;
+  --c-6: #5e7d57;
+  --c-7: #8a8273;
+  --c-8: #c9bfa8;
+  --sh-1:
+    0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 0 0 1px rgba(160, 140, 100, 0.16), 0 1px 2px rgba(70, 50, 20, 0.06),
+    0 4px 12px -6px rgba(70, 50, 20, 0.12);
+  --sh-2:
+    0 0 0 1px rgba(160, 140, 100, 0.14), 0 2px 4px rgba(70, 50, 20, 0.05), 0 12px 28px -10px rgba(70, 50, 20, 0.22);
+  --sh-hero:
+    0 1px 0 rgba(255, 255, 255, 0.08) inset, 0 2px 4px rgba(30, 27, 22, 0.18), 0 18px 32px -14px rgba(30, 27, 22, 0.5);
+  --sh-dock:
+    0 0 0 1px rgba(160, 140, 100, 0.18), 0 -1px 0 rgba(255, 255, 255, 0.6) inset,
+    0 10px 30px -8px rgba(60, 40, 15, 0.28);
+  --sh-key: 0 1px 0 rgba(255, 255, 255, 0.75) inset, 0 1px 0 rgba(120, 100, 60, 0.28), 0 2px 3px rgba(70, 50, 20, 0.08);
 
   --f-serif: 'JZ Serif', 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Noto Serif SC', serif;
   --f-sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Noto Sans CJK SC', 'Helvetica Neue', sans-serif;
@@ -41,21 +71,37 @@
   --r-0: 0;
   --r-1: 2px;
   --r-2: 4px;
-  --r-seal: 6px;
+  --r-seal: 10px;
+  --r-card: 16px;
+  --r-hero: 22px;
+  --r-key: 14px;
+  --r-dock: 26px;
+  --r-sheet: 24px;
   --r-pill: 999px;
 
   --d-fast: 120ms;
   --d-base: 220ms;
+  --d-slow: 420ms;
+  --d-stamp: 520ms;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-stamp: cubic-bezier(0.3, 1.5, 0.5, 1);
 
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
   --tab-h: 56px;
+  /* 悬浮 Dock：nav 底边距 = max(安全区, 12)；页面底部留白覆盖 Dock + 「记」上浮 + 24 */
+  --pad-x: 20px;
+  --dock-h: 66px;
+  --dock-gap: max(var(--safe-b), 12px);
+  --dock-top: calc(var(--dock-h) + var(--dock-gap));
+  --page-bottom: calc(var(--dock-top) + 24px);
   color-scheme: light;
 }
 @media (prefers-reduced-motion: reduce) {
   :root {
     --d-fast: 0ms;
     --d-base: 0ms;
+    --d-slow: 0ms;
+    --d-stamp: 0ms;
   }
 }

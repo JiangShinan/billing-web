@@ -17,7 +17,7 @@ from fontTools.ttLib import TTCollection, TTFont
 root = pathlib.Path(__file__).resolve().parent.parent
 src = '/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc'
 TABULAR_WIDTH = 596  # 源字体数字 0–9 中最宽（“9”）
-MAX_BYTES = 20 * 1024
+MAX_BYTES = int(21.5 * 1024)  # v1.3：Jason 同意在 20 KB 基础上放宽 1–2 KB
 DIGITS = '0123456789'
 
 
@@ -85,7 +85,7 @@ def verify(path: pathlib.Path) -> None:
     size = path.stat().st_size
     print(f'verify ok: 0–9 advance = {TABULAR_WIDTH}; {path} {size / 1024:.1f} KB')
     if size > MAX_BYTES:
-        raise SystemExit(f'font {size / 1024:.1f} KB exceeds 20 KB cap')
+        raise SystemExit(f'font {size / 1024:.1f} KB exceeds 21.5 KB cap')
 
 
 def main() -> None:
@@ -99,6 +99,7 @@ def main() -> None:
     opts.layout_features = ['kern', 'tnum', 'lnum', 'palt']
     opts.name_IDs = [0, 1, 2, 3, 4, 5, 6, 13, 14]  # 保留版权与 OFL 许可信息
     opts.notdef_outline = True
+    opts.drop_tables += ['vhea', 'vmtx', 'VORG']  # v1.3：只做横排，竖排度量用不到，省约 200 B
     s = subset.Subsetter(opts)
     s.populate(text=chars)
     s.subset(font)
