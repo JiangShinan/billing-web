@@ -8,6 +8,11 @@ import { markUpdateReady, setCheck } from './update-store';
 
 export const UPDATE_INTERVAL_MS = 30 * 60_000;
 export const INSTALL_WAIT_MS = 10_000;
+/** 启动后轮询已有 waiting worker 的间隔 / 最长时长（WebKit 刷新后 register() 可能迟迟不回，waiting 也晚一点才挂上） */
+export const WAITING_POLL_MS = 400;
+export const WAITING_POLL_MAX_MS = 15_000;
+/** registration.update() 超时：有的 WebKit 在已有 waiting 时这个 Promise 不结束，不能一直占着 inFlight */
+export const UPDATE_TIMEOUT_MS = 8_000;
 
 export interface TriggerDeps {
   update: () => Promise<unknown>;
@@ -29,10 +34,20 @@ export function attachUpdateTriggers(deps: TriggerDeps): () => void {
   const run = () => {
     if (inFlight) return;
     inFlight = true;
+    let settled = false;
+    const done = () => {
+      if (settled) return;
+      settled = true;
+      inFlight = false;
+    };
+    const timer = setTimeout(done, UPDATE_TIMEOUT_MS);
     void deps
       .update()
       .catch(() => undefined)
-      .finally(() => (inFlight = false));
+      .finally(() => {
+        clearTimeout(timer);
+        done();
+      });
   };
   const onVis = () => {
     if (doc.visibilityState === 'visible') run();
@@ -82,6 +97,54 @@ export function syncWaiting(reg: Reg, apply: () => void, waitMs = INSTALL_WAIT_M
     installing.addEventListener('statechange', onChange);
     onChange();
   });
+}
+
+export interface PollDeps {
+  getReg: () => Promise<Reg | undefined | null>;
+  apply: () => void;
+  isReady?: () => boolean;
+  intervalMs?: number;
+  maxMs?: number;
+  setIntervalFn?: typeof setInterval;
+  clearIntervalFn?: typeof clearInterval;
+  setTimeoutFn?: typeof setTimeout;
+  clearTimeoutFn?: typeof clearTimeout;
+}
+
+/**
+ * 不依赖 workbox 的 register() / waiting 事件：启动后反复看 registration.waiting。
+ * WebKit 在「刷新时已有 waiting worker」时，register() 可能不回调，waiting 也可能晚一点才出现。
+ * 发现 ready 或超过 maxMs 就停。返回取消函数。
+ */
+export function pollForWaiting(deps: PollDeps): () => void {
+  const setI = deps.setIntervalFn ?? setInterval;
+  const clearI = deps.clearIntervalFn ?? clearInterval;
+  const setT = deps.setTimeoutFn ?? setTimeout;
+  const clearT = deps.clearTimeoutFn ?? clearTimeout;
+  let stopped = false;
+  const tick = () => {
+    if (stopped) return;
+    if (deps.isReady?.()) {
+      stop();
+      return;
+    }
+    void deps.getReg().then((reg) => {
+      if (stopped || !reg) return;
+      void syncWaiting(reg, deps.apply).then((ok) => {
+        if (ok) stop();
+      });
+    });
+  };
+  const stop = () => {
+    if (stopped) return;
+    stopped = true;
+    clearI(interval);
+    clearT(limit);
+  };
+  const interval = setI(tick, deps.intervalMs ?? WAITING_POLL_MS);
+  const limit = setT(stop, deps.maxMs ?? WAITING_POLL_MAX_MS);
+  tick();
+  return stop;
 }
 
 /** 取线上 /version.json 的 version。no-store；不是合法 JSON（例如 SPA 回退成了 index.html）或没有 version 返回 null。 */

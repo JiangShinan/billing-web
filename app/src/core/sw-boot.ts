@@ -1,6 +1,6 @@
 /** 注册 Service Worker 并接上更新检查 / 提示。从 main.tsx 调用（只在生产构建、浏览器支持时）。 */
-import { attachUpdateTriggers, runUpdateCheck, syncWaiting } from './sw-update';
-import { markUpdateReady, setCheck } from './update-store';
+import { attachUpdateTriggers, pollForWaiting, runUpdateCheck, syncWaiting } from './sw-update';
+import { getUpdateState, markUpdateReady, setCheck } from './update-store';
 
 type RegisterSW = (opts: {
   immediate?: boolean;
@@ -30,20 +30,38 @@ export function checkForUpdateNow(current: string): Promise<void> {
   return runUpdateCheck({ current, getReg: () => swReg, apply: applyWaiting });
 }
 
+function adopt(reg: ServiceWorkerRegistration) {
+  swReg = reg;
+  void syncWaiting(reg, applyWaiting);
+}
+
 export function bootServiceWorker(registerSW: RegisterSW): void {
+  let triggersAttached = false;
+  const adoptAndWatch = (reg: ServiceWorkerRegistration) => {
+    adopt(reg);
+    if (triggersAttached) return;
+    triggersAttached = true;
+    // 更新检查之后，把新装好的 worker 同步给提示条（不只依赖 workbox 的一次性事件）
+    attachUpdateTriggers({ update: () => reg.update().then(() => syncWaiting(reg, applyWaiting)) });
+  };
+
   registerSW({
     immediate: true, // 不等 window load，尽早注册、尽早发现已有的 waiting worker
     onNeedRefresh: () => markUpdateReady(applyWaiting),
     onRegisteredSW: (_url, reg) => {
-      if (!reg) return;
-      swReg = reg;
-      void syncWaiting(reg, applyWaiting); // 已经有 waiting worker（上次没点更新）：立刻弹
-      // 更新检查之后，把新装好的 worker 同步给提示条（不只依赖 workbox 的一次性事件）
-      attachUpdateTriggers({ update: () => reg.update().then(() => syncWaiting(reg, applyWaiting)) });
+      if (reg) adoptAndWatch(reg);
     },
     onRegisterError: (e) => {
       console.error('Service Worker 注册失败', e);
       setCheck('idle');
     },
   });
+
+  // 不依赖 workbox 回调：WebKit 刷新后若已有 waiting worker，register() 可能不回，提示会丢
+  const getReg = async () => {
+    const reg = await navigator.serviceWorker.getRegistration();
+    if (reg) adoptAndWatch(reg);
+    return reg;
+  };
+  pollForWaiting({ getReg, apply: applyWaiting, isReady: () => getUpdateState().ready });
 }

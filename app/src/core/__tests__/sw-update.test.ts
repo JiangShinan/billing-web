@@ -4,8 +4,12 @@ import {
   UPDATE_INTERVAL_MS,
   attachUpdateTriggers,
   fetchRemoteVersion,
+  pollForWaiting,
   runUpdateCheck,
   syncWaiting,
+  WAITING_POLL_MS,
+  WAITING_POLL_MAX_MS,
+  UPDATE_TIMEOUT_MS,
 } from '../sw-update';
 import { applyUpdate, getUpdateState, markUpdateReady, resetUpdateStoreForTest, dismissUpdate } from '../update-store';
 
@@ -172,6 +176,49 @@ describe('syncWaiting', () => {
     vi.advanceTimersByTime(INSTALL_WAIT_MS + 1);
     expect(await p2).toBe(false);
     expect(getUpdateState().ready).toBe(false);
+  });
+});
+
+describe('pollForWaiting：不依赖 workbox 回调', () => {
+  it('第一次还没有 waiting，稍后出现则 ready，并停止轮询', async () => {
+    const apply = vi.fn();
+    let waiting: object | null = null;
+    const getReg = vi.fn(async () => ({ waiting, installing: null, active: {} }) as never);
+    const off = pollForWaiting({ getReg, apply, intervalMs: WAITING_POLL_MS, maxMs: WAITING_POLL_MAX_MS });
+    await Promise.resolve();
+    expect(getUpdateState().ready).toBe(false);
+    waiting = {};
+    await vi.advanceTimersByTimeAsync(WAITING_POLL_MS);
+    expect(getUpdateState().ready).toBe(true);
+    const calls = getReg.mock.calls.length;
+    await vi.advanceTimersByTimeAsync(WAITING_POLL_MS * 3);
+    expect(getReg.mock.calls.length).toBe(calls); // 已 ready，不再轮询
+    off();
+  });
+
+  it('一直没有 waiting：到期后停止，不 ready', async () => {
+    const getReg = vi.fn(async () => ({ waiting: null, installing: null, active: {} }) as never);
+    pollForWaiting({ getReg, apply: () => {}, intervalMs: WAITING_POLL_MS, maxMs: WAITING_POLL_MAX_MS });
+    await vi.advanceTimersByTimeAsync(WAITING_POLL_MAX_MS + WAITING_POLL_MS);
+    const calls = getReg.mock.calls.length;
+    await vi.advanceTimersByTimeAsync(WAITING_POLL_MS * 5);
+    expect(getReg.mock.calls.length).toBe(calls);
+    expect(getUpdateState().ready).toBe(false);
+  });
+});
+
+describe('registration.update() 超时后不再占着 inFlight', () => {
+  it('update 一直不结束，超时后下一次切回前台还能再查', async () => {
+    const doc = new Target();
+    const win = new Target();
+    const update = vi.fn(() => new Promise(() => {})); // 永不结束
+    attachUpdateTriggers({ update, doc: doc as never, win: win as never });
+    expect(update).toHaveBeenCalledTimes(1);
+    doc.fire('visibilitychange'); // 仍在途中，合并掉
+    expect(update).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(UPDATE_TIMEOUT_MS);
+    doc.fire('visibilitychange');
+    expect(update).toHaveBeenCalledTimes(2);
   });
 });
 
