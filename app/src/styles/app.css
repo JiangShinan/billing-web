@@ -1536,8 +1536,10 @@ html[data-toast-slot-on] .toast button {
 .legend button {
   width: 100%;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  column-gap: 8px;
+  row-gap: 0;
   min-height: 44px; /* 点击区 ≥44（PM 规则）：行本身就是 44，不靠伪元素外扩，相邻行互不覆盖 */
   font-size: 14px;
   color: var(--ink);
@@ -1582,15 +1584,19 @@ html[data-toast-slot-on] .toast button {
   background-size: 3.5px 3.5px;
 }
 
+/* 分类名走系统 / 回退 sans，不用宋体子集（动态名称不在字表里，也不扩字）。
+   名字与占比同一行放不下时，占比换到下一行右对齐；名字本身不截断。
+   flex-basis 为内容宽、不允许收缩，避免 6 个汉字被挤进窄列后再省略。 */
 .legend .ln {
-  flex: 1;
-  min-width: 0;
+  flex: 1 0 auto;
+  font-family: var(--f-sans);
   text-align: left;
-  overflow: hidden;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 .legend .lp {
+  flex: none;
+  margin-left: auto;
+  white-space: nowrap;
   font-variant-numeric: tabular-nums;
   color: var(--ink-2);
 }

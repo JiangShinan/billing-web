@@ -10,7 +10,7 @@ import { waitDbReady } from '../helpers/idb-ready';
 const NOW = new Date('2026-12-03T12:30:00+08:00');
 const DEC = Date.parse('2026-12-01T09:00:00+08:00');
 
-type Case = { name: string; rows: [string, number][] };
+type Case = { name: string; rows: [string, number][]; rename?: Record<string, string> };
 const CATS = [
   'food',
   'housing',
@@ -71,6 +71,18 @@ const CASES: Case[] = [
       ['cat_exp_housing', 4200],
     ],
   },
+  {
+    name: 'longnames',
+    // 默认种子里「待分类」「转账红包」在 SE 上会被截成「待…」「转账…」；再加两个 6 字名（分类名上限）
+    rename: { cat_exp_food: '每月生活开支', cat_exp_housing: '共享单车月卡' },
+    rows: [
+      ['cat_exp_transfer', 38600],
+      ['cat_exp_uncategorized', 25900],
+      ['cat_exp_food', 22400],
+      ['cat_exp_housing', 12400],
+      ['cat_exp_shopping', 6800],
+    ],
+  },
 ];
 const DEVICES = [
   { name: 'se', viewport: { width: 375, height: 667 }, dpr: 2, safe: [0, 0] },
@@ -78,17 +90,32 @@ const DEVICES = [
   { name: 'iphone15pm', viewport: { width: 430, height: 932 }, dpr: 3, safe: [59, 34] },
 ];
 
-async function seed(page: Page, rows: [string, number][]) {
+async function seed(page: Page, rows: [string, number][], rename?: Record<string, string>) {
   // 等 App（Dexie）把库建好、升级完再裸开。不能自己轮询裸开库：库不存在时第一次裸开会抢先建出空 v1 库，
   // Dexie 随后升级时不再灌默认分类（categories 为 0）。见 docs/07g-idb-race.md
   await waitDbReady(page);
   await page.evaluate(
-    async ({ rows, base }) => {
+    async ({ rows, rename, base }) => {
       const db = await new Promise<IDBDatabase>((res) => {
         const r = indexedDB.open('jizhang');
         r.onsuccess = () => res(r.result);
       });
-      const tx = db.transaction('transactions', 'readwrite');
+      const tx = db.transaction(['categories', 'transactions'], 'readwrite');
+      if (rename) {
+        const cats = tx.objectStore('categories');
+        for (const [id, name] of Object.entries(rename)) {
+          const cur = await new Promise<Record<string, unknown> | undefined>((res, rej) => {
+            const q = cats.get(id);
+            q.onsuccess = () => res(q.result as Record<string, unknown> | undefined);
+            q.onerror = () => rej(q.error);
+          });
+          if (cur) {
+            cur.name = name;
+            cur.updated_at = base;
+            cats.put(cur);
+          }
+        }
+      }
       const st = tx.objectStore('transactions');
       rows.forEach(([cat, cents], i) => {
         const at = base + i * 3_600_000;
@@ -117,7 +144,7 @@ async function seed(page: Page, rows: [string, number][]) {
       await new Promise((res) => (tx.oncomplete = res));
       db.close();
     },
-    { rows, base: DEC },
+    { rows, rename, base: DEC },
   );
 }
 
@@ -183,6 +210,20 @@ async function measure(page: Page) {
     if (mark && hit(mark.getBoundingClientRect())) bad.push('选中弧压到图例');
     document.querySelectorAll<HTMLElement>('.legend .ln').forEach((el) => {
       if (el.scrollWidth > el.clientWidth + 0.5) bad.push(`图例名「${el.textContent}」被截断`);
+      const ff = getComputedStyle(el).fontFamily;
+      if (/(^|,\s*)["']?JZ Serif["']?/i.test(ff)) bad.push(`图例名「${el.textContent}」用了宋体子集：${ff}`);
+    });
+    document.querySelectorAll<HTMLElement>('.legend .lp').forEach((el) => {
+      if (el.scrollWidth > el.clientWidth + 0.5) bad.push(`图例占比「${el.textContent}」被截断`);
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const tops = new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top)));
+      if (tops.size > 1) bad.push(`图例占比「${el.textContent}」折行`);
+    });
+    document.querySelectorAll<HTMLElement>('.legend button').forEach((el, i) => {
+      const r = el.getBoundingClientRect();
+      if (r.width < 44 - 0.5 || r.height < 44 - 0.5)
+        bad.push(`图例第 ${i + 1} 行热区 ${r.width.toFixed(1)}×${r.height.toFixed(1)} < 44`);
     });
     document.querySelectorAll('.legend li').forEach((li, i, all) => {
       const a = li.getBoundingClientRect(),
@@ -247,7 +288,7 @@ for (const dev of DEVICES) {
         }, dev.safe);
         await page.goto('/');
         await expect(page.getByRole('heading', { name: /十二月/ })).toBeVisible();
-        await seed(page, cs.rows);
+        await seed(page, cs.rows, cs.rename);
         await page.reload();
         await page.getByRole('navigation', { name: '主导航' }).getByRole('button', { name: '统计' }).click();
         await expect(page.locator('.donut .dn-fill').first()).toBeVisible();

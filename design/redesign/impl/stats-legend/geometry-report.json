@@ -1,0 +1,878 @@
+{
+ "14": {
+  "after 图例「转账红包」热区 ≥44×44（132×43.5）": {
+   "ok": true,
+   "info": {
+    "w": 132,
+    "h": 43.5,
+    "visualW": 132,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "after 图例「待分类」热区 ≥44×44（132×43.5）": {
+   "ok": true,
+   "info": {
+    "w": 132,
+    "h": 43.5,
+    "visualW": 132,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "after 图例「每月生活开支」热区 ≥44×44（132×43.5）": {
+   "ok": true,
+   "info": {
+    "w": 132,
+    "h": 43.5,
+    "visualW": 132,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "after 图例「共享单车月卡」热区 ≥44×44（132×43.5）": {
+   "ok": true,
+   "info": {
+    "w": 132,
+    "h": 43.5,
+    "visualW": 132,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "after 图例「购物」热区 ≥44×44（132×44）": {
+   "ok": true,
+   "info": {
+    "w": 132,
+    "h": 44,
+    "visualW": 132,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "after 图例名「转账红包」完整": {
+   "ok": true,
+   "info": {
+    "text": "转账红包",
+    "width": 106,
+    "height": 20.3,
+    "scrollW": 106,
+    "clientW": 106,
+    "truncated": false,
+    "lines": 1,
+    "fontSize": 14,
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif",
+    "usesSerifSubset": false,
+    "charsFit": 7.571428571428571
+   }
+  },
+  "after 图例名「转账红包」≥4 字或已换行（宽 106px / 7.57em，1 行）": {
+   "ok": true,
+   "info": {
+    "text": "转账红包",
+    "width": 106,
+    "height": 20.3,
+    "scrollW": 106,
+    "clientW": 106,
+    "truncated": false,
+    "lines": 1,
+    "fontSize": 14,
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif",
+    "usesSerifSubset": false,
+    "charsFit": 7.571428571428571,
+    "four": true
+   }
+  },
+  "after 图例名「转账红包」不用宋体子集": {
+   "ok": true,
+   "info": {
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif"
+   }
+  },
+  "after 图例名「待分类」完整": {
+   "ok": true,
+   "info": {
+    "text": "待分类",
+    "width": 54.8,
+    "height": 20.3,
+    "scrollW": 55,
+    "clientW": 55,
+    "truncated": false,
+    "lines": 1,
+    "fontSize": 14,
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif",
+    "usesSerifSubset": false,
+    "charsFit": 3.9107142857142856
+   }
+  },
+  "after 图例名「待分类」≥4 字或已换行（宽 54.8px / 3.91em，1 行）": {
+   "ok": true,
+   "info": {
+    "text": "待分类",
+    "width": 54.8,
+    "height": 20.3,
+    "scrollW": 55,
+    "clientW": 55,
+    "truncated": false,
+    "lines": 1,
+    "fontSize": 14,
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif",
+    "usesSerifSubset": false,
+    "charsFit": 3.9107142857142856,
+    "four": true
+   }
+  },
+  "after 图例名「待分类」不用宋体子集": {
+   "ok": true,
+   "info": {
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif"
+   }
+  },
+  "after 图例名「每月生活开支」完整": {
+   "ok": true,
+   "info": {
+    "text": "每月生活开支",
+    "width": 106,
+    "height": 20.3,
+    "scrollW": 106,
+    "clientW": 106,
+    "truncated": false,
+    "lines": 1,
+    "fontSize": 14,
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif",
+    "usesSerifSubset": false,
+    "charsFit": 7.571428571428571
+   }
+  },
+  "after 图例名「每月生活开支」≥4 字或已换行（宽 106px / 7.57em，1 行）": {
+   "ok": true,
+   "info": {
+    "text": "每月生活开支",
+    "width": 106,
+    "height": 20.3,
+    "scrollW": 106,
+    "clientW": 106,
+    "truncated": false,
+    "lines": 1,
+    "fontSize": 14,
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif",
+    "usesSerifSubset": false,
+    "charsFit": 7.571428571428571,
+    "four": true
+   }
+  },
+  "after 图例名「每月生活开支」不用宋体子集": {
+   "ok": true,
+   "info": {
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif"
+   }
+  },
+  "after 图例名「共享单车月卡」完整": {
+   "ok": true,
+   "info": {
+    "text": "共享单车月卡",
+    "width": 106,
+    "height": 20.3,
+    "scrollW": 106,
+    "clientW": 106,
+    "truncated": false,
+    "lines": 1,
+    "fontSize": 14,
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif",
+    "usesSerifSubset": false,
+    "charsFit": 7.571428571428571
+   }
+  },
+  "after 图例名「共享单车月卡」≥4 字或已换行（宽 106px / 7.57em，1 行）": {
+   "ok": true,
+   "info": {
+    "text": "共享单车月卡",
+    "width": 106,
+    "height": 20.3,
+    "scrollW": 106,
+    "clientW": 106,
+    "truncated": false,
+    "lines": 1,
+    "fontSize": 14,
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif",
+    "usesSerifSubset": false,
+    "charsFit": 7.571428571428571,
+    "four": true
+   }
+  },
+  "after 图例名「共享单车月卡」不用宋体子集": {
+   "ok": true,
+   "info": {
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif"
+   }
+  },
+  "after 图例名「购物」完整": {
+   "ok": true,
+   "info": {
+    "text": "购物",
+    "width": 63.1,
+    "height": 20.3,
+    "scrollW": 63,
+    "clientW": 63,
+    "truncated": false,
+    "lines": 1,
+    "fontSize": 14,
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif",
+    "usesSerifSubset": false,
+    "charsFit": 4.506696428571429
+   }
+  },
+  "after 图例名「购物」≥4 字或已换行（宽 63.1px / 4.51em，1 行）": {
+   "ok": true,
+   "info": {
+    "text": "购物",
+    "width": 63.1,
+    "height": 20.3,
+    "scrollW": 63,
+    "clientW": 63,
+    "truncated": false,
+    "lines": 1,
+    "fontSize": 14,
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif",
+    "usesSerifSubset": false,
+    "charsFit": 4.506696428571429,
+    "four": true
+   }
+  },
+  "after 图例名「购物」不用宋体子集": {
+   "ok": true,
+   "info": {
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif"
+   }
+  },
+  "after 占比「36.4%」不折行不截断": {
+   "ok": true,
+   "info": {
+    "text": "36.4%",
+    "width": 43.3,
+    "truncated": false,
+    "lines": 1
+   }
+  },
+  "after 占比「24.4%」不折行不截断": {
+   "ok": true,
+   "info": {
+    "text": "24.4%",
+    "width": 43.3,
+    "truncated": false,
+    "lines": 1
+   }
+  },
+  "after 占比「21.1%」不折行不截断": {
+   "ok": true,
+   "info": {
+    "text": "21.1%",
+    "width": 43.3,
+    "truncated": false,
+    "lines": 1
+   }
+  },
+  "after 占比「11.7%」不折行不截断": {
+   "ok": true,
+   "info": {
+    "text": "11.7%",
+    "width": 43.3,
+    "truncated": false,
+    "lines": 1
+   }
+  },
+  "after 占比「6.4%」不折行不截断": {
+   "ok": true,
+   "info": {
+    "text": "6.4%",
+    "width": 34.9,
+    "truncated": false,
+    "lines": 1
+   }
+  }
+ },
+ "SE": {
+  "after 图例「转账红包」热区 ≥44×44（117×43.5）": {
+   "ok": true,
+   "info": {
+    "w": 117,
+    "h": 43.5,
+    "visualW": 117,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "after 图例「待分类」热区 ≥44×44（117×43.5）": {
+   "ok": true,
+   "info": {
+    "w": 117,
+    "h": 43.5,
+    "visualW": 117,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "after 图例「每月生活开支」热区 ≥44×44（117×43.5）": {
+   "ok": true,
+   "info": {
+    "w": 117,
+    "h": 43.5,
+    "visualW": 117,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "after 图例「共享单车月卡」热区 ≥44×44（117×43.5）": {
+   "ok": true,
+   "info": {
+    "w": 117,
+    "h": 43.5,
+    "visualW": 117,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "after 图例「购物」热区 ≥44×44（117×44）": {
+   "ok": true,
+   "info": {
+    "w": 117,
+    "h": 44,
+    "visualW": 117,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "after 图例名「转账红包」完整": {
+   "ok": true,
+   "info": {
+    "text": "转账红包",
+    "width": 91,
+    "height": 20.3,
+    "scrollW": 91,
+    "clientW": 91,
+    "truncated": false,
+    "lines": 1,
+    "fontSize": 14,
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif",
+    "usesSerifSubset": false,
+    "charsFit": 6.5
+   }
+  },
+  "after 图例名「转账红包」≥4 字或已换行（宽 91px / 6.50em，1 行）": {
+   "ok": true,
+   "info": {
+    "text": "转账红包",
+    "width": 91,
+    "height": 20.3,
+    "scrollW": 91,
+    "clientW": 91,
+    "truncated": false,
+    "lines": 1,
+    "fontSize": 14,
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif",
+    "usesSerifSubset": false,
+    "charsFit": 6.5,
+    "four": true
+   }
+  },
+  "after 图例名「转账红包」不用宋体子集": {
+   "ok": true,
+   "info": {
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif"
+   }
+  },
+  "after 图例名「待分类」完整": {
+   "ok": true,
+   "info": {
+    "text": "待分类",
+    "width": 91,
+    "height": 20.3,
+    "scrollW": 91,
+    "clientW": 91,
+    "truncated": false,
+    "lines": 1,
+    "fontSize": 14,
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif",
+    "usesSerifSubset": false,
+    "charsFit": 6.5
+   }
+  },
+  "after 图例名「待分类」≥4 字或已换行（宽 91px / 6.50em，1 行）": {
+   "ok": true,
+   "info": {
+    "text": "待分类",
+    "width": 91,
+    "height": 20.3,
+    "scrollW": 91,
+    "clientW": 91,
+    "truncated": false,
+    "lines": 1,
+    "fontSize": 14,
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif",
+    "usesSerifSubset": false,
+    "charsFit": 6.5,
+    "four": true
+   }
+  },
+  "after 图例名「待分类」不用宋体子集": {
+   "ok": true,
+   "info": {
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif"
+   }
+  },
+  "after 图例名「每月生活开支」完整": {
+   "ok": true,
+   "info": {
+    "text": "每月生活开支",
+    "width": 91,
+    "height": 20.3,
+    "scrollW": 91,
+    "clientW": 91,
+    "truncated": false,
+    "lines": 1,
+    "fontSize": 14,
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif",
+    "usesSerifSubset": false,
+    "charsFit": 6.5
+   }
+  },
+  "after 图例名「每月生活开支」≥4 字或已换行（宽 91px / 6.50em，1 行）": {
+   "ok": true,
+   "info": {
+    "text": "每月生活开支",
+    "width": 91,
+    "height": 20.3,
+    "scrollW": 91,
+    "clientW": 91,
+    "truncated": false,
+    "lines": 1,
+    "fontSize": 14,
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif",
+    "usesSerifSubset": false,
+    "charsFit": 6.5,
+    "four": true
+   }
+  },
+  "after 图例名「每月生活开支」不用宋体子集": {
+   "ok": true,
+   "info": {
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif"
+   }
+  },
+  "after 图例名「共享单车月卡」完整": {
+   "ok": true,
+   "info": {
+    "text": "共享单车月卡",
+    "width": 91,
+    "height": 20.3,
+    "scrollW": 91,
+    "clientW": 91,
+    "truncated": false,
+    "lines": 1,
+    "fontSize": 14,
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif",
+    "usesSerifSubset": false,
+    "charsFit": 6.5
+   }
+  },
+  "after 图例名「共享单车月卡」≥4 字或已换行（宽 91px / 6.50em，1 行）": {
+   "ok": true,
+   "info": {
+    "text": "共享单车月卡",
+    "width": 91,
+    "height": 20.3,
+    "scrollW": 91,
+    "clientW": 91,
+    "truncated": false,
+    "lines": 1,
+    "fontSize": 14,
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif",
+    "usesSerifSubset": false,
+    "charsFit": 6.5,
+    "four": true
+   }
+  },
+  "after 图例名「共享单车月卡」不用宋体子集": {
+   "ok": true,
+   "info": {
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif"
+   }
+  },
+  "after 图例名「购物」完整": {
+   "ok": true,
+   "info": {
+    "text": "购物",
+    "width": 48.1,
+    "height": 20.3,
+    "scrollW": 48,
+    "clientW": 48,
+    "truncated": false,
+    "lines": 1,
+    "fontSize": 14,
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif",
+    "usesSerifSubset": false,
+    "charsFit": 3.435267857142857
+   }
+  },
+  "after 图例名「购物」≥4 字或已换行（宽 48.1px / 3.44em，1 行）": {
+   "ok": true,
+   "info": {
+    "text": "购物",
+    "width": 48.1,
+    "height": 20.3,
+    "scrollW": 48,
+    "clientW": 48,
+    "truncated": false,
+    "lines": 1,
+    "fontSize": 14,
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif",
+    "usesSerifSubset": false,
+    "charsFit": 3.435267857142857,
+    "four": true
+   }
+  },
+  "after 图例名「购物」不用宋体子集": {
+   "ok": true,
+   "info": {
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif"
+   }
+  },
+  "after 占比「36.4%」不折行不截断": {
+   "ok": true,
+   "info": {
+    "text": "36.4%",
+    "width": 43.3,
+    "truncated": false,
+    "lines": 1
+   }
+  },
+  "after 占比「24.4%」不折行不截断": {
+   "ok": true,
+   "info": {
+    "text": "24.4%",
+    "width": 43.3,
+    "truncated": false,
+    "lines": 1
+   }
+  },
+  "after 占比「21.1%」不折行不截断": {
+   "ok": true,
+   "info": {
+    "text": "21.1%",
+    "width": 43.3,
+    "truncated": false,
+    "lines": 1
+   }
+  },
+  "after 占比「11.7%」不折行不截断": {
+   "ok": true,
+   "info": {
+    "text": "11.7%",
+    "width": 43.3,
+    "truncated": false,
+    "lines": 1
+   }
+  },
+  "after 占比「6.4%」不折行不截断": {
+   "ok": true,
+   "info": {
+    "text": "6.4%",
+    "width": 34.9,
+    "truncated": false,
+    "lines": 1
+   }
+  }
+ },
+ "15PM": {
+  "after 图例「转账红包」热区 ≥44×44（172×43.5）": {
+   "ok": true,
+   "info": {
+    "w": 172,
+    "h": 43.5,
+    "visualW": 172,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "after 图例「待分类」热区 ≥44×44（172×43.5）": {
+   "ok": true,
+   "info": {
+    "w": 172,
+    "h": 43.5,
+    "visualW": 172,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "after 图例「每月生活开支」热区 ≥44×44（172×43.5）": {
+   "ok": true,
+   "info": {
+    "w": 172,
+    "h": 43.5,
+    "visualW": 172,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "after 图例「共享单车月卡」热区 ≥44×44（172×43.5）": {
+   "ok": true,
+   "info": {
+    "w": 172,
+    "h": 43.5,
+    "visualW": 172,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "after 图例「购物」热区 ≥44×44（172×44）": {
+   "ok": true,
+   "info": {
+    "w": 172,
+    "h": 44,
+    "visualW": 172,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "after 图例名「转账红包」完整": {
+   "ok": true,
+   "info": {
+    "text": "转账红包",
+    "width": 94.8,
+    "height": 20.3,
+    "scrollW": 95,
+    "clientW": 95,
+    "truncated": false,
+    "lines": 1,
+    "fontSize": 14,
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif",
+    "usesSerifSubset": false,
+    "charsFit": 6.767857142857143
+   }
+  },
+  "after 图例名「转账红包」≥4 字或已换行（宽 94.8px / 6.77em，1 行）": {
+   "ok": true,
+   "info": {
+    "text": "转账红包",
+    "width": 94.8,
+    "height": 20.3,
+    "scrollW": 95,
+    "clientW": 95,
+    "truncated": false,
+    "lines": 1,
+    "fontSize": 14,
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif",
+    "usesSerifSubset": false,
+    "charsFit": 6.767857142857143,
+    "four": true
+   }
+  },
+  "after 图例名「转账红包」不用宋体子集": {
+   "ok": true,
+   "info": {
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif"
+   }
+  },
+  "after 图例名「待分类」完整": {
+   "ok": true,
+   "info": {
+    "text": "待分类",
+    "width": 94.8,
+    "height": 20.3,
+    "scrollW": 95,
+    "clientW": 95,
+    "truncated": false,
+    "lines": 1,
+    "fontSize": 14,
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif",
+    "usesSerifSubset": false,
+    "charsFit": 6.767857142857143
+   }
+  },
+  "after 图例名「待分类」≥4 字或已换行（宽 94.8px / 6.77em，1 行）": {
+   "ok": true,
+   "info": {
+    "text": "待分类",
+    "width": 94.8,
+    "height": 20.3,
+    "scrollW": 95,
+    "clientW": 95,
+    "truncated": false,
+    "lines": 1,
+    "fontSize": 14,
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif",
+    "usesSerifSubset": false,
+    "charsFit": 6.767857142857143,
+    "four": true
+   }
+  },
+  "after 图例名「待分类」不用宋体子集": {
+   "ok": true,
+   "info": {
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif"
+   }
+  },
+  "after 图例名「每月生活开支」完整": {
+   "ok": true,
+   "info": {
+    "text": "每月生活开支",
+    "width": 94.8,
+    "height": 20.3,
+    "scrollW": 95,
+    "clientW": 95,
+    "truncated": false,
+    "lines": 1,
+    "fontSize": 14,
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif",
+    "usesSerifSubset": false,
+    "charsFit": 6.767857142857143
+   }
+  },
+  "after 图例名「每月生活开支」≥4 字或已换行（宽 94.8px / 6.77em，1 行）": {
+   "ok": true,
+   "info": {
+    "text": "每月生活开支",
+    "width": 94.8,
+    "height": 20.3,
+    "scrollW": 95,
+    "clientW": 95,
+    "truncated": false,
+    "lines": 1,
+    "fontSize": 14,
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif",
+    "usesSerifSubset": false,
+    "charsFit": 6.767857142857143,
+    "four": true
+   }
+  },
+  "after 图例名「每月生活开支」不用宋体子集": {
+   "ok": true,
+   "info": {
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif"
+   }
+  },
+  "after 图例名「共享单车月卡」完整": {
+   "ok": true,
+   "info": {
+    "text": "共享单车月卡",
+    "width": 94.8,
+    "height": 20.3,
+    "scrollW": 95,
+    "clientW": 95,
+    "truncated": false,
+    "lines": 1,
+    "fontSize": 14,
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif",
+    "usesSerifSubset": false,
+    "charsFit": 6.767857142857143
+   }
+  },
+  "after 图例名「共享单车月卡」≥4 字或已换行（宽 94.8px / 6.77em，1 行）": {
+   "ok": true,
+   "info": {
+    "text": "共享单车月卡",
+    "width": 94.8,
+    "height": 20.3,
+    "scrollW": 95,
+    "clientW": 95,
+    "truncated": false,
+    "lines": 1,
+    "fontSize": 14,
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif",
+    "usesSerifSubset": false,
+    "charsFit": 6.767857142857143,
+    "four": true
+   }
+  },
+  "after 图例名「共享单车月卡」不用宋体子集": {
+   "ok": true,
+   "info": {
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif"
+   }
+  },
+  "after 图例名「购物」完整": {
+   "ok": true,
+   "info": {
+    "text": "购物",
+    "width": 103.1,
+    "height": 20.3,
+    "scrollW": 103,
+    "clientW": 103,
+    "truncated": false,
+    "lines": 1,
+    "fontSize": 14,
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif",
+    "usesSerifSubset": false,
+    "charsFit": 7.363839285714286
+   }
+  },
+  "after 图例名「购物」≥4 字或已换行（宽 103.1px / 7.36em，1 行）": {
+   "ok": true,
+   "info": {
+    "text": "购物",
+    "width": 103.1,
+    "height": 20.3,
+    "scrollW": 103,
+    "clientW": 103,
+    "truncated": false,
+    "lines": 1,
+    "fontSize": 14,
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif",
+    "usesSerifSubset": false,
+    "charsFit": 7.363839285714286,
+    "four": true
+   }
+  },
+  "after 图例名「购物」不用宋体子集": {
+   "ok": true,
+   "info": {
+    "fontFamily": "-apple-system, BlinkMacSystemFont, PingFang SC, Noto Sans CJK SC, Helvetica Neue, sans-serif"
+   }
+  },
+  "after 占比「36.4%」不折行不截断": {
+   "ok": true,
+   "info": {
+    "text": "36.4%",
+    "width": 43.3,
+    "truncated": false,
+    "lines": 1
+   }
+  },
+  "after 占比「24.4%」不折行不截断": {
+   "ok": true,
+   "info": {
+    "text": "24.4%",
+    "width": 43.3,
+    "truncated": false,
+    "lines": 1
+   }
+  },
+  "after 占比「21.1%」不折行不截断": {
+   "ok": true,
+   "info": {
+    "text": "21.1%",
+    "width": 43.3,
+    "truncated": false,
+    "lines": 1
+   }
+  },
+  "after 占比「11.7%」不折行不截断": {
+   "ok": true,
+   "info": {
+    "text": "11.7%",
+    "width": 43.3,
+    "truncated": false,
+    "lines": 1
+   }
+  },
+  "after 占比「6.4%」不折行不截断": {
+   "ok": true,
+   "info": {
+    "text": "6.4%",
+    "width": 34.9,
+    "truncated": false,
+    "lines": 1
+   }
+  }
+ }
+}
