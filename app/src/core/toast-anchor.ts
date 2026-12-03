@@ -52,7 +52,10 @@ export function readToastAnchorBottom(
   let top = Infinity;
   for (const el of anchors) {
     const r = el.getBoundingClientRect();
-    if (r.height > 0) top = Math.min(top, r.top);
+    // 锚点完全在视口下方（例如「我的」页的版本行还没滚进来）时忽略：
+    // 否则 toastBottomOffset 会得到 0，toast 贴底盖住 Dock 和中间的「记」。
+    // 没有仍在视口里的锚点时返回 null，CSS 回退到 calc(var(--dock-top) + 34px)。
+    if (r.height > 0 && r.top < viewportH) top = Math.min(top, r.top);
   }
   if (!Number.isFinite(top)) return null;
   return toastBottomOffset(top, viewportH, gap);

@@ -167,7 +167,7 @@ export function RecordSheet({ ranked, lastChannel, onSave, onClose, saveError, o
         : parsed.ok
           ? formatMoney(parsed.cents, { symbol: false })
           : expr;
-  const size = amountText.length > 12 ? ' l' : amountText.length > 8 ? ' m' : '';
+  const size = amountText.length > 10 ? ' l' : amountText.length > 8 ? ' m' : ''; // 12 字走 .l：iPhone 14 上 .m（2.5rem）会溢出约 21px
   const err = !parsed.ok && expr !== '' ? ERR[parsed.error] : '';
 
   return (

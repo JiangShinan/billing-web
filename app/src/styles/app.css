@@ -124,6 +124,9 @@ button {
 .errbar button {
   font-weight: 600;
   min-height: 44px;
+  min-width: 44px; /* QA：盒子曾是 42×44，差 1px */
+  padding: 0 8px;
+  flex: none;
 }
 
 /* 概览卡 → 墨底 hero（v1.3 §14.3）：底部水墨远山是纸色墨痕 WebP，上下渐隐 */
@@ -165,6 +168,14 @@ button {
   font-variant-numeric: tabular-nums lining-nums;
   margin: 10px 0 18px;
   white-space: nowrap;
+  min-width: 0;
+  overflow: hidden; /* 字号下调后的保险，不让数字画出卡片 */
+}
+.sum .big.m {
+  font-size: 2.5rem;
+}
+.sum .big.l {
+  font-size: 1.875rem;
 }
 .sum .big .yen {
   font-size: 0.5em;
@@ -195,6 +206,14 @@ button {
   font-variant-numeric: tabular-nums lining-nums;
   color: var(--paper);
   white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+}
+.sum .row b.m {
+  font-size: 1.125rem;
+}
+.sum .row b.l {
+  font-size: 0.9375rem;
 }
 .sum .row b.in {
   color: var(--dai-on-ink);
@@ -551,7 +570,8 @@ button {
   z-index: 80;
   left: var(--pad-x);
   right: var(--pad-x);
-  bottom: var(--toast-bottom, calc(var(--dock-top) + 34px));
+  /* 即使锚点还在视口里但已落入 Dock 带（15PM「我的」页版本行），也不得低于 Dock 上方 */
+  bottom: max(var(--toast-bottom, 0px), calc(var(--dock-top) + 34px));
   background: var(--ink);
   color: var(--paper);
   border-radius: 14px;
@@ -972,6 +992,13 @@ html[data-toast-slot-on] .toast button {
   background: var(--paper-3);
   color: var(--ink-3);
   box-shadow: none;
+}
+
+/* 窄屏（iPhone 14 / SE 的 375–390 宽）：中等字号再收一点，避免 9–10 位金额溢出 */
+@media (max-width: 400px) {
+  .amt .v.m {
+    font-size: 2.125rem;
+  }
 }
 
 /* 中等高度（iPhone 14 / 13 的 844 等）：只在出现错误条时会多出 ~26px，把错误条和键盘各收一点 */
@@ -1672,6 +1699,7 @@ html[data-toast-slot-on] .toast button {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
+  flex-wrap: wrap; /* 一行放不下时金额整块换行，不把「今天」拆开 */
   gap: 8px;
   margin: 10px 0 8px;
   padding: 8px 12px;
@@ -1683,6 +1711,15 @@ html[data-toast-slot-on] .toast button {
 .st-info .dt {
   font: 700 14px/1.2 var(--f-serif);
   color: var(--ink);
+  white-space: nowrap; /* SE + 极端金额时不要把「今天」拆成末行一个「天」 */
+  flex: none;
+}
+.st-info .dv {
+  white-space: nowrap;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .st-info b {
   font: 700 1.0625rem/1.2 var(--f-serif);

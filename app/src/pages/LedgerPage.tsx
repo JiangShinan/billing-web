@@ -16,6 +16,11 @@ interface Props {
   onRowTap: (t: Transaction) => void;
 }
 
+const heroSize = (cents: number) => {
+  const n = formatYuan(Math.abs(cents)).length;
+  return n > 11 ? ' l' : n > 9 ? ' m' : '';
+};
+
 export function LedgerPage({ month, now, txs, cats, freshId, onRowTap }: Props) {
   const totals = useMemo(() => monthTotals(txs ?? []), [txs]);
   const groups = useMemo(() => groupByDay(txs ?? []), [txs]);
@@ -29,20 +34,20 @@ export function LedgerPage({ month, now, txs, cats, freshId, onRowTap }: Props) 
       </header>
       <section className="sum rise" style={{ '--i': 1 } as CSSProperties} aria-label="本月合计" data-testid="summary">
         <div className="lb">本月支出</div>
-        <div className="big num" data-testid="sum-expense">
+        <div className={`big num${heroSize(totals.expense)}`} data-testid="sum-expense">
           <span className="yen">¥</span>
           {formatYuan(totals.expense)}
         </div>
         <div className="row">
           <span>
             <span className="kl">收入</span>
-            <b className={`num${totals.income > 0 ? ' in' : ''}`} data-testid="sum-income">
+            <b className={`num${totals.income > 0 ? ' in' : ''}${heroSize(totals.income)}`} data-testid="sum-income">
               {formatMoney(totals.income)}
             </b>
           </span>
           <span>
             <span className="kl">结余</span>
-            <b className="num" data-testid="sum-balance">
+            <b className={`num${heroSize(totals.balance)}`} data-testid="sum-balance">
               {formatMoney(totals.balance)}
             </b>
           </span>
