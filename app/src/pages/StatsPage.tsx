@@ -272,7 +272,7 @@ function Overview(props: {
                 cy={C}
                 r={(R0 + R1) / 2}
                 fill="none"
-                stroke={color(0, slices[0]!.key)}
+                style={{ stroke: color(0, slices[0]!.key) }}
                 strokeWidth={R1 - R0}
                 onClick={() => onSel(sel ? null : slices[0]!.key)}
               />
@@ -299,7 +299,7 @@ function Overview(props: {
               ) : (
                 <>
                   <span className="cl">{label}</span>
-                  <b className={`num${total >= 1_000_000_00 ? ' s' : ''}`}>
+                  <b className={`num${formatYuan(total).length > 8 ? ' s' : ''}`}>
                     <span className="yen">¥</span>
                     {formatYuan(total)}
                   </b>

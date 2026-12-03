@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import {
   deliverFile,
@@ -79,26 +80,28 @@ export function MePage({ notify, fail }: Props) {
       <header className="hd">
         <h1 id="me-title">我的</h1>
       </header>
-      <h2 className="sec">数据</h2>
-      <div className="kv">
-        <span>记录条数</span>
-        <span className="num" data-testid="me-count">
-          {count ?? '…'}
-        </span>
+      <h2 className="sec rise">数据</h2>
+      <div className="card me-card rise" style={{ '--i': 1 } as CSSProperties}>
+        <div className="kv">
+          <span>记录条数</span>
+          <span className="num" data-testid="me-count">
+            {count ?? '…'}
+          </span>
+        </div>
+        <div className="kv">
+          <span>存储位置</span>
+          <span>本机浏览器（IndexedDB）</span>
+        </div>
+        <div className="kv">
+          <span>当前网址</span>
+          <span>{location.host}</span>
+        </div>
+        <div className="kv">
+          <span>持久存储</span>
+          <span>{persisted === null ? '未知' : persisted ? '已开启' : '未开启（建议加到主屏幕）'}</span>
+        </div>
       </div>
-      <div className="kv">
-        <span>存储位置</span>
-        <span>本机浏览器（IndexedDB）</span>
-      </div>
-      <div className="kv">
-        <span>当前网址</span>
-        <span>{location.host}</span>
-      </div>
-      <div className="kv">
-        <span>持久存储</span>
-        <span>{persisted === null ? '未知' : persisted ? '已开启' : '未开启（建议加到主屏幕）'}</span>
-      </div>
-      <div className="notice">
+      <div className="notice rise" style={{ '--i': 2 } as CSSProperties}>
         试用版的数据只存在这台手机上，并且按网址隔离。试用链接一变，新链接里就看不到旧数据。换链接前请先导出
         JSON，再到新链接里恢复。
       </div>
@@ -151,9 +154,11 @@ export function MePage({ notify, fail }: Props) {
       </label>
       <p className="hint">恢复时按记录 id 合并，同一条记录保留较新的版本。</p>
       <h2 className="sec">关于</h2>
-      <div className="kv">
-        <span>构建时间</span>
-        <span>{__BUILD_TIME__}</span>
+      <div className="card me-card">
+        <div className="kv">
+          <span>构建时间</span>
+          <span>{__BUILD_TIME__}</span>
+        </div>
       </div>
       <div className="ver-space" aria-hidden="true" />
       <VersionLine version={__APP_VERSION__} notify={notify} />
