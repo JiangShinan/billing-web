@@ -57,3 +57,33 @@ test('waitDbReady：库不存在时一直等，App 建好后返回', async ({ pa
   await page.goto('/'); // 不等标题，直接等库
   await waitDbReady(page);
 });
+
+test('机制②：库被裸开抢先建成空 v1 后，App 照常升级但不再灌入默认分类（categories 为 0）', async ({ page }) => {
+  await page.route('**/__blank.html', (r) => r.fulfill({ contentType: 'text/html', body: '<!doctype html><title>blank</title>' }));
+  await page.goto('/__blank.html');
+  await page.evaluate(
+    () =>
+      new Promise<void>((res) => {
+        const q = indexedDB.open('jizhang'); // 抢先建空 v1
+        q.onsuccess = () => {
+          q.result.close();
+          res();
+        };
+      }),
+  );
+  await open(page); // App 随后打开：从 v1 升级到最新，populate 只在全新库时执行
+  const cats = await page.evaluate(
+    () =>
+      new Promise<number>((res) => {
+        const q = indexedDB.open('jizhang');
+        q.onsuccess = () => {
+          const c = q.result.transaction('categories').objectStore('categories').count();
+          c.onsuccess = () => {
+            q.result.close();
+            res(c.result);
+          };
+        };
+      }),
+  );
+  expect(cats).toBe(0); // 这就是「先轮询裸开库再写数据」的写法（如 stats-donut 的 seed）会偶发拿到空分类的原因
+});
