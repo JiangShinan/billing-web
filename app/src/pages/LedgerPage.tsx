@@ -40,19 +40,13 @@ export function LedgerPage({ month, cur, now, txs, cats, freshId, rows, onStep, 
   useSwipeDismiss(scroller, rows.onSwipeId);
   return (
     <main className="scroll" aria-labelledby="ledger-title" ref={scroller}>
-      <header className="hd rise">
+      <header className="hd hd-led rise">
         <h1 id="ledger-title">
-          <button
-            type="button"
-            className="mt-h"
-            data-testid="month-title"
-            aria-haspopup="dialog"
-            aria-label={`${month.slice(0, 4)} 年 ${Number(month.slice(5))} 月，选择月份`}
-            onClick={onOpenGrid}
-          >
+          <button type="button" className="mt-h" data-testid="month-title" aria-haspopup="dialog" onClick={onOpenGrid}>
             {monthTitle(month)}
             <small>{month.slice(0, 4)}</small>
             <Icon name="down" />
+            <span className="sr-only">，选择月份</span>
           </button>
         </h1>
         <MonthNav month={month} cur={cur} onStep={onStep} onBackToCur={onBackToCur} />
