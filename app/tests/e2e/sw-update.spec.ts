@@ -178,27 +178,33 @@ test.describe('提示条占位置，不盖内容', () => {
     // 点「稍后」：逐帧记 h1 位置——不能突然跳，终点 = 没有提示条时的位置
     await nav('明细');
     await page.waitForTimeout(450);
+    // 逐帧记 [rAF 时间戳, h1.top]。判据按时间折算（px/ms），不按“每帧”——高负载下帧间隔会拉到 90ms+，
+    // 过渡是按时间走的，帧稀了单帧位移自然变大，但速度不变；真“突然跳一下”则速度大、或总时长≈0。
     await page.evaluate(() => {
       const h = document.querySelector('h1')!;
-      const w = window as unknown as { __tops: number[] };
+      const w = window as unknown as { __tops: [number, number][] };
       w.__tops = [];
-      const t0 = performance.now();
-      const f = () => {
-        w.__tops.push(h.getBoundingClientRect().top);
-        if (performance.now() - t0 < 700) requestAnimationFrame(f);
+      let t0 = 0;
+      const f = (t: number) => {
+        t0 ||= t;
+        w.__tops.push([t, h.getBoundingClientRect().top]);
+        if (t - t0 < 900) requestAnimationFrame(f);
       };
       requestAnimationFrame(f);
     });
     await page.getByTestId('update-later').click();
-    await page.waitForTimeout(800);
-    const tops = await page.evaluate(() => (window as unknown as { __tops: number[] }).__tops);
-    const steps = tops.slice(1).map((v, i) => v - tops[i]!);
-    expect(Math.max(...steps.map(Math.abs)), '单帧最大位移 < 30px（不跳，72px 摊在多帧里）').toBeLessThan(30);
-    expect(
-      tops.filter((v) => v < tops[0]! - 3 && v > (tops.at(-1) ?? 0) + 3).length,
-      '中间过渡帧 ≥ 4',
-    ).toBeGreaterThanOrEqual(4);
-    expect(Math.max(...steps), '收起过程单调上移').toBeLessThanOrEqual(0.5);
+    await page.waitForTimeout(1100);
+    const frames = await page.evaluate(() => (window as unknown as { __tops: [number, number][] }).__tops);
+    const tops = frames.map((f) => f[1]);
+    const steps = frames.slice(1).map((f, i) => ({ dy: f[1] - frames[i]![1], dt: Math.max(f[0] - frames[i]![0], 1) }));
+    // 过渡曲线最陡处约 0.5px/ms（72px / 320ms，慢进慢出）；真跳变（72px 压在一帧内）≥ 4px/ms
+    const maxSpeed = Math.max(...steps.map((x) => Math.abs(x.dy) / x.dt));
+    expect(maxSpeed, `最大速度 ${maxSpeed.toFixed(2)}px/ms（不跳：< 1.5）`).toBeLessThan(1.5);
+    const start = frames.findIndex((f) => f[1] < tops[0]! - 1);
+    const end = frames.findIndex((f) => Math.abs(f[1] - (tops.at(-1) ?? 0)) < 1);
+    const dur = frames[end]![0] - frames[start - 1]![0]; // 从最后一个未动帧到首个到位帧
+    expect(dur, `过渡总时长 ${Math.round(dur)}ms（≥ 200ms，不是瞬间）`).toBeGreaterThanOrEqual(200);
+    expect(Math.max(...steps.map((x) => x.dy)), '收起过程单调上移').toBeLessThanOrEqual(0.5);
     expect(Math.abs((tops.at(-1) ?? 0) - before), '回到无提示条的位置').toBeLessThan(1);
     await expect(page.getByTestId('update-banner')).toBeHidden();
     await nav('统计');

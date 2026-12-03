@@ -238,29 +238,32 @@ for (const dev of DEVICES) {
   await p.waitForTimeout(200);
 
   // 「关于」：滚到底
-  // 点「稍后」：提示条收起、内容回位——逐帧记 h1 位置，不能突然跳（单帧位移 < 24px，且单调上移）
+  // 点「稍后」：提示条收起、内容回位——逐帧记 [rAF 时间戳, h1.top]，按 px/ms 判（高负载下帧间隔会变长，单帧位移不可靠）
   await p.evaluate(() => {
     const h = document.querySelector("h1");
     window.__tops = [];
-    const t0 = performance.now();
-    const f = () => {
-      window.__tops.push(Math.round(h.getBoundingClientRect().top * 10) / 10);
-      if (performance.now() - t0 < 600) requestAnimationFrame(f);
+    let t0 = 0;
+    const f = (t) => {
+      t0 ||= t;
+      window.__tops.push([t, Math.round(h.getBoundingClientRect().top * 10) / 10]);
+      if (t - t0 < 900) requestAnimationFrame(f);
     };
     requestAnimationFrame(f);
   });
   await p.getByTestId("update-later").click();
-  await p.waitForTimeout(700);
-  const tops = await p.evaluate(() => window.__tops);
-  const steps = tops
-    .slice(1)
-    .map((v, i) => Math.round((v - tops[i]) * 10) / 10);
-  const maxStep = Math.max(...steps.map(Math.abs));
+  await p.waitForTimeout(1100);
+  const fr = await p.evaluate(() => window.__tops);
+  const tops = fr.map((x) => x[1]);
+  const steps = fr.slice(1).map((x, i) => ({ dy: x[1] - fr[i][1], dt: Math.max(x[0] - fr[i][0], 1) }));
+  const maxSpeed = Math.max(...steps.map((x) => Math.abs(x.dy) / x.dt));
+  const s0 = fr.findIndex((x) => x[1] < tops[0] - 1);
+  const e0 = fr.findIndex((x) => Math.abs(x[1] - tops.at(-1)) < 1);
+  const dur = s0 > 0 && e0 >= 0 ? fr[e0][0] - fr[s0 - 1][0] : 0;
   check(
     name,
-    "点「稍后」：内容平滑回位（单帧最大位移 <30px，单调上移，终点 = 无提示条位置）",
-    maxStep < 30 && steps.every((d) => d <= 0.5) && tops[0] - tops.at(-1) > 20,
-    { first: tops[0], last: tops.at(-1), frames: tops.length, maxStep },
+    "点「稍后」：内容平滑回位（最大速度 <1.5px/ms，过渡 ≥200ms，单调上移，终点 = 无提示条位置）",
+    maxSpeed < 1.5 && dur >= 200 && steps.every((x) => x.dy <= 0.5) && tops[0] - tops.at(-1) > 20,
+    { first: tops[0], last: tops.at(-1), frames: tops.length, maxSpeed: Math.round(maxSpeed * 100) / 100, durMs: Math.round(dur) },
   );
   await scrollBottom(p);
   await p.waitForTimeout(300);
