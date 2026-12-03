@@ -44,6 +44,214 @@
     "note": "单行"
    }
   },
+  "明细：h1 不被提示条压住（h1.top ≥ 提示条.bottom，中心点点得到）": {
+   "ok": true,
+   "info": {
+    "h1": {
+     "top": 139,
+     "bottom": 169
+    },
+    "bannerBottom": 111,
+    "hit": {
+     "w": 133.5,
+     "h": 44,
+     "visualW": 132.7,
+     "visualH": 30,
+     "covered": false
+    }
+   }
+  },
+  "明细：h1 与提示文字不折行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "有新版本，数据不受影响",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "十一月2026",
+     "lines": 2,
+     "ok": true
+    }
+   ]
+  },
+  "统计：h1 不被提示条压住（h1.top ≥ 提示条.bottom，中心点点得到）": {
+   "ok": true,
+   "info": {
+    "h1": {
+     "top": 153,
+     "bottom": 183
+    },
+    "bannerBottom": 111,
+    "hit": {
+     "w": 63.5,
+     "h": 44,
+     "visualW": 62.4,
+     "visualH": 30,
+     "covered": false
+    }
+   }
+  },
+  "统计：h1 与提示文字不折行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "有新版本，数据不受影响",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "统计",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "统计：「上个月」点击区 ≥44×44（采样容差 0.5px），没被提示条盖住": {
+   "ok": true,
+   "info": {
+    "w": 43.5,
+    "h": 44,
+    "visualW": 44,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "统计：「下个月」点击区 ≥44×44（采样容差 0.5px），没被提示条盖住（本月不可点，仅量几何）": {
+   "ok": true,
+   "info": {
+    "w": 44,
+    "h": 44,
+    "visualW": 44,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "预算：h1 不被提示条压住（h1.top ≥ 提示条.bottom，中心点点得到）": {
+   "ok": true,
+   "info": {
+    "h1": {
+     "top": 139,
+     "bottom": 169
+    },
+    "bannerBottom": 111,
+    "hit": {
+     "w": 63.5,
+     "h": 44,
+     "visualW": 62.4,
+     "visualH": 30,
+     "covered": false
+    }
+   }
+  },
+  "预算：h1 与提示文字不折行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "有新版本，数据不受影响",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "预算",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "我的：h1 不被提示条压住（h1.top ≥ 提示条.bottom，中心点点得到）": {
+   "ok": true,
+   "info": {
+    "h1": {
+     "top": 139,
+     "bottom": 169
+    },
+    "bannerBottom": 111,
+    "hit": {
+     "w": 63,
+     "h": 44,
+     "visualW": 62.4,
+     "visualH": 30,
+     "covered": false
+    }
+   }
+  },
+  "我的：h1 与提示文字不折行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "有新版本，数据不受影响",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "我的",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "我的：export-json 完整露出且点得到（滚到底）": {
+   "ok": true,
+   "info": {
+    "top": 170,
+    "bottom": 220,
+    "dockTop": 744,
+    "bannerBottom": 111,
+    "atBottomVisible": true,
+    "hit": {
+     "w": 350,
+     "h": 50,
+     "visualW": 350,
+     "visualH": 50,
+     "covered": false
+    }
+   }
+  },
+  "我的：export-csv 完整露出且点得到（滚到底）": {
+   "ok": true,
+   "info": {
+    "top": 232,
+    "bottom": 282,
+    "dockTop": 744,
+    "bannerBottom": 111,
+    "atBottomVisible": true,
+    "hit": {
+     "w": 350,
+     "h": 50,
+     "visualW": 350,
+     "visualH": 50,
+     "covered": false
+    }
+   }
+  },
+  "我的：export-status 完整露出且点得到（滚到底）": {
+   "ok": true,
+   "info": {
+    "top": 290,
+    "bottom": 308,
+    "dockTop": 744,
+    "bannerBottom": 111,
+    "atBottomVisible": true,
+    "hit": {
+     "w": 350,
+     "h": 18,
+     "visualW": 350,
+     "visualH": 18,
+     "covered": false
+    }
+   }
+  },
+  "我的（滚到底）：版本行在 Dock 上方": {
+   "ok": true,
+   "info": {
+    "bottom": 704,
+    "dockTop": 722,
+    "clear": true,
+    "hit": true
+   }
+  },
   "提示条与 toast 不重叠": {
    "ok": true,
    "info": {
@@ -69,6 +277,15 @@
     "visualW": 56,
     "visualH": 44,
     "covered": false
+   }
+  },
+  "点「稍后」：内容平滑回位（单帧最大位移 <30px，单调上移，终点 = 无提示条位置）": {
+   "ok": true,
+   "info": {
+    "first": 139,
+    "last": 67,
+    "frames": 39,
+    "maxStep": 15.4
    }
   },
   "check-update 实际点击区 ≥44×44（滚到底）": {
@@ -172,6 +389,214 @@
     "note": "单行"
    }
   },
+  "明细：h1 不被提示条压住（h1.top ≥ 提示条.bottom，中心点点得到）": {
+   "ok": true,
+   "info": {
+    "h1": {
+     "top": 92,
+     "bottom": 122
+    },
+    "bannerBottom": 64,
+    "hit": {
+     "w": 133.5,
+     "h": 44,
+     "visualW": 132.7,
+     "visualH": 30,
+     "covered": false
+    }
+   }
+  },
+  "明细：h1 与提示文字不折行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "有新版本，数据不受影响",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "十一月2026",
+     "lines": 2,
+     "ok": true
+    }
+   ]
+  },
+  "统计：h1 不被提示条压住（h1.top ≥ 提示条.bottom，中心点点得到）": {
+   "ok": true,
+   "info": {
+    "h1": {
+     "top": 106,
+     "bottom": 136
+    },
+    "bannerBottom": 64,
+    "hit": {
+     "w": 63.5,
+     "h": 44,
+     "visualW": 62.4,
+     "visualH": 30,
+     "covered": false
+    }
+   }
+  },
+  "统计：h1 与提示文字不折行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "有新版本，数据不受影响",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "统计",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "统计：「上个月」点击区 ≥44×44（采样容差 0.5px），没被提示条盖住": {
+   "ok": true,
+   "info": {
+    "w": 43.5,
+    "h": 44,
+    "visualW": 44,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "统计：「下个月」点击区 ≥44×44（采样容差 0.5px），没被提示条盖住（本月不可点，仅量几何）": {
+   "ok": true,
+   "info": {
+    "w": 44,
+    "h": 44,
+    "visualW": 44,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "预算：h1 不被提示条压住（h1.top ≥ 提示条.bottom，中心点点得到）": {
+   "ok": true,
+   "info": {
+    "h1": {
+     "top": 92,
+     "bottom": 122
+    },
+    "bannerBottom": 64,
+    "hit": {
+     "w": 63.5,
+     "h": 44,
+     "visualW": 62.4,
+     "visualH": 30,
+     "covered": false
+    }
+   }
+  },
+  "预算：h1 与提示文字不折行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "有新版本，数据不受影响",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "预算",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "我的：h1 不被提示条压住（h1.top ≥ 提示条.bottom，中心点点得到）": {
+   "ok": true,
+   "info": {
+    "h1": {
+     "top": 92,
+     "bottom": 122
+    },
+    "bannerBottom": 64,
+    "hit": {
+     "w": 63,
+     "h": 44,
+     "visualW": 62.4,
+     "visualH": 30,
+     "covered": false
+    }
+   }
+  },
+  "我的：h1 与提示文字不折行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "有新版本，数据不受影响",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "我的",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "我的：export-json 完整露出且点得到（滚到居中（SE 屏矮，滚到底时在可视区之上））": {
+   "ok": true,
+   "info": {
+    "top": 344,
+    "bottom": 394,
+    "dockTop": 589,
+    "bannerBottom": 64,
+    "atBottomVisible": false,
+    "hit": {
+     "w": 335,
+     "h": 50,
+     "visualW": 335,
+     "visualH": 50,
+     "covered": false
+    }
+   }
+  },
+  "我的：export-csv 完整露出且点得到（滚到底）": {
+   "ok": true,
+   "info": {
+    "top": 406,
+    "bottom": 456,
+    "dockTop": 589,
+    "bannerBottom": 64,
+    "atBottomVisible": true,
+    "hit": {
+     "w": 335,
+     "h": 50,
+     "visualW": 335,
+     "visualH": 50,
+     "covered": false
+    }
+   }
+  },
+  "我的：export-status 完整露出且点得到（滚到底）": {
+   "ok": true,
+   "info": {
+    "top": 464,
+    "bottom": 482,
+    "dockTop": 589,
+    "bannerBottom": 64,
+    "atBottomVisible": true,
+    "hit": {
+     "w": 335,
+     "h": 18,
+     "visualW": 335,
+     "visualH": 18,
+     "covered": false
+    }
+   }
+  },
+  "我的（滚到底）：版本行在 Dock 上方": {
+   "ok": true,
+   "info": {
+    "bottom": 549,
+    "dockTop": 567,
+    "clear": true,
+    "hit": true
+   }
+  },
   "提示条与 toast 不重叠": {
    "ok": true,
    "info": {
@@ -197,6 +622,15 @@
     "visualW": 56,
     "visualH": 44,
     "covered": false
+   }
+  },
+  "点「稍后」：内容平滑回位（单帧最大位移 <30px，单调上移，终点 = 无提示条位置）": {
+   "ok": true,
+   "info": {
+    "first": 92,
+    "last": 20,
+    "frames": 38,
+    "maxStep": 13.3
    }
   },
   "check-update 实际点击区 ≥44×44（滚到底）": {
@@ -300,6 +734,214 @@
     "note": "单行"
    }
   },
+  "明细：h1 不被提示条压住（h1.top ≥ 提示条.bottom，中心点点得到）": {
+   "ok": true,
+   "info": {
+    "h1": {
+     "top": 151,
+     "bottom": 181
+    },
+    "bannerBottom": 123,
+    "hit": {
+     "w": 133.5,
+     "h": 44,
+     "visualW": 132.7,
+     "visualH": 30,
+     "covered": false
+    }
+   }
+  },
+  "明细：h1 与提示文字不折行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "有新版本，数据不受影响",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "十一月2026",
+     "lines": 2,
+     "ok": true
+    }
+   ]
+  },
+  "统计：h1 不被提示条压住（h1.top ≥ 提示条.bottom，中心点点得到）": {
+   "ok": true,
+   "info": {
+    "h1": {
+     "top": 165,
+     "bottom": 195
+    },
+    "bannerBottom": 123,
+    "hit": {
+     "w": 63.5,
+     "h": 44,
+     "visualW": 62.4,
+     "visualH": 30,
+     "covered": false
+    }
+   }
+  },
+  "统计：h1 与提示文字不折行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "有新版本，数据不受影响",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "统计",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "统计：「上个月」点击区 ≥44×44（采样容差 0.5px），没被提示条盖住": {
+   "ok": true,
+   "info": {
+    "w": 43.5,
+    "h": 44,
+    "visualW": 44,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "统计：「下个月」点击区 ≥44×44（采样容差 0.5px），没被提示条盖住（本月不可点，仅量几何）": {
+   "ok": true,
+   "info": {
+    "w": 44,
+    "h": 44,
+    "visualW": 44,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "预算：h1 不被提示条压住（h1.top ≥ 提示条.bottom，中心点点得到）": {
+   "ok": true,
+   "info": {
+    "h1": {
+     "top": 151,
+     "bottom": 181
+    },
+    "bannerBottom": 123,
+    "hit": {
+     "w": 63.5,
+     "h": 44,
+     "visualW": 62.4,
+     "visualH": 30,
+     "covered": false
+    }
+   }
+  },
+  "预算：h1 与提示文字不折行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "有新版本，数据不受影响",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "预算",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "我的：h1 不被提示条压住（h1.top ≥ 提示条.bottom，中心点点得到）": {
+   "ok": true,
+   "info": {
+    "h1": {
+     "top": 151,
+     "bottom": 181
+    },
+    "bannerBottom": 123,
+    "hit": {
+     "w": 63,
+     "h": 44,
+     "visualW": 62.4,
+     "visualH": 30,
+     "covered": false
+    }
+   }
+  },
+  "我的：h1 与提示文字不折行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "有新版本，数据不受影响",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "我的",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "我的：export-json 完整露出且点得到（滚到底）": {
+   "ok": true,
+   "info": {
+    "top": 258,
+    "bottom": 308,
+    "dockTop": 832,
+    "bannerBottom": 123,
+    "atBottomVisible": true,
+    "hit": {
+     "w": 390,
+     "h": 50,
+     "visualW": 390,
+     "visualH": 50,
+     "covered": false
+    }
+   }
+  },
+  "我的：export-csv 完整露出且点得到（滚到底）": {
+   "ok": true,
+   "info": {
+    "top": 320,
+    "bottom": 370,
+    "dockTop": 832,
+    "bannerBottom": 123,
+    "atBottomVisible": true,
+    "hit": {
+     "w": 390,
+     "h": 50,
+     "visualW": 390,
+     "visualH": 50,
+     "covered": false
+    }
+   }
+  },
+  "我的：export-status 完整露出且点得到（滚到底）": {
+   "ok": true,
+   "info": {
+    "top": 378,
+    "bottom": 396,
+    "dockTop": 832,
+    "bannerBottom": 123,
+    "atBottomVisible": true,
+    "hit": {
+     "w": 390,
+     "h": 18,
+     "visualW": 390,
+     "visualH": 18,
+     "covered": false
+    }
+   }
+  },
+  "我的（滚到底）：版本行在 Dock 上方": {
+   "ok": true,
+   "info": {
+    "bottom": 792,
+    "dockTop": 810,
+    "clear": true,
+    "hit": true
+   }
+  },
   "提示条与 toast 不重叠": {
    "ok": true,
    "info": {
@@ -325,6 +967,15 @@
     "visualW": 56,
     "visualH": 44,
     "covered": false
+   }
+  },
+  "点「稍后」：内容平滑回位（单帧最大位移 <30px，单调上移，终点 = 无提示条位置）": {
+   "ok": true,
+   "info": {
+    "first": 151,
+    "last": 79,
+    "frames": 38,
+    "maxStep": 17.2
    }
   },
   "check-update 实际点击区 ≥44×44（滚到底）": {

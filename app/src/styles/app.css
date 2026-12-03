@@ -73,15 +73,25 @@ button {
   height: 100%;
   display: flex;
   flex-direction: column;
+  /* 顶部安全区由谁吃：平时是页面滚动区；新版本提示条展开时由提示条吃（.app.upd-on），页面不再重复留 */
+  --top-inset: var(--safe-t);
+  /* 提示条展开 / 收起：慢进慢出，72px 的位移摊在 ~320ms 里，单帧 < 10px */
+  --upd-dur: 320ms;
+  --upd-ease: cubic-bezier(0.45, 0, 0.25, 1);
+}
+.app.upd-on {
+  --top-inset: 0px;
 }
 .scroll {
   flex: 1;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   /* 底部留白覆盖悬浮 Dock + 「记」上浮 + 安全区（v1.3 §14.4）：滚到底时最后一张卡片完整露出 */
-  padding: calc(var(--safe-t) + var(--s-3)) var(--pad-x) max(var(--page-bottom), var(--toast-clear, 0px));
+  padding: calc(var(--top-inset) + var(--s-3)) var(--pad-x) max(var(--page-bottom), var(--toast-clear, 0px));
   display: flex;
   flex-direction: column;
+  /* 提示条展开 / 收起时，安全区留白和提示条高度同步过渡（二者之和恒定，内容不跳） */
+  transition: padding-top var(--upd-dur) var(--upd-ease);
 }
 .hd {
   display: flex;
@@ -108,7 +118,7 @@ button {
   left: 0;
   right: 0;
   top: 0;
-  padding: calc(var(--safe-t) + 10px) var(--pad-x) 10px;
+  padding: calc(var(--top-inset) + 10px) var(--pad-x) 10px;
   background: #f3dcd6;
   box-shadow: 0 6px 14px -10px rgba(179, 38, 30, 0.5);
   color: var(--zhu);
@@ -596,13 +606,31 @@ html[data-toast-slot-on] .toast button {
   }
 }
 
-/* 新版本提示条：顶部悬浮（Dock 和 toast 在底部，不会互相遮挡；z-index 高于面板 / toast）。按钮热区 ≥44×44 */
+/* 新版本提示条：应用外壳（.app 竖向 flex）的第一行，占位置、不盖内容；吃顶部安全区。
+   展开 / 收起：grid 0fr↔1fr 让高度平滑过渡，同时 .scroll 的 padding-top 同步过渡，内容整体平移不跳。
+   关闭态 visibility:hidden（过渡结束后才生效）+ inert，读屏和焦点跳过。按钮热区 ≥44×44 */
+.upd-wrap {
+  flex: none;
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--upd-dur) var(--upd-ease),
+    visibility 0s linear var(--upd-dur);
+}
+.upd-wrap.open {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.upd-clip {
+  min-height: 0;
+  overflow: hidden;
+}
+.upd-pad {
+  padding: calc(var(--safe-t) + 8px) var(--pad-x) 8px;
+}
 .upd {
-  position: fixed;
-  z-index: 90;
-  top: calc(var(--safe-t) + 8px);
-  left: var(--pad-x);
-  right: var(--pad-x);
   display: flex;
   align-items: center;
   gap: var(--s-1);
@@ -611,12 +639,11 @@ html[data-toast-slot-on] .toast button {
   background: var(--paper-hi);
   color: var(--ink);
   border-radius: 14px;
-  /* 纸色底 + 描边 + 深阴影：压在深色 hero 卡和纸色页面上都分得出来（墨色底会和 hero 糊成一块） */
+  /* 纸色底 + 描边：压在深色 hero 卡旁边也分得出来；阴影收小，免得被 .upd-clip 裁掉 */
   box-shadow:
     0 0 0 1px var(--ink-3) inset,
-    0 10px 24px -6px rgba(30, 27, 22, 0.5);
+    0 3px 8px -4px rgba(30, 27, 22, 0.45);
   font-size: var(--t-sub);
-  animation: drop var(--d-base) var(--ease);
 }
 .upd-text {
   flex: 1;
@@ -641,13 +668,6 @@ html[data-toast-slot-on] .toast button {
 .upd-go:disabled {
   opacity: 0.6;
 }
-@keyframes drop {
-  from {
-    transform: translateY(-12px);
-    opacity: 0;
-  }
-}
-
 /* 面板内联错误：顶栏下方，不挡住“取消”（D-02 / v1.1 §3A.5） */
 .sheet-err {
   flex: none;
@@ -2308,4 +2328,10 @@ li + li > .c-item::before {
 .btn.ink {
   box-shadow: 0 0 0 1.5px var(--ink) inset;
   font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app {
+    --upd-dur: 0.01ms;
+  }
 }

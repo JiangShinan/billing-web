@@ -4,7 +4,7 @@
  * （旧实现用一次性 window 事件，WebKit 上启动时已有 waiting worker 的话，事件先于监听器发出，提示永远丢失。）
  * 这里只管内存状态，不碰 IndexedDB / localStorage。
  */
-export type CheckStatus = 'idle' | 'checking' | 'latest' | 'ready' | 'mismatch' | 'reload' | 'error';
+export type CheckStatus = 'idle' | 'checking' | 'latest' | 'ready' | 'mismatch' | 'reload' | 'timeout' | 'error';
 
 export interface UpdateState {
   /** 已有下载好的新版 worker（waiting），点「更新」即可切换 */
@@ -20,6 +20,8 @@ export interface UpdateState {
 }
 
 let state: UpdateState = { ready: false, dismissed: false, applying: false, status: 'idle', remote: null };
+let dismissedAt = 0;
+const DISMISS_GRACE_MS = 3000;
 let applyFn: (() => void) | null = null;
 const listeners = new Set<() => void>();
 
@@ -37,9 +39,14 @@ export function subscribeUpdate(l: () => void): () => void {
 /** 发现 waiting worker。重复调用安全；已被「稍后」收起时，再次发现会重新弹出。 */
 export function markUpdateReady(apply: () => void) {
   applyFn = apply;
+  // 点「稍后」后的短时间内，同一轮检查里先后到达的"发现新版"（启动轮询 / 前台触发的 update 收尾）不算新的一次发现，别立刻弹回来
+  if (state.dismissed && Date.now() - dismissedAt < DISMISS_GRACE_MS) return set({ ready: true });
   set({ ready: true, dismissed: false });
 }
-export const dismissUpdate = () => set({ dismissed: true });
+export function dismissUpdate() {
+  dismissedAt = Date.now();
+  set({ dismissed: true });
+}
 export function setCheck(status: CheckStatus, remote?: string | null) {
   set(remote === undefined ? { status } : { status, remote });
 }
@@ -57,5 +64,6 @@ export function applyUpdate() {
 export function resetUpdateStoreForTest() {
   state = { ready: false, dismissed: false, applying: false, status: 'idle', remote: null };
   applyFn = null;
+  dismissedAt = 0;
   listeners.clear();
 }

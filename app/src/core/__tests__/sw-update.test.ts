@@ -10,6 +10,8 @@ import {
   WAITING_POLL_MS,
   WAITING_POLL_MAX_MS,
   UPDATE_TIMEOUT_MS,
+  TIMED_OUT,
+  withTimeout,
 } from '../sw-update';
 import { applyUpdate, getUpdateState, markUpdateReady, resetUpdateStoreForTest, dismissUpdate } from '../update-store';
 
@@ -118,12 +120,21 @@ describe('提示状态是粘性的（旧版一次性事件在 WebKit 上会丢�
     expect(getUpdateState().applying).toBe(true);
   });
 
-  it('「稍后」收起后，再次发现新版会重新弹出', () => {
-    markUpdateReady(() => {});
-    dismissUpdate();
-    expect(getUpdateState().dismissed).toBe(true);
-    markUpdateReady(() => {});
-    expect(getUpdateState().dismissed).toBe(false);
+  it('「稍后」收起后，隔一阵再次发现新版会重新弹出；3 秒内同一轮检查的重复发现不弹回', () => {
+    vi.useFakeTimers();
+    try {
+      markUpdateReady(() => {});
+      dismissUpdate();
+      expect(getUpdateState().dismissed).toBe(true);
+      vi.advanceTimersByTime(1000);
+      markUpdateReady(() => {}); // 同一轮检查的收尾
+      expect(getUpdateState().dismissed).toBe(true);
+      vi.advanceTimersByTime(3000);
+      markUpdateReady(() => {}); // 新一轮检查
+      expect(getUpdateState().dismissed).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
@@ -228,7 +239,7 @@ describe('fetchRemoteVersion', () => {
   it('请求 /version.json 且 cache: no-store', async () => {
     const f = json({ version: ' 2026-ed1c706 ' });
     expect(await fetchRemoteVersion(f as never)).toBe('2026-ed1c706');
-    expect(f).toHaveBeenCalledWith('/version.json', { cache: 'no-store' });
+    expect(f).toHaveBeenCalledWith('/version.json', expect.objectContaining({ cache: 'no-store' }));
   });
 
   it('404 / 不是 JSON（SPA 回退成 index.html）/ 没有 version / 离线都返回 null', async () => {
@@ -277,5 +288,57 @@ describe('runUpdateCheck（「检查更新」按钮）', () => {
     const off = { waiting: null, installing: null, update: vi.fn(() => Promise.reject(new TypeError('offline'))) };
     await run(off, null);
     expect(getUpdateState().status).toBe('error');
+  });
+});
+
+describe('超时：不一直停在「正在检查…」', () => {
+  it('withTimeout：超时返回 TIMED_OUT；先完成返回原值；原 promise 之后失败不会变成 unhandled', async () => {
+    const slow = new Promise<number>((_, rej) => setTimeout(() => rej(new Error('late')), 20_000));
+    const p = withTimeout(slow, 8_000);
+    await vi.advanceTimersByTimeAsync(8_000);
+    expect(await p).toBe(TIMED_OUT);
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(await withTimeout(Promise.resolve(7), 1000)).toBe(7);
+  });
+
+  it('runUpdateCheck：update() 不返回 → 8 秒后 status=timeout（可重试），不再是 checking', async () => {
+    const reg = { waiting: null, installing: null, active: {}, update: vi.fn(() => new Promise(() => {})) };
+    const done = runUpdateCheck({
+      current: 'v1',
+      getReg: () => reg as never,
+      apply: () => {},
+      fetchRemote: async () => 'v2',
+    });
+    await vi.advanceTimersByTimeAsync(0);
+    expect(getUpdateState().status).toBe('checking');
+    await vi.advanceTimersByTimeAsync(UPDATE_TIMEOUT_MS);
+    await done;
+    expect(getUpdateState().status).toBe('timeout');
+    expect(getUpdateState().remote).toBe('v2');
+  });
+
+  it('runUpdateCheck：超时但此时已有 waiting → 仍然 ready', async () => {
+    const reg = { waiting: {} as unknown, installing: null, active: {}, update: vi.fn(() => new Promise(() => {})) };
+    const done = runUpdateCheck({
+      current: 'v1',
+      getReg: () => reg as never,
+      apply: () => {},
+      fetchRemote: async () => 'v2',
+    });
+    await vi.advanceTimersByTimeAsync(UPDATE_TIMEOUT_MS);
+    await done;
+    expect(getUpdateState().status).toBe('ready');
+  });
+
+  it('fetchRemoteVersion：请求不返回 → 8 秒后返回 null 并 abort', async () => {
+    let aborted = false;
+    const f = vi.fn((_u: string, init?: RequestInit) => {
+      init?.signal?.addEventListener('abort', () => (aborted = true));
+      return new Promise<Response>(() => {});
+    });
+    const p = fetchRemoteVersion(f as never);
+    await vi.advanceTimersByTimeAsync(UPDATE_TIMEOUT_MS);
+    expect(await p).toBeNull();
+    expect(aborted).toBe(true);
   });
 });
