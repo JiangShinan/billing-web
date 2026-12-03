@@ -69,7 +69,7 @@ ops/                 打包脚本、mac-trial、terraform、secrets（gitignored
 
 `app/src/pages` 目前只有 `LedgerPage`（明细）、`MePage`（我的）、`ComingSoon`（统计 / 预算 / 分类管理等迭代 1 页尚未落地，走占位）。记一笔是底部面板 `RecordSheet`，不是独立路由。
 
-### 3.3 端口（服务只绑 127.0.0.1，试用对外访问是例外，见 §4.4）
+### 3.3 端口（默认只绑 127.0.0.1；局域网试用用 `--host 0.0.0.0`，见 §4.4）
 
 | 端口 | 用途 | 谁用 |
 |---|---|---|
@@ -100,7 +100,8 @@ pnpm lint && pnpm format:check && pnpm typecheck
 pnpm build && pnpm size  # 构建 + 首包体积门禁
 pnpm test:e2e            # Playwright 冒烟（WebKit iPhone + Chromium 离线）
 pnpm e2e:iphone          # iPhone 回归套件，占 4300；详见 docs/07e
-node scripts/serve.mjs 4321   # 源码默认只绑 127.0.0.1
+node scripts/serve.mjs 4321                 # 默认只绑 127.0.0.1
+node scripts/serve.mjs --host 0.0.0.0 4321  # 局域网访问
 python3 scripts/subset-font.py   # 改了宋体标题用字后必须重跑
 python3 scripts/make-icons.py
 ```
@@ -131,7 +132,7 @@ pnpm dev                 # localhost:8787/api/v1/health
 
 产物在 `ops/mac-trial/out/`（已 gitignore）：`jizhang-mac-trial-<YYYYMMDDHHMMSS-短哈希>.tar.gz` 及其 `.sha256`，并附带当时的 `m3-update.sh`、`m3-rollback.sh`、`lib.sh`、`mac-trial-update.md`。设计决策见 [ADR-0017](adr/0017-mac试用版一键更新与回滚.md)，操作说明见 [ops/mac-trial-update.md](ops/mac-trial-update.md)。
 
-**下一个交给 Jason 的包必须从干净的、含暂停后代码的 main 打**（至少包含 `7cca718` 及之后的修复），不要再发 `a58833c`。打之前先把 §4.4 里的两个脚本缺陷修掉。
+**下一个交给 Jason 的包必须从干净的、含暂停后代码的 main 打**（至少包含 `7cca718` 及之后的修复，并含 §4.4 两处脚本缺陷的修复），不要再发 `a58833c`。
 
 ### 4.4 Jason Mac 上的安装与更新（含未写进其他文档的坑）
 
@@ -151,27 +152,28 @@ pnpm dev                 # localhost:8787/api/v1/health
 ```bash
 # 建议先在当前试用 origin 里导出 JSON（现阶段 Jason 认为数据不重要，但仍建议做）
 chmod +x m3-update.sh
-# macOS 自带 bash 3.2：必须加 LC_ALL=C，否则可能踩下面的坑
-LC_ALL=C LANG=C ./m3-update.sh --root ~/jizhang-trial --port 4321 ./jizhang-mac-trial-<版本>.tar.gz
+# ${VAR} 已修复，不再必须 LC_ALL=C；加上仍然无害
+./m3-update.sh --root ~/jizhang-trial --port 4321 --host 0.0.0.0 ./jizhang-mac-trial-<版本>.tar.gz
 ```
 
 重启（服务在暂停时已停，4321 空闲）：
 
 ```bash
 cd ~/jizhang-trial
-LC_ALL=C ./current/m3-up-mac.sh
+./current/m3-up-mac.sh --host 0.0.0.0
 # 手机：http://<当前局域网IP>:4321
+# --host 会写入 run/host，之后更新/重启若省略该参数会沿用上次
 ```
 
 回滚用同目录的 `m3-rollback.sh`。脚本只动本根目录的静态服务（按 pidfile），不要 `pkill`，不要碰 cloudflared。
 
-#### 坑 1：bash 3.2 + UTF-8 下 `$VER（` 会崩
+#### 坑 1：bash 3.2 + UTF-8 下 `$VER（` 会崩（已在提交 86a6f6e 修复）
 
-`m3-update.sh` 在 macOS bash 3.2、UTF-8 locale 下，大约第 140 行报 `VER�: unbound variable`。原因是 `"$VER（"` 这种**变量名后紧跟全角括号**，bash 3.2 把后面的字节算进变量名。临时绕过：`LC_ALL=C LANG=C`。正式修复：全部改成 `${VER}` 写法，并把 `ops/mac-trial` 下所有脚本扫一遍。此缺陷**尚未改源码**，只存在于运维记忆和本文。
+`m3-update.sh` 在 macOS bash 3.2、UTF-8 locale 下，大约第 140 行曾报 `VER�: unbound variable`。原因是 `"$VER（"` 这种**变量名后紧跟全角括号**，bash 3.2 把后面的字节算进变量名。临时绕过曾是 `LC_ALL=C LANG=C`。正式修复已把 `ops/` 下脚本的常规参数展开改成 `${VAR}` 写法（特殊变量 `$1` / `$@` / `$?` 等未改语义）。
 
-#### 坑 2：`serve.mjs` 只绑 127.0.0.1，局域网 IP 访问失败
+#### 坑 2：`serve.mjs` 只绑 127.0.0.1，局域网 IP 访问失败（已在本提交修复）
 
-源码 `app/scripts/serve.mjs` 第 53 行是 `.listen(port, '127.0.0.1', ...)`。Jason 用 `http://192.168.1.115:4321` 访问，绑环回就连不上。PM 已在 **已安装的 release 副本**里手工改成 `0.0.0.0`，源码和打包脚本都还没改。下个包请给 serve 加 `--host`（默认仍 `127.0.0.1`，局域网试用再显式传入）。不要把「已装副本上的手工修改」当成仓库里已经修了。
+源码 `app/scripts/serve.mjs` 原先写死 `.listen(port, '127.0.0.1', ...)`。Jason 用 `http://192.168.1.115:4321` 访问，绑环回就连不上。PM 曾在 **已安装的 release 副本**里手工改成 `0.0.0.0`，那份手工修改只存在于当时的已装副本。现已给 `serve.mjs` 增加 `--host`（默认仍 `127.0.0.1`），`m3-up-mac.sh` / `m3-update.sh` 可透传，值写入 `run/host` 以便下次沿用。局域网试用显式传 `--host 0.0.0.0`。不要把旧副本上的手工修改当成唯一来源。
 
 #### 坑 3：大文件从 box 拷到 Mac
 
@@ -193,7 +195,7 @@ LC_ALL=C ./current/m3-up-mac.sh
 | QA | **`9b5a233`**（在 `7cca718` 祖先中） | iPhone 套件 `pnpm e2e:iphone`：52 条，37 通过 / 0 失败 / 15 预期失败（这是在前端小批次**之前**的代码上跑的）。`qa-iphone.yml` 已按运维意见改完。文档 07e 有「暂停时未做」 |
 | 后端 | **`63971ec`**（文档）+ `1663de4`（代码） | `checkCategoryChange` 已进 `@jizhang/schema/system-categories`。迭代 2 门槛（服务端单条拒绝 + openapi 枚举）未做，记在 08 §2.5。未改 `api/src` 同步逻辑、未改 `app/` |
 | 设计 | **`6920a7e`**（规范 v1.2.8） | 分类类型创建后不可改；系统分类不能删/隐藏的面板文案在 `db713c7`（v1.2.7）；报错文案在 `31d2787`（v1.2.6）。高保真与美术指导已定稿 |
-| 运维 | **`d71c581`** | Mac 一键更新/回滚与从旧 `m3-mac` 迁移文档，并实测换包后数据保留。交付物曾在 `ops/mac-trial/out/`。Pages 部署任务继续暂停。bash / `--host` 两处修复未做 |
+| 运维 | **`d71c581`** | Mac 一键更新/回滚与从旧 `m3-mac` 迁移文档，并实测换包后数据保留。交付物曾在 `ops/mac-trial/out/`。Pages 部署任务继续暂停。bash `${VAR}` 已在 `86a6f6e` 修复，`--host` 已在本提交加上 |
 
 说明：仓库里设计类提交的 git author 常常是「记账App-运维」，因为共享 box 的 `user.name` 会被后提交的角色覆盖。认提交号和路径，不要只认 author。
 
@@ -244,7 +246,7 @@ LC_ALL=C ./current/m3-up-mac.sh
 
 **5. 运维：修脚本后，从干净 main 打新包**
 
-- `${VAR}` 写法全量排查；`serve.mjs` 增加 `--host`（默认 127.0.0.1）；用修过的脚本从干净 main 打包，再给 Jason 更新（更新时继续用 `LC_ALL=C`，直到确认 bash 3.2 已不再踩坑）。
+- `${VAR}` 已在 `86a6f6e` 修复，`serve.mjs --host` 已在本提交加上（默认 127.0.0.1）。**尚未**从干净 main 打包发给 Jason；等前端重构完再打新包。更新时 `LC_ALL=C` 不再必须，加上仍然无害。
 
 **6. 后端：迭代 2 打开同步的门槛（不要在未完成时打开同步）**
 
@@ -355,7 +357,7 @@ LC_ALL=C ./current/m3-up-mac.sh
 - **现在不要部署 Cloudflare Pages，也不要申请 Token。** `pages-deploy.sh` 已写好（wrangler 钉在 4.169.1），等 Jason 注册并经 PM 转交 Token 再一键上。box 出网只放行 HTTP(S)，cloudflared quick tunnel / tunnelmole / localhost.run 都曾被拦，不要再试。
 - Terraform 已在本地 `init` / `fmt` / `validate`（不连后端），从未对真实账号 plan/apply。State 方案见 ADR-0010。
 - GitHub 私有仓和 Actions 还没建；`ci.yml` 与 `qa-iphone.yml` 会在 remote 有了之后才跑。`qa-iphone.yml` 已 review：`persist-credentials: false`、触发路径含 `shared/schema/**`、不读 secret、contents: read。截图基线在 Linux box 生成，GitHub runner 字体可能不同，按 07e 处理。
-- 试用包与 Mac 更新见 §4.3–4.4。复工先修 bash `${VAR}` 和 `--host`，再从干净 main 打包。已装版本是 `a58833c`，落后于当前 main。
+- 试用包与 Mac 更新见 §4.3–4.4。bash `${VAR}` 已在 `86a6f6e` 修复，`--host` 已在本提交加上。已装版本仍是 `a58833c`，落后于当前 main；等通知再从干净 main 打新包，不要自行发给 Jason。
 - 密钥：只允许放在 `ops/secrets/`（gitignore）或将来的 GitHub / Wrangler secrets。本文和文档只写路径，不写值。除 MiniMax 外，Cloudflare / GitHub token 都还没有。
 - CI 口径：Node 24、pnpm 10、actionlint 1.7.12、gitleaks、shared/schema typecheck + 12 KB 门禁。
 
@@ -408,7 +410,7 @@ LC_ALL=C ./current/m3-up-mac.sh
 ## 14. 复工时建议立刻核对的风险 / 缺口
 
 1. **试用包落后于 main**：Jason 手机上跑的是 `a58833c`，不含 P2/P3 和后续修复。要体验新版必须先修脚本、再打新包、再更新（并告知普通刷新即可）。
-2. **`serve.mjs --host` 与 bash `${VAR}` 只存在于本文和口头转述**，源码未改；已装 release 上的 `0.0.0.0` 会在下次用旧脚本覆盖安装时丢失。
+2. **`serve.mjs --host` 与 bash `${VAR}` 已分别在本提交、`86a6f6e` 修复。** 已装的 `a58833c` 仍是旧脚本；下次必须用含这两处修复的新包更新，否则已装副本上手工改过的 `0.0.0.0` 可能被覆盖丢失。
 3. **Mac 局域网 IP 会变**，数据按 origin 隔离。正式版不要再用裸 HTTP IP 作为长期方案。
 4. **MiniMax key 只在 box 的 `ops/secrets/`**，不在 Jason 的克隆里；不要把 key 写进文档或提交。生图结束后要轮换。
 5. **`/workspace/jizhang-shots/` 和部分 design/generated 原稿不在 git**，box 刷新会丢。需要的对比图应补入库或重新截。

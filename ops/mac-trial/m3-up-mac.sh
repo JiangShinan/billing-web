@@ -2,7 +2,7 @@
 # 在 Mac 上启动（或重启）当前试用版静态服务；可选拉起 cloudflared quick tunnel。
 # 只操作本试用根目录的 pidfile，不会 pkill 其他端口上的进程。无需 root。
 # 用法：
-#   ./m3-up-mac.sh --root ~/jizhang-trial [--port 4321] [--tunnel]
+#   ./m3-up-mac.sh --root ~/jizhang-trial [--port 4321] [--host 127.0.0.1] [--tunnel]
 # 若脚本本身就在试用根目录里，可以省略 --root。
 set -euo pipefail
 
@@ -13,10 +13,11 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 
 usage() {
   cat <<'USAGE'
-用法: m3-up-mac.sh [--root <试用根目录>] [--port 4321] [--tunnel]
+用法: m3-up-mac.sh [--root <试用根目录>] [--port 4321] [--host 127.0.0.1] [--tunnel]
 
   --root DIR   试用根目录（默认：若本脚本所在目录已是试用根，则用它）
-  --port N     覆盖端口（默认沿用上次或 4321），只绑 127.0.0.1
+  --port N     覆盖端口（默认沿用上次或 4321）
+  --host ADDR  监听地址，默认 127.0.0.1（或沿用上次）；局域网访问请传 0.0.0.0
   --tunnel     若已安装 cloudflared，启动或重启本目录的 quick tunnel（每次重启域名会变）。迁移旧版时不要用
   --local-only 只启动本地静态服务（默认），不会碰 cloudflared
 
@@ -27,6 +28,7 @@ USAGE
 
 ROOT=""
 PORT=""
+HOST=""
 TUNNEL=0
 
 while [[ $# -gt 0 ]]; do
@@ -39,6 +41,11 @@ while [[ $# -gt 0 ]]; do
     --port)
       [[ $# -ge 2 ]] || { usage; exit 2; }
       PORT=$2
+      shift 2
+      ;;
+    --host)
+      [[ $# -ge 2 ]] || { usage; exit 2; }
+      HOST=$2
       shift 2
       ;;
     --tunnel)
@@ -74,6 +81,7 @@ ROOT=$(cd "${ROOT}" && pwd)
 [[ -L "${ROOT}/current" || -d "${ROOT}/current" ]] || m3_die "尚未安装试用版。请先：./m3-update.sh --root ${ROOT} <包.tar.gz>"
 
 m3_load_port
+m3_load_host
 m3_acquire_lock
 trap 'm3_release_lock' EXIT
 
@@ -84,6 +92,9 @@ if [[ -n "${VER}" ]]; then
 fi
 
 echo "本机地址: http://127.0.0.1:${PORT}/"
+if [[ "${HOST}" != "127.0.0.1" ]]; then
+  echo "监听地址: ${HOST}:${PORT}（局域网请用 http://<本机局域网IP>:${PORT}/）"
+fi
 if [[ -n "${VER}" ]]; then
   echo "当前版本: ${VER}"
 fi

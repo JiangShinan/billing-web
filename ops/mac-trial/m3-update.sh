@@ -2,7 +2,7 @@
 # 在 Mac 上安装或更新局域网试用版：校验 sha256 → 解压到 releases/<版本> → 原子切换 current → 重启静态服务 → 健康检查，失败则自动回滚。
 # 无需 root，不连接公司内网。兼容 macOS bash 3.2 / Linux bash。
 # 用法：
-#   ./m3-update.sh --root ~/jizhang-trial [--port 4321] [--keep 3] /path/to/jizhang-mac-trial-<版本>.tar.gz
+#   ./m3-update.sh --root ~/jizhang-trial [--port 4321] [--host 127.0.0.1] [--keep 3] /path/to/jizhang-mac-trial-<版本>.tar.gz
 # 校验文件须与压缩包同目录，文件名为 <压缩包名>.sha256。
 set -euo pipefail
 
@@ -13,10 +13,11 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 
 usage() {
   cat <<'USAGE'
-用法: m3-update.sh --root <试用根目录> [--port 4321] [--keep 3] <包.tar.gz>
+用法: m3-update.sh --root <试用根目录> [--port 4321] [--host 127.0.0.1] [--keep 3] <包.tar.gz>
 
   --root DIR   试用根目录（首次安装会创建）。建议 ~/jizhang-trial
-  --port N     静态服务端口，只绑 127.0.0.1。首次安装默认 4321；已安装则沿用上次
+  --port N     静态服务端口。首次安装默认 4321；已安装则沿用上次
+  --host ADDR  监听地址，默认 127.0.0.1；局域网访问请传 0.0.0.0。已安装则沿用上次
   --keep N     保留最近 N 个成功版本（默认 3）
   包文件旁边必须有同名的 .sha256 校验文件
 
@@ -27,6 +28,7 @@ USAGE
 
 ROOT=""
 PORT=""
+HOST=""
 KEEP=3
 PKG=""
 
@@ -40,6 +42,11 @@ while [[ $# -gt 0 ]]; do
     --port)
       [[ $# -ge 2 ]] || { usage; exit 2; }
       PORT=$2
+      shift 2
+      ;;
+    --host)
+      [[ $# -ge 2 ]] || { usage; exit 2; }
+      HOST=$2
       shift 2
       ;;
     --keep)
@@ -85,6 +92,7 @@ ROOT=$(mkdir -p "${ROOT}" && cd "${ROOT}" && pwd)
 
 mkdir -p "${ROOT}/releases" "${ROOT}/run" "${ROOT}/logs"
 m3_load_port
+m3_load_host
 m3_acquire_lock
 trap 'm3_release_lock' EXIT
 
@@ -183,6 +191,9 @@ echo
 echo "更新成功"
 echo "  版本: ${VER}"
 echo "  本机: http://127.0.0.1:${PORT}/"
+if [[ "${HOST}" != "127.0.0.1" ]]; then
+  echo "  监听: ${HOST}:${PORT}（局域网请用 http://<本机局域网IP>:${PORT}/）"
+fi
 echo "  根目录: ${ROOT}"
 if [[ -n "${OLD}" ]]; then
   echo "  上一版: ${OLD}（可用 ./m3-rollback.sh --root ${ROOT} 回滚）"

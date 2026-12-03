@@ -87,6 +87,36 @@ m3_save_port() {
   printf '%s\n' "${PORT}" > "${ROOT}/run/port"
 }
 
+m3_valid_host() {
+  local h="$1"
+  local o
+  [[ "${h}" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]] || return 1
+  # shellcheck disable=SC2086
+  set -- ${h//./ }
+  [[ $# -eq 4 ]] || return 1
+  for o in "$1" "$2" "$3" "$4"; do
+    [[ "${o}" =~ ^[0-9]+$ ]] || return 1
+    [[ "${o}" -ge 0 && "${o}" -le 255 ]] || return 1
+  done
+  return 0
+}
+
+m3_load_host() {
+  if [[ -z "${HOST:-}" ]]; then
+    if [[ -f "${ROOT}/run/host" ]]; then
+      HOST=$(tr -d ' \n' < "${ROOT}/run/host")
+    else
+      HOST=127.0.0.1
+    fi
+  fi
+  m3_valid_host "${HOST}" || m3_die "host 不合法（需要 IPv4 地址，默认 127.0.0.1，局域网试用传 0.0.0.0）: ${HOST}"
+}
+
+m3_save_host() {
+  mkdir -p "${ROOT}/run"
+  printf '%s\n' "${HOST}" > "${ROOT}/run/host"
+}
+
 m3_acquire_lock() {
   mkdir -p "${ROOT}/run"
   local n=0
@@ -175,9 +205,18 @@ m3_start_serve() {
     m3_log "错误: 127.0.0.1:${PORT} 已被占用，且不是本实例。为避免误杀其他服务（例如试用静态服务 4321），请换 --port 或手工检查后重试"
     return 1
   fi
+  m3_load_host
   (
     cd "${ROOT}/current" || exit 1
-    nohup node serve.mjs "${PORT}" >> "${ROOT}/logs/serve.log" 2>&1 &
+    if grep -q -- '--host' serve.mjs 2>/dev/null; then
+      nohup node serve.mjs --host "${HOST}" "${PORT}" >> "${ROOT}/logs/serve.log" 2>&1 &
+    else
+      if [[ "${HOST}" != "127.0.0.1" ]]; then
+        echo "当前 serve.mjs 不支持 --host，无法监听 ${HOST}" >&2
+        exit 1
+      fi
+      nohup node serve.mjs "${PORT}" >> "${ROOT}/logs/serve.log" 2>&1 &
+    fi
     echo $! > "${ROOT}/run/serve.pid"
   )
   local pid
@@ -189,7 +228,8 @@ m3_start_serve() {
     return 1
   fi
   m3_save_port
-  m3_log "已启动静态服务 pid=${pid} http://127.0.0.1:${PORT}/"
+  m3_save_host
+  m3_log "已启动静态服务 pid=${pid} 监听 ${HOST}:${PORT}（本机 http://127.0.0.1:${PORT}/）"
   return 0
 }
 

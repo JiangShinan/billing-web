@@ -12,7 +12,7 @@ usage() {
   cat <<'USAGE'
 用法: m3-rollback.sh --root <试用根目录>
 
-切回 HISTORY 中的上一成功版本，重启 127.0.0.1 上的静态服务并校验版本号。
+切回 HISTORY 中的上一成功版本，重启静态服务（沿用上次的 --port / --host）并校验版本号。
 USAGE
 }
 
@@ -48,6 +48,7 @@ done
 ROOT=$(cd "${ROOT}" && pwd)
 
 m3_load_port
+m3_load_host
 m3_acquire_lock
 trap 'm3_release_lock' EXIT
 
@@ -69,6 +70,9 @@ echo
 echo "回滚成功"
 echo "  版本: ${PREV}"
 echo "  本机: http://127.0.0.1:${PORT}/"
+if [[ "${HOST}" != "127.0.0.1" ]]; then
+  echo "  监听: ${HOST}:${PORT}（局域网请用 http://<本机局域网IP>:${PORT}/）"
+fi
 if [[ -n "${CUR}" ]]; then
   echo "  已离开: ${CUR}（若仍在 releases/ 下，必要时可再更新回去）"
 fi

@@ -8,7 +8,8 @@ pnpm dev                      # 开发
 pnpm test                     # Vitest 单测（src/core 金额算式、时间、汇总、ULID；src/__tests__ 数据库与备份）
 pnpm build && pnpm size       # 构建 + 首包 JS 体积门禁（gzip ≤ 200 KB）
 pnpm test:e2e                 # Playwright：WebKit iPhone 14 冒烟 + Chromium 离线（SW）
-node scripts/serve.mjs 4321   # 试用期静态服务（SPA 回退、sw.js 不缓存）
+node scripts/serve.mjs 4321                 # 试用期静态服务（默认只绑 127.0.0.1）
+node scripts/serve.mjs --host 0.0.0.0 4321  # 同上，允许局域网访问
 node scripts/screens.mjs      # 真实运行截图 → ../design/m3-screens
 python3 scripts/subset-font.py  # 改了宋体大字的固定文案后，重新子集化 JZ Serif
 python3 scripts/make-icons.py   # 重新生成图标与 iOS 启动屏

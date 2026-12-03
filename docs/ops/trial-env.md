@@ -57,6 +57,7 @@ cd /workspace/jizhang
 mkdir -p ops/logs
 setsid nohup node app/scripts/serve.mjs 4321 > ops/logs/serve.log 2>&1 < /dev/null &
 # 或：在 app/ 目录下  node scripts/serve.mjs 4321
+# 默认只绑 127.0.0.1。局域网访问：node scripts/serve.mjs --host 0.0.0.0 4321
 ss -tlnp | grep 4321
 curl -sS -o /dev/null -w "%{http_code}\n" http://127.0.0.1:4321/
 ```

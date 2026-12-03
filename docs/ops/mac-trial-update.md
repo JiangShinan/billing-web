@@ -22,6 +22,15 @@ chmod +x m3-update.sh
 3. 打开 <http://127.0.0.1:4321/> 。在 App「我的」页应能看到同一版本号。
 4. 若还要用 quick tunnel 给手机访问：`~/jizhang-trial/m3-up-mac.sh --tunnel`（需 `brew install cloudflared`）。重启隧道后域名会变，换链接前先在「我的」里导出 JSON。可用 `caffeinate -dims` 防止合盖断开。
 5. Mac 重启后，在试用根目录执行 `./m3-up-mac.sh` 即可重新拉起本地服务。
+6. 若要用局域网 IP 给手机访问（例如 `http://192.168.x.x:4321`），启动或更新时加上 `--host 0.0.0.0`（默认仍只绑 `127.0.0.1`）：
+
+```bash
+./m3-update.sh --root ~/jizhang-trial --port 4321 --host 0.0.0.0 ./jizhang-mac-trial-<版本>.tar.gz
+# 或只重启：
+~/jizhang-trial/m3-up-mac.sh --host 0.0.0.0
+```
+
+`--host` / `--port` 会记在试用根的 `run/host`、`run/port` 里，之后省略参数会沿用上次。也可直接跑 `node serve.mjs --host 0.0.0.0 4321`（位置参数端口的旧用法仍然有效）。注意：裸 HTTP 局域网 IP 不是安全上下文，Service Worker / 离线不完整，数据按 origin 隔离。
 
 不要再把包解压进旧的扁平 `m3-mac/` 目录里覆盖；新旧两套不要抢同一个 4321 端口。
 
@@ -111,6 +120,7 @@ node serve.mjs 4321
 
 ```bash
 ~/jizhang-trial/m3-update.sh --root ~/jizhang-trial ./jizhang-mac-trial-<新版本>.tar.gz
+# 若要用局域网访问且尚未保存过 --host：再加 --host 0.0.0.0
 ```
 
 脚本会：校验 sha256 → 解压到 `releases/<版本>` → 切换 `current` → 重启本地服务 → 请求 `/version.json` 核对版本。若新版本起不来或版本号不对，会**自动回到上一成功版本**并提示失败。
