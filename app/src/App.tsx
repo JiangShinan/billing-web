@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Category, Channel, Transaction, TxType } from './core/types';
 import { monthKey } from './core/time';
 import { formatMoney } from './core/money';
@@ -51,6 +51,8 @@ export function App() {
   const [sheet, setSheet] = useState(false);
   const [rowTx, setRowTx] = useState<Transaction | null>(null);
   const [editTx, setEditTx] = useState<Transaction | null>(null);
+  const [swipeId, setSwipeId] = useState<string | null>(null);
+  const focusUndo = useRef(false);
   const [toast, setToast] = useState<ToastData | null>(null);
   const [error, setError] = useState<string | null>(null);
   /** 导出页打开时外壳（提示条、页面、Dock）inert，导出页和 toast 在外壳外不受影响 */
@@ -88,6 +90,12 @@ export function App() {
     }),
     [catList, recent, now, orderModes],
   );
+
+  useEffect(() => {
+    if (!focusUndo.current || !toast?.action) return;
+    focusUndo.current = false;
+    document.querySelector<HTMLButtonElement>('[data-testid="toast"] button')?.focus();
+  }, [toast]);
 
   const onSave = useCallback(
     async (input: NewTx, keepOpen: boolean) => {
@@ -143,17 +151,28 @@ export function App() {
     [editTx, cats, month, notify, fail],
   );
 
-  const onDelete = useCallback(async () => {
-    const t = rowTx;
-    setRowTx(null);
-    if (!t) return;
-    try {
-      await setDeleted(t.id, true);
-      notify('已删除', { label: '撤销', run: () => setDeleted(t.id, false).catch((e) => fail(e, '撤销')) });
-    } catch (e) {
-      fail(e, '删除');
-    }
-  }, [rowTx, notify, fail]);
+  const onDelete = useCallback(
+    async (t: Transaction) => {
+      setRowTx(null);
+      setSwipeId(null);
+      try {
+        await setDeleted(t.id, true);
+        const name = cats.get(t.category_id)?.name ?? '已删除分类';
+        notify(`已删除 ${name} ${formatMoney(t.amount_cents)}`, {
+          label: '撤销',
+          run: () =>
+            setDeleted(t.id, false)
+              .then(() => setFreshId(t.id))
+              .catch((e) => fail(e, '撤销')),
+        });
+        // toast 要等下一轮渲染才进 DOM，用 effect 把焦点移到「撤销」（a11y-delete / §3A.6）
+        focusUndo.current = true;
+      } catch (e) {
+        fail(e, '删除');
+      }
+    },
+    [cats, notify, fail],
+  );
 
   const catName = useCallback((id: string) => cats.get(id)?.name ?? '已删除分类', [cats]);
   const ready = catList !== undefined && lastChannel !== undefined;
@@ -173,7 +192,20 @@ export function App() {
           </div>
         )}
         {tab === 'ledger' && (
-          <LedgerPage month={month} now={now} txs={txs} cats={cats} freshId={freshId} onRowTap={setRowTx} />
+          <LedgerPage
+            month={month}
+            now={now}
+            txs={txs}
+            cats={cats}
+            freshId={freshId}
+            onRowTap={(t) => {
+              setSwipeId(null);
+              setRowTx(t);
+            }}
+            onDelete={onDelete}
+            swipeId={swipeId}
+            onSwipeId={setSwipeId}
+          />
         )}
         {tab === 'stats' && (
           <StatsPage now={now} cats={cats} onError={(e) => fail(e, '读取统计')} onRowTap={setRowTx} />
@@ -248,7 +280,7 @@ export function App() {
                   }
                 : undefined
             }
-            onDelete={onDelete}
+            onDelete={() => void onDelete(rowTx)}
             onClose={() => setRowTx(null)}
           />
         )}
