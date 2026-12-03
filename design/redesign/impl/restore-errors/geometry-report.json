@@ -1,0 +1,374 @@
+{
+ "14": {
+  "我的（滚动位置 0）：toast 在 Dock 和「记」之上，不拦截记一笔": {
+   "ok": true,
+   "info": {
+    "toastBottom": 710,
+    "dockTop": 744,
+    "recTop": 722,
+    "clearDock": true,
+    "clearFab": true,
+    "fabCenterHit": "fab",
+    "versionTop": 897,
+    "vh": 844,
+    "versionOffscreen": true
+   }
+  },
+  "toast「刷新」点击区 ≥44×44（56×44）": {
+   "ok": true,
+   "info": {
+    "w": 56,
+    "h": 44,
+    "visualW": 56,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "错误条「知道了」盒子和实际点击区 ≥44×44（盒 58×44，点 58×44）": {
+   "ok": true,
+   "info": {
+    "errBox": {
+     "w": 58,
+     "h": 44
+    },
+    "errHit": {
+     "w": 58,
+     "h": 44,
+     "visualW": 58,
+     "visualH": 44,
+     "covered": false
+    }
+   }
+  },
+  "明细英雄区：上限金额（¥9,999,999.99）支出 / 收入 / 结余都不溢出卡片或视口": {
+   "ok": true,
+   "info": {
+    "expense": {
+     "ok": true,
+     "w": 306,
+     "h": 31,
+     "scrollW": 306,
+     "clientW": 306,
+     "clipped": false,
+     "overflowsParent": false,
+     "overflowsView": false,
+     "text": "¥10,003,149.09"
+    },
+    "income": {
+     "ok": true,
+     "w": 144,
+     "h": 18,
+     "scrollW": 144,
+     "clientW": 144,
+     "clipped": false,
+     "overflowsParent": false,
+     "overflowsView": false,
+     "text": "¥10,011,999.99"
+    },
+    "balance": {
+     "ok": true,
+     "w": 144,
+     "h": 25,
+     "scrollW": 144,
+     "clientW": 144,
+     "clipped": false,
+     "overflowsParent": false,
+     "overflowsView": false,
+     "text": "¥8,850.90"
+    }
+   }
+  },
+  "统计「今天」日期行单行，不把「天」拆到下一行": {
+   "ok": true,
+   "info": {
+    "todayText": "11月30日 周一 · 今天",
+    "today": [
+     {
+      "text": "11月30日 周一 · 今天",
+      "lines": 1,
+      "ok": true
+     }
+    ]
+   }
+  },
+  "记一笔：分组金额 ¥1,235,667.39 完整显示在金额卡内": {
+   "ok": true,
+   "info": {
+    "amt": {
+     "ok": true,
+     "w": 211,
+     "h": 33,
+     "scrollW": 211,
+     "clientW": 211,
+     "clipped": false,
+     "overflowsParent": false,
+     "overflowsView": false,
+     "text": "¥1,235,667.39"
+    },
+    "amtClass": "v num l"
+   }
+  },
+  "记一笔：上限分组 ¥9,999,999.99 完整显示在金额卡内": {
+   "ok": true,
+   "info": {
+    "ok": true,
+    "w": 211,
+    "h": 33,
+    "scrollW": 211,
+    "clientW": 211,
+    "clipped": false,
+    "overflowsParent": false,
+    "overflowsView": false,
+    "text": "¥9,999,999.99"
+   }
+  }
+ },
+ "SE": {
+  "我的（滚动位置 0）：toast 在 Dock 和「记」之上，不拦截记一笔": {
+   "ok": true,
+   "info": {
+    "toastBottom": 555,
+    "dockTop": 589,
+    "recTop": 567,
+    "clearDock": true,
+    "clearFab": true,
+    "fabCenterHit": "fab",
+    "versionTop": 850,
+    "vh": 667,
+    "versionOffscreen": true
+   }
+  },
+  "toast「刷新」点击区 ≥44×44（56×44）": {
+   "ok": true,
+   "info": {
+    "w": 56,
+    "h": 44,
+    "visualW": 56,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "错误条「知道了」盒子和实际点击区 ≥44×44（盒 58×44，点 58×44）": {
+   "ok": true,
+   "info": {
+    "errBox": {
+     "w": 58,
+     "h": 44
+    },
+    "errHit": {
+     "w": 58,
+     "h": 44,
+     "visualW": 58,
+     "visualH": 44,
+     "covered": false
+    }
+   }
+  },
+  "明细英雄区：上限金额（¥9,999,999.99）支出 / 收入 / 结余都不溢出卡片或视口": {
+   "ok": true,
+   "info": {
+    "expense": {
+     "ok": true,
+     "w": 291,
+     "h": 31,
+     "scrollW": 291,
+     "clientW": 291,
+     "clipped": false,
+     "overflowsParent": false,
+     "overflowsView": false,
+     "text": "¥10,003,149.09"
+    },
+    "income": {
+     "ok": true,
+     "w": 136,
+     "h": 18,
+     "scrollW": 136,
+     "clientW": 136,
+     "clipped": false,
+     "overflowsParent": false,
+     "overflowsView": false,
+     "text": "¥10,011,999.99"
+    },
+    "balance": {
+     "ok": true,
+     "w": 136,
+     "h": 25,
+     "scrollW": 136,
+     "clientW": 136,
+     "clipped": false,
+     "overflowsParent": false,
+     "overflowsView": false,
+     "text": "¥8,850.90"
+    }
+   }
+  },
+  "统计「今天」日期行单行，不把「天」拆到下一行": {
+   "ok": true,
+   "info": {
+    "todayText": "11月30日 周一 · 今天",
+    "today": [
+     {
+      "text": "11月30日 周一 · 今天",
+      "lines": 1,
+      "ok": true
+     }
+    ]
+   }
+  },
+  "记一笔：分组金额 ¥1,235,667.39 完整显示在金额卡内": {
+   "ok": true,
+   "info": {
+    "amt": {
+     "ok": true,
+     "w": 184,
+     "h": 29,
+     "scrollW": 184,
+     "clientW": 184,
+     "clipped": false,
+     "overflowsParent": false,
+     "overflowsView": false,
+     "text": "¥1,235,667.39"
+    },
+    "amtClass": "v num l"
+   }
+  },
+  "记一笔：上限分组 ¥9,999,999.99 完整显示在金额卡内": {
+   "ok": true,
+   "info": {
+    "ok": true,
+    "w": 184,
+    "h": 29,
+    "scrollW": 184,
+    "clientW": 184,
+    "clipped": false,
+    "overflowsParent": false,
+    "overflowsView": false,
+    "text": "¥9,999,999.99"
+   }
+  }
+ },
+ "15PM": {
+  "我的（滚动位置 0）：toast 在 Dock 和「记」之上，不拦截记一笔": {
+   "ok": true,
+   "info": {
+    "toastBottom": 798,
+    "dockTop": 832,
+    "recTop": 810,
+    "clearDock": true,
+    "clearFab": true,
+    "fabCenterHit": "fab",
+    "versionTop": 909,
+    "vh": 932,
+    "versionOffscreen": false
+   }
+  },
+  "toast「刷新」点击区 ≥44×44（56×44）": {
+   "ok": true,
+   "info": {
+    "w": 56,
+    "h": 44,
+    "visualW": 56,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "错误条「知道了」盒子和实际点击区 ≥44×44（盒 58×44，点 58×44）": {
+   "ok": true,
+   "info": {
+    "errBox": {
+     "w": 58,
+     "h": 44
+    },
+    "errHit": {
+     "w": 58,
+     "h": 44,
+     "visualW": 58,
+     "visualH": 44,
+     "covered": false
+    }
+   }
+  },
+  "明细英雄区：上限金额（¥9,999,999.99）支出 / 收入 / 结余都不溢出卡片或视口": {
+   "ok": true,
+   "info": {
+    "expense": {
+     "ok": true,
+     "w": 346,
+     "h": 31,
+     "scrollW": 346,
+     "clientW": 346,
+     "clipped": false,
+     "overflowsParent": false,
+     "overflowsView": false,
+     "text": "¥10,003,149.09"
+    },
+    "income": {
+     "ok": true,
+     "w": 164,
+     "h": 18,
+     "scrollW": 164,
+     "clientW": 164,
+     "clipped": false,
+     "overflowsParent": false,
+     "overflowsView": false,
+     "text": "¥10,011,999.99"
+    },
+    "balance": {
+     "ok": true,
+     "w": 164,
+     "h": 25,
+     "scrollW": 164,
+     "clientW": 164,
+     "clipped": false,
+     "overflowsParent": false,
+     "overflowsView": false,
+     "text": "¥8,850.90"
+    }
+   }
+  },
+  "统计「今天」日期行单行，不把「天」拆到下一行": {
+   "ok": true,
+   "info": {
+    "todayText": "11月30日 周一 · 今天",
+    "today": [
+     {
+      "text": "11月30日 周一 · 今天",
+      "lines": 1,
+      "ok": true
+     }
+    ]
+   }
+  },
+  "记一笔：分组金额 ¥1,235,667.39 完整显示在金额卡内": {
+   "ok": true,
+   "info": {
+    "amt": {
+     "ok": true,
+     "w": 211,
+     "h": 33,
+     "scrollW": 211,
+     "clientW": 211,
+     "clipped": false,
+     "overflowsParent": false,
+     "overflowsView": false,
+     "text": "¥1,235,667.39"
+    },
+    "amtClass": "v num l"
+   }
+  },
+  "记一笔：上限分组 ¥9,999,999.99 完整显示在金额卡内": {
+   "ok": true,
+   "info": {
+    "ok": true,
+    "w": 211,
+    "h": 33,
+    "scrollW": 211,
+    "clientW": 211,
+    "clipped": false,
+    "overflowsParent": false,
+    "overflowsView": false,
+    "text": "¥9,999,999.99"
+   }
+  }
+ }
+}

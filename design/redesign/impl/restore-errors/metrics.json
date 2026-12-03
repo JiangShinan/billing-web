@@ -1,0 +1,266 @@
+{
+ "14": {
+  "toastGeo": {
+   "toastBottom": 710,
+   "dockTop": 744,
+   "recTop": 722,
+   "clearDock": true,
+   "clearFab": true,
+   "fabCenterHit": "fab",
+   "versionTop": 897,
+   "vh": 844,
+   "versionOffscreen": true
+  },
+  "errBox": {
+   "w": 58,
+   "h": 44
+  },
+  "errHit": {
+   "w": 58,
+   "h": 44,
+   "visualW": 58,
+   "visualH": 44,
+   "covered": false
+  },
+  "hero": {
+   "expense": {
+    "ok": true,
+    "w": 306,
+    "h": 31,
+    "scrollW": 306,
+    "clientW": 306,
+    "clipped": false,
+    "overflowsParent": false,
+    "overflowsView": false,
+    "text": "¥10,003,149.09"
+   },
+   "income": {
+    "ok": true,
+    "w": 144,
+    "h": 18,
+    "scrollW": 144,
+    "clientW": 144,
+    "clipped": false,
+    "overflowsParent": false,
+    "overflowsView": false,
+    "text": "¥10,011,999.99"
+   },
+   "balance": {
+    "ok": true,
+    "w": 144,
+    "h": 25,
+    "scrollW": 144,
+    "clientW": 144,
+    "clipped": false,
+    "overflowsParent": false,
+    "overflowsView": false,
+    "text": "¥8,850.90"
+   }
+  },
+  "today": [
+   {
+    "text": "11月30日 周一 · 今天",
+    "lines": 1,
+    "ok": true
+   }
+  ],
+  "amt": {
+   "ok": true,
+   "w": 211,
+   "h": 33,
+   "scrollW": 211,
+   "clientW": 211,
+   "clipped": false,
+   "overflowsParent": false,
+   "overflowsView": false,
+   "text": "¥1,235,667.39"
+  },
+  "amtMax": {
+   "ok": true,
+   "w": 211,
+   "h": 33,
+   "scrollW": 211,
+   "clientW": 211,
+   "clipped": false,
+   "overflowsParent": false,
+   "overflowsView": false,
+   "text": "¥9,999,999.99"
+  }
+ },
+ "SE": {
+  "toastGeo": {
+   "toastBottom": 555,
+   "dockTop": 589,
+   "recTop": 567,
+   "clearDock": true,
+   "clearFab": true,
+   "fabCenterHit": "fab",
+   "versionTop": 850,
+   "vh": 667,
+   "versionOffscreen": true
+  },
+  "errBox": {
+   "w": 58,
+   "h": 44
+  },
+  "errHit": {
+   "w": 58,
+   "h": 44,
+   "visualW": 58,
+   "visualH": 44,
+   "covered": false
+  },
+  "hero": {
+   "expense": {
+    "ok": true,
+    "w": 291,
+    "h": 31,
+    "scrollW": 291,
+    "clientW": 291,
+    "clipped": false,
+    "overflowsParent": false,
+    "overflowsView": false,
+    "text": "¥10,003,149.09"
+   },
+   "income": {
+    "ok": true,
+    "w": 136,
+    "h": 18,
+    "scrollW": 136,
+    "clientW": 136,
+    "clipped": false,
+    "overflowsParent": false,
+    "overflowsView": false,
+    "text": "¥10,011,999.99"
+   },
+   "balance": {
+    "ok": true,
+    "w": 136,
+    "h": 25,
+    "scrollW": 136,
+    "clientW": 136,
+    "clipped": false,
+    "overflowsParent": false,
+    "overflowsView": false,
+    "text": "¥8,850.90"
+   }
+  },
+  "today": [
+   {
+    "text": "11月30日 周一 · 今天",
+    "lines": 1,
+    "ok": true
+   }
+  ],
+  "amt": {
+   "ok": true,
+   "w": 184,
+   "h": 29,
+   "scrollW": 184,
+   "clientW": 184,
+   "clipped": false,
+   "overflowsParent": false,
+   "overflowsView": false,
+   "text": "¥1,235,667.39"
+  },
+  "amtMax": {
+   "ok": true,
+   "w": 184,
+   "h": 29,
+   "scrollW": 184,
+   "clientW": 184,
+   "clipped": false,
+   "overflowsParent": false,
+   "overflowsView": false,
+   "text": "¥9,999,999.99"
+  }
+ },
+ "15PM": {
+  "toastGeo": {
+   "toastBottom": 798,
+   "dockTop": 832,
+   "recTop": 810,
+   "clearDock": true,
+   "clearFab": true,
+   "fabCenterHit": "fab",
+   "versionTop": 909,
+   "vh": 932,
+   "versionOffscreen": false
+  },
+  "errBox": {
+   "w": 58,
+   "h": 44
+  },
+  "errHit": {
+   "w": 58,
+   "h": 44,
+   "visualW": 58,
+   "visualH": 44,
+   "covered": false
+  },
+  "hero": {
+   "expense": {
+    "ok": true,
+    "w": 346,
+    "h": 31,
+    "scrollW": 346,
+    "clientW": 346,
+    "clipped": false,
+    "overflowsParent": false,
+    "overflowsView": false,
+    "text": "¥10,003,149.09"
+   },
+   "income": {
+    "ok": true,
+    "w": 164,
+    "h": 18,
+    "scrollW": 164,
+    "clientW": 164,
+    "clipped": false,
+    "overflowsParent": false,
+    "overflowsView": false,
+    "text": "¥10,011,999.99"
+   },
+   "balance": {
+    "ok": true,
+    "w": 164,
+    "h": 25,
+    "scrollW": 164,
+    "clientW": 164,
+    "clipped": false,
+    "overflowsParent": false,
+    "overflowsView": false,
+    "text": "¥8,850.90"
+   }
+  },
+  "today": [
+   {
+    "text": "11月30日 周一 · 今天",
+    "lines": 1,
+    "ok": true
+   }
+  ],
+  "amt": {
+   "ok": true,
+   "w": 211,
+   "h": 33,
+   "scrollW": 211,
+   "clientW": 211,
+   "clipped": false,
+   "overflowsParent": false,
+   "overflowsView": false,
+   "text": "¥1,235,667.39"
+  },
+  "amtMax": {
+   "ok": true,
+   "w": 211,
+   "h": 33,
+   "scrollW": 211,
+   "clientW": 211,
+   "clipped": false,
+   "overflowsParent": false,
+   "overflowsView": false,
+   "text": "¥9,999,999.99"
+  }
+ }
+}

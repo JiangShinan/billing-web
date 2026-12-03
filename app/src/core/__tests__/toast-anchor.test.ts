@@ -52,6 +52,18 @@ describe('toast 锚在面板顶缘上方', () => {
     const hidden = { getBoundingClientRect: () => ({ top: 0, height: 0 }) };
     expect(readToastAnchorBottom([hidden], 844)).toBeNull();
   });
+
+  it('完全在视口下方的锚点忽略（版本行还没滚进来时，toast 不贴底）', () => {
+    const below = { getBoundingClientRect: () => ({ top: 900, height: 44 }) };
+    expect(readToastAnchorBottom([below], 844)).toBeNull();
+    expect(readToastAnchorBottom([below], 667)).toBeNull();
+  });
+
+  it('视口里还有别的锚点时，只按仍在视口里的那一个算', () => {
+    const panel = { getBoundingClientRect: () => ({ top: 585, height: 200 }) };
+    const below = { getBoundingClientRect: () => ({ top: 900, height: 44 }) };
+    expect(readToastAnchorBottom([below, panel], 844, 12)).toBe(844 - 585 + 12);
+  });
 });
 
 describe('toastSlotTop（记一笔面板：toast 放在金额卡下面的空白里，不压分类区）', () => {
