@@ -22,7 +22,7 @@ import budgetArt from './assets/art/empty-budget-v1.webp';
 import { RecordSheet } from './components/RecordSheet';
 import { RowActions } from './components/RowActions';
 import { Toast, type ToastData } from './components/Toast';
-import { UpdateBanner } from './components/UpdateBanner';
+import { UpdateBanner, useBannerOpen } from './components/UpdateBanner';
 import { userFacingError } from './core/user-errors';
 import { Icon, type IconName } from './components/Icon';
 
@@ -116,8 +116,12 @@ export function App() {
   }, [rowTx, notify, fail]);
 
   const ready = catList !== undefined && lastChannel !== undefined;
+  // 记一笔面板 / 行操作单打开时提示条先收起（免得刷新丢掉没存的输入）
+  const bannerOpen = useBannerOpen(sheet || !!rowTx);
   return (
-    <div className="app">
+    <div className={`app${bannerOpen ? ' upd-on' : ''}`}>
+      {/* 新版本提示条：外壳第一行，占位置不盖内容；内容区在它下面（见 .upd-wrap / .app.upd-on） */}
+      <UpdateBanner open={bannerOpen} />
       {error && !sheet && (
         <div className="errbar" role="alert" data-testid="errbar">
           <span>{error}</span>
@@ -185,8 +189,6 @@ export function App() {
         <RowActions tx={rowTx} cat={cats.get(rowTx.category_id)} onDelete={onDelete} onClose={() => setRowTx(null)} />
       )}
       <Toast toast={toast} onDone={() => setToast(null)} />
-      {/* 新版本提示条：全局挂载在顶部（Dock 和 toast 都在底部，互不遮挡）；记一笔面板 / 行操作单打开时先让路，免得刷新丢掉没存的输入 */}
-      <UpdateBanner suppressed={sheet || !!rowTx} />
     </div>
   );
 }

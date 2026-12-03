@@ -224,16 +224,16 @@ test('升级：旧 M3 → 新包，原地升级数据不丢、不被覆盖', asy
     ctx = await bt.launchPersistentContext(profile, ctxOpts);
     page = ctx.pages()[0] ?? (await ctx.newPage());
     await page.goto(ORIGIN + '/');
-    // registerType=prompt：新 SW 等待中，出现「有新版本 · 刷新」；点刷新切到新版
-    const refresh = page.getByTestId('toast').getByRole('button', { name: '刷新' });
-    const prompted = await refresh.waitFor({ timeout: 15_000 }).then(
-      () => true,
-      () => false,
-    );
-    log.prompted = prompted;
-    if (prompted)
-      await Promise.all([page.waitForEvent('load', { timeout: 15_000 }).catch(() => null), refresh.click()]);
-    else await page.reload();
+    // registerType=prompt：新 SW 装好后在等待，必须弹出提示并真的点到按钮（不再静默 reload 兜底）。
+    // 这一刻页面仍由旧 SW 从旧预缓存提供，跑的是旧包代码，所以提示长什么样取决于旧包：
+    //   - fix/sw-update 之后的包：全局提示条 update-banner 里的「更新」（update-now）
+    //   - 更早的包（默认旧包 680cda2、线上 ed1c706 以前）：toast「有新版本 · 刷新」——用 update-now 在这里永远等不到
+    const banner = page.getByTestId('update-banner').getByTestId('update-now');
+    const legacy = page.getByTestId('toast').getByRole('button', { name: '刷新' });
+    const prompt = banner.or(legacy);
+    await expect(prompt, '新版本装好后应弹出更新提示（update-now 或旧包 toast「刷新」）').toBeVisible({ timeout: 15_000 });
+    log.prompted = (await banner.isVisible()) ? 'update-now' : 'legacy-toast-refresh';
+    await Promise.all([page.waitForEvent('load', { timeout: 15_000 }), prompt.first().click()]);
     await page.waitForLoadState('load');
     const ver = await page
       .locator('meta[name="app-version"]')

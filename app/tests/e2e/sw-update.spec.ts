@@ -132,6 +132,106 @@ test.describe('新版部署后的更新提示', () => {
   });
 });
 
+test.describe('提示条占位置，不盖内容', () => {
+  const h1Top = (page: Page) =>
+    page.evaluate(() => Math.round(document.querySelector('h1')!.getBoundingClientRect().top * 10) / 10);
+
+  test('四个页面 h1 都在提示条下面且点得到；统计页「上个月」不被盖；点「稍后」内容平滑回位', async ({ page }) => {
+    await openOldAndWrite(page);
+    const nav = (name: string) =>
+      page.getByRole('navigation', { name: '主导航' }).getByRole('button', { name }).click();
+    await nav('统计');
+    await page.waitForTimeout(500);
+    const statsBefore = await h1Top(page);
+    await nav('明细');
+    await page.waitForTimeout(400);
+    const before = await h1Top(page);
+    server.deploy('e2e-v2');
+    await backToForeground(page);
+    await expect(page.getByTestId('update-banner')).toBeVisible({ timeout: WAIT });
+    await page.waitForTimeout(500); // 展开过渡结束
+    const bannerBottom = await page.evaluate(
+      () => document.querySelector('[data-testid="update-banner"]')!.getBoundingClientRect().bottom,
+    );
+    for (const name of ['明细', '统计', '预算', '我的']) {
+      await nav(name);
+      await page.waitForTimeout(450);
+      const r = await page.evaluate(() => {
+        const h = document.querySelector('h1')!.getBoundingClientRect();
+        const el = document.elementFromPoint(h.left + h.width / 2, h.top + h.height / 2);
+        return { top: h.top, hit: el?.tagName === 'H1' || !!el?.closest('h1') };
+      });
+      expect(r.top, `${name} h1 在提示条下沿之下`).toBeGreaterThanOrEqual(bannerBottom);
+      expect(r.hit, `${name} h1 中心点点得到 h1`).toBe(true);
+    }
+    await nav('统计');
+    await page.waitForTimeout(450);
+    const prev = await page.getByRole('button', { name: '上个月' }).evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return { w: r.width, h: r.height, hit: el === t || el.contains(t) };
+    });
+    expect(prev.w).toBeGreaterThanOrEqual(44);
+    expect(prev.h).toBeGreaterThanOrEqual(44);
+    expect(prev.hit, '「上个月」没被提示条盖住').toBe(true);
+
+    // 点「稍后」：逐帧记 h1 位置——不能突然跳，终点 = 没有提示条时的位置
+    await nav('明细');
+    await page.waitForTimeout(450);
+    await page.evaluate(() => {
+      const h = document.querySelector('h1')!;
+      const w = window as unknown as { __tops: number[] };
+      w.__tops = [];
+      const t0 = performance.now();
+      const f = () => {
+        w.__tops.push(h.getBoundingClientRect().top);
+        if (performance.now() - t0 < 700) requestAnimationFrame(f);
+      };
+      requestAnimationFrame(f);
+    });
+    await page.getByTestId('update-later').click();
+    await page.waitForTimeout(800);
+    const tops = await page.evaluate(() => (window as unknown as { __tops: number[] }).__tops);
+    const steps = tops.slice(1).map((v, i) => v - tops[i]!);
+    expect(Math.max(...steps.map(Math.abs)), '单帧最大位移 < 30px（不跳，72px 摊在多帧里）').toBeLessThan(30);
+    expect(
+      tops.filter((v) => v < tops[0]! - 3 && v > (tops.at(-1) ?? 0) + 3).length,
+      '中间过渡帧 ≥ 4',
+    ).toBeGreaterThanOrEqual(4);
+    expect(Math.max(...steps), '收起过程单调上移').toBeLessThanOrEqual(0.5);
+    expect(Math.abs((tops.at(-1) ?? 0) - before), '回到无提示条的位置').toBeLessThan(1);
+    await expect(page.getByTestId('update-banner')).toBeHidden();
+    await nav('统计');
+    await page.waitForTimeout(450);
+    expect(Math.abs((await h1Top(page)) - statsBefore), '统计页也回位').toBeLessThan(1);
+  });
+
+  test('「我的」：提示条展开时 --toast-clear 仍生效，toast 在提示条之外、不压导出区外的内容', async ({ page }) => {
+    await openOldAndWrite(page);
+    server.deploy('e2e-v2');
+    await backToForeground(page);
+    await expect(page.getByTestId('update-banner')).toBeVisible({ timeout: WAIT });
+    await page.getByRole('navigation', { name: '主导航' }).getByRole('button', { name: '我的' }).click();
+    await page.waitForTimeout(500);
+    await page.getByTestId('app-version').focus();
+    await page.keyboard.press('Enter'); // 长按复制的键盘等价操作：出 toast
+    const toast = page.getByTestId('toast');
+    if (await toast.isVisible({ timeout: 1500 }).catch(() => false)) {
+      const g = await page.evaluate(() => {
+        const t = document.querySelector('[data-testid="toast"]')!.getBoundingClientRect();
+        const b = document.querySelector('[data-testid="update-banner"]')!.getBoundingClientRect();
+        return {
+          toastTop: t.top,
+          bannerBottom: b.bottom,
+          clear: getComputedStyle(document.documentElement).getPropertyValue('--toast-clear'),
+        };
+      });
+      expect(g.toastTop).toBeGreaterThan(g.bannerBottom);
+      expect(parseFloat(g.clear)).toBeGreaterThan(0);
+    }
+  });
+});
+
 test.describe('我的 → 关于 → 检查更新', () => {
   test('显示当前 / 线上版本；点检查更新 → 发现新版本 → 更新 → 新版本、数据还在', async ({ page }) => {
     await openOldAndWrite(page);

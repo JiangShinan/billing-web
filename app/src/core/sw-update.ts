@@ -14,6 +14,24 @@ export const WAITING_POLL_MAX_MS = 15_000;
 /** registration.update() 超时：有的 WebKit 在已有 waiting 时这个 Promise 不结束，不能一直占着 inFlight */
 export const UPDATE_TIMEOUT_MS = 8_000;
 
+export const TIMED_OUT = Symbol('timeout');
+/** promise 在 ms 内没结束就返回 TIMED_OUT（不取消原 promise；原 promise 之后的失败被吞掉，免得 unhandled rejection） */
+export function withTimeout<T>(p: Promise<T>, ms: number): Promise<T | typeof TIMED_OUT> {
+  return new Promise((resolve, reject) => {
+    const t = setTimeout(() => resolve(TIMED_OUT), ms);
+    p.then(
+      (v) => {
+        clearTimeout(t);
+        resolve(v);
+      },
+      (e) => {
+        clearTimeout(t);
+        reject(e);
+      },
+    );
+  });
+}
+
 export interface TriggerDeps {
   update: () => Promise<unknown>;
   doc?: Pick<Document, 'addEventListener' | 'removeEventListener' | 'visibilityState'>;
@@ -148,13 +166,25 @@ export function pollForWaiting(deps: PollDeps): () => void {
 }
 
 /** 取线上 /version.json 的 version。no-store；不是合法 JSON（例如 SPA 回退成了 index.html）或没有 version 返回 null。 */
-export async function fetchRemoteVersion(fetchFn: typeof fetch = fetch): Promise<string | null> {
+export async function fetchRemoteVersion(
+  fetchFn: typeof fetch = fetch,
+  timeoutMs = UPDATE_TIMEOUT_MS,
+): Promise<string | null> {
   try {
-    const r = await fetchFn('/version.json', { cache: 'no-store' });
-    if (!r.ok) return null;
-    const j: unknown = await r.json();
-    const v = (j as { version?: unknown } | null)?.version;
-    return typeof v === 'string' && v.trim() ? v.trim() : null;
+    const ctl = typeof AbortController === 'undefined' ? undefined : new AbortController();
+    const get = async () => {
+      const r = await fetchFn('/version.json', { cache: 'no-store', signal: ctl?.signal });
+      if (!r.ok) return null;
+      const j: unknown = await r.json();
+      const v = (j as { version?: unknown } | null)?.version;
+      return typeof v === 'string' && v.trim() ? v.trim() : null;
+    };
+    const res = await withTimeout(get(), timeoutMs);
+    if (res === TIMED_OUT) {
+      ctl?.abort();
+      return null;
+    }
+    return res;
   } catch {
     return null;
   }
@@ -166,6 +196,7 @@ export interface CheckDeps {
   apply: () => void;
   fetchRemote?: () => Promise<string | null>;
   waitMs?: number;
+  updateTimeoutMs?: number;
 }
 
 /**
@@ -182,8 +213,10 @@ export async function runUpdateCheck(deps: CheckDeps): Promise<void> {
     return;
   }
   let updateFailed = false;
+  let timedOut = false;
   try {
-    await reg.update();
+    // update() 在个别 WebKit 上可能一直不返回：8 秒超时，之后 UI 回到可重试状态，不一直停在「正在检查…」
+    timedOut = (await withTimeout(reg.update(), deps.updateTimeoutMs ?? UPDATE_TIMEOUT_MS)) === TIMED_OUT;
   } catch {
     updateFailed = true;
   }
@@ -191,6 +224,7 @@ export async function runUpdateCheck(deps: CheckDeps): Promise<void> {
     setCheck('ready', remote);
     return;
   }
-  if (remote === null && updateFailed) setCheck('error', remote);
+  if (timedOut) setCheck('timeout', remote);
+  else if (remote === null && updateFailed) setCheck('error', remote);
   else setCheck(differs ? 'mismatch' : 'latest', remote);
 }
