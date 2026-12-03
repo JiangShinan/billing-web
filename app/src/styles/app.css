@@ -1466,7 +1466,7 @@ html[data-toast-slot-on] .toast button {
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 30px;
+  min-height: 44px; /* 点击区 ≥44（PM 规则）：行本身就是 44，不靠伪元素外扩，相邻行互不覆盖 */
   font-size: 14px;
   color: var(--ink);
   border-radius: 8px;
