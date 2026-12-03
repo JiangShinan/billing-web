@@ -1,0 +1,587 @@
+{
+ "14": {
+  "排行：每行整行可点（高 ≥44）、「点分类看明细」单行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "分类排行",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "点分类看明细",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "下钻页：概要与排行一致、标题单行不折行": {
+   "ok": true,
+   "info": {
+    "txt": "29 笔 · 合计 ¥903.50",
+    "lines": [
+     {
+      "text": "餐饮",
+      "lines": 1,
+      "ok": true
+     },
+     {
+      "text": "· 11月",
+      "lines": 1,
+      "ok": true
+     },
+     {
+      "text": "29 笔 · 合计 ¥903.5",
+      "lines": 1,
+      "ok": true
+     }
+    ]
+   }
+  },
+  "下钻页：「‹ 统计」热区 ≥44、列表行热区 ≥44（行内只看高）": {
+   "ok": true,
+   "info": []
+  },
+  "下钻页：日期头不折行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "11月30日周一　今天",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月29日周日　昨天",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月28日周六",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月27日周五",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月26日周四",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月25日周三",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月24日周二",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月23日周一",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月22日周日",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月21日周六",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月20日周五",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月19日周四",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月18日周三",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月17日周二",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月16日周一",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月15日周日",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月14日周六",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月13日周五",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月12日周四",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月11日周三",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月10日周二",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月9日周一",
+     "lines": 2,
+     "ok": true
+    }
+   ]
+  },
+  "下钻页：滚到底最后一行在 Dock 上方（不被悬浮 Dock 挡住）": {
+   "ok": true,
+   "info": {
+    "lastBottom": 704,
+    "dockTop": 744
+   }
+  },
+  "返回：统计页滚动位置不变，焦点回到「餐饮」行": {
+   "ok": true,
+   "info": {
+    "back": {
+     "top": 306,
+     "focus": "cat_exp_food"
+    },
+    "scrollBefore": 306
+   }
+  },
+  "长分类名 + 已删除：省略号截断名字，「已删除」「· 11月」始终在右侧可见，不折行": {
+   "ok": true,
+   "info": {
+    "h1Right": 366,
+    "monthRight": 366,
+    "vw": 390,
+    "nameTruncated": true,
+    "h1H": 29,
+    "lh": 28.599998
+   }
+  },
+  "删光后：空状态「这个月没有「宠物」记录」，Dock 不挡": {
+   "ok": true,
+   "info": {}
+  },
+  "收入分类：概要「1 笔 · 合计」，日合计写「收入」": {
+   "ok": true,
+   "info": {}
+  }
+ },
+ "SE": {
+  "排行：每行整行可点（高 ≥44）、「点分类看明细」单行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "分类排行",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "点分类看明细",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "下钻页：概要与排行一致、标题单行不折行": {
+   "ok": true,
+   "info": {
+    "txt": "29 笔 · 合计 ¥903.50",
+    "lines": [
+     {
+      "text": "餐饮",
+      "lines": 1,
+      "ok": true
+     },
+     {
+      "text": "· 11月",
+      "lines": 1,
+      "ok": true
+     },
+     {
+      "text": "29 笔 · 合计 ¥903.5",
+      "lines": 1,
+      "ok": true
+     }
+    ]
+   }
+  },
+  "下钻页：「‹ 统计」热区 ≥44、列表行热区 ≥44（行内只看高）": {
+   "ok": true,
+   "info": []
+  },
+  "下钻页：日期头不折行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "11月30日周一　今天",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月29日周日　昨天",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月28日周六",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月27日周五",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月26日周四",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月25日周三",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月24日周二",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月23日周一",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月22日周日",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月21日周六",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月20日周五",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月19日周四",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月18日周三",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月17日周二",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月16日周一",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月15日周日",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月14日周六",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月13日周五",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月12日周四",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月11日周三",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月10日周二",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月9日周一",
+     "lines": 2,
+     "ok": true
+    }
+   ]
+  },
+  "下钻页：滚到底最后一行在 Dock 上方（不被悬浮 Dock 挡住）": {
+   "ok": true,
+   "info": {
+    "lastBottom": 549,
+    "dockTop": 589
+   }
+  },
+  "返回：统计页滚动位置不变，焦点回到「餐饮」行": {
+   "ok": true,
+   "info": {
+    "back": {
+     "top": 446,
+     "focus": "cat_exp_food"
+    },
+    "scrollBefore": 446
+   }
+  },
+  "长分类名 + 已删除：省略号截断名字，「已删除」「· 11月」始终在右侧可见，不折行": {
+   "ok": true,
+   "info": {
+    "h1Right": 351,
+    "monthRight": 351,
+    "vw": 375,
+    "nameTruncated": true,
+    "h1H": 29,
+    "lh": 28.599998
+   }
+  },
+  "删光后：空状态「这个月没有「宠物」记录」，Dock 不挡": {
+   "ok": true,
+   "info": {}
+  },
+  "收入分类：概要「1 笔 · 合计」，日合计写「收入」": {
+   "ok": true,
+   "info": {}
+  }
+ },
+ "15PM": {
+  "排行：每行整行可点（高 ≥44）、「点分类看明细」单行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "分类排行",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "点分类看明细",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "下钻页：概要与排行一致、标题单行不折行": {
+   "ok": true,
+   "info": {
+    "txt": "29 笔 · 合计 ¥903.50",
+    "lines": [
+     {
+      "text": "餐饮",
+      "lines": 1,
+      "ok": true
+     },
+     {
+      "text": "· 11月",
+      "lines": 1,
+      "ok": true
+     },
+     {
+      "text": "29 笔 · 合计 ¥903.5",
+      "lines": 1,
+      "ok": true
+     }
+    ]
+   }
+  },
+  "下钻页：「‹ 统计」热区 ≥44、列表行热区 ≥44（行内只看高）": {
+   "ok": true,
+   "info": []
+  },
+  "下钻页：日期头不折行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "11月30日周一　今天",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月29日周日　昨天",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月28日周六",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月27日周五",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月26日周四",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月25日周三",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月24日周二",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月23日周一",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月22日周日",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月21日周六",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月20日周五",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月19日周四",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月18日周三",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月17日周二",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月16日周一",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月15日周日",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月14日周六",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月13日周五",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月12日周四",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月11日周三",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月10日周二",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "11月9日周一",
+     "lines": 2,
+     "ok": true
+    }
+   ]
+  },
+  "下钻页：滚到底最后一行在 Dock 上方（不被悬浮 Dock 挡住）": {
+   "ok": true,
+   "info": {
+    "lastBottom": 792,
+    "dockTop": 832
+   }
+  },
+  "返回：统计页滚动位置不变，焦点回到「餐饮」行": {
+   "ok": true,
+   "info": {
+    "back": {
+     "top": 230,
+     "focus": "cat_exp_food"
+    },
+    "scrollBefore": 230
+   }
+  },
+  "长分类名 + 已删除：省略号截断名字，「已删除」「· 11月」始终在右侧可见，不折行": {
+   "ok": true,
+   "info": {
+    "h1Right": 406,
+    "monthRight": 406,
+    "vw": 430,
+    "nameTruncated": true,
+    "h1H": 29,
+    "lh": 28.599998
+   }
+  },
+  "删光后：空状态「这个月没有「宠物」记录」，Dock 不挡": {
+   "ok": true,
+   "info": {}
+  },
+  "收入分类：概要「1 笔 · 合计」，日合计写「收入」": {
+   "ok": true,
+   "info": {}
+  }
+ }
+}
