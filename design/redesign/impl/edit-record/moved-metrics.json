@@ -1,0 +1,59 @@
+{
+ "14": {
+  "text": "已修改 餐饮 ¥28.00",
+  "detail": "已移到 10 月",
+  "hit": {
+   "w": 56,
+   "h": 44,
+   "visualW": 56,
+   "visualH": 44,
+   "covered": false
+  },
+  "geo": {
+   "toastH": 57,
+   "detailH": 16,
+   "toastBottom": 710,
+   "dockTop": 744,
+   "clear": true,
+   "twoLines": true
+  }
+ },
+ "SE": {
+  "text": "已修改 餐饮 ¥28.00",
+  "detail": "已移到 10 月",
+  "hit": {
+   "w": 56,
+   "h": 44,
+   "visualW": 56,
+   "visualH": 44,
+   "covered": false
+  },
+  "geo": {
+   "toastH": 57,
+   "detailH": 16,
+   "toastBottom": 555,
+   "dockTop": 589,
+   "clear": true,
+   "twoLines": true
+  }
+ },
+ "15PM": {
+  "text": "已修改 餐饮 ¥28.00",
+  "detail": "已移到 10 月",
+  "hit": {
+   "w": 56,
+   "h": 44,
+   "visualW": 56,
+   "visualH": 44,
+   "covered": false
+  },
+  "geo": {
+   "toastH": 57,
+   "detailH": 16,
+   "toastBottom": 798,
+   "dockTop": 832,
+   "clear": true,
+   "twoLines": true
+  }
+ }
+}

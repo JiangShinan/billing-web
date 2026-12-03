@@ -59,7 +59,8 @@ export function App() {
     setError(userFacingError(what, e));
   }, []);
   const notify = useCallback(
-    (text: string, action?: ToastData['action'], sticky = false) => setToast({ id: ++toastSeq, text, action, sticky }),
+    (text: string, action?: ToastData['action'], sticky = false, detail?: string) =>
+      setToast({ id: ++toastSeq, text, action, sticky, detail }),
     [],
   );
 
@@ -123,14 +124,20 @@ export function App() {
         setFreshId(after.id);
         const name = cats.get(after.category_id)?.name ?? '已删除分类';
         const mk = monthKey(after.occurred_at);
-        const moved = mk !== monthKey(before.occurred_at) && mk !== month ? `（已移到 ${Number(mk.slice(5))} 月）` : '';
-        notify(`已修改 ${name} ${formatMoney(after.amount_cents)}${moved}`, {
-          label: '撤销',
-          run: () =>
-            restoreTransaction(before)
-              .then(() => setFreshId(before.id))
-              .catch((e) => fail(e, '撤销')),
-        });
+        const moved =
+          mk !== monthKey(before.occurred_at) && mk !== month ? `已移到 ${Number(mk.slice(5))} 月` : undefined;
+        notify(
+          `已修改 ${name} ${formatMoney(after.amount_cents)}`,
+          {
+            label: '撤销',
+            run: () =>
+              restoreTransaction(before)
+                .then(() => setFreshId(before.id))
+                .catch((e) => fail(e, '撤销')),
+          },
+          false,
+          moved,
+        );
         return true;
       } catch (e) {
         fail(e, '保存');

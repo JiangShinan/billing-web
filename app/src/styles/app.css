@@ -566,6 +566,18 @@ button {
 }
 .toast span {
   flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  padding: 8px 0;
+}
+.toast small {
+  display: block;
+  font-size: var(--t-cap);
+  color: color-mix(in srgb, var(--paper) 72%, transparent);
+  line-height: 1.3;
 }
 .toast button {
   color: #f08a7e;
