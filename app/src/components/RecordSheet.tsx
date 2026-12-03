@@ -216,7 +216,7 @@ export function RecordSheet({ ranked, lastChannel, onSave, onClose, saveError, o
             </button>
           </div>
         ) : null}
-        <div className="amt-card">
+        <div className="amt-card" data-toast-slot>
           <div className="amt">
             <span className="lbl">{selected ? <b>{selected.name}</b> : '选分类'}</span>
             <output
@@ -233,7 +233,7 @@ export function RecordSheet({ ranked, lastChannel, onSave, onClose, saveError, o
             {err || (hasOperator(expr) ? displayExpr(expr) : '')}
           </div>
         </div>
-        <div className="cats" role="group" aria-label="分类（金额已输入时，点分类直接保存）">
+        <div className="cats" data-toast-clear role="group" aria-label="分类（金额已输入时，点分类直接保存）">
           {shown.map((c) => (
             <button
               type="button"

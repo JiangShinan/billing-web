@@ -1,6 +1,22 @@
 /** 底部面板顶缘与 toast 之间的空隙（--s-3）。 */
 export const TOAST_GAP = 12;
 export const TOAST_ANCHOR_ATTR = 'data-toast-anchor';
+/**
+ * 面板里的「toast 槽」：有它时 toast 不再贴在面板上沿（会盖住分类区）。
+ * 槽 = 记一笔面板的金额卡（data-toast-slot）；禁区 = 分类区（data-toast-clear）。
+ * toast 放在金额卡下面的空白里；空白不够时往上压住金额卡（不可点），绝不压到禁区。
+ * --toast-slot-top 写到 :root，单位 px。
+ */
+export const TOAST_SLOT_ATTR = 'data-toast-slot';
+export const TOAST_CLEAR_ATTR = 'data-toast-clear';
+export const TOAST_H = 44;
+export const TOAST_SLOT_GAP = 8;
+
+export function toastSlotTop(slot: { top: number; bottom: number }, clearTop: number | null): number {
+  const below = slot.bottom + TOAST_SLOT_GAP;
+  if (clearTop == null) return below;
+  return Math.max(slot.top, Math.min(below, clearTop - TOAST_SLOT_GAP / 2 - TOAST_H));
+}
 
 export interface Rect {
   top: number;
@@ -44,8 +60,18 @@ export function subscribeToastAnchor(onChange?: (bottomPx: number | null) => voi
     const root = document.documentElement.style;
     if (px == null) root.removeProperty('--toast-bottom');
     else root.setProperty('--toast-bottom', `${px}px`);
+    const slot = document.querySelector(`[${TOAST_SLOT_ATTR}]`);
+    const sr = slot?.getBoundingClientRect();
+    if (sr && sr.height > 0) {
+      const clear = document.querySelector(`[${TOAST_CLEAR_ATTR}]`)?.getBoundingClientRect();
+      root.setProperty('--toast-slot-top', `${toastSlotTop(sr, clear && clear.height > 0 ? clear.top : null)}px`);
+      document.documentElement.dataset.toastSlotOn = '1';
+    } else {
+      root.removeProperty('--toast-slot-top');
+      delete document.documentElement.dataset.toastSlotOn;
+    }
     onChange?.(px);
-    return els.length > 0;
+    return els.length > 0 || !!slot;
   };
 
   // 有锚点时每帧跟一次（面板滑入用 transform，ResizeObserver 不会触发）
@@ -66,7 +92,7 @@ export function subscribeToastAnchor(onChange?: (bottomPx: number | null) => voi
     childList: true,
     subtree: true,
     attributes: true,
-    attributeFilter: [TOAST_ANCHOR_ATTR],
+    attributeFilter: [TOAST_ANCHOR_ATTR, TOAST_SLOT_ATTR],
   });
   window.addEventListener('resize', apply);
 
@@ -75,5 +101,7 @@ export function subscribeToastAnchor(onChange?: (bottomPx: number | null) => voi
     mo.disconnect();
     window.removeEventListener('resize', apply);
     document.documentElement.style.removeProperty('--toast-bottom');
+    document.documentElement.style.removeProperty('--toast-slot-top');
+    delete document.documentElement.dataset.toastSlotOn;
   };
 }

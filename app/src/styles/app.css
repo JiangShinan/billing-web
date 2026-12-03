@@ -214,6 +214,9 @@ button {
 .day-h .d {
   font: 700 1.1875rem/1.2 var(--f-serif);
   letter-spacing: 0.02em;
+  /* 日期、星期、昨天/今天永不折行；右边的合计才是该收缩（整块换到下一行）的 */
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .day-h .d span {
   font: 400 13px/1 var(--f-sans);
@@ -224,6 +227,12 @@ button {
 .day-h .t {
   font-size: 13px;
   color: var(--ink-2);
+  min-width: 0;
+  text-align: right;
+}
+/* 放不下时只在「支出」「收入」两段之间换行，段内不拆 */
+.day-h .t .tp {
+  display: inline-block;
   white-space: nowrap;
 }
 .card {
@@ -564,6 +573,21 @@ button {
   min-height: 44px;
   min-width: 56px;
   padding: 0 var(--s-3);
+}
+/* 记一笔面板里：toast 叠在金额卡下沿（算式行，不可点），不再盖分类区。
+   只有「撤销」按钮接收点击，toast 其余部分点击穿透 */
+html[data-toast-slot-on] .toast {
+  bottom: auto;
+  top: var(--toast-slot-top);
+  left: calc(var(--pad-x) + 6px);
+  right: calc(var(--pad-x) + 6px);
+  min-height: 44px;
+  padding-top: 0;
+  padding-bottom: 0;
+  pointer-events: none;
+}
+html[data-toast-slot-on] .toast button {
+  pointer-events: auto;
 }
 @keyframes rise {
   from {
@@ -948,6 +972,95 @@ button {
   background: var(--paper-3);
   color: var(--ink-3);
   box-shadow: none;
+}
+
+/* 中等高度（iPhone 14 / 13 的 844 等）：只在出现错误条时会多出 ~26px，把错误条和键盘各收一点 */
+@media (max-height: 860px) {
+  .sheet-err {
+    padding: 0 10px;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+  }
+  .sheet-err span {
+    padding: 4px 0;
+  }
+  .sheet-err button {
+    padding: 0 8px;
+  }
+  .k {
+    height: 50px;
+  }
+}
+/* 矮屏（SE 667、横向余量更少的机型）：压缩金额卡、分类区和键盘的间距。
+   目标：输入金额后分类至少两排、标签可见；保存失败的错误条出现时印章也不被裁 */
+@media (max-height: 720px) {
+  .sheet-body {
+    padding-top: calc(var(--safe-t) + 0px);
+  }
+  .top {
+    height: 48px;
+  }
+  .amt-card {
+    margin-top: 0;
+    padding: 8px 16px 4px;
+  }
+  .amt {
+    padding-bottom: 4px;
+  }
+  .amt .v {
+    font-size: 2.5rem;
+  }
+  .amt .v.m {
+    font-size: 2rem;
+  }
+  .amt .v.l {
+    font-size: 1.625rem;
+  }
+  .amt .lbl {
+    padding: 4px 10px;
+  }
+  .expr {
+    min-height: 22px;
+    padding-top: 4px;
+  }
+  .cats {
+    padding: 8px 0 4px;
+    gap: 2px 0;
+  }
+  .cat {
+    min-height: 66px;
+    gap: 4px;
+    padding: 2px 0;
+    font-size: 0.8125rem;
+  }
+  .cat .seal {
+    width: 42px;
+    height: 42px;
+    font-size: 1.25rem;
+  }
+  .meta {
+    padding-top: 4px;
+  }
+  .keys {
+    margin-top: 8px;
+    gap: 6px;
+    padding: 8px 10px calc(var(--safe-b) + 6px);
+  }
+  .k {
+    height: 44px;
+  }
+  .sheet-err {
+    padding: 0 10px;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    gap: var(--s-2);
+  }
+  .sheet-err span {
+    padding: 4px 0;
+  }
+  .sheet-err button {
+    padding: 0 6px;
+  }
 }
 
 /* 操作单 */

@@ -90,9 +90,9 @@ export function LedgerPage({ month, now, txs, cats, freshId, onRowTap }: Props) 
                 </span>
               </span>
               <span className="t num">
-                {g.expense !== 0 && `支出 ${formatMoney(g.expense)}`}
+                {g.expense !== 0 && <span className="tp">{`支出 ${formatMoney(g.expense)}`}</span>}
                 {g.expense !== 0 && g.income !== 0 && '　'}
-                {g.income !== 0 && `收入 ${formatMoney(g.income)}`}
+                {g.income !== 0 && <span className="tp">{`收入 ${formatMoney(g.income)}`}</span>}
               </span>
             </h2>
             <div className="card">

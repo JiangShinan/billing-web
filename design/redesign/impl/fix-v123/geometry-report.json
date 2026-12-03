@@ -1,0 +1,188 @@
+{
+ "14": {
+  "V1 日期标题不折行": {
+   "ok": true,
+   "info": "12月2日周三　今天:1行 | 12月1日周二　昨天:1行"
+  },
+  "V2 输入金额后：2 排分类、印章/标签完整可见": {
+   "ok": true,
+   "info": {
+    "n": 8,
+    "rows": 2,
+    "visible": 8,
+    "sealsOk": true,
+    "labelsOk": true,
+    "scrollOver": 0,
+    "hits": 8
+   }
+  },
+  "V2 错误条出现：印章不被裁、2 排可见": {
+   "ok": true,
+   "info": {
+    "n": 8,
+    "rows": 2,
+    "visible": 8,
+    "sealsOk": true,
+    "labelsOk": true,
+    "scrollOver": 0,
+    "hits": 8
+   }
+  },
+  "V2 错误条不遮「取消」": {
+   "ok": true,
+   "info": {}
+  },
+  "V3 toast 不盖分类区": {
+   "ok": true,
+   "info": {
+    "slot": "1/235.40625px/235.40625px",
+    "toast": [
+     235,
+     279
+    ],
+    "overlapCats": 0,
+    "undoHit": true,
+    "undoH": 44,
+    "toastOverAmountDigits": false,
+    "toastBelowKeysTop": true,
+    "catsHittable": "8/8"
+   }
+  },
+  "V3 撤销按钮可点且 ≥44": {
+   "ok": true,
+   "info": {
+    "undoH": 44
+   }
+  },
+  "V3 分类可点高度 ≥44": {
+   "ok": true,
+   "info": {
+    "min": 88
+   }
+  }
+ },
+ "SE": {
+  "V1 日期标题不折行": {
+   "ok": true,
+   "info": "12月2日周三　今天:1行 | 12月1日周二　昨天:1行"
+  },
+  "V2 输入金额后：2 排分类、印章/标签完整可见": {
+   "ok": true,
+   "info": {
+    "n": 8,
+    "rows": 2,
+    "visible": 8,
+    "sealsOk": true,
+    "labelsOk": true,
+    "scrollOver": 0,
+    "hits": 8
+   }
+  },
+  "V2 错误条出现：印章不被裁、2 排可见": {
+   "ok": true,
+   "info": {
+    "n": 8,
+    "rows": 2,
+    "visible": 8,
+    "sealsOk": true,
+    "labelsOk": true,
+    "scrollOver": 0,
+    "hits": 8
+   }
+  },
+  "V2 错误条不遮「取消」": {
+   "ok": true,
+   "info": {}
+  },
+  "V3 toast 不盖分类区": {
+   "ok": true,
+   "info": {
+    "slot": "1/139px/139px",
+    "toast": [
+     139,
+     183
+    ],
+    "overlapCats": 0,
+    "undoHit": true,
+    "undoH": 44,
+    "toastOverAmountDigits": false,
+    "toastBelowKeysTop": true,
+    "catsHittable": "8/8"
+   }
+  },
+  "V3 撤销按钮可点且 ≥44": {
+   "ok": true,
+   "info": {
+    "undoH": 44
+   }
+  },
+  "V3 分类可点高度 ≥44": {
+   "ok": true,
+   "info": {
+    "min": 69.5
+   }
+  }
+ },
+ "15PM": {
+  "V1 日期标题不折行": {
+   "ok": true,
+   "info": "12月2日周三　今天:1行 | 12月1日周二　昨天:1行"
+  },
+  "V2 输入金额后：2 排分类、印章/标签完整可见": {
+   "ok": true,
+   "info": {
+    "n": 8,
+    "rows": 2,
+    "visible": 8,
+    "sealsOk": true,
+    "labelsOk": true,
+    "scrollOver": 0,
+    "hits": 8
+   }
+  },
+  "V2 错误条出现：印章不被裁、2 排可见": {
+   "ok": true,
+   "info": {
+    "n": 8,
+    "rows": 2,
+    "visible": 8,
+    "sealsOk": true,
+    "labelsOk": true,
+    "scrollOver": 0,
+    "hits": 8
+   }
+  },
+  "V2 错误条不遮「取消」": {
+   "ok": true,
+   "info": {}
+  },
+  "V3 toast 不盖分类区": {
+   "ok": true,
+   "info": {
+    "slot": "1/253.1875px/253.1875px",
+    "toast": [
+     253,
+     297
+    ],
+    "overlapCats": 0,
+    "undoHit": true,
+    "undoH": 44,
+    "toastOverAmountDigits": false,
+    "toastBelowKeysTop": true,
+    "catsHittable": "8/8"
+   }
+  },
+  "V3 撤销按钮可点且 ≥44": {
+   "ok": true,
+   "info": {
+    "undoH": 44
+   }
+  },
+  "V3 分类可点高度 ≥44": {
+   "ok": true,
+   "info": {
+    "min": 88
+   }
+  }
+ }
+}

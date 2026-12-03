@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { TOAST_GAP, readToastAnchorBottom, rectsOverlap, toastBottomOffset } from '../toast-anchor';
+import {
+  TOAST_GAP,
+  TOAST_H,
+  readToastAnchorBottom,
+  rectsOverlap,
+  toastBottomOffset,
+  toastSlotTop,
+} from '../toast-anchor';
 
 const box = (top: number, height: number, left = 0, width = 390) => ({
   top,
@@ -43,5 +50,22 @@ describe('toast 锚在面板顶缘上方', () => {
   it('高度为 0 的锚点忽略', () => {
     const hidden = { getBoundingClientRect: () => ({ top: 0, height: 0 }) };
     expect(readToastAnchorBottom([hidden], 844)).toBeNull();
+  });
+});
+
+describe('toastSlotTop（记一笔面板：toast 放在金额卡下面的空白里，不压分类区）', () => {
+  it('空白够：贴在金额卡下面 8px', () => {
+    expect(toastSlotTop({ top: 40, bottom: 130 }, 300)).toBe(138);
+  });
+  it('空白不够：往上压金额卡，toast 底边仍在分类区上方', () => {
+    const top = toastSlotTop({ top: 40, bottom: 130 }, 160);
+    expect(top + TOAST_H).toBeLessThanOrEqual(160);
+    expect(top).toBeLessThan(138);
+  });
+  it('再挤也不会跑到金额卡上沿之上', () => {
+    expect(toastSlotTop({ top: 40, bottom: 130 }, 50)).toBe(40);
+  });
+  it('没有禁区：贴在槽下面', () => {
+    expect(toastSlotTop({ top: 0, bottom: 100 }, null)).toBe(108);
   });
 });
