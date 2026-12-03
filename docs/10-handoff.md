@@ -297,6 +297,8 @@ cd ~/jizhang-trial
 
 `errbar`、`fab`、`toast`、`app-version`、`me-count`、`export-json`、`export-csv`、`export-status`、`export-retry`、`import-json`、`sheet`、`sheet-error`、`amount`、`expr`、`summary`、`sum-expense`、`sum-income`、`sum-balance`、`day-group`、`row-actions`、`tx-row`，以及空状态组件上的 testId。
 
+Service Worker 更新（`fix/sw-update`）：全局提示条 `update-banner`（按钮 `update-now`「更新」、`update-later`「稍后」）；「我的 → 关于」里 `about-current`（当前版本）、`about-remote`（线上版本，取 `/version.json`）、`check-update`（「检查更新」）、`update-status`（检查结果文案）、`update-apply`（发现新版本后的「更新」）、`update-reload`（没有 SW 时的「刷新页面」）。`tests/qa/upgrade.spec.ts` 的升级提示：新包之后点 `update-now`；从更早的包（默认旧包 `680cda2`、线上 `ed1c706` 及以前）升级时，页面仍跑旧代码，只会出旧 toast「有新版本 · 刷新」。
+
 底部面板和版本行使用 `data-toast-anchor`（常量 `TOAST_ANCHOR_ATTR`），toast 跟锚点顶缘上方 12px，避免挡住「删除这笔 / 取消 / 撤销」。不要再写死 292px。
 
 点击区 ≥ 44pt（视觉可以更小，热区必须够）。保存失败文案集中在 `app/src/core/user-errors.ts`，三句都以「保存失败：」开头；技术细节只打 `console.error`，界面不出现异常名。无撤销 toast 默认 2 秒，有撤销 5 秒。
