@@ -4,8 +4,8 @@ import type { VitePWAOptions } from 'vite-plugin-pwa';
 export const NAVIGATE_FALLBACK_DENYLIST = [/^\/api\//];
 
 export const workbox: VitePWAOptions['workbox'] = {
-  // 预缓存 App Shell + 字体 + 图标；启动屏图片较多，只在用到时缓存
-  globPatterns: ['**/*.{js,css,html,woff2}', 'icons/*.png', 'apple-touch-icon.png', 'favicon.png'],
+  // 预缓存 App Shell + 字体 + 图标 + 插画（v1.3 空状态与 hero 远山，离线也要显示）；启动屏图片较多，只在用到时缓存
+  globPatterns: ['**/*.{js,css,html,woff2}', 'assets/*.webp', 'icons/*.png', 'apple-touch-icon.png', 'favicon.png'],
   navigateFallback: '/index.html',
   navigateFallbackDenylist: NAVIGATE_FALLBACK_DENYLIST,
   cleanupOutdatedCaches: true,

@@ -94,7 +94,7 @@
   --dock-h: 66px;
   --dock-gap: max(var(--safe-b), 12px);
   --dock-top: calc(var(--dock-h) + var(--dock-gap));
-  --page-bottom: calc(var(--dock-top) + 24px);
+  --page-bottom: calc(var(--dock-top) + 40px); /* Dock 顶 + 「记」上浮 22 + 18 */
   color-scheme: light;
 }
 @media (prefers-reduced-motion: reduce) {

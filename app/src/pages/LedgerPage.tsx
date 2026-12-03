@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, type CSSProperties } from 'react';
 import type { Category, Transaction } from '../core/types';
 import { groupByDay, monthTotals } from '../core/summary';
 import { formatMoney, formatYuan } from '../core/money';
@@ -20,13 +20,13 @@ export function LedgerPage({ month, now, txs, cats, freshId, onRowTap }: Props) 
   const groups = useMemo(() => groupByDay(txs ?? []), [txs]);
   return (
     <main className="scroll" aria-labelledby="ledger-title">
-      <header className="hd">
+      <header className="hd rise">
         <h1 id="ledger-title">
           {monthTitle(month)}
           <small>{month.slice(0, 4)}</small>
         </h1>
       </header>
-      <section className="sum" aria-label="本月合计" data-testid="summary">
+      <section className="sum rise" style={{ '--i': 1 } as CSSProperties} aria-label="本月合计" data-testid="summary">
         <div className="lb">本月支出</div>
         <div className="big num" data-testid="sum-expense">
           <span className="yen">¥</span>
@@ -34,13 +34,13 @@ export function LedgerPage({ month, now, txs, cats, freshId, onRowTap }: Props) 
         </div>
         <div className="row">
           <span>
-            收入
+            <span className="kl">收入</span>
             <b className={`num${totals.income > 0 ? ' in' : ''}`} data-testid="sum-income">
               {formatMoney(totals.income)}
             </b>
           </span>
           <span>
-            结余
+            <span className="kl">结余</span>
             <b className="num" data-testid="sum-balance">
               {formatMoney(totals.balance)}
             </b>
@@ -50,10 +50,16 @@ export function LedgerPage({ month, now, txs, cats, freshId, onRowTap }: Props) 
       {txs && groups.length === 0 && (
         <EmptyState glyph="空" title="这个月还没有记录" desc="点下方「记」，记下第一笔" testId="empty" />
       )}
-      {groups.map((g) => {
+      {groups.map((g, i) => {
         const rel = relativeDay(g.day, now);
         return (
-          <section className="day" key={g.day} aria-label={dayTitle(g.day)} data-testid="day-group">
+          <section
+            className="day rise"
+            style={{ '--i': Math.min(i + 2, 5) } as CSSProperties}
+            key={g.day}
+            aria-label={dayTitle(g.day)}
+            data-testid="day-group"
+          >
             <h2 className="day-h">
               <span className="d">
                 {dayTitle(g.day)}
@@ -68,9 +74,11 @@ export function LedgerPage({ month, now, txs, cats, freshId, onRowTap }: Props) 
                 {g.income !== 0 && `收入 ${formatMoney(g.income)}`}
               </span>
             </h2>
-            {g.items.map((t) => (
-              <TxRow key={t.id} tx={t} cat={cats.get(t.category_id)} fresh={t.id === freshId} onTap={onRowTap} />
-            ))}
+            <div className="card">
+              {g.items.map((t) => (
+                <TxRow key={t.id} tx={t} cat={cats.get(t.category_id)} fresh={t.id === freshId} onTap={onRowTap} />
+              ))}
+            </div>
           </section>
         );
       })}

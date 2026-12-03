@@ -20,14 +20,15 @@ import { RecordSheet } from './components/RecordSheet';
 import { RowActions } from './components/RowActions';
 import { Toast, type ToastData } from './components/Toast';
 import { userFacingError } from './core/user-errors';
+import { Icon, type IconName } from './components/Icon';
 
 type Tab = 'ledger' | 'stats' | 'budget' | 'me';
-const TABS: { id: Tab | 'rec'; label: string }[] = [
-  { id: 'ledger', label: '明细' },
-  { id: 'stats', label: '统计' },
+const TABS: { id: Tab | 'rec'; label: string; icon?: IconName }[] = [
+  { id: 'ledger', label: '明细', icon: 'book' },
+  { id: 'stats', label: '统计', icon: 'pie' },
   { id: 'rec', label: '记' },
-  { id: 'budget', label: '预算' },
-  { id: 'me', label: '我的' },
+  { id: 'budget', label: '预算', icon: 'wallet' },
+  { id: 'me', label: '我的', icon: 'user' },
 ];
 let toastSeq = 0;
 
@@ -130,29 +131,32 @@ export function App() {
       {tab === 'me' && <MePage notify={notify} fail={fail} />}
       <div className="fade" aria-hidden />
       <nav className="tab" aria-label="主导航">
-        {TABS.map((t) =>
-          t.id === 'rec' ? (
-            <button
-              type="button"
-              key="rec"
-              className="rec"
-              aria-label="记一笔"
-              onClick={() => ready && setSheet(true)}
-              data-testid="fab"
-            >
-              记
-            </button>
-          ) : (
-            <button
-              type="button"
-              key={t.id}
-              aria-current={tab === t.id ? 'page' : undefined}
-              onClick={() => setTab(t.id as Tab)}
-            >
-              {t.label}
-            </button>
-          ),
-        )}
+        <div className="dock">
+          {TABS.map((t) =>
+            t.id === 'rec' ? (
+              <button
+                type="button"
+                key="rec"
+                className="rec"
+                aria-label="记一笔"
+                onClick={() => ready && setSheet(true)}
+                data-testid="fab"
+              >
+                记
+              </button>
+            ) : (
+              <button
+                type="button"
+                key={t.id}
+                aria-current={tab === t.id ? 'page' : undefined}
+                onClick={() => setTab(t.id as Tab)}
+              >
+                {t.icon && <Icon name={t.icon} />}
+                {t.label}
+              </button>
+            ),
+          )}
+        </div>
       </nav>
       {sheet && ready && (
         <RecordSheet
