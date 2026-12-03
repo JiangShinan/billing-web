@@ -59,7 +59,7 @@ test('预算（即将上线）', async ({ app }) => {
 test('我的（顶部）', async ({ app }) => {
   await seed(app);
   await tab(app, '我的');
-  await expect(app.getByTestId('export-status')).toContainText('已准备好');
+  await expect(app.getByTestId('export-all')).toBeVisible(); // 新流程：「全部导出」入口出现 = 页面就绪（原来等 export-status「已准备好」）
   await snap(app, 'me');
 });
 

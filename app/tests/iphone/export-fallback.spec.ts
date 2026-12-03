@@ -1,7 +1,8 @@
-// 导出兜底（设计 §3A.8，高保真 5e / 5f / 5g，design/iter1-hifi/05-export.html；US-28 / US-29）。
-// 兜底顺序：navigator.share → <a download> → 全屏导出页（「导出数据」+「复制全部」）。分享（mock）的用例在 share.spec.ts。
+// 导出兜底（设计 §3A.8，高保真 5a–5g，design/iter1-hifi/05-export.html；US-28 / US-29）。
+// 新流程（feat/export-page）：我的 → 全部导出（export-all）→ 选 export-json / export-csv → export-generate → export-status「文件已生成」→ export-share。
+// 兜底顺序：navigator.share → <a download> → 全屏导出页（「导出数据」+「复制全部」，生成后由 export-preview-entry 打开）。分享（mock）的用例在 share.spec.ts。
 import type { Download, Page } from '@playwright/test';
-import { clipboard, expect, LEDGER, seed, tab, test } from './fixtures';
+import { clipboard, expect, generateExport, LEDGER, seed, tab, test } from './fixtures';
 
 const FILE_DAY = '20261130'; // fixtures 固定时间 2026-11-30 12:30（上海）
 type NoShare = 'no-share' | 'cannot-share';
@@ -30,7 +31,7 @@ async function openMe(page: Page) {
   await page.goto('/');
   await seed(page);
   await tab(page, '我的');
-  await expect(page.getByTestId('export-status')).toContainText('已准备好');
+  await expect(page.getByTestId('export-all')).toBeVisible();
 }
 const ROWS = LEDGER();
 
@@ -43,8 +44,9 @@ for (const [ext, how] of [
   }) => {
     await disableShare(page, how);
     await openMe(page);
+    await generateExport(page, ext);
     const dl = page.waitForEvent('download');
-    await page.getByTestId(`export-${ext}`).click();
+    await page.getByTestId('export-share').click();
     const d = await dl;
     expect(d.suggestedFilename()).toBe(`jizhang-export-${FILE_DAY}.${ext}`);
     const body = await readDownload(d);
@@ -72,22 +74,21 @@ for (const [ext, how] of [
   });
 }
 
-// ---- 5f / 5g 全屏导出页（未实现，负责人：前端） ----
-const NOT_YET = '全屏导出页 5f/5g 未实现（前端，§3A.8）';
-/** 常驻入口（§3A.8 v1.2.4）。先断言入口存在，未实现时失败在断言上，不是点击超时 */
-async function openPreview(page: Page) {
-  const entry = page
-    .getByRole('button', { name: '下载没反应？查看并复制内容' })
-    .or(page.getByRole('link', { name: '下载没反应？查看并复制内容' }));
-  await expect(entry, '「我的」里应有常驻入口「下载没反应？查看并复制内容」').toBeVisible({ timeout: 2000 });
+// ---- 5f / 5g 全屏导出页 ----
+/** 常驻入口（§3A.8 v1.2.4）：文件生成后，导出页（5c）里始终有「下载没反应？查看并复制内容」。先断言入口存在，再点 */
+async function openPreview(page: Page, ext: 'json' | 'csv' = 'csv') {
+  await generateExport(page, ext);
+  const entry = page.getByTestId('export-preview-entry');
+  await expect(entry, '5c 里应有常驻入口「下载没反应？查看并复制内容」').toHaveText('下载没反应？查看并复制内容', T);
+  await expect(entry).toBeVisible(T);
   await entry.click();
+  await expect(page.getByTestId('export-preview')).toBeVisible(T);
 }
 const T = { timeout: 2000 };
 
 test('5f 全屏导出页：常驻入口「下载没反应？查看并复制内容」→ h1「导出数据」、等宽只读内容、Safari 提示、「复制全部」', async ({
   page,
 }) => {
-  test.fail(true, NOT_YET);
   await disableShare(page, 'no-share');
   await openMe(page);
   await openPreview(page);
@@ -101,17 +102,22 @@ test('5f 全屏导出页：常驻入口「下载没反应？查看并复制内�
 test('5g 复制全部：剪贴板内容 = 页面内容 = 导出文件内容；toast「已复制全部（5 条）」不挡住「复制全部」', async ({
   page,
 }) => {
-  test.fail(true, NOT_YET);
   await disableShare(page, 'no-share');
   await openMe(page);
-  // 先拿到两种导出文件的真实内容作对照
+  // 先拿到两种导出文件的真实内容作对照（生成 → 下载；再「重新选择」换格式）
   const files: string[] = [];
-  for (const ext of ['json', 'csv']) {
+  for (const ext of ['json', 'csv'] as const) {
+    if (ext === 'csv') await page.getByTestId('export-reselect').click();
+    await generateExport(page, ext);
     const dl = page.waitForEvent('download');
-    await page.getByTestId(`export-${ext}`).click();
+    await page.getByTestId('export-share').click();
     files.push(await readDownload(await dl));
   }
-  await openPreview(page);
+  // 此时停在 CSV 的 5c；从常驻入口打开全屏导出页，默认 CSV
+  const entry = page.getByTestId('export-preview-entry');
+  await expect(entry).toBeVisible(T);
+  await entry.click();
+  await expect(page.getByTestId('export-preview')).toBeVisible(T);
   const area = page.getByRole('textbox', { name: /^导出内容/ });
   await expect(area).toBeVisible(T);
   const shown = await area.inputValue(T).catch(async () => (await area.textContent(T)) ?? '');
@@ -121,7 +127,8 @@ test('5g 复制全部：剪贴板内容 = 页面内容 = 导出文件内容；to
   const clip = await clipboard(page);
   expect(clip).toHaveLength(1);
   expect(clip[0]).toBe(shown);
-  expect(files, '复制的内容应和当前格式的导出文件完全一致').toContain(clip[0]);
+  expect(clip[0], '默认格式 = 刚生成的 CSV，复制内容应和下载的 CSV 文件逐字节一致').toBe(files[1]);
+  expect(files, '复制的内容应和某种导出文件完全一致').toContain(clip[0]);
   const toast = page.getByTestId('toast');
   await expect(toast).toContainText(`已复制全部（${ROWS.length} 条）`);
   const [a, b] = [await toast.boundingBox(), await copy.boundingBox()];
@@ -136,7 +143,6 @@ test('5g 复制全部：剪贴板内容 = 页面内容 = 导出文件内容；to
 });
 
 test('导出入口只有一个「全部导出」（§3A.8：迭代 1 只保留「全部导出」）', async ({ page }) => {
-  test.fail(true, '「全部导出」未实现，现在是「导出 JSON」「导出 CSV」两个按钮（前端）');
   await openMe(page);
   await expect(page.getByRole('button', { name: '全部导出' })).toHaveCount(1, T);
   const exports = await page.getByRole('button', { name: /导出/ }).allTextContents();

@@ -131,3 +131,16 @@ export async function seed(page: Page, rows = LEDGER()) {
   await expect(page.getByRole('heading', { level: 1, name: /十一月/ })).toBeVisible();
   await expect(page.getByTestId('tx-row')).toHaveCount(rows.length);
 }
+
+/**
+ * 导出新流程（§3A.8，feat/export-page）：「我的」→ 全部导出 → 选格式（export-json / export-csv）→ 生成（export-generate）
+ * → 等 export-status 出现「文件已生成」。停在 5c，交付（export-share）由用例自己点。
+ */
+export async function generateExport(page: Page, ext: 'json' | 'csv') {
+  // 已经在导出页里（例如点了「重新选择」回到 5a）就不用再点入口
+  if (!(await page.getByTestId('export-page').isVisible())) await page.getByTestId('export-all').click();
+  await expect(page.getByTestId('export-page')).toBeVisible();
+  await page.getByTestId(`export-${ext}`).check();
+  await page.getByTestId('export-generate').click();
+  await expect(page.getByTestId('export-status')).toContainText('文件已生成');
+}

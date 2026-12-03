@@ -27,3 +27,15 @@ export async function record(page: Page, amount: string, cat: string) {
 }
 export const shot = (page: Page, name: string, project: string) =>
   page.screenshot({ path: path.join(EVID, `${project}-${name}.png`), fullPage: false });
+
+/**
+ * 导出新流程（§3A.8，feat/export-page）：「我的」→ 全部导出 → 选格式 → 生成 → 等「文件已生成」。停在 5c，分享 / 下载由用例自己点 export-share。
+ * 已经在导出页里（例如点了「重新选择」）就不再点入口。5000 条也要等得下来，所以超时给到 15 秒。
+ */
+export async function generateExport(page: Page, ext: 'json' | 'csv') {
+  if (!(await page.getByTestId('export-page').isVisible())) await page.getByTestId('export-all').click();
+  await expect(page.getByTestId('export-page')).toBeVisible();
+  await page.getByTestId(`export-${ext}`).check();
+  await page.getByTestId('export-generate').click();
+  await expect(page.getByTestId('export-status')).toContainText('文件已生成', { timeout: 15_000 });
+}

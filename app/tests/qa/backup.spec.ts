@@ -1,6 +1,6 @@
 // QA：导出导入（UI 往返）、重复导入、坏文件。WebKit iPhone 13 / 14。合成数据。
 import { expect, test, type Page } from '@playwright/test';
-import { FIX, keys, open, shot } from './helpers';
+import { FIX, generateExport, keys, open, shot } from './helpers';
 import { BASE } from './env';
 import fs from 'node:fs';
 
@@ -40,17 +40,17 @@ test('TC-BAK-1 导出 JSON → 新设备导入：条数、合计一致；再导�
   const before = await sums(page);
   expect(before).toEqual({ expense: '¥255.49', income: '¥100.00', balance: '\u2212¥155.49', rows: 4 });
   await page.getByRole('button', { name: '我的' }).click();
-  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('export-json').click()]);
+  await generateExport(page, 'json');
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('export-share').click()]);
   expect(dl.suggestedFilename()).toBe('jizhang-export-20261130.json');
   const file = test.info().outputPath('export.json');
   await dl.saveAs(file);
   const json = JSON.parse(fs.readFileSync(file, 'utf8'));
   expect(json.transactions).toHaveLength(5); // 含 1 条软删除
   expect(json.transactions.every((t: { amount_cents: number }) => Number.isInteger(t.amount_cents))).toBe(true);
-  const [csv] = await Promise.all([
-    page.waitForEvent('download'),
-    page.getByRole('button', { name: /导出 CSV/ }).click(),
-  ]);
+  await page.getByTestId('export-reselect').click(); // 回到 5a 换格式
+  await generateExport(page, 'csv');
+  const [csv] = await Promise.all([page.waitForEvent('download'), page.getByTestId('export-share').click()]);
   expect(csv.suggestedFilename()).toBe('jizhang-export-20261130.csv');
   const csvText = fs.readFileSync(await csv.path(), 'utf8');
   expect(csvText.charCodeAt(0)).toBe(0xfeff);

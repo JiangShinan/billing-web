@@ -2,10 +2,12 @@
 // 导致用户手势（transient activation）失效。Playwright 的 Linux WebKit 没有 navigator.share，
 // 所以用 init script 注入“探针版” share/canShare，在调用瞬间记录 navigator.userActivation.isActive 与距点击的耗时。
 // 结论只代表 WebKit 引擎的 userActivation 状态；iOS Safari 的 share 门槛需实机确认（见 07 报告）。
+// 新流程（feat/export-page）：先「生成」（可以 await、很慢），再点 export-share；share 必须在这次点击里同步调用。生成不计入 share 的耗时，
+// 所以 share 调用时 userActivation 应为 true（引擎支持时）、耗时应是几毫秒量级，和条数无关。
 import { expect, test, type Page } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { EVID, open } from './helpers';
+import { EVID, generateExport, open } from './helpers';
 
 declare global { interface Window { __qa: { t0: number; calls: { api: string; active: boolean | null; ms: number }[] } } }
 
@@ -72,7 +74,9 @@ for (const n of [5, 5000]) {
     await open(page);
     await seedMany(page, n);
     await page.getByRole('button', { name: '我的' }).click();
-    await page.getByTestId('export-json').click();
+    await generateExport(page, 'json');
+    await page.evaluate(() => (window.__qa.calls.length = 0)); // 只记「点分享」之后的调用
+    await page.getByTestId('export-share').click();
     await expect.poll(() => page.evaluate(() => window.__qa.calls.length)).toBeGreaterThanOrEqual(2);
     await page.waitForTimeout(500);
     const calls = await page.evaluate(() => window.__qa.calls);
@@ -80,9 +84,10 @@ for (const n of [5, 5000]) {
     const err = await page.getByRole('alert').innerText({ timeout: 1000 }).catch(() => '');
     result[`json-${n}`] = { calls, toast, err };
     info.annotations.push({ type: 'calls', description: JSON.stringify(calls) }, { type: 'ui', description: `toast=${toast} err=${err}` });
-    // 记录事实，不做硬断言：share 在 await 之后；若 active=false 则 iOS 上大概率 NotAllowedError，回退到 <a download>
+    // 新流程：share 在点击里同步调用，用户激活必须还在（引擎不提供 userActivation 时为 null，不判）
     const share = calls.find((c) => c.api === 'share')!;
     expect(share.ms).toBeGreaterThanOrEqual(0);
+    expect(share.active, `share 调用时 userActivation=${share.active}，iOS 上会 NotAllowedError`).not.toBe(false);
   });
 }
 
@@ -92,9 +97,13 @@ test('TC-EXP-3 导出 CSV（5000 条）同样检查', async ({ page }, info) => 
   await open(page);
   await seedMany(page, 5000);
   await page.getByRole('button', { name: '我的' }).click();
-  await page.getByRole('button', { name: /导出 CSV/ }).click();
+  await generateExport(page, 'csv');
+  await page.evaluate(() => (window.__qa.calls.length = 0));
+  await page.getByTestId('export-share').click();
   await expect.poll(() => page.evaluate(() => window.__qa.calls.length)).toBeGreaterThanOrEqual(2);
   await page.waitForTimeout(500);
   result['csv-5000'] = { calls: await page.evaluate(() => window.__qa.calls), toast: await page.getByTestId('toast').innerText({ timeout: 1000 }).catch(() => '') };
+  const csvShare = (result['csv-5000'] as { calls: { api: string; active: boolean | null }[] }).calls.find((c) => c.api === 'share')!;
+  expect(csvShare.active, 'CSV：share 调用时 userActivation 不应为 false').not.toBe(false);
   info.annotations.push({ type: 'calls', description: JSON.stringify(result['csv-5000']) });
 });
