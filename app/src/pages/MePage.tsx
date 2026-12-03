@@ -14,13 +14,15 @@ import {
 import { db } from '../db';
 import { useLive } from '../hooks';
 import { VersionLine } from '../components/VersionLine';
+import { Icon } from '../components/Icon';
 
 interface Props {
   notify: (text: string) => void;
   fail: (e: unknown, what: string) => void;
+  onOpenCategories: () => void;
 }
 
-export function MePage({ notify, fail }: Props) {
+export function MePage({ notify, fail, onOpenCategories }: Props) {
   const count = useLive(() => db.transactions.filter((t) => t.deleted_at === null).count(), []);
   // 导出第 1 步“准备”：进入本页就异步读库生成文件内容；数据有变化（liveQuery）会自动重新生成。
   // 这样点按钮时不用再 await，navigator.share 能在用户手势的激活期内调用（iOS 要求）。
@@ -153,6 +155,13 @@ export function MePage({ notify, fail }: Props) {
         />
       </label>
       <p className="hint">恢复时按记录 id 合并，同一条记录保留较新的版本。</p>
+      <h2 className="sec">记账</h2>
+      <div className="card me-card">
+        <button type="button" className="kv kv-link" onClick={onOpenCategories}>
+          <span>分类管理</span>
+          <Icon name="right" />
+        </button>
+      </div>
       <h2 className="sec">关于</h2>
       <div className="card me-card">
         <div className="kv">

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import type { Category, Channel, Transaction, TxType } from './core/types';
 import { monthKey } from './core/time';
 import { formatMoney } from './core/money';
@@ -16,6 +16,7 @@ import { useLive, useNow } from './hooks';
 import { LedgerPage } from './pages/LedgerPage';
 import { StatsPage } from './pages/StatsPage';
 import { MePage } from './pages/MePage';
+import { getOrderModes } from './category-store';
 import { ComingSoon } from './pages/ComingSoon';
 import budgetArt from './assets/art/empty-budget-v1.webp';
 import { RecordSheet } from './components/RecordSheet';
@@ -23,6 +24,9 @@ import { RowActions } from './components/RowActions';
 import { Toast, type ToastData } from './components/Toast';
 import { userFacingError } from './core/user-errors';
 import { Icon, type IconName } from './components/Icon';
+
+// 分类管理是「我的」下的子页，首屏用不到：懒加载（单独 chunk，PWA 预缓存，离线可用）
+const CategoriesPage = lazy(() => import('./pages/CategoriesPage').then((m) => ({ default: m.CategoriesPage })));
 
 type Tab = 'ledger' | 'stats' | 'budget' | 'me';
 const TABS: { id: Tab | 'rec'; label: string; icon?: IconName }[] = [
@@ -38,6 +42,8 @@ export function App() {
   const now = useNow();
   const month = monthKey(now);
   const [tab, setTab] = useState<Tab>('ledger');
+  /** 「我的」下的子页（分类管理）；切换底栏页签时回到「我的」首页 */
+  const [meSub, setMeSub] = useState<'categories' | null>(null);
   const [sheet, setSheet] = useState(false);
   const [rowTx, setRowTx] = useState<Transaction | null>(null);
   const [toast, setToast] = useState<ToastData | null>(null);
@@ -65,13 +71,14 @@ export function App() {
     (e) => fail(e, '读取常用分类'),
   );
   const lastChannel = useLive(() => getSetting<Channel | null>('last_channel', 'wechat'), [sheet]);
+  const orderModes = useLive(getOrderModes, []);
   const cats = useMemo(() => new Map((catList ?? []).map((c) => [c.id, c])), [catList]);
   const ranked = useMemo<Record<TxType, Category[]>>(
     () => ({
-      expense: rankCategories(catList ?? [], recent ?? [], 'expense', now),
-      income: rankCategories(catList ?? [], recent ?? [], 'income', now),
+      expense: rankCategories(catList ?? [], recent ?? [], 'expense', now, orderModes?.expense),
+      income: rankCategories(catList ?? [], recent ?? [], 'income', now, orderModes?.income),
     }),
-    [catList, recent, now],
+    [catList, recent, now, orderModes],
   );
 
   // 新版本就绪 → 提示刷新（main.tsx 派发）
@@ -130,7 +137,14 @@ export function App() {
       )}
       {tab === 'stats' && <StatsPage now={now} cats={cats} onError={(e) => fail(e, '读取统计')} />}
       {tab === 'budget' && <ComingSoon title="预算" glyph="预" desc="总预算、分类预算、超支提醒" art={budgetArt} />}
-      {tab === 'me' && <MePage notify={notify} fail={fail} />}
+      {tab === 'me' && meSub === null && (
+        <MePage notify={notify} fail={fail} onOpenCategories={() => setMeSub('categories')} />
+      )}
+      {tab === 'me' && meSub === 'categories' && (
+        <Suspense fallback={<main className="scroll" aria-busy="true" />}>
+          <CategoriesPage cats={catList} monthTxs={txs} notify={notify} onBack={() => setMeSub(null)} />
+        </Suspense>
+      )}
       <div className="fade" aria-hidden />
       <nav className="tab" aria-label="主导航">
         <div className="dock">
@@ -151,7 +165,10 @@ export function App() {
                 type="button"
                 key={t.id}
                 aria-current={tab === t.id ? 'page' : undefined}
-                onClick={() => setTab(t.id as Tab)}
+                onClick={() => {
+                  setTab(t.id as Tab);
+                  setMeSub(null);
+                }}
               >
                 {t.icon && <Icon name={t.icon} />}
                 {t.label}
