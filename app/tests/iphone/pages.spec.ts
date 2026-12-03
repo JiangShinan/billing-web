@@ -4,10 +4,11 @@ import type { Page } from '@playwright/test';
 import { failWrites } from '../qa/idb-fault';
 import { expect, keys, seed, tab, test } from './fixtures';
 
-// 会随构建变化的内容遮住：版本号、构建时间
+// 会随构建 / 端口变化的内容遮住：版本号、构建时间、当前网址（含端口号，换端口跑套件时不能进基线）
 const mask = (page: Page) => [
   page.getByTestId('app-version'),
   page.locator('.kv', { hasText: '构建时间' }).locator('span').nth(1),
+  page.locator('.kv', { hasText: '当前网址' }).locator('span').nth(1),
 ];
 const snap = (page: Page, name: string) =>
   expect(page).toHaveScreenshot(`${name}.png`, { mask: mask(page), caret: 'hide' });
