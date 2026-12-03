@@ -1,4 +1,4 @@
-import { useMemo, type CSSProperties } from 'react';
+import { useEffect, useMemo, type CSSProperties } from 'react';
 import type { Category, Transaction } from '../core/types';
 import { groupByDay, monthTotals } from '../core/summary';
 import { formatMoney, formatYuan } from '../core/money';
@@ -6,29 +6,57 @@ import { dayTitle, monthTitle, relativeDay, weekday } from '../core/time';
 import { TxRow } from '../components/TxRow';
 import ledgerArt from '../assets/art/empty-ledger-v1.webp';
 import { EmptyState } from '../components/EmptyState';
+import { MonthNav } from '../components/MonthNav';
+import { Icon } from '../components/Icon';
 
 interface Props {
   month: string;
+  /** 本月（自然月）；month !== cur 时是在看历史月 */
+  cur: string;
   now: number;
   txs: Transaction[] | undefined;
   cats: Map<string, Category>;
   freshId: string | null;
   onRowTap: (t: Transaction) => void;
+  onStep: (n: number) => void;
+  onBackToCur: () => void;
+  onOpenGrid: () => void;
 }
 
-export function LedgerPage({ month, now, txs, cats, freshId, onRowTap }: Props) {
+export function LedgerPage({ month, cur, now, txs, cats, freshId, onRowTap, onStep, onBackToCur, onOpenGrid }: Props) {
+  const isCur = month === cur;
+  // 换月后回到顶部（不要停在上个月滚到一半的位置）
+  useEffect(() => {
+    document.querySelector('main.scroll')?.scrollTo(0, 0);
+  }, [month]);
   const totals = useMemo(() => monthTotals(txs ?? []), [txs]);
   const groups = useMemo(() => groupByDay(txs ?? []), [txs]);
   return (
     <main className="scroll" aria-labelledby="ledger-title">
       <header className="hd rise">
         <h1 id="ledger-title">
-          {monthTitle(month)}
-          <small>{month.slice(0, 4)}</small>
+          <button
+            type="button"
+            className="mt-h"
+            data-testid="month-title"
+            aria-haspopup="dialog"
+            aria-label={`${month.slice(0, 4)} 年 ${Number(month.slice(5))} 月，选择月份`}
+            onClick={onOpenGrid}
+          >
+            {monthTitle(month)}
+            <small>{month.slice(0, 4)}</small>
+            <Icon name="down" />
+          </button>
         </h1>
+        <MonthNav month={month} cur={cur} onStep={onStep} onBackToCur={onBackToCur} />
       </header>
-      <section className="sum rise" style={{ '--i': 1 } as CSSProperties} aria-label="本月合计" data-testid="summary">
-        <div className="lb">本月支出</div>
+      <section
+        className="sum rise"
+        style={{ '--i': 1 } as CSSProperties}
+        aria-label={isCur ? '本月合计' : `${monthTitle(month)}合计`}
+        data-testid="summary"
+      >
+        <div className="lb">{isCur ? '本月' : monthTitle(month)}支出</div>
         <div className="big num" data-testid="sum-expense">
           <span className="yen">¥</span>
           {formatYuan(totals.expense)}
@@ -48,7 +76,7 @@ export function LedgerPage({ month, now, txs, cats, freshId, onRowTap }: Props) 
           </span>
         </div>
       </section>
-      {txs && groups.length === 0 && (
+      {txs && groups.length === 0 && isCur && (
         <EmptyState
           glyph="空"
           title="这个月还没有记录"
@@ -70,6 +98,9 @@ export function LedgerPage({ month, now, txs, cats, freshId, onRowTap }: Props) 
             </svg>
           }
         />
+      )}
+      {txs && groups.length === 0 && !isCur && (
+        <EmptyState glyph="空" title={`${Number(month.slice(5))} 月没有记录`} testId="empty" />
       )}
       {groups.map((g, i) => {
         const rel = relativeDay(g.day, now);

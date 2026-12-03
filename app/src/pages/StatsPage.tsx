@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type CSSProperties, type PointerEvent as PE, type ReactNode } from 'react';
 import type { Category, Transaction, TxType } from '../core/types';
 import {
   categoryTotals,
@@ -28,15 +28,21 @@ import {
 import { monthTransactions } from '../db';
 import { useLive } from '../hooks';
 import { EmptyState } from '../components/EmptyState';
-import { Icon } from '../components/Icon';
+import { MonthNav } from '../components/MonthNav';
+import { nearestDay } from '../core/bars';
 import statsArt from '../assets/art/empty-stats-v1.webp';
 
 // 月统计页（design-system §9 + v1.3 §14.6）。纯展示：数据只读 monthTransactions，计算全在 core/stats。
 // 宋体（JZ Serif 子集）只用于子集里有的固定字和数字；分类名等动态文字一律 sans。
 
 interface Props {
+  /** 当前查看的月份（App 根节点持有，明细 / 统计共用） */
+  month: string;
   now: number;
   cats: Map<string, Category>;
+  onStep: (n: number) => void;
+  onBackToCur: () => void;
+  onOpenGrid: () => void;
   onError?: (e: unknown) => void;
 }
 
@@ -48,12 +54,16 @@ const sameDays = (now: number) => {
   return d === 1 ? '1 日' : `1–${d} 日`;
 };
 
-export function StatsPage({ now, cats, onError }: Props) {
+export function StatsPage({ month, now, cats, onStep, onBackToCur, onOpenGrid, onError }: Props) {
   const cur = monthKey(now);
-  const [month, setMonth] = useState(cur);
   const [type, setType] = useState<TxType>('expense');
-  const [sel, setSel] = useState<string | null>(null);
-  const [day, setDay] = useState<number | null>(null);
+  // 选中的分类 / 日子跟着月份走：换月后自然回到默认（不用 effect 清状态）
+  const [selAt, setSelAt] = useState<{ m: string; k: string | null }>({ m: month, k: null });
+  const [dayAt, setDayAt] = useState<{ m: string; d: number } | null>(null);
+  const sel = selAt.m === month ? selAt.k : null;
+  const day = dayAt?.m === month ? dayAt.d : null;
+  const setSel = (k: string | null) => setSelAt({ m: month, k });
+  const setDay = (d: number) => setDayAt({ m: month, d });
   const prev = addMonths(month, -1);
 
   const txs = useLive<Transaction[]>(
@@ -89,11 +99,6 @@ export function StatsPage({ now, cats, onError }: Props) {
   const empty = !loading && d.total <= 0;
   const label = TYPE_LABEL[type];
 
-  const go = (n: number) => {
-    setMonth((m) => addMonths(m, n));
-    setSel(null);
-    setDay(null);
-  };
   const switchType = (t: TxType) => {
     setType(t);
     setSel(null);
@@ -112,18 +117,7 @@ export function StatsPage({ now, cats, onError }: Props) {
     <main className="scroll stats" aria-labelledby="stats-title">
       <header className="hd rise">
         <h1 id="stats-title">统计</h1>
-        <div className="msw" role="group" aria-label="切换月份">
-          <button type="button" aria-label="上个月" onClick={() => go(-1)}>
-            <Icon name="left" />
-          </button>
-          <b aria-live="polite">
-            {month.slice(0, 4) !== cur.slice(0, 4) && <small>{month.slice(0, 4)}年</small>}
-            {monthTitle(month)}
-          </b>
-          <button type="button" aria-label="下个月" onClick={() => go(1)} disabled={month >= cur}>
-            <Icon name="right" />
-          </button>
-        </div>
+        <MonthNav month={month} cur={cur} onStep={onStep} onBackToCur={onBackToCur} onOpenGrid={onOpenGrid} />
       </header>
       <div className="st-seg rise" style={{ '--i': 1 } as CSSProperties}>
         <div className="seg" role="group" aria-label="统计类型">
@@ -150,6 +144,7 @@ export function StatsPage({ now, cats, onError }: Props) {
             type={type}
             label={label}
             month={month}
+            isCur={isCur}
             total={d.total}
             slices={d.slices}
             cats={cats}
@@ -243,6 +238,7 @@ function Overview(props: {
   balance: number;
   recorded: number;
   elapsed: number;
+  isCur: boolean;
 }) {
   const { loading, type, label, month, total, slices, cats, sel, onSel } = props;
   const name = (k: string) => (k === OTHER ? '其他' : (cats.get(k)?.name ?? '未分类'));
@@ -257,7 +253,7 @@ function Overview(props: {
     .join('，');
   const toggle = (k: string) => onSel(k === sel ? null : k);
   return (
-    <section className="card st-ov rise" style={{ '--i': 2 } as CSSProperties} aria-label={`本月${label}`}>
+    <section className="card st-ov rise" style={{ '--i': 2 } as CSSProperties} aria-label={`${props.isCur ? '本月' : `${Number(month.slice(5))} 月`}${label}`}>
       <div className="st-ov-h">
         <span className="lb">
           {month.slice(0, 4)}年{Number(month.slice(5))}月 · {label}

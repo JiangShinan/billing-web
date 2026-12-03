@@ -15,7 +15,7 @@ import { normalizeSeed, seedCategories } from './core/categories';
 import { ulid } from './core/ulid';
 import { correctedNow, stamp } from './core/clock';
 import { SYNC_TABLES, isPristineSeed, type OutboxEntry, type SyncTable } from './core/sync';
-import { monthRange } from './core/time';
+import { monthKey, monthRange } from './core/time';
 
 export class JizhangDB extends Dexie {
   transactions!: EntityTable<Transaction, 'id'>;
@@ -197,6 +197,20 @@ export const monthTransactions = (month: string) => {
   const [s, e] = monthRange(month);
   return db.transactions.where('occurred_at').between(s, e, true, false).toArray();
 };
+/** 整年的流水（月份面板的月支出汇总用；只读，不改 schema） */
+export const yearTransactions = (year: number) => {
+  const s = monthRange(`${year}-01`)[0];
+  const e = monthRange(`${year}-12`)[1];
+  return db.transactions.where('occurred_at').between(s, e, true, false).toArray();
+};
+/** 最早一笔未删除记录所在的月份（面板里年份切换的下限）；没有记录返回 null */
+export async function earliestMonth(): Promise<string | null> {
+  const t = await db.transactions
+    .orderBy('occurred_at')
+    .filter((x) => x.deleted_at === null)
+    .first();
+  return t ? monthKey(t.occurred_at) : null;
+}
 export const recentTransactions = (since: number) => db.transactions.where('occurred_at').aboveOrEqual(since).toArray();
 export const allCategories = () => db.categories.orderBy('sort_order').toArray();
 
