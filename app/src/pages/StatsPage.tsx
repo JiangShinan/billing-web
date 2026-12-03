@@ -37,6 +37,7 @@ import {
 import type { DrillTarget } from '../core/drill';
 import type { RowHandlers } from '../components/LedgerRow';
 import { monthTransactions } from '../db';
+import { useViewMonthContext } from '../view-month-context';
 import { useLive } from '../hooks';
 import { EmptyState } from '../components/EmptyState';
 import { MonthNav } from '../components/MonthNav';
@@ -53,12 +54,8 @@ import { ExcludedSheet } from '../components/ExcludedSheet';
 const CategoryDrill = lazy(() => import('../components/CategoryDrill').then((m) => ({ default: m.CategoryDrill })));
 
 interface Props {
-  /** 当前查看的月份（App 根节点持有，明细 / 统计共用） */
-  month: string;
   now: number;
   cats: Map<string, Category>;
-  onStep: (n: number) => void;
-  onBackToCur: () => void;
   onOpenGrid: () => void;
   onError?: (e: unknown) => void;
   /** 下钻页流水行的交互（和明细页一致：点行改一笔，左滑 / 读屏删除） */
@@ -78,7 +75,9 @@ const sameDays = (now: number) => {
  * 统计页 = 月统计（StatsMain，一直挂着，下钻时只隐藏，所以月份、类型、选中、滚动位置都保留）+ 分类下钻页（US-25）。
  * 下钻入口只有 StatsMain 的 onDrill(ids)：排行行在用；环形图 / 图例将来要下钻时调用同一个回调即可，不用改下钻页。
  */
-export function StatsPage({ month, now, cats, onStep, onBackToCur, onOpenGrid, onError, rows }: Props) {
+export function StatsPage({ now, cats, onOpenGrid, onError, rows }: Props) {
+  // 查看月份走 ViewMonthProvider（明细 / 统计 / 预算共用），不再由 App 用 props 传
+  const { month } = useViewMonthContext();
   const [drill, setDrill] = useState<DrillTarget | null>(null);
   const mainRef = useRef<HTMLElement>(null);
   const saved = useRef({ top: 0, opener: '' });
@@ -102,8 +101,6 @@ export function StatsPage({ month, now, cats, onStep, onBackToCur, onOpenGrid, o
         month={month}
         now={now}
         cats={cats}
-        onStep={onStep}
-        onBackToCur={onBackToCur}
         onOpenGrid={onOpenGrid}
         onError={onError}
         mainRef={mainRef}
@@ -120,10 +117,9 @@ export function StatsPage({ month, now, cats, onStep, onBackToCur, onOpenGrid, o
   );
 }
 
-interface MainProps extends Pick<
-  Props,
-  'month' | 'now' | 'cats' | 'onStep' | 'onBackToCur' | 'onOpenGrid' | 'onError'
-> {
+interface MainProps extends Pick<Props, 'now' | 'cats' | 'onOpenGrid' | 'onError'> {
+  /** 查看月份（StatsPage 从 ViewMonthProvider 取） */
+  month: string;
   mainRef: React.RefObject<HTMLElement | null>;
   hidden: boolean;
   onDrill: (t: DrillTarget) => void;
@@ -134,8 +130,6 @@ function StatsMain({
   month,
   now,
   cats,
-  onStep,
-  onBackToCur,
   onOpenGrid,
   onError,
   mainRef,
@@ -143,7 +137,7 @@ function StatsMain({
   onDrill,
   onPick,
 }: MainProps) {
-  const cur = monthKey(now);
+  const { cur, step, setMonth } = useViewMonthContext();
   const [type, setType] = useState<TxType>('expense');
   // 选中的分类 / 日子跟着月份走：换月后自然回到默认（不用 effect 清状态）
   const [selAt, setSelAt] = useState<{ m: string; k: string | null }>({ m: month, k: null });
@@ -207,7 +201,7 @@ function StatsMain({
     <main className="scroll stats" aria-labelledby="stats-title" ref={mainRef} style={hidden ? HIDE : undefined}>
       <header className="hd rise">
         <h1 id="stats-title">统计</h1>
-        <MonthNav month={month} cur={cur} onStep={onStep} onBackToCur={onBackToCur} onOpenGrid={onOpenGrid} />
+        <MonthNav month={month} cur={cur} onStep={step} onBackToCur={() => setMonth(cur)} onOpenGrid={onOpenGrid} />
       </header>
       <div className="st-seg rise" style={{ '--i': 1 } as CSSProperties}>
         <div className="seg" role="group" aria-label="统计类型">

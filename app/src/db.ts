@@ -16,6 +16,7 @@ import { ulid } from './core/ulid';
 import { correctedNow, stamp } from './core/clock';
 import { SYNC_TABLES, isPristineSeed, type OutboxEntry, type SyncTable } from './core/sync';
 import { monthKey, monthRange } from './core/time';
+import { budgetRecordAt } from './core/budget';
 
 export class JizhangDB extends Dexie {
   transactions!: EntityTable<Transaction, 'id'>;
@@ -239,6 +240,41 @@ export async function setDeleted(id: string, deleted: boolean): Promise<void> {
 /** 改「不计入统计」（US-14）：只改这一个字段，统一打戳并入 outbox */
 export async function setExcluded(id: string, excluded: boolean): Promise<Transaction> {
   return patchRecord<Transaction>('transactions', id, { exclude_from_stats: excluded ? 1 : 0 });
+}
+
+export const allBudgets = () => db.budgets.toArray();
+
+/**
+ * 设预算（US-19、FR-5.1）：从 month 起生效，之前的月份保持原来的预算（每月一条快照，不改历史记录）。
+ * cents = 0 表示“从 month 起不设预算”（8678a0f-Q5，core/budget.budgetFor 已按此口径）。
+ * 同月已有记录就改这条，否则新建一条；返回撤销函数：改的改回原额，新建的软删除。
+ * 只用现有 budgets 表（v1 起就有、随备份导出），不升 Dexie 版本、不改导出格式。
+ */
+export async function setBudget(month: string, scope: string | null, cents: number): Promise<() => Promise<void>> {
+  if (!Number.isInteger(cents) || cents < 0) throw new Error('预算必须是非负的整数分');
+  const prev = budgetRecordAt(await db.budgets.toArray(), month, scope);
+  if (prev) {
+    const old = prev.amount_cents;
+    await patchRecord<Budget>('budgets', prev.id, { amount_cents: cents });
+    return async () => {
+      await patchRecord<Budget>('budgets', prev.id, { amount_cents: old });
+    };
+  }
+  const now = nowMs();
+  const b: Budget = {
+    id: ulid(now),
+    category_id: scope,
+    amount_cents: cents,
+    effective_from: month,
+    created_at: now,
+    updated_at: now,
+    deleted_at: null,
+    device_id: await deviceId(),
+  };
+  await saveRecord('budgets', b);
+  return async () => {
+    await patchRecord<Budget>('budgets', b.id, { deleted_at: nowMs() });
+  };
 }
 
 export const monthTransactions = (month: string) => {

@@ -9,7 +9,7 @@
  * - 月份按 Asia/Shanghai 划分（time.monthRange）。
  */
 import type { Budget, Transaction } from './types';
-import { daysElapsedInMonth, daysInMonth, daysLeftInMonth, monthRange } from './time';
+import { dayOfMonth, daysElapsedInMonth, daysInMonth, daysLeftInMonth, monthKey, monthRange } from './time';
 
 export const THRESHOLDS = [80, 100] as const;
 export type Threshold = (typeof THRESHOLDS)[number];
@@ -167,3 +167,58 @@ export function dailyAllowance(remainingCents: number, month: string, nowMs: num
 export function timePermille(month: string, nowMs: number): number {
   return Math.floor((daysElapsedInMonth(month, nowMs) * 1000) / daysInMonth(month));
 }
+
+/** 同一范围、effective_from 正好是 month 的未删除记录（同月多条取 updated_at 最新）。写预算时用它决定“改这条”还是“新建一条” */
+export function budgetRecordAt(budgets: readonly Budget[], month: string, scope: BudgetScope): Budget | null {
+  let best: Budget | null = null;
+  for (const b of budgets) {
+    if (b.deleted_at !== null || b.category_id !== scope || b.effective_from !== month) continue;
+    if (!best || b.updated_at > best.updated_at) best = b;
+  }
+  return best;
+}
+
+/** “今天 18/30”：当月的今天是第几天、本月几天；不是当月返回 null（历史月不画时间刻度，§8.7） */
+export function todayOfMonth(month: string, nowMs: number): { day: number; days: number } | null {
+  if (month !== monthKey(nowMs)) return null;
+  return { day: dayOfMonth(nowMs), days: daysInMonth(month) };
+}
+
+/** 预算页总预算块（design-system §8.1 / §8.7）需要的全部数字；那个月没有预算返回 null */
+export interface TotalBudgetView extends BudgetStatus {
+  /** 历史月只读 */
+  readonly: boolean;
+  /** 日均可花（分）；历史月为 null，超支为 0 */
+  daily: number | null;
+  /** 本月还剩几天（含今天）；历史月为 0 */
+  days_left: number;
+  /** 时间进度（千分）；历史月为 null（不画刻度） */
+  time_permille: number | null;
+  today: { day: number; days: number } | null;
+}
+
+export function totalBudgetView(
+  budgets: readonly Budget[],
+  txs: readonly Transaction[],
+  month: string,
+  nowMs: number,
+): TotalBudgetView | null {
+  const s = budgetStatus(budgets, txs, month, null);
+  if (!s) return null;
+  const today = todayOfMonth(month, nowMs);
+  const readonly = today === null;
+  return {
+    ...s,
+    readonly,
+    daily: readonly ? null : dailyAllowance(s.remaining_cents, month, nowMs),
+    days_left: daysLeftInMonth(month, nowMs),
+    time_permille: readonly ? null : timePermille(month, nowMs),
+    today,
+  };
+}
+
+/** 进度条填充（千分，夹在 0–1000）：退款冲减让已用为负时按 0 画，超支画满格 */
+export const barPermille = (s: Pick<BudgetStatus, 'used_permille'>) => Math.max(0, Math.min(1000, s.used_permille));
+
+/** 百分比文字：842 → “84%”（向下取整，没超支不会显示 100%）；负数按 0% */
+export const pctText = (permille: number) => `${Math.max(0, Math.floor(permille / 10))}%`;

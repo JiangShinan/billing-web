@@ -8,18 +8,18 @@ import ledgerArt from '../assets/art/empty-ledger-v1.webp';
 import { EmptyState } from '../components/EmptyState';
 import { MonthNav } from '../components/MonthNav';
 import { Icon } from '../components/Icon';
+import { BudgetLine } from '../components/BudgetBar';
+import { budgetStatus } from '../core/budget';
+import { allBudgets } from '../db';
+import { useLive } from '../hooks';
+import { useViewMonthContext } from '../view-month-context';
 
 interface Props {
-  month: string;
-  /** 本月（自然月）；month !== cur 时是在看历史月 */
-  cur: string;
   now: number;
   txs: Transaction[] | undefined;
   cats: Map<string, Category>;
   freshId: string | null;
   rows: RowHandlers;
-  onStep: (n: number) => void;
-  onBackToCur: () => void;
   onOpenGrid: () => void;
 }
 
@@ -28,13 +28,17 @@ const heroSize = (cents: number) => {
   return n > 11 ? ' l' : n > 9 ? ' m' : '';
 };
 
-export function LedgerPage({ month, cur, now, txs, cats, freshId, rows, onStep, onBackToCur, onOpenGrid }: Props) {
+export function LedgerPage({ now, txs, cats, freshId, rows, onOpenGrid }: Props) {
+  // 查看月份走 ViewMonthProvider（明细 / 统计 / 预算共用），不再由 App 用 props 传
+  const { month, cur, step, setMonth } = useViewMonthContext();
   const isCur = month === cur;
   // 换月后回到顶部（不要停在上个月滚到一半的位置）
   useEffect(() => {
     document.querySelector('main.scroll')?.scrollTo(0, 0);
   }, [month]);
   const totals = useMemo(() => monthTotals(txs ?? []), [txs]);
+  const budgets = useLive(allBudgets, []);
+  const budget = useMemo(() => (budgets ? budgetStatus(budgets, txs ?? [], month, null) : null), [budgets, txs, month]);
   const groups = useMemo(() => groupByDay(txs ?? []), [txs]);
   const scroller = useRef<HTMLElement>(null);
   useSwipeDismiss(scroller, rows.onSwipeId);
@@ -57,7 +61,7 @@ export function LedgerPage({ month, cur, now, txs, cats, freshId, rows, onStep, 
             <Icon name="down" />
           </button>
         </h1>
-        <MonthNav month={month} cur={cur} onStep={onStep} onBackToCur={onBackToCur} />
+        <MonthNav month={month} cur={cur} onStep={step} onBackToCur={() => setMonth(cur)} />
       </header>
       <section
         className="sum rise"
@@ -84,6 +88,7 @@ export function LedgerPage({ month, cur, now, txs, cats, freshId, rows, onStep, 
             </b>
           </span>
         </div>
+        {budget && <BudgetLine s={budget} />}
       </section>
       {txs && groups.length === 0 && isCur && (
         <EmptyState

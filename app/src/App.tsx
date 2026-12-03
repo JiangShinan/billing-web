@@ -11,6 +11,7 @@ import {
   monthTransactions,
   recentTransactions,
   restoreTransaction,
+  setBudget,
   setDeleted,
   updateTransaction,
   type NewTx,
@@ -20,12 +21,13 @@ import { LedgerPage } from './pages/LedgerPage';
 import { StatsPage } from './pages/StatsPage';
 import { MePage } from './pages/MePage';
 import { getOrderModes } from './category-store';
-import { ComingSoon } from './pages/ComingSoon';
-import budgetArt from './assets/art/empty-budget-v1.webp';
+import { BudgetPage } from './pages/BudgetPage';
+import { BudgetSheet } from './components/BudgetSheet';
+import { ViewMonthProvider } from './view-month-context';
 import { RecordSheet } from './components/RecordSheet';
 import type { RowHandlers } from './components/LedgerRow';
 import { MonthGrid } from './components/MonthGrid';
-import { useViewMonth } from './view-month';
+import { useViewMonthContext } from './view-month-context';
 import { Toast, type ToastData } from './components/Toast';
 import { UpdateBanner, useBannerOpen } from './components/UpdateBanner';
 import { userFacingError } from './core/user-errors';
@@ -44,9 +46,18 @@ const TABS: { id: Tab | 'rec'; label: string; icon?: IconName }[] = [
 ];
 let toastSeq = 0;
 
+/** App 根节点：查看月份只在 ViewMonthProvider 里存一份，明细 / 统计 / 预算共用 */
 export function App() {
   const now = useNow();
-  const { month, cur, setMonth, step } = useViewMonth(now);
+  return (
+    <ViewMonthProvider now={now}>
+      <AppShell now={now} />
+    </>
+  );
+}
+
+function AppShell({ now }: { now: number }) {
+  const { month, cur, setMonth } = useViewMonthContext();
   const [grid, setGrid] = useState(false);
   const [tab, setTab] = useState<Tab>('ledger');
   /** 「我的」下的子页（分类管理）；切换底栏页签时回到「我的」首页 */
@@ -55,6 +66,8 @@ export function App() {
   const [editTx, setEditTx] = useState<Transaction | null>(null);
   const [swipeId, setSwipeId] = useState<string | null>(null);
   const focusUndo = useRef(false);
+  /** 预算面板：打开时记下当前总预算（分，没设为 null） */
+  const [budgetSheet, setBudgetSheet] = useState<{ current: number | null } | null>(null);
   const [toast, setToast] = useState<ToastData | null>(null);
   const [error, setError] = useState<string | null>(null);
   /** 导出页打开时外壳（提示条、页面、Dock）inert，导出页和 toast 在外壳外不受影响 */
@@ -198,16 +211,47 @@ export function App() {
     [onRowTap, onDelete, swipeId],
   );
 
+  // 预算只能从当月起设（§8.7）：面板总是写当月
+  const onSaveBudget = useCallback(
+    async (cents: number) => {
+      try {
+        const undo = await setBudget(month, null, cents);
+        notify(`已设 月预算 ${formatMoney(cents)}`, {
+          label: '撤销',
+          run: () => undo().catch((e) => fail(e, '撤销')),
+        });
+        return true;
+      } catch (e) {
+        fail(e, '保存预算');
+        return false;
+      }
+    },
+    [month, notify, fail],
+  );
+  const onClearBudget = useCallback(async () => {
+    try {
+      const undo = await setBudget(month, null, 0);
+      notify(`已不设 ${Number(month.slice(5))} 月起的预算`, {
+        label: '撤销',
+        run: () => undo().catch((e) => fail(e, '撤销')),
+      });
+      return true;
+    } catch (e) {
+      fail(e, '保存预算');
+      return false;
+    }
+  }, [month, notify, fail]);
+
   const catName = useCallback((id: string) => cats.get(id)?.name ?? '已删除分类', [cats]);
   const ready = catList !== undefined && lastChannel !== undefined;
-  // 记一笔 / 改一笔面板打开时提示条先收起（免得刷新丢掉没存的输入）
-  const bannerOpen = useBannerOpen(sheet || !!editTx);
+  // 记一笔 / 改一笔 / 预算面板打开时提示条先收起（免得刷新丢掉没存的输入）
+  const bannerOpen = useBannerOpen(sheet || !!editTx || !!budgetSheet);
   return (
     <>
       <div className={`app${bannerOpen ? ' upd-on' : ''}`} inert={shellInert}>
         {/* 新版本提示条：外壳第一行，占位置不盖内容；内容区在它下面（见 .upd-wrap / .app.upd-on） */}
         <UpdateBanner open={bannerOpen} />
-        {error && !sheet && !editTx && (
+        {error && !sheet && !editTx && !budgetSheet && (
           <div className="errbar" role="alert" data-testid="errbar">
             <span>{error}</span>
             <button type="button" onClick={() => setError(null)}>
@@ -216,32 +260,20 @@ export function App() {
           </div>
         )}
         {tab === 'ledger' && (
-          <LedgerPage
-            month={month}
-            cur={cur}
-            now={now}
-            txs={txs}
-            cats={cats}
-            freshId={freshId}
-            rows={rows}
-            onStep={step}
-            onBackToCur={() => setMonth(cur)}
-            onOpenGrid={() => setGrid(true)}
-          />
+          <LedgerPage now={now} txs={txs} cats={cats} freshId={freshId} rows={rows} onOpenGrid={() => setGrid(true)} />
         )}
         {tab === 'stats' && (
           <StatsPage
-            month={month}
             now={now}
             cats={cats}
-            onStep={step}
-            onBackToCur={() => setMonth(cur)}
             onOpenGrid={() => setGrid(true)}
             onError={(e) => fail(e, '读取统计')}
             rows={rows}
           />
         )}
-        {tab === 'budget' && <ComingSoon title="预算" glyph="预" desc="总预算、分类预算、超支提醒" art={budgetArt} />}
+        {tab === 'budget' && (
+          <BudgetPage now={now} onEdit={(current) => setBudgetSheet({ current })} onError={(e) => fail(e, '读取预算')} />
+        )}
         {tab === 'me' && meSub === null && (
           <MePage
             notify={notify}
@@ -295,6 +327,17 @@ export function App() {
             lastChannel={lastChannel}
             onSave={editTx ? onEditSave : onSave}
             onClose={() => (editTx ? setEditTx(null) : setSheet(false))}
+            saveError={error}
+            onDismissError={() => setError(null)}
+          />
+        )}
+        {budgetSheet && (
+          <BudgetSheet
+            month={month}
+            current={budgetSheet.current}
+            onSave={onSaveBudget}
+            onClear={onClearBudget}
+            onClose={() => setBudgetSheet(null)}
             saveError={error}
             onDismissError={() => setError(null)}
           />
