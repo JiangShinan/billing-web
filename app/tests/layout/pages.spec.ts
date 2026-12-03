@@ -194,6 +194,10 @@ test.describe('我的', () => {
     await check('导出页·导出后 toast', { page: app, opts: layoutOpts, info });
   });
   test('分享被拒·重试按钮', async ({ app, layoutOpts }, info) => {
+    test.fail(
+      info.project.name === 'iphonese-webkit',
+      'toast 盖住 export-retry 88%，.xpg-body padding 未计 --toast-clear；待 fix/export-toast-clear，修后反向验证再去掉',
+    );
     await seedRows(app, RICH());
     await tab(app, '我的');
     await meReady(app);

@@ -89,7 +89,13 @@
 - **验证**：`sw-update-webkit` + `sw-update-chromium`（`-g 提示条占位置`）5 / 5 通过。
 - **产品**：无问题。
 
+### F. 导出页 SE 上 toast 盖住「重试分享」（①，待 fix/export-toast-clear）
+- **用例**：`tests/layout/pages.spec.ts`「分享被拒·重试按钮」，仅 `iphonese-webkit`（375×667）。14 / 15PM 通过。已标 `test.fail`。
+- **现象**：分享被拒后 toast「分享未完成」盖住 `export-retry`「重试分享 JSON」88%（盒子 306×44，被盖区域 y 435.5–474），按钮不可点。确定可复现。
+- **原因**：`.xpg-body` 的 padding 未计入 `--toast-clear`。导出页是 dialog，布局检查把其中的按钮当非滚动层，toast 遮挡算失败。
+- **待修**：`fix/export-toast-clear`。建议给 `.xpg-body` 的 `padding-bottom` 加上 `max(var(--s-4), var(--toast-clear, 0px))`。修好后反向验证再去掉 `test.fail`。
+
 ## 不属于上述 22 条、但相关的说明
 
-- 本文之外还有 `test.fail` 标记的预期失败用例（见 `docs/07e`），不在「意外失败」里。
+- 本文之外还有 `test.fail` 标记的预期失败用例（见 `docs/07e`），不在「意外失败」里。本节 F 这条已在上面登记。
 - 没有任何一条被判为 ③：v1.1 的微信 / 支付宝导入、云同步、门禁、R2 备份都不在这批失败里（对应用例本来就不在 qa 套件里启用）。
