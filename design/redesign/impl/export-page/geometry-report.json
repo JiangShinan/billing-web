@@ -61,6 +61,34 @@
     }
    ]
   },
+  "5a：正文左右边距与页头、底部按钮相等": {
+   "ok": true,
+   "info": {
+    "hd": {
+     "left": 20,
+     "right": 370
+    },
+    "body": {
+     "left": 20,
+     "right": 370
+    },
+    "btn": {
+     "left": 20,
+     "right": 370
+    },
+    "ok": true
+   }
+  },
+  "5a：提示里的文件名整体一行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "jizhang-export-2",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
   "5c：分享… / 文字链 / 重新选择 热区 ≥44，最后一个按钮在 Home 指示条上方": {
    "ok": true,
    "info": {
@@ -108,6 +136,24 @@
     }
    ]
   },
+  "5c：正文左右边距与页头、底部按钮相等": {
+   "ok": true,
+   "info": {
+    "hd": {
+     "left": 20,
+     "right": 370
+    },
+    "body": {
+     "left": 20,
+     "right": 370
+    },
+    "btn": {
+     "left": 20,
+     "right": 370
+    },
+    "ok": true
+   }
+  },
   "5g toast 不挡「复制全部」": {
    "ok": true,
    "info": {
@@ -125,7 +171,7 @@
    "info": {
     "line": [
      {
-      "text": "正在生成 CSV · 已处理 8",
+      "text": "正在生成 CSV · 已处理 4",
       "lines": 1,
       "ok": true
      }
@@ -197,6 +243,34 @@
     }
    ]
   },
+  "5a：正文左右边距与页头、底部按钮相等": {
+   "ok": true,
+   "info": {
+    "hd": {
+     "left": 20,
+     "right": 355
+    },
+    "body": {
+     "left": 20,
+     "right": 355
+    },
+    "btn": {
+     "left": 20,
+     "right": 355
+    },
+    "ok": true
+   }
+  },
+  "5a：提示里的文件名整体一行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "jizhang-export-2",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
   "5c：分享… / 文字链 / 重新选择 热区 ≥44，最后一个按钮在 Home 指示条上方": {
    "ok": true,
    "info": {
@@ -244,6 +318,24 @@
     }
    ]
   },
+  "5c：正文左右边距与页头、底部按钮相等": {
+   "ok": true,
+   "info": {
+    "hd": {
+     "left": 20,
+     "right": 355
+    },
+    "body": {
+     "left": 20,
+     "right": 355
+    },
+    "btn": {
+     "left": 20,
+     "right": 355
+    },
+    "ok": true
+   }
+  },
   "5g toast 不挡「复制全部」": {
    "ok": true,
    "info": {
@@ -261,7 +353,7 @@
    "info": {
     "line": [
      {
-      "text": "正在生成 CSV · 已处理 8",
+      "text": "正在生成 CSV · 已处理 4",
       "lines": 1,
       "ok": true
      }
@@ -333,6 +425,34 @@
     }
    ]
   },
+  "5a：正文左右边距与页头、底部按钮相等": {
+   "ok": true,
+   "info": {
+    "hd": {
+     "left": 20,
+     "right": 410
+    },
+    "body": {
+     "left": 20,
+     "right": 410
+    },
+    "btn": {
+     "left": 20,
+     "right": 410
+    },
+    "ok": true
+   }
+  },
+  "5a：提示里的文件名整体一行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "jizhang-export-2",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
   "5c：分享… / 文字链 / 重新选择 热区 ≥44，最后一个按钮在 Home 指示条上方": {
    "ok": true,
    "info": {
@@ -380,6 +500,24 @@
     }
    ]
   },
+  "5c：正文左右边距与页头、底部按钮相等": {
+   "ok": true,
+   "info": {
+    "hd": {
+     "left": 20,
+     "right": 410
+    },
+    "body": {
+     "left": 20,
+     "right": 410
+    },
+    "btn": {
+     "left": 20,
+     "right": 410
+    },
+    "ok": true
+   }
+  },
   "5g toast 不挡「复制全部」": {
    "ok": true,
    "info": {
@@ -397,7 +535,7 @@
    "info": {
     "line": [
      {
-      "text": "正在生成 CSV · 已处理 8",
+      "text": "正在生成 CSV · 已处理 4",
       "lines": 1,
       "ok": true
      }

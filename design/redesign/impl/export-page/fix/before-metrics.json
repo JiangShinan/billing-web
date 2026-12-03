@@ -1,0 +1,104 @@
+{
+ "14": {
+  "5a": {
+   "hd": {
+    "left": 20,
+    "right": 370
+   },
+   "body": {
+    "left": 24,
+    "right": 366
+   },
+   "btn": {
+    "left": 20,
+    "right": 370
+   },
+   "aligned": false,
+   "filename": null
+  },
+  "5c": {
+   "hd": {
+    "left": 20,
+    "right": 370
+   },
+   "body": {
+    "left": 24,
+    "right": 366
+   },
+   "btn": {
+    "left": 20,
+    "right": 370
+   },
+   "aligned": false,
+   "filename": null
+  }
+ },
+ "SE": {
+  "5a": {
+   "hd": {
+    "left": 20,
+    "right": 355
+   },
+   "body": {
+    "left": 24,
+    "right": 351
+   },
+   "btn": {
+    "left": 20,
+    "right": 355
+   },
+   "aligned": false,
+   "filename": null
+  },
+  "5c": {
+   "hd": {
+    "left": 20,
+    "right": 355
+   },
+   "body": {
+    "left": 24,
+    "right": 351
+   },
+   "btn": {
+    "left": 20,
+    "right": 355
+   },
+   "aligned": false,
+   "filename": null
+  }
+ },
+ "15PM": {
+  "5a": {
+   "hd": {
+    "left": 20,
+    "right": 410
+   },
+   "body": {
+    "left": 24,
+    "right": 406
+   },
+   "btn": {
+    "left": 20,
+    "right": 410
+   },
+   "aligned": false,
+   "filename": null
+  },
+  "5c": {
+   "hd": {
+    "left": 20,
+    "right": 410
+   },
+   "body": {
+    "left": 24,
+    "right": 406
+   },
+   "btn": {
+    "left": 20,
+    "right": 410
+   },
+   "aligned": false,
+   "filename": null
+  }
+ }
+}

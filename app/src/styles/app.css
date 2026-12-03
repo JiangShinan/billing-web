@@ -2507,7 +2507,8 @@ li + li > .c-item::before {
   min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 0 4px var(--s-4);
+  /* 左右不再加 4px：和页头 .xp-hd、底部按钮共用 .xp 的 --pad-x */
+  padding: 0 0 var(--s-4);
 }
 .xpg-sec {
   margin: var(--s-5) 0 0;
@@ -2596,7 +2597,11 @@ li + li > .c-item::before {
   font-size: var(--t-cap);
   line-height: 1.6;
   color: var(--ink-2);
-  overflow-wrap: anywhere;
+}
+/* 文件名整段不断行：一行放不下就整体移到下一行，不用 overflow-wrap: anywhere 从中间截开 */
+.xpg-fn {
+  display: inline-block;
+  white-space: nowrap;
 }
 .xpg-status {
   display: flex;

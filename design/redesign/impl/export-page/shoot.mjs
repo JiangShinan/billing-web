@@ -15,6 +15,25 @@ function bigBackup() {
   });
   return Buffer.from(JSON.stringify({ app: 'jizhang', schema: 2, exported_at: t0, device_id: 'DEMO', transactions }));
 }
+
+/** 页头、正文块（.xpg-body 直接子元素并集）、底部主按钮的左右边缘。左右应对齐（误差 < 0.6px）。 */
+const pageAlign = (p) =>
+  p.evaluate(() => {
+    const box = (el) => {
+      const r = el.getBoundingClientRect();
+      return { left: Math.round(r.left * 10) / 10, right: Math.round(r.right * 10) / 10 };
+    };
+    const hd = box(document.querySelector('.xp-hd'));
+    const btn = box(document.querySelector('.xpg-foot .btn.primary') || document.querySelector('.xpg-foot .btn'));
+    const kids = [...document.querySelectorAll('.xpg-body > *')].filter((e) => e.getBoundingClientRect().height > 0);
+    const body = {
+      left: Math.round(Math.min(...kids.map((e) => e.getBoundingClientRect().left)) * 10) / 10,
+      right: Math.round(Math.max(...kids.map((e) => e.getBoundingClientRect().right)) * 10) / 10,
+    };
+    const eq = (a, b) => Math.abs(a - b) < 0.6;
+    return { hd, body, btn, ok: eq(hd.left, body.left) && eq(hd.right, body.right) && eq(btn.left, body.left) && eq(btn.right, body.right) };
+  });
+
 const footGeo = (p) =>
   p.evaluate(() => {
     const safeB = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-b')) || 0;
@@ -54,6 +73,10 @@ for (const dev of DEVICES) {
   const rows = await p.locator('.xpg-radio').evaluateAll((ls) => ls.map((l) => Math.round(l.getBoundingClientRect().height)));
   check(D, '5a：热区 ≥44（单选整行 ≥44）、主按钮在 Home 指示条上方、盖住 Dock', bad5a.length === 0 && rows.every((h) => h >= 44) && g.lastBottom <= g.limit && g.dockCovered, { g, rows, bad5a });
   check(D, '5a：标题 / 摘要不折行', (await singleLine(p, '.xp-hd h1, .xpg-kv b, .xpg-radio b, .xpg-foot .btn')).every((x) => x.ok), await singleLine(p, '.xp-hd h1, .xpg-kv b, .xpg-radio b, .xpg-foot .btn'));
+  const aAlign = await pageAlign(p);
+  check(D, '5a：正文左右边距与页头、底部按钮相等', aAlign.ok, aAlign);
+  const fn = await singleLine(p, '.xpg-fn');
+  check(D, '5a：提示里的文件名整体一行', fn.length === 1 && fn[0].ok, fn);
   await p.getByText('JSON 完整备份').click();
   await shot(p, out, D, '3b-5a-json');
   await p.getByText('CSV 表格').click();
@@ -63,6 +86,8 @@ for (const dev of DEVICES) {
   g = await footGeo(p);
   check(D, '5c：分享… / 文字链 / 重新选择 热区 ≥44，最后一个按钮在 Home 指示条上方', (await hitTargets(p, '.xpg')).length === 0 && g.lastBottom <= g.limit && g.n === 3, { g, bad: await hitTargets(p, '.xpg') });
   check(D, '5c：文件名、文件信息、按钮不折行', (await singleLine(p, '.xpg-file small, .xpg-foot .btn > span, .xpg-foot .btn:not(:has(span)), .xp-entry, .xpg-status > span')).every((x) => x.ok), await singleLine(p, '.xpg-file b, .xpg-file small, .xpg-foot .btn > span, .xpg-foot .btn:not(:has(span)), .xp-entry, .xpg-status > span'));
+  const cAlign = await pageAlign(p);
+  check(D, '5c：正文左右边距与页头、底部按钮相等', cAlign.ok, cAlign);
 
   // 5f / 5g
   await p.getByRole('button', { name: '下载没反应？查看并复制内容' }).click();

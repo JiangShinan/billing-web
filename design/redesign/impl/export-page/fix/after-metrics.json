@@ -1,0 +1,119 @@
+{
+ "14": {
+  "5a": {
+   "hd": {
+    "left": 20,
+    "right": 370
+   },
+   "body": {
+    "left": 20,
+    "right": 370
+   },
+   "btn": {
+    "left": 20,
+    "right": 370
+   },
+   "aligned": true,
+   "filename": {
+    "text": "jizhang-export-20261130.csv",
+    "lines": 1,
+    "ok": true,
+    "w": 159.3
+   }
+  },
+  "5c": {
+   "hd": {
+    "left": 20,
+    "right": 370
+   },
+   "body": {
+    "left": 20,
+    "right": 370
+   },
+   "btn": {
+    "left": 20,
+    "right": 370
+   },
+   "aligned": true,
+   "filename": null
+  }
+ },
+ "SE": {
+  "5a": {
+   "hd": {
+    "left": 20,
+    "right": 355
+   },
+   "body": {
+    "left": 20,
+    "right": 355
+   },
+   "btn": {
+    "left": 20,
+    "right": 355
+   },
+   "aligned": true,
+   "filename": {
+    "text": "jizhang-export-20261130.csv",
+    "lines": 1,
+    "ok": true,
+    "w": 159.3
+   }
+  },
+  "5c": {
+   "hd": {
+    "left": 20,
+    "right": 355
+   },
+   "body": {
+    "left": 20,
+    "right": 355
+   },
+   "btn": {
+    "left": 20,
+    "right": 355
+   },
+   "aligned": true,
+   "filename": null
+  }
+ },
+ "15PM": {
+  "5a": {
+   "hd": {
+    "left": 20,
+    "right": 410
+   },
+   "body": {
+    "left": 20,
+    "right": 410
+   },
+   "btn": {
+    "left": 20,
+    "right": 410
+   },
+   "aligned": true,
+   "filename": {
+    "text": "jizhang-export-20261130.csv",
+    "lines": 1,
+    "ok": true,
+    "w": 159.3
+   }
+  },
+  "5c": {
+   "hd": {
+    "left": 20,
+    "right": 410
+   },
+   "body": {
+    "left": 20,
+    "right": 410
+   },
+   "btn": {
+    "left": 20,
+    "right": 410
+   },
+   "aligned": true,
+   "filename": null
+  }
+ }
+}

@@ -207,9 +207,23 @@ export default function ExportPage({ initial, notify, onClose }: Props) {
             )}
             {!gen && (
               <p className="xpg-hint">
-                {ext === 'csv'
-                  ? `已删除的记录不导出。文件名 ${fileName}，UTF-8，Excel 打开中文不乱码。`
-                  : `含已删除记录的标记，换手机或换网址后可用「从 JSON 恢复」合并回来。文件名 ${fileName}。`}
+                {ext === 'csv' ? (
+                  <>
+                    已删除的记录不导出。文件名{' '}
+                    <span className="xpg-fn" data-testid="export-filename">
+                      {fileName}
+                    </span>
+                    ，UTF-8，Excel 打开中文不乱码。
+                  </>
+                ) : (
+                  <>
+                    含已删除记录的标记，换手机或换网址后可用「从 JSON 恢复」合并回来。文件名{' '}
+                    <span className="xpg-fn" data-testid="export-filename">
+                      {fileName}
+                    </span>
+                    。
+                  </>
+                )}
               </p>
             )}
           </>
