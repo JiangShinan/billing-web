@@ -9,7 +9,7 @@ nohup node serve.mjs 4321 > serve.log 2>&1 &
 nohup cloudflared tunnel --no-autoupdate --url http://127.0.0.1:4321 > tunnel.log 2>&1 &
 for i in $(seq 1 30); do
   url=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' tunnel.log | head -1 || true)
-  [ -n "$url" ] && break; sleep 1
+  [ -n "${url}" ] && break; sleep 1
 done
 echo "试用链接：${url:-没拿到，看 tunnel.log}"
 echo "Mac 合盖/睡眠会断开；可用 caffeinate -dims 保持唤醒。"

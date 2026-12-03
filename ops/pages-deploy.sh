@@ -8,9 +8,9 @@ set +x
 export WRANGLER_SEND_METRICS="${WRANGLER_SEND_METRICS:-false}"
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-OPS_DIR="$ROOT/ops"
-DIST="$ROOT/app/dist"
-SECRETS_FILE="$OPS_DIR/secrets/cloudflare.env"
+OPS_DIR="${ROOT}/ops"
+DIST="${ROOT}/app/dist"
+SECRETS_FILE="${OPS_DIR}/secrets/cloudflare.env"
 WRANGLER_VERSION="4.169.1"
 API="https://api.cloudflare.com/client/v4"
 
@@ -59,40 +59,40 @@ PY
 }
 
 if [[ -z "${CLOUDFLARE_API_TOKEN:-}" || -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]]; then
-  if [[ -f "$SECRETS_FILE" ]]; then
+  if [[ -f "${SECRETS_FILE}" ]]; then
     info "从 ops/secrets/cloudflare.env 读取缺失的环境变量（不打印内容）"
-    eval "$(load_secrets_file "$SECRETS_FILE")"
+    eval "$(load_secrets_file "${SECRETS_FILE}")"
   fi
 fi
 
-[[ -n "${CLOUDFLARE_API_TOKEN:-}" ]] || die "未设置 CLOUDFLARE_API_TOKEN。请写入环境变量或 $SECRETS_FILE（权限 600）。见 docs/ops/pages-deploy.md"
-[[ -n "${CLOUDFLARE_ACCOUNT_ID:-}" ]] || die "未设置 CLOUDFLARE_ACCOUNT_ID。请写入环境变量或 $SECRETS_FILE。见 docs/ops/pages-deploy.md"
+[[ -n "${CLOUDFLARE_API_TOKEN:-}" ]] || die "未设置 CLOUDFLARE_API_TOKEN。请写入环境变量或 ${SECRETS_FILE}（权限 600）。见 docs/ops/pages-deploy.md"
+[[ -n "${CLOUDFLARE_ACCOUNT_ID:-}" ]] || die "未设置 CLOUDFLARE_ACCOUNT_ID。请写入环境变量或 ${SECRETS_FILE}。见 docs/ops/pages-deploy.md"
 
 PAGES_PROJECT="${PAGES_PROJECT:-jizhang-trial}"
-if [[ ! "$PAGES_PROJECT" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?$ ]]; then
+if [[ ! "${PAGES_PROJECT}" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?$ ]]; then
   die "PAGES_PROJECT 非法（只允许小写字母、数字、中间连字符）：已拒绝（不打印原值）"
 fi
-if [[ ! "$CLOUDFLARE_ACCOUNT_ID" =~ ^[a-fA-F0-9]{32}$ ]]; then
+if [[ ! "${CLOUDFLARE_ACCOUNT_ID}" =~ ^[a-fA-F0-9]{32}$ ]]; then
   die "CLOUDFLARE_ACCOUNT_ID 格式不像 Cloudflare Account ID（32 位十六进制）。已拒绝（不打印原值）"
 fi
 
 export CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID
 
-if [[ ! -d "$DIST" || ! -f "$DIST/index.html" ]]; then
-  die "找不到 $DIST/index.html，请先在 app/ 构建试用版"
+if [[ ! -d "${DIST}" || ! -f "${DIST}/index.html" ]]; then
+  die "找不到 ${DIST}/index.html，请先在 app/ 构建试用版"
 fi
 
-if [[ ! -f "$DIST/_headers" ]]; then
-  warn "$DIST/_headers 不存在。前端请按 docs/ops/pages-deploy.md 把文件放入 app/public/ 后重新构建（在 app/ 执行 pnpm build）。本次仍继续部署。"
+if [[ ! -f "${DIST}/_headers" ]]; then
+  warn "${DIST}/_headers 不存在。前端请按 docs/ops/pages-deploy.md 把文件放入 app/public/ 后重新构建（在 app/ 执行 pnpm build）。本次仍继续部署。"
 fi
-if [[ ! -f "$DIST/_redirects" ]]; then
-  warn "$DIST/_redirects 不存在。前端请按 docs/ops/pages-deploy.md 把文件放入 app/public/ 后重新构建。本次仍继续部署。"
+if [[ ! -f "${DIST}/_redirects" ]]; then
+  warn "${DIST}/_redirects 不存在。前端请按 docs/ops/pages-deploy.md 把文件放入 app/public/ 后重新构建。本次仍继续部署。"
 fi
 
-if [[ -x "$OPS_DIR/node_modules/.bin/wrangler" ]]; then
-  WRANGLER=("$OPS_DIR/node_modules/.bin/wrangler")
+if [[ -x "${OPS_DIR}/node_modules/.bin/wrangler" ]]; then
+  WRANGLER=("${OPS_DIR}/node_modules/.bin/wrangler")
   ver="$("${WRANGLER[@]}" --version 2>/dev/null || true)"
-  info "使用本地 wrangler：${ver:-wrangler@$WRANGLER_VERSION}"
+  info "使用本地 wrangler：${ver:-wrangler@${WRANGLER_VERSION}}"
 else
   WRANGLER=(npx --yes "wrangler@${WRANGLER_VERSION}")
   info "本地未缓存 wrangler，将使用 npx wrangler@${WRANGLER_VERSION}"
@@ -103,11 +103,11 @@ fi
 verify_token() {
   local tmp code
   tmp="$(mktemp)"
-  code="$(curl -sS --max-time 30 -o "$tmp" -w "%{http_code}" \
+  code="$(curl -sS --max-time 30 -o "${tmp}" -w "%{http_code}" \
     -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
     -H "Content-Type: application/json" \
-    "$API/user/tokens/verify" || true)"
-  python3 - "$tmp" "$code" <<'PY'
+    "${API}/user/tokens/verify" || true)"
+  python3 - "${tmp}" "${code}" <<'PY'
 import json, os, sys
 path, code = sys.argv[1], sys.argv[2]
 token = os.environ.get("CLOUDFLARE_API_TOKEN") or ""
@@ -138,8 +138,8 @@ PY
 cf_api() {
   # usage: cf_api METHOD PATH out_file  → 打印 HTTP 状态码
   local method="$1" path="$2" out="$3"
-  curl -sS --max-time 30 -o "$out" -w "%{http_code}" \
-    -X "$method" \
+  curl -sS --max-time 30 -o "${out}" -w "%{http_code}" \
+    -X "${method}" \
     -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
     -H "Content-Type: application/json" \
     "${API}${path}" || true
@@ -149,17 +149,17 @@ info "正在校验 token…"
 verify_token
 
 proj_json="$(mktemp)"
-cleanup() { rm -f "$proj_json"; }
+cleanup() { rm -f "${proj_json}"; }
 trap cleanup EXIT
 
-http="$(cf_api GET "/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects/${PAGES_PROJECT}" "$proj_json")"
-case "$http" in
+http="$(cf_api GET "/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects/${PAGES_PROJECT}" "${proj_json}")"
+case "${http}" in
   200)
-    info "Pages 项目已存在，跳过 create：$PAGES_PROJECT"
+    info "Pages 项目已存在，跳过 create：${PAGES_PROJECT}"
     ;;
   404)
-    info "Pages 项目不存在，正在创建：$PAGES_PROJECT（production-branch=main）"
-    if ! "${WRANGLER[@]}" pages project create "$PAGES_PROJECT" --production-branch main 2>&1 | redact; then
+    info "Pages 项目不存在，正在创建：${PAGES_PROJECT}（production-branch=main）"
+    if ! "${WRANGLER[@]}" pages project create "${PAGES_PROJECT}" --production-branch main 2>&1 | redact; then
       die "wrangler pages project create 失败（输出已脱敏）"
     fi
     ;;
@@ -171,16 +171,16 @@ case "$http" in
     ;;
 esac
 
-info "正在部署 $DIST → 项目 $PAGES_PROJECT …"
-if ! "${WRANGLER[@]}" pages deploy "$DIST" \
-    --project-name="$PAGES_PROJECT" \
+info "正在部署 ${DIST} → 项目 ${PAGES_PROJECT} …"
+if ! "${WRANGLER[@]}" pages deploy "${DIST}" \
+    --project-name="${PAGES_PROJECT}" \
     --branch=main \
     --commit-dirty=true 2>&1 | redact; then
   die "wrangler pages deploy 失败（输出已脱敏）"
 fi
 
 BASE="https://${PAGES_PROJECT}.pages.dev"
-MANIFEST_PATH="$(python3 - "$DIST/index.html" <<'PY'
+MANIFEST_PATH="$(python3 - "${DIST}/index.html" <<'PY'
 import re, sys
 html = open(sys.argv[1], encoding="utf-8").read()
 m = re.search(r'rel=["\']manifest["\'][^>]*href=["\']([^"\']+)["\']', html, re.I)
@@ -189,18 +189,18 @@ if not m:
 print(m.group(1) if m else "/manifest.webmanifest")
 PY
 )"
-case "$MANIFEST_PATH" in
+case "${MANIFEST_PATH}" in
   http*) die "index.html 里的 manifest 不是站内路径，已中止校验" ;;
   /*) ;;
-  *) MANIFEST_PATH="/$MANIFEST_PATH" ;;
+  *) MANIFEST_PATH="/${MANIFEST_PATH}" ;;
 esac
 
 check_url() {
   local url="$1" expect_ctype="${2:-}"
   local hdr body code ctype
   hdr="$(mktemp)"; body="$(mktemp)"
-  code="$(curl -sS --max-time 30 -o "$body" -D "$hdr" -w "%{http_code}" "$url" || true)"
-  ctype="$(python3 - "$hdr" <<'PY'
+  code="$(curl -sS --max-time 30 -o "${body}" -D "${hdr}" -w "%{http_code}" "${url}" || true)"
+  ctype="$(python3 - "${hdr}" <<'PY'
 import sys
 ctype = ""
 for line in open(sys.argv[1], encoding="utf-8", errors="replace"):
@@ -209,62 +209,62 @@ for line in open(sys.argv[1], encoding="utf-8", errors="replace"):
 print(ctype)
 PY
 )"
-  rm -f "$hdr" "$body"
-  if [[ "$code" != "200" ]]; then
-    echo "FAIL $url → HTTP $code content-type=${ctype:-?}"
+  rm -f "${hdr}" "${body}"
+  if [[ "${code}" != "200" ]]; then
+    echo "FAIL ${url} → HTTP ${code} content-type=${ctype:-?}"
     return 1
   fi
-  if [[ -n "$expect_ctype" && "$ctype" != *"$expect_ctype"* ]]; then
-    echo "WARN $url → HTTP $code content-type=${ctype:-?}（期望包含 ${expect_ctype}）"
+  if [[ -n "${expect_ctype}" && "${ctype}" != *"${expect_ctype}"* ]]; then
+    echo "WARN ${url} → HTTP ${code} content-type=${ctype:-?}（期望包含 ${expect_ctype}）"
     return 2
   fi
-  echo "OK   $url → HTTP $code content-type=${ctype:-?}"
+  echo "OK   ${url} → HTTP ${code} content-type=${ctype:-?}"
   return 0
 }
 
-info "部署命令已结束，开始对 $BASE 做 HTTP 自检（含短暂重试）…"
+info "部署命令已结束，开始对 ${BASE} 做 HTTP 自检（含短暂重试）…"
 ok=0
 warns=0
 fails=0
 for i in $(seq 1 12); do
   set +e
-  out="$(check_url "$BASE/" "text/html")"
+  out="$(check_url "${BASE}/" "text/html")"
   rc=$?
   set -e
-  if [[ $rc -eq 0 || $rc -eq 2 ]]; then
-    echo "$out"
+  if [[ ${rc} -eq 0 || ${rc} -eq 2 ]]; then
+    echo "${out}"
     ok=1
-    if [[ $rc -eq 2 ]]; then warns=1; fi
+    if [[ ${rc} -eq 2 ]]; then warns=1; fi
     break
   fi
   echo "第 ${i} 次：首页尚未 200，2s 后重试…"
   sleep 2
 done
-if [[ "$ok" -ne 1 ]]; then
-  die "公网首页未在约 24s 内返回 200：$BASE/"
+if [[ "${ok}" -ne 1 ]]; then
+  die "公网首页未在约 24s 内返回 200：${BASE}/"
 fi
 
 set +e
 out="$(check_url "${BASE}${MANIFEST_PATH}" "application/manifest+json")"
 rc=$?
 set -e
-echo "$out"
-if [[ $rc -eq 1 ]]; then fails=1; elif [[ $rc -eq 2 ]]; then warns=1; fi
+echo "${out}"
+if [[ ${rc} -eq 1 ]]; then fails=1; elif [[ ${rc} -eq 2 ]]; then warns=1; fi
 
 set +e
 out="$(check_url "${BASE}/sw.js" "javascript")"
 rc=$?
 set -e
-echo "$out"
-if [[ $rc -eq 1 ]]; then fails=1; elif [[ $rc -eq 2 ]]; then warns=1; fi
+echo "${out}"
+if [[ ${rc} -eq 1 ]]; then fails=1; elif [[ ${rc} -eq 2 ]]; then warns=1; fi
 
-if [[ "$fails" -ne 0 ]]; then
-  die "自检未通过。链接（若 DNS 已生效）：$BASE"
+if [[ "${fails}" -ne 0 ]]; then
+  die "自检未通过。链接（若 DNS 已生效）：${BASE}"
 fi
 
 info ""
-info "部署成功：$BASE"
-if [[ "$warns" -ne 0 ]]; then
+info "部署成功：${BASE}"
+if [[ "${warns}" -ne 0 ]]; then
   warn "存在 content-type 告警。请确认 app/dist 已包含 docs/ops/pages-deploy.md 中的 _headers。"
 fi
 info "回滚：Cloudflare Dashboard → Workers & Pages → 该项目 → Deployments → 目标版本菜单 → Rollback to this deployment"

@@ -12,6 +12,6 @@ sleep 1
 setsid nohup ops/bin/cloudflared tunnel --no-autoupdate --protocol http2 --url http://127.0.0.1:4321 > ops/logs/tunnel.log 2>&1 < /dev/null &
 for i in $(seq 1 30); do
   url=$(grep -oE 'https://[a-z0-9-]+\.trycloudflare\.com' ops/logs/tunnel.log | head -1 || true)
-  [ -n "$url" ] && break; sleep 1
+  [ -n "${url}" ] && break; sleep 1
 done
 echo "${url:-未拿到链接，查看 ops/logs/tunnel.log}" | tee ops/logs/url.txt

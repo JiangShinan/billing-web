@@ -9,7 +9,7 @@ set -euo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 # shellcheck source=lib.sh
 # shellcheck source-path=SCRIPTDIR
-. "$HERE/lib.sh"
+. "${HERE}/lib.sh"
 
 usage() {
   cat <<'USAGE'
@@ -61,7 +61,7 @@ while [[ $# -gt 0 ]]; do
       exit 2
       ;;
     *)
-      if [[ -n "$PKG" ]]; then
+      if [[ -n "${PKG}" ]]; then
         echo "只能指定一个压缩包" >&2
         usage
         exit 2
@@ -72,33 +72,33 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-if [[ -z "$ROOT" || -z "$PKG" ]]; then
+if [[ -z "${ROOT}" || -z "${PKG}" ]]; then
   usage
   exit 2
 fi
 
-[[ -f "$PKG" ]] || m3_die "找不到压缩包: $PKG"
+[[ -f "${PKG}" ]] || m3_die "找不到压缩包: ${PKG}"
 # 转成绝对路径，后面会 cd
-PKG=$(cd "$(dirname "$PKG")" && pwd)/$(basename "$PKG")
+PKG=$(cd "$(dirname "${PKG}")" && pwd)/$(basename "${PKG}")
 SUMFILE="${PKG}.sha256"
-ROOT=$(mkdir -p "$ROOT" && cd "$ROOT" && pwd)
+ROOT=$(mkdir -p "${ROOT}" && cd "${ROOT}" && pwd)
 
-mkdir -p "$ROOT/releases" "$ROOT/run" "$ROOT/logs"
+mkdir -p "${ROOT}/releases" "${ROOT}/run" "${ROOT}/logs"
 m3_load_port
 m3_acquire_lock
 trap 'm3_release_lock' EXIT
 
-m3_sha256_verify "$PKG" "$SUMFILE"
+m3_sha256_verify "${PKG}" "${SUMFILE}"
 
 STAGE=$(mktemp -d "${TMPDIR:-/tmp}/m3-update.XXXXXX")
 cleanup_stage() {
-  rm -rf "$STAGE"
+  rm -rf "${STAGE}"
   m3_release_lock
 }
 trap 'cleanup_stage' EXIT
 
 # 拒绝绝对路径和 .. ，且必须是单一顶层目录
-python3 - "$PKG" <<'PY'
+python3 - "${PKG}" <<'PY'
 import sys, tarfile
 path = sys.argv[1]
 top = set()
@@ -117,75 +117,75 @@ if len(top) != 1:
     sys.exit(1)
 PY
 
-tar -xzf "$PKG" -C "$STAGE"
-TOP=$(printf '%s\n' "$STAGE"/*)
-[[ -d "$TOP" ]] || m3_die "解压后没有顶层目录"
-[[ -f "$TOP/version.json" && -d "$TOP/dist" && -f "$TOP/serve.mjs" ]] || m3_die "压缩包内容不完整（需要 version.json、dist/、serve.mjs）"
+tar -xzf "${PKG}" -C "${STAGE}"
+TOP=$(printf '%s\n' "${STAGE}"/*)
+[[ -d "${TOP}" ]] || m3_die "解压后没有顶层目录"
+[[ -f "${TOP}/version.json" && -d "${TOP}/dist" && -f "${TOP}/serve.mjs" ]] || m3_die "压缩包内容不完整（需要 version.json、dist/、serve.mjs）"
 
-VER=$(m3_read_version "$TOP/version.json")
-[[ -n "$VER" ]] || m3_die "version.json 里没有 version 字段"
-m3_valid_version "$VER" || m3_die "版本号格式不合法: $VER（期望 YYYYMMDDHHMMSS-<git短哈希>，脏工作区带 -dirty）"
+VER=$(m3_read_version "${TOP}/version.json")
+[[ -n "${VER}" ]] || m3_die "version.json 里没有 version 字段"
+m3_valid_version "${VER}" || m3_die "版本号格式不合法: ${VER}（期望 YYYYMMDDHHMMSS-<git短哈希>，脏工作区带 -dirty）"
 # dist 内也要有同一份，健康检查读的是 /version.json
-if [[ ! -f "$TOP/dist/version.json" ]]; then
-  cp "$TOP/version.json" "$TOP/dist/version.json"
+if [[ ! -f "${TOP}/dist/version.json" ]]; then
+  cp "${TOP}/version.json" "${TOP}/dist/version.json"
 fi
-DISTVER=$(m3_read_version "$TOP/dist/version.json")
-[[ "$DISTVER" == "$VER" ]] || m3_die "dist/version.json 与包根 version.json 不一致"
+DISTVER=$(m3_read_version "${TOP}/dist/version.json")
+[[ "${DISTVER}" == "${VER}" ]] || m3_die "dist/version.json 与包根 version.json 不一致"
 
-if [[ -e "$ROOT/releases/$VER" ]]; then
-  m3_die "releases/$VER 已存在，拒绝覆盖。若要重装请先换版本号或手工删掉该目录"
+if [[ -e "${ROOT}/releases/${VER}" ]]; then
+  m3_die "releases/${VER} 已存在，拒绝覆盖。若要重装请先换版本号或手工删掉该目录"
 fi
 
 OLD=$(m3_history_current || true)
-m3_log "准备安装 $VER（当前: ${OLD:-<空，首次安装>}，端口: $PORT）"
+m3_log "准备安装 ${VER}（当前: ${OLD:-<空，首次安装>}，端口: ${PORT}）"
 
-mv "$TOP" "$ROOT/releases/$VER"
+mv "${TOP}" "${ROOT}/releases/${VER}"
 
 # 停服务 → 切链 → 启动 → 健康检查；失败则切回 OLD
-m3_stop_serve || m3_die "无法安全停止旧进程，更新中止（新版本已落在 releases/$VER，current 未改）"
-m3_switch_current "$VER"
+m3_stop_serve || m3_die "无法安全停止旧进程，更新中止（新版本已落在 releases/${VER}，current 未改）"
+m3_switch_current "${VER}"
 if ! m3_start_serve; then
   m3_log "新版本启动失败"
-  if [[ -n "$OLD" && -d "$ROOT/releases/$OLD" ]]; then
-    m3_log "自动回滚到 $OLD"
-    m3_switch_current "$OLD"
+  if [[ -n "${OLD}" && -d "${ROOT}/releases/${OLD}" ]]; then
+    m3_log "自动回滚到 ${OLD}"
+    m3_switch_current "${OLD}"
     m3_start_serve
-    if m3_health_check "$OLD"; then
-      rm -rf "$ROOT/releases/$VER"
-      m3_die "新版本 $VER 启动失败，已自动回滚到 $OLD，并删除失败的 releases/$VER"
+    if m3_health_check "${OLD}"; then
+      rm -rf "${ROOT}/releases/${VER}"
+      m3_die "新版本 ${VER} 启动失败，已自动回滚到 ${OLD}，并删除失败的 releases/${VER}"
     fi
-    m3_die "新版本 $VER 启动失败，且回滚到 $OLD 后健康检查仍失败，请看 $ROOT/logs/serve.log"
+    m3_die "新版本 ${VER} 启动失败，且回滚到 ${OLD} 后健康检查仍失败，请看 ${ROOT}/logs/serve.log"
   fi
-  m3_die "新版本 $VER 启动失败，且没有可回滚的上一版"
+  m3_die "新版本 ${VER} 启动失败，且没有可回滚的上一版"
 fi
 
-if ! m3_health_check "$VER"; then
-  if [[ -n "$OLD" && -d "$ROOT/releases/$OLD" ]]; then
-    m3_log "健康检查失败，自动回滚到 $OLD"
+if ! m3_health_check "${VER}"; then
+  if [[ -n "${OLD}" && -d "${ROOT}/releases/${OLD}" ]]; then
+    m3_log "健康检查失败，自动回滚到 ${OLD}"
     m3_stop_serve || true
-    m3_switch_current "$OLD"
+    m3_switch_current "${OLD}"
     m3_start_serve
-    if m3_health_check "$OLD"; then
-      rm -rf "$ROOT/releases/$VER"
-      m3_die "新版本 $VER 健康检查失败，已自动回滚到 $OLD，并删除失败的 releases/$VER"
+    if m3_health_check "${OLD}"; then
+      rm -rf "${ROOT}/releases/${VER}"
+      m3_die "新版本 ${VER} 健康检查失败，已自动回滚到 ${OLD}，并删除失败的 releases/${VER}"
     fi
-    m3_die "新版本 $VER 健康检查失败，且回滚到 $OLD 后仍失败，请看 $ROOT/logs/serve.log"
+    m3_die "新版本 ${VER} 健康检查失败，且回滚到 ${OLD} 后仍失败，请看 ${ROOT}/logs/serve.log"
   fi
-  m3_die "新版本 $VER 健康检查失败，且没有可回滚的上一版"
+  m3_die "新版本 ${VER} 健康检查失败，且没有可回滚的上一版"
 fi
 
-m3_history_append "$VER"
-m3_copy_scripts "$ROOT/releases/$VER"
+m3_history_append "${VER}"
+m3_copy_scripts "${ROOT}/releases/${VER}"
 export KEEP
 m3_prune_releases
 
 echo
 echo "更新成功"
-echo "  版本: $VER"
+echo "  版本: ${VER}"
 echo "  本机: http://127.0.0.1:${PORT}/"
-echo "  根目录: $ROOT"
-if [[ -n "$OLD" ]]; then
-  echo "  上一版: $OLD（可用 ./m3-rollback.sh --root $ROOT 回滚）"
+echo "  根目录: ${ROOT}"
+if [[ -n "${OLD}" ]]; then
+  echo "  上一版: ${OLD}（可用 ./m3-rollback.sh --root ${ROOT} 回滚）"
 fi
 echo "本脚本只重启静态服务，不会停止或重启 cloudflared。"
 echo "换包后若继续用原来的 quick tunnel，域名可以不变（仍指向同一端口）。不要为了这次更新去跑 m3-up-mac.sh --tunnel，那会新开隧道、域名会变，手机上就看不到旧数据。若必须重启隧道，换链接前请先在「我的」里导出 JSON。"
