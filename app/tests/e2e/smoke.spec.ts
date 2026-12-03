@@ -114,7 +114,19 @@ test('US-06 / US-07 按日分组与本月合计（导入 JSON 夹具）', async 
 });
 
 test('删除与撤销', async ({ page }) => {
-  await page.getByTestId('fab').click();
+  // 等「记」按钮真的可点（可见、未禁用、中心点没被别的元素盖住）再点，用 Playwright 自带的轮询等待，不用固定 sleep
+  const fab = page.getByTestId('fab');
+  await expect(fab).toBeVisible();
+  await expect(fab).toBeEnabled();
+  await expect
+    .poll(() =>
+      fab.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+      }),
+    )
+    .toBe(true);
+  await fab.click();
   await keys(page, '9');
   await page.locator('.cat', { hasText: '购物' }).click();
   await page.getByTestId('tx-row').first().click();

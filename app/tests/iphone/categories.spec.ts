@@ -1,5 +1,5 @@
 // 分类：系统分类不能删 / 不能隐藏（设计 db713c7 v1.2.7，ADR-0018），所有分类创建后不能改 type（设计 6920a7e v1.2.8 §11.3，ADR-0018 (c)）。
-// 分类管理界面（US-16～18，入口：我的 →「分类管理」）还没做，界面用例全部标预期失败，负责人：前端。做好后去掉 test.fail。
+// 分类管理界面（US-16～18，入口：我的 →「分类管理」）已在 feat/category-edit 实现，本文件的预期失败标记已摘除（均做过反向验证）。
 import type { Page } from '@playwright/test';
 import { backupFile, expect, tab, test, tx } from './fixtures';
 
@@ -20,14 +20,12 @@ async function editPanel(page: Page, seg: '支出' | '收入', name: string) {
   await expect(panel).toBeVisible(T);
   return panel;
 }
-const NOT_YET = '分类管理界面未实现（前端，US-16～18）';
 
 for (const [seg, name] of [
   ['支出', '待分类'],
   ['收入', '其他收入'],
 ] as const) {
   test(`系统分类「${name}」的编辑面板：没有「删除分类」，没有「在记一笔里显示」开关（db713c7）`, async ({ app }) => {
-    test.fail(true, NOT_YET);
     const panel = await editPanel(app, seg, name);
     await expect(panel.getByRole('button', { name: /删除/ })).toHaveCount(0);
     await expect(panel.getByRole('switch', { name: /显示/ })).toHaveCount(0);
@@ -40,7 +38,6 @@ for (const [seg, name, label] of [
   ['收入', '报销', '收入分类'],
 ] as const) {
   test(`编辑「${name}」：没有类型切换，顶栏只读显示「${label}」（6920a7e §11.3）`, async ({ app }) => {
-    test.fail(true, NOT_YET);
     const panel = await editPanel(app, seg, name);
     await expect(panel.getByText(label, { exact: true })).toBeVisible(T);
     for (const role of ['button', 'radio', 'tab', 'switch', 'option'] as const)
@@ -49,7 +46,6 @@ for (const [seg, name, label] of [
 }
 
 test('新增分类的类型跟入口：在「收入」页签点新增 → 「新增收入分类」，没有类型切换，存到收入下', async ({ app }) => {
-  test.fail(true, NOT_YET);
   await openCategories(app, '收入');
   await app.getByRole('button', { name: /新增分类/ }).click(T);
   const panel = app.getByRole('dialog');
@@ -63,8 +59,6 @@ test('新增分类的类型跟入口：在「收入」页签点新增 → 「新
 });
 
 test('备份恢复把普通分类「餐饮」改成收入 → 拒绝，记一笔（支出）里仍有餐饮（13a，前端恢复路径）', async ({ app }) => {
-  // 前端未接入 checkCategoryChange（1663de4），当前会照写；负责人：前端
-  test.fail(true, '恢复路径未拒绝 type 变更（前端，13a）');
   const t = Date.parse('2026-11-30T12:00:00+08:00');
   const file = backupFile([tx(90, 'expense', 100, 'cat_exp_food', '2026-11-30T11:00:00', '合成')]);
   const body = JSON.parse(file.buffer.toString());

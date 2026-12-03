@@ -120,7 +120,7 @@ describe('P2-2 引用完整性：引用失效 / 类型不符时按类型改挂�
     expect((await db.transactions.get(inc.id))?.category_id).toBe('cat_inc_other');
     expect(restoreMessage(r)).toMatch(/待分类|其他收入/);
   });
-  it.fails('规则 15：恢复的交易引用类型不符的分类 → 支出挂收入分类改挂「待分类」，收入挂支出分类改挂「其他收入」', async () => {
+  it('规则 15：恢复的交易引用类型不符的分类 → 支出挂收入分类改挂「待分类」，收入挂支出分类改挂「其他收入」', async () => {
     const e = tx({ category_id: 'cat_inc_salary' });
     const inc = tx({ type: 'income', category_id: 'cat_exp_food' });
     await restoreBackup(backup({ transactions: [e, inc] }));
@@ -137,7 +137,7 @@ describe('P2-2 引用完整性：引用失效 / 类型不符时按类型改挂�
     await patchRecord<Category>('categories', 'cat_exp_fun', { deleted_at: T0 });
     expect((await db.transactions.get(t.id))?.category_id).toBe('cat_exp_fun');
   });
-  it.fails('规则 17：恢复的分类规则 / 预算引用不存在的分类 → 改挂兜底', async () => {
+  it('规则 17：恢复的分类规则 / 预算引用不存在的分类 → 改挂兜底', async () => {
     const rule = { id: '01QAREVRULE000000000000001', keyword: '咖啡', match_field: 'any', category_id: 'cat_nope', priority: 1, hit_count: 0, created_at: T0, updated_at: T0, deleted_at: null, device_id: 'QA' };
     const budget = { id: '01QAREVBUDGET0000000000001', category_id: 'cat_nope', amount_cents: 100000, effective_from: '2026-11', created_at: T0, updated_at: T0, deleted_at: null, device_id: 'QA' };
     await restoreBackup(backup({ category_rules: [rule], budgets: [budget] }));
@@ -169,13 +169,13 @@ describe('分类 type 不能改（review §4 13a–13c，ADR-0018 补充裁定 (
     expect(r.added).toBe(2);
     expect((await db.categories.get('01QAREVNEWCAT000000000000I'))?.type).toBe('income');
   });
-  it.fails('13a 恢复路径：种子分类「餐饮」的 type 被备份改成收入 → 拒绝，本机仍是支出', async () => {
+  it('13a 恢复路径：种子分类「餐饮」的 type 被备份改成收入 → 拒绝，本机仍是支出', async () => {
     const before = (await db.categories.get('cat_exp_food'))!;
     const r = await restoreBackup(backup({ categories: [{ ...before, type: 'income', updated_at: T0 + 10 }] }));
     expect((await db.categories.get('cat_exp_food'))?.type).toBe('expense');
     expect(r.skipped).toBe(1);
   });
-  it.fails('13a 恢复路径：普通（自定义）分类的 type 被备份改掉 → 拒绝', async () => {
+  it('13a 恢复路径：普通（自定义）分类的 type 被备份改掉 → 拒绝', async () => {
     const id = '01QAREVCUSTOMCAT0000000001';
     const c = { id, type: 'expense', name: '合成咖啡', icon: '啡', color: null, sort_order: 60, hidden: 0, is_system: 0, created_at: T0, updated_at: T0, deleted_at: null, device_id: 'QA' };
     await restoreBackup(backup({ categories: [c] }));
