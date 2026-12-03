@@ -1,0 +1,434 @@
+{
+ "14": {
+  "点行仍打开操作单（未改 onRowTap）": {
+   "ok": true,
+   "info": {
+    "sheetOn": true
+   }
+  },
+  "左滑停驻露出「删除」（删除），键 72×64，sampledHit 71.5×63.5 ≥44×44，未被 Dock 盖住": {
+   "ok": true,
+   "info": {
+    "geo": {
+     "w": 72,
+     "h": 64,
+     "bottom": 427,
+     "dockTop": 722,
+     "clear": true,
+     "text": "删除"
+    },
+    "hit": {
+     "w": 71.5,
+     "h": 63.5,
+     "visualW": 72,
+     "visualH": 64,
+     "covered": false
+    }
+   }
+  },
+  "每行一个读屏删除按钮，名字「删除，{分类} {金额}元」，视觉隐藏且焦点顺序紧跟该行": {
+   "ok": true,
+   "info": {
+    "rows": 12,
+    "dels": 12,
+    "names": [
+     "删除，餐饮 28元",
+     "删除，餐饮 35元",
+     "删除，交通 4元",
+     "删除，餐饮 18元",
+     "删除，交通 4元",
+     "删除，交通 32.60元",
+     "删除，餐饮 46.50元",
+     "删除，购物 129元",
+     "删除，餐饮 25元",
+     "删除，居住 186元",
+     "删除，工资 12,000元",
+     "删除，居住 2,680元"
+    ],
+    "hidden": [
+     {
+      "w": 1,
+      "h": 1,
+      "clip": "rect(0px, 0px, 0px, 0px)",
+      "ariaHidden": null,
+      "display": "block"
+     },
+     {
+      "w": 1,
+      "h": 1,
+      "clip": "rect(0px, 0px, 0px, 0px)",
+      "ariaHidden": null,
+      "display": "block"
+     },
+     {
+      "w": 1,
+      "h": 1,
+      "clip": "rect(0px, 0px, 0px, 0px)",
+      "ariaHidden": null,
+      "display": "block"
+     },
+     {
+      "w": 1,
+      "h": 1,
+      "clip": "rect(0px, 0px, 0px, 0px)",
+      "ariaHidden": null,
+      "display": "block"
+     },
+     {
+      "w": 1,
+      "h": 1,
+      "clip": "rect(0px, 0px, 0px, 0px)",
+      "ariaHidden": null,
+      "display": "block"
+     },
+     {
+      "w": 1,
+      "h": 1,
+      "clip": "rect(0px, 0px, 0px, 0px)",
+      "ariaHidden": null,
+      "display": "block"
+     },
+     {
+      "w": 1,
+      "h": 1,
+      "clip": "rect(0px, 0px, 0px, 0px)",
+      "ariaHidden": null,
+      "display": "block"
+     },
+     {
+      "w": 1,
+      "h": 1,
+      "clip": "rect(0px, 0px, 0px, 0px)",
+      "ariaHidden": null,
+      "display": "block"
+     },
+     {
+      "w": 1,
+      "h": 1,
+      "clip": "rect(0px, 0px, 0px, 0px)",
+      "ariaHidden": null,
+      "display": "block"
+     },
+     {
+      "w": 1,
+      "h": 1,
+      "clip": "rect(0px, 0px, 0px, 0px)",
+      "ariaHidden": null,
+      "display": "block"
+     },
+     {
+      "w": 1,
+      "h": 1,
+      "clip": "rect(0px, 0px, 0px, 0px)",
+      "ariaHidden": null,
+      "display": "block"
+     },
+     {
+      "w": 1,
+      "h": 1,
+      "clip": "rect(0px, 0px, 0px, 0px)",
+      "ariaHidden": null,
+      "display": "block"
+     }
+    ],
+    "order": true
+   }
+  },
+  "读屏删除后少一行，焦点在 toast「撤销」": {
+   "ok": true,
+   "info": {
+    "rows": 11,
+    "focus": "撤销",
+    "toast": "已删除 餐饮 ¥35.00撤销"
+   }
+  }
+ },
+ "SE": {
+  "点行仍打开操作单（未改 onRowTap）": {
+   "ok": true,
+   "info": {
+    "sheetOn": true
+   }
+  },
+  "左滑停驻露出「删除」（删除），键 72×64，sampledHit 71.5×63.5 ≥44×44，未被 Dock 盖住": {
+   "ok": true,
+   "info": {
+    "geo": {
+     "w": 72,
+     "h": 64,
+     "bottom": 365,
+     "dockTop": 567,
+     "clear": true,
+     "text": "删除"
+    },
+    "hit": {
+     "w": 71.5,
+     "h": 63.5,
+     "visualW": 72,
+     "visualH": 64,
+     "covered": false
+    }
+   }
+  },
+  "每行一个读屏删除按钮，名字「删除，{分类} {金额}元」，视觉隐藏且焦点顺序紧跟该行": {
+   "ok": true,
+   "info": {
+    "rows": 12,
+    "dels": 12,
+    "names": [
+     "删除，餐饮 28元",
+     "删除，餐饮 35元",
+     "删除，交通 4元",
+     "删除，餐饮 18元",
+     "删除，交通 4元",
+     "删除，交通 32.60元",
+     "删除，餐饮 46.50元",
+     "删除，购物 129元",
+     "删除，餐饮 25元",
+     "删除，居住 186元",
+     "删除，工资 12,000元",
+     "删除，居住 2,680元"
+    ],
+    "hidden": [
+     {
+      "w": 1,
+      "h": 1,
+      "clip": "rect(0px, 0px, 0px, 0px)",
+      "ariaHidden": null,
+      "display": "block"
+     },
+     {
+      "w": 1,
+      "h": 1,
+      "clip": "rect(0px, 0px, 0px, 0px)",
+      "ariaHidden": null,
+      "display": "block"
+     },
+     {
+      "w": 1,
+      "h": 1,
+      "clip": "rect(0px, 0px, 0px, 0px)",
+      "ariaHidden": null,
+      "display": "block"
+     },
+     {
+      "w": 1,
+      "h": 1,
+      "clip": "rect(0px, 0px, 0px, 0px)",
+      "ariaHidden": null,
+      "display": "block"
+     },
+     {
+      "w": 1,
+      "h": 1,
+      "clip": "rect(0px, 0px, 0px, 0px)",
+      "ariaHidden": null,
+      "display": "block"
+     },
+     {
+      "w": 1,
+      "h": 1,
+      "clip": "rect(0px, 0px, 0px, 0px)",
+      "ariaHidden": null,
+      "display": "block"
+     },
+     {
+      "w": 1,
+      "h": 1,
+      "clip": "rect(0px, 0px, 0px, 0px)",
+      "ariaHidden": null,
+      "display": "block"
+     },
+     {
+      "w": 1,
+      "h": 1,
+      "clip": "rect(0px, 0px, 0px, 0px)",
+      "ariaHidden": null,
+      "display": "block"
+     },
+     {
+      "w": 1,
+      "h": 1,
+      "clip": "rect(0px, 0px, 0px, 0px)",
+      "ariaHidden": null,
+      "display": "block"
+     },
+     {
+      "w": 1,
+      "h": 1,
+      "clip": "rect(0px, 0px, 0px, 0px)",
+      "ariaHidden": null,
+      "display": "block"
+     },
+     {
+      "w": 1,
+      "h": 1,
+      "clip": "rect(0px, 0px, 0px, 0px)",
+      "ariaHidden": null,
+      "display": "block"
+     },
+     {
+      "w": 1,
+      "h": 1,
+      "clip": "rect(0px, 0px, 0px, 0px)",
+      "ariaHidden": null,
+      "display": "block"
+     }
+    ],
+    "order": true
+   }
+  },
+  "读屏删除后少一行，焦点在 toast「撤销」": {
+   "ok": true,
+   "info": {
+    "rows": 11,
+    "focus": "撤销",
+    "toast": "已删除 餐饮 ¥35.00撤销"
+   }
+  }
+ },
+ "15PM": {
+  "点行仍打开操作单（未改 onRowTap）": {
+   "ok": true,
+   "info": {
+    "sheetOn": true
+   }
+  },
+  "左滑停驻露出「删除」（删除），键 72×64，sampledHit 71.5×63.5 ≥44×44，未被 Dock 盖住": {
+   "ok": true,
+   "info": {
+    "geo": {
+     "w": 72,
+     "h": 64,
+     "bottom": 439,
+     "dockTop": 810,
+     "clear": true,
+     "text": "删除"
+    },
+    "hit": {
+     "w": 71.5,
+     "h": 63.5,
+     "visualW": 72,
+     "visualH": 64,
+     "covered": false
+    }
+   }
+  },
+  "每行一个读屏删除按钮，名字「删除，{分类} {金额}元」，视觉隐藏且焦点顺序紧跟该行": {
+   "ok": true,
+   "info": {
+    "rows": 12,
+    "dels": 12,
+    "names": [
+     "删除，餐饮 28元",
+     "删除，餐饮 35元",
+     "删除，交通 4元",
+     "删除，餐饮 18元",
+     "删除，交通 4元",
+     "删除，交通 32.60元",
+     "删除，餐饮 46.50元",
+     "删除，购物 129元",
+     "删除，餐饮 25元",
+     "删除，居住 186元",
+     "删除，工资 12,000元",
+     "删除，居住 2,680元"
+    ],
+    "hidden": [
+     {
+      "w": 1,
+      "h": 1,
+      "clip": "rect(0px, 0px, 0px, 0px)",
+      "ariaHidden": null,
+      "display": "block"
+     },
+     {
+      "w": 1,
+      "h": 1,
+      "clip": "rect(0px, 0px, 0px, 0px)",
+      "ariaHidden": null,
+      "display": "block"
+     },
+     {
+      "w": 1,
+      "h": 1,
+      "clip": "rect(0px, 0px, 0px, 0px)",
+      "ariaHidden": null,
+      "display": "block"
+     },
+     {
+      "w": 1,
+      "h": 1,
+      "clip": "rect(0px, 0px, 0px, 0px)",
+      "ariaHidden": null,
+      "display": "block"
+     },
+     {
+      "w": 1,
+      "h": 1,
+      "clip": "rect(0px, 0px, 0px, 0px)",
+      "ariaHidden": null,
+      "display": "block"
+     },
+     {
+      "w": 1,
+      "h": 1,
+      "clip": "rect(0px, 0px, 0px, 0px)",
+      "ariaHidden": null,
+      "display": "block"
+     },
+     {
+      "w": 1,
+      "h": 1,
+      "clip": "rect(0px, 0px, 0px, 0px)",
+      "ariaHidden": null,
+      "display": "block"
+     },
+     {
+      "w": 1,
+      "h": 1,
+      "clip": "rect(0px, 0px, 0px, 0px)",
+      "ariaHidden": null,
+      "display": "block"
+     },
+     {
+      "w": 1,
+      "h": 1,
+      "clip": "rect(0px, 0px, 0px, 0px)",
+      "ariaHidden": null,
+      "display": "block"
+     },
+     {
+      "w": 1,
+      "h": 1,
+      "clip": "rect(0px, 0px, 0px, 0px)",
+      "ariaHidden": null,
+      "display": "block"
+     },
+     {
+      "w": 1,
+      "h": 1,
+      "clip": "rect(0px, 0px, 0px, 0px)",
+      "ariaHidden": null,
+      "display": "block"
+     },
+     {
+      "w": 1,
+      "h": 1,
+      "clip": "rect(0px, 0px, 0px, 0px)",
+      "ariaHidden": null,
+      "display": "block"
+     }
+    ],
+    "order": true
+   }
+  },
+  "读屏删除后少一行，焦点在 toast「撤销」": {
+   "ok": true,
+   "info": {
+    "rows": 11,
+    "focus": "撤销",
+    "toast": "已删除 餐饮 ¥35.00撤销"
+   }
+  }
+ }
+}

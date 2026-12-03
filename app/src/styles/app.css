@@ -290,6 +290,47 @@ button {
     transform: none;
   }
 }
+
+/* 左滑删除（§3A.6 / 设计稿 02） */
+.swipe {
+  position: relative;
+  overflow: hidden;
+}
+.swipe-del {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  min-width: 0;
+  min-height: 64px;
+  background: var(--zhu);
+  color: var(--on-zhu);
+  font: 600 1rem/1 var(--f-sans);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 0;
+}
+.swipe-del.full {
+  /* 铺满整行时文字跟手：键本身已经拉满行宽，文字在右侧 72 区内水平居中偏右也可以，保持居中即可 */
+}
+.swipe-body {
+  position: relative;
+  z-index: 1;
+  background: var(--paper-hi);
+  touch-action: pan-y;
+}
+.swipe.dragging .swipe-body {
+  touch-action: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .swipe-body {
+    transition: none !important;
+  }
+}
+
 @keyframes rise-in {
   from {
     opacity: 0;
