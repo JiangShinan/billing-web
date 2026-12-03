@@ -36,6 +36,12 @@ async function addExtra(p) {
   }, EXTRA);
   await p.reload();
   await p.waitForSelector('h1');
+  // Dexie liveQuery 在 reload 后偶发还没把合计刷出来，先等到本月支出不是占位的 ¥0.00
+  await p.getByTestId('sum-expense').waitFor();
+  await p.waitForFunction(() => {
+    const el = document.querySelector('[data-testid="sum-expense"]');
+    return el && el.textContent && el.textContent !== '¥0.00';
+  });
 }
 const hit = async (dev, name, loc) => {
   const h = await sampledHit(loc);
@@ -146,18 +152,18 @@ for (const dev of DEVICES) {
   check(name, '撤销后合计不变', (await p.getByTestId('sum-expense').innerText()) === before);
   m.rowActions = { switch: swb, toast: tb, panel: await box(ra).catch(() => null) };
 
-  // ---- 统计页入口 + 列表 ----
+  // ---- 统计页入口 + 列表（跟着「支出 / 收入」切换，只算当前类型） ----
   await tab(p, '统计');
   await p.waitForTimeout(800);
   const link = p.getByTestId('excluded-open');
   await link.evaluate((el) => el.scrollIntoView({ block: 'center' }));
   await p.waitForTimeout(300);
   await shot(p, OUT, name, 'stats-link');
-  await hit(name, '统计 另有 N 笔不计入', link);
+  await hit(name, '统计 另有 N 笔支出不计入', link);
   const lb = await box(link);
   check(name, '入口不被 Dock 挡', lb.b <= (await dock()) + 0.5, { link: lb });
   check(name, '入口文字单行', allOk(await singleLine(p, '.st-excl > span')), await singleLine(p, '.st-excl > span'));
-  check(name, '入口写「另有 3 笔不计入统计」', (await link.innerText()).includes('另有 3 笔不计入统计'), await link.innerText());
+  check(name, '入口写「另有 2 笔支出不计入统计」', (await link.innerText()).includes('另有 2 笔支出不计入统计'), await link.innerText());
   m.statsLink = lb;
   await link.click();
   const xl = p.getByTestId('excluded-list');
@@ -167,7 +173,7 @@ for (const dev of DEVICES) {
   const xb = await box(xl);
   const vh = await p.evaluate(() => innerHeight);
   check(name, '列表面板在屏内（盖在 Dock 之上）', xb.t >= 0 && xb.b <= vh + 0.5, { panel: xb, vh });
-  check(name, '列表 3 行', (await xl.getByTestId('excluded-row').count()) === 3);
+  check(name, '支出列表 2 行，标题是「不计入的支出」', (await xl.getByTestId('excluded-row').count()) === 2 && (await xl.getByRole('heading', { name: '不计入的支出' }).count()) === 1, await xl.locator('.xl-sum').innerText());
   await hit(name, '列表 关闭', xl.locator('.xl-close'));
   check(name, '列表标题/合计/次行单行', allOk(await singleLine(p, '.xl-top h2, .xl-sum, .xl-list .st')), await singleLine(p, '.xl-top h2, .xl-sum, .xl-list .st'));
   check(name, '列表无横向溢出', await noOverflow(p));
@@ -176,6 +182,28 @@ for (const dev of DEVICES) {
   await p.waitForTimeout(200);
   check(name, 'Esc 关闭列表', (await xl.count()) === 0);
 
+  // 切到收入
+  await p.getByRole('button', { name: '收入', exact: true }).click();
+  await p.waitForTimeout(500);
+  const linkInc = p.getByTestId('excluded-open');
+  await linkInc.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await p.waitForTimeout(300);
+  await shot(p, OUT, name, 'stats-link-income');
+  await hit(name, '统计 另有 N 笔收入不计入', linkInc);
+  check(name, '入口写「另有 1 笔收入不计入统计」', (await linkInc.innerText()).includes('另有 1 笔收入不计入统计'), await linkInc.innerText());
+  check(name, '收入入口文字单行', allOk(await singleLine(p, '.st-excl > span')), await singleLine(p, '.st-excl > span'));
+  await linkInc.click();
+  const xlInc = p.getByTestId('excluded-list');
+  await xlInc.waitFor();
+  await p.waitForTimeout(450);
+  await shot(p, OUT, name, 'excluded-list-income');
+  check(name, '收入列表 1 行，标题是「不计入的收入」', (await xlInc.getByTestId('excluded-row').count()) === 1 && (await xlInc.getByRole('heading', { name: '不计入的收入' }).count()) === 1, await xlInc.locator('.xl-sum').innerText());
+  check(name, '收入列表标题/合计/次行单行', allOk(await singleLine(p, '.xl-top h2, .xl-sum, .xl-list .st')), await singleLine(p, '.xl-top h2, .xl-sum, .xl-list .st'));
+  await p.keyboard.press('Escape');
+  await p.waitForTimeout(200);
+  await p.getByRole('button', { name: '支出', exact: true }).click();
+  await p.waitForTimeout(300);
+
   // ---- 只有不计入记录的月份：空状态 + 入口 ----
   await p.getByRole('button', { name: '上个月', exact: true }).click();
   await p.waitForTimeout(800);
@@ -183,11 +211,17 @@ for (const dev of DEVICES) {
   await link2.evaluate((el) => el.scrollIntoView({ block: 'center' }));
   await p.waitForTimeout(300);
   await shot(p, OUT, name, 'stats-empty-link');
-  check(name, '空月份显示空状态 + 入口「另有 1 笔」', (await p.getByTestId('stats-empty').count()) === 1 && (await link2.innerText()).includes('另有 1 笔不计入统计'));
+  check(name, '空月份显示空状态 + 入口「另有 1 笔支出不计入统计」', (await p.getByTestId('stats-empty').count()) === 1 && (await link2.innerText()).includes('另有 1 笔支出不计入统计'));
   const lb2 = await box(link2);
   check(name, '空状态下入口不被 Dock 挡', lb2.b <= (await dock()) + 0.5, { link: lb2 });
   await hit(name, '空状态 入口', link2);
   m.statsEmptyLink = lb2;
+  await p.getByRole('button', { name: '收入', exact: true }).click();
+  await p.waitForTimeout(400);
+  check(name, '空月份切到收入：当前类型 N 为 0，入口消失', (await p.getByTestId('excluded-open').count()) === 0);
+  await shot(p, OUT, name, 'stats-empty-income');
+  await p.getByRole('button', { name: '支出', exact: true }).click();
+  await p.waitForTimeout(300);
   await p.context().close();
 
   // ---- 带「新版本提示条」的统计页：入口、列表都不被提示条 / Dock 挡 ----

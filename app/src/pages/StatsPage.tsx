@@ -43,7 +43,7 @@ import { MonthNav } from '../components/MonthNav';
 import { Icon } from '../components/Icon';
 import { nearestDay } from '../core/bars';
 import statsArt from '../assets/art/empty-stats-v1.webp';
-import { excludedIn, excludedLine, type ExcludedList } from '../core/exclude';
+import { excludedIn, excludedLine } from '../core/exclude';
 import { ExcludedSheet } from '../components/ExcludedSheet';
 
 // 月统计页（design-system §9 + v1.3 §14.6）。纯展示：数据只读 monthTransactions，计算全在 core/stats。
@@ -175,7 +175,7 @@ function StatsMain({
     const recorded = new Set(inMonth.filter((t) => t.deleted_at === null).map((t) => dayKey(t.occurred_at))).size;
     const [ps, pe] = monthRange(addMonths(month, -1));
     const prevFull = categoryTotals(all, type, [ps, pe]).reduce((n, c) => n + c.cents, 0);
-    const excluded = excludedIn(inMonth, [s, e]);
+    const excluded = excludedIn(inMonth, [s, e], type);
     return { totals, total, slices, cmp, series, avg, mt, recorded, prevFull, excluded };
   }, [txs, month, type, now]);
 
@@ -224,7 +224,9 @@ function StatsMain({
             art={statsArt}
             testId="stats-empty"
           />
-          {!loading && d.excluded.items.length > 0 && <ExcludedLink list={d.excluded} onOpen={() => setXl(true)} />}
+          {!loading && d.excluded.items.length > 0 && (
+            <ExcludedLink n={d.excluded.items.length} type={type} onOpen={() => setXl(true)} />
+          )}
         </>
       ) : (
         <>
@@ -246,7 +248,9 @@ function StatsMain({
             recorded={d.recorded}
             elapsed={elapsed}
           />
-          {!loading && d.excluded.items.length > 0 && <ExcludedLink list={d.excluded} onOpen={() => setXl(true)} />}
+          {!loading && d.excluded.items.length > 0 && (
+            <ExcludedLink n={d.excluded.items.length} type={type} onOpen={() => setXl(true)} />
+          )}
           {thin && !loading && (
             <section className="card st-thin rise" style={{ '--i': 3 } as CSSProperties} aria-label="数据不足 7 天">
               <h2>数据不足 7 天</h2>
@@ -289,14 +293,14 @@ function StatsMain({
         </>
       )}
       {xl && d.excluded.items.length > 0 && (
-        <ExcludedSheet month={month} list={d.excluded} cats={cats} onClose={() => setXl(false)} />
+        <ExcludedSheet month={month} type={type} list={d.excluded} cats={cats} onClose={() => setXl(false)} />
       )}
     </main>
   );
 }
 
-/** 「另有 N 笔不计入统计」：总览卡下面一条可点的虚线纸条（US-14），点开是这些记录的列表 */
-function ExcludedLink({ list, onOpen }: { list: ExcludedList; onOpen: () => void }) {
+/** 「另有 N 笔支出/收入不计入统计」：总览卡下面一条可点的虚线纸条（US-14），只算当前类型，N 为 0 时不渲染 */
+function ExcludedLink({ n, type, onOpen }: { n: number; type: TxType; onOpen: () => void }) {
   return (
     <button
       type="button"
@@ -306,7 +310,7 @@ function ExcludedLink({ list, onOpen }: { list: ExcludedList; onOpen: () => void
       data-testid="excluded-open"
       onClick={onOpen}
     >
-      <span>{excludedLine(list.items.length)}</span>
+      <span>{excludedLine(n, type)}</span>
       <span className="go" aria-hidden>
         查看
         <Icon name="right" />

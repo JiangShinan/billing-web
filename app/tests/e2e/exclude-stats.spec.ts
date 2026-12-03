@@ -144,50 +144,71 @@ test('行操作面板：打开开关 → 面板里出现小标，合计立刻变
   await expect(page.getByTestId('sum-expense')).toHaveText('¥0.00');
 });
 
-test('统计页：「另有 2 笔不计入统计」可点；环图和日柱不含它们；列表收支都列；Esc 关闭', async ({ page }) => {
+test('统计页：「另有 N 笔支出不计入统计」可点；环图不含它们；列表只列支出；Esc 关闭；切到收入文案和 N 跟着变', async ({
+  page,
+}) => {
   await nav(page, '统计');
   const link = page.getByTestId('excluded-open');
-  await expect(link).toContainText('另有 2 笔不计入统计'); // 11 月：支出 1 + 收入 1
+  await expect(link).toContainText('另有 1 笔支出不计入统计');
   await expect(page.locator('.donut-c')).toContainText('35.00'); // 环图总额只有正常那笔
   await link.click();
   const list = page.getByTestId('excluded-list');
   await expect(list).toBeVisible();
-  await expect(list.getByTestId('excluded-row')).toHaveCount(2);
-  await expect(list).toContainText('11 月 · 2 笔 · 支出 ¥268.00 · 收入 ¥520.00');
-  await expect(list.getByTestId('excluded-row').first()).toContainText('替同事垫付'); // 倒序：17 日在 16 日前面
-  await expect(list.getByTestId('excluded-row').last()).toContainText('差旅报销款');
+  await expect(list.getByRole('heading', { name: '不计入的支出' })).toBeVisible();
+  await expect(list.getByTestId('excluded-row')).toHaveCount(1);
+  await expect(list.getByTestId('excluded-row')).toContainText('替同事垫付');
+  await expect(list).toContainText('11 月 · 1 笔 · 支出 ¥268.00');
+  await expect(list).not.toContainText('差旅报销款');
   await page.keyboard.press('Escape');
   await expect(list).toHaveCount(0);
   await expect(link).toBeFocused();
-  // 切到「收入」：入口不变（收支都算）；收入环图也不含 ¥520
+  // 切到「收入」：入口改成 1 笔收入，环图为空（¥520 不计入），列表只列报销
   await page.getByRole('button', { name: '收入', exact: true }).click();
-  await expect(link).toContainText('另有 2 笔不计入统计');
   await expect(page.getByTestId('stats-empty')).toBeVisible();
+  await expect(link).toContainText('另有 1 笔收入不计入统计');
+  await link.click();
+  await expect(list.getByRole('heading', { name: '不计入的收入' })).toBeVisible();
+  await expect(list.getByTestId('excluded-row')).toHaveCount(1);
+  await expect(list).toContainText('差旅报销款');
+  await expect(list).toContainText('11 月 · 1 笔 · 收入 ¥520.00');
+  await expect(list).not.toContainText('替同事垫付');
 });
 
-test('统计页：只有不计入记录的月份 —— 空状态下入口仍在，列表里是那一笔', async ({ page }) => {
+test('统计页：只有不计入记录的月份 —— 空状态下入口仍在（当前类型）；切到没有不计入的类型时入口消失', async ({
+  page,
+}) => {
   await nav(page, '统计');
   await page.getByRole('button', { name: '上个月', exact: true }).click();
   await expect(page.getByTestId('stats-empty')).toBeVisible();
   const link = page.getByTestId('excluded-open');
-  await expect(link).toContainText('另有 1 笔不计入统计');
+  await expect(link).toContainText('另有 1 笔支出不计入统计');
   await link.click();
   await expect(page.getByTestId('excluded-list')).toContainText('十月机票');
+  await expect(page.getByTestId('excluded-list').getByRole('heading', { name: '不计入的支出' })).toBeVisible();
   await page.getByTestId('excluded-list').getByRole('button', { name: '关闭' }).click();
   await expect(page.getByTestId('excluded-list')).toHaveCount(0);
+  await page.getByRole('button', { name: '收入', exact: true }).click();
+  await expect(page.getByTestId('stats-empty')).toBeVisible();
+  await expect(page.getByTestId('excluded-open')).toHaveCount(0);
 });
 
-test('统计页：没有不计入记录时不显示入口；把列表里最后一笔改回计入后入口消失', async ({ page }) => {
+test('统计页：当前类型没有不计入记录时不显示入口（另一种类型仍有也不出现）', async ({ page }) => {
+  // 11 月支出侧只剩「替同事垫付」不计入；关掉它之后，支出页入口消失，收入页仍有入口
   await row(page, '替同事垫付').click();
   await page.getByTestId('row-actions').getByTestId('exclude-switch').click();
   await page.getByTestId('row-actions').getByRole('button', { name: '取消' }).click();
   await nav(page, '统计');
-  await expect(page.getByTestId('excluded-open')).toContainText('另有 1 笔');
+  await expect(page.getByTestId('excluded-open')).toHaveCount(0);
+  await page.getByRole('button', { name: '收入', exact: true }).click();
+  await expect(page.getByTestId('excluded-open')).toContainText('另有 1 笔收入不计入统计');
+  // 收入也改回计入后，两种类型都没有入口
   await nav(page, '明细');
   await row(page, '差旅报销款').click();
   await page.getByTestId('row-actions').getByTestId('exclude-switch').click();
   await page.getByTestId('row-actions').getByRole('button', { name: '取消' }).click();
   await nav(page, '统计');
+  await expect(page.getByTestId('excluded-open')).toHaveCount(0);
+  await page.getByRole('button', { name: '支出', exact: true }).click();
   await expect(page.locator('.donut-c')).toContainText('303.00'); // 35 + 268
   await expect(page.getByTestId('excluded-open')).toHaveCount(0);
 });

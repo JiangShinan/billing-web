@@ -1,19 +1,20 @@
 import { useEffect, useRef } from 'react';
-import type { Category } from '../core/types';
-import type { ExcludedList } from '../core/exclude';
+import type { Category, TxType } from '../core/types';
+import { excludedTitle, TYPE_LABEL, type ExcludedList } from '../core/exclude';
 import { formatMoney, formatYuan } from '../core/money';
 import { clock, dayKey, dayTitle } from '../core/time';
 
 interface Props {
   month: string;
+  type: TxType;
   list: ExcludedList;
   cats: Map<string, Category>;
   onClose: () => void;
 }
 
-/** 统计页「另有 N 笔不计入统计」点开的列表（US-14）：只读，收支都列，按时间倒序。整张列表都是不计入的，行上不再重复小标，
- * 次行写分类和日期时间（跨日）。底部面板，固定定位，不依赖外壳 */
-export function ExcludedSheet({ month, list, cats, onClose }: Props) {
+/** 统计页「另有 N 笔支出/收入不计入统计」点开的列表（US-14）：只读，只列当前类型，标题和合计跟着类型。
+ * 行上不再重复小标，次行写分类和日期时间。底部面板，固定定位，不依赖外壳 */
+export function ExcludedSheet({ month, type, list, cats, onClose }: Props) {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
@@ -25,12 +26,8 @@ export function ExcludedSheet({ month, list, cats, onClose }: Props) {
       opener?.focus?.();
     };
   }, [onClose]);
-  const sum = [
-    list.expense > 0 && `支出 ${formatMoney(list.expense)}`,
-    list.income > 0 && `收入 ${formatMoney(list.income)}`,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  const cents = type === 'expense' ? list.expense : list.income;
+  const sum = list.items.length > 0 ? `${TYPE_LABEL[type]} ${formatMoney(cents)}` : '';
   return (
     <>
       <div className="scrim" onClick={onClose} aria-hidden />
@@ -45,7 +42,7 @@ export function ExcludedSheet({ month, list, cats, onClose }: Props) {
       >
         <div className="xl-top">
           <div>
-            <h2 id="xl-title">不计入统计</h2>
+            <h2 id="xl-title">{excludedTitle(type)}</h2>
             <p className="xl-sum">
               {Number(month.slice(5))} 月 · {list.items.length} 笔{sum ? ` · ${sum}` : ''}
             </p>
@@ -54,7 +51,7 @@ export function ExcludedSheet({ month, list, cats, onClose }: Props) {
             关闭
           </button>
         </div>
-        <ul className="xl-list" aria-label="不计入统计的记录">
+        <ul className="xl-list" aria-label={excludedTitle(type)}>
           {list.items.map((t) => {
             const income = t.type === 'income';
             const cat = cats.get(t.category_id);
