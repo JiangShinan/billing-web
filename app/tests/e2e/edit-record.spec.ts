@@ -345,7 +345,10 @@ test('改时间到别的月：不自动跳月，toast 写「已移到 10 月」�
   await s.locator('[data-key="done"]').click();
   await expect(s).toBeHidden();
   await expect(page.getByRole('heading', { name: /十一月/ })).toBeVisible();
-  await expect(page.getByTestId('toast')).toContainText('已修改 餐饮 ¥35.00（已移到 10 月）');
+  const toast = page.getByTestId('toast');
+  await expect(toast).toContainText('已修改 餐饮 ¥35.00');
+  await expect(toast).not.toContainText('（已移到');
+  await expect(toast.getByTestId('toast-detail')).toHaveText('已移到 10 月');
   await expect(page.getByTestId('tx-row')).toHaveCount(0);
   await expect(page.getByTestId('sum-expense')).toHaveText('¥0.00');
   await page.getByTestId('toast').getByRole('button', { name: '撤销' }).click();
@@ -360,6 +363,7 @@ test('同月改日期：行按新日期落到对应日期组，合计不变', as
   await sheet(page).locator('[data-key="done"]').click();
   await expect(sheet(page)).toBeHidden();
   await expect(page.getByTestId('day-group').first()).toContainText('11月2日');
+  await expect(page.getByTestId('toast-detail')).toHaveCount(0);
   await expect(page.getByTestId('toast')).not.toContainText('已移到');
   await expect(page.getByTestId('sum-expense')).toHaveText('¥35.00');
 });

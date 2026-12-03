@@ -5,6 +5,8 @@ import { toastDuration } from '../core/toast-duration';
 export interface ToastData {
   id: number;
   text: string;
+  /** 第二行（设计稿 §8.5 / 编辑跨月「已移到 N 月」）。没有就不渲染，已有 toast 不受影响 */
+  detail?: string;
   action?: { label: string; run: () => void };
   sticky?: boolean;
   duration?: number;
@@ -43,7 +45,10 @@ export function Toast({ toast, onDone }: { toast: ToastData | null; onDone: () =
   if (!toast) return null;
   return (
     <div ref={ref} className="toast" role="status" aria-live="polite" key={toast.id} data-testid="toast">
-      <span>{toast.text}</span>
+      <span>
+        {toast.text}
+        {toast.detail ? <small data-testid="toast-detail">{toast.detail}</small> : null}
+      </span>
       {toast.action && (
         <button
           type="button"

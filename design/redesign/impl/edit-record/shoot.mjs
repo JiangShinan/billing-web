@@ -139,8 +139,9 @@ for (const dev of DEVICES) {
   await sheet.waitFor({ state: 'hidden' });
   await p.getByTestId('toast').waitFor();
   await shot(p, out, D, '1e-saved');
-  const toastText = await p.getByTestId('toast').textContent();
-  check(D, 'toast：「已修改 … ¥38.00」+ 撤销', /已修改 .* ¥38\.00/.test(toastText) && /撤销/.test(toastText), { toastText });
+  const toastText = await p.getByTestId('toast').locator(':scope > span').evaluate((el) => el.childNodes[0].textContent.trim());
+  const toastDetail = await p.getByTestId('toast-detail').count();
+  check(D, 'toast：「已修改 … ¥38.00」+ 撤销（同月改金额没有第二行）', /已修改 .* ¥38\.00/.test(toastText) && /撤销/.test(await p.getByTestId('toast').textContent()) && toastDetail === 0, { toastText, toastDetail });
   await hit(p, D, 'toast「撤销」', p.getByTestId('toast').getByRole('button', { name: '撤销' }));
   const toastGeo = await p.evaluate(() => {
     const t = document.querySelector('[data-testid="toast"]').getBoundingClientRect();
