@@ -355,6 +355,9 @@ button {
   text-align: center;
   padding: 56px var(--s-4) var(--s-6);
   flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 .empty-slot > .empty {
   padding-top: 0;
@@ -366,16 +369,55 @@ button {
   margin: 0 auto var(--s-5);
   font-size: 2.25rem;
   border-style: dashed;
-  border-color: var(--ink-3);
-  color: var(--ink-3);
+  --seal-c: var(--ink-3);
+}
+/* v1.3 空状态插画（§14.6）：188px，矮屏按视口高缩小，轻微浮动 */
+.empty .art {
+  width: min(188px, 24vh);
+  height: min(188px, 24vh);
+  object-fit: contain;
+  filter: drop-shadow(0 6px 10px rgba(70, 50, 20, 0.1));
+  animation: float 5s ease-in-out infinite;
+}
+@keyframes float {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .empty .art {
+    animation: none;
+  }
 }
 .empty h2 {
-  font: 700 var(--t-h2)/1.4 var(--f-serif);
+  font: 700 1.3125rem/1.3 var(--f-serif);
+  letter-spacing: 0.02em;
+  margin-top: 6px;
 }
 .empty p {
   color: var(--ink-2);
-  font-size: var(--t-sub);
+  font-size: 14.5px;
+  line-height: 1.55;
   margin-top: var(--s-2);
+  text-wrap: balance;
+}
+/* 明细空状态：底部留白里一条虚线箭头指向「记」；留白不够高时不画 */
+.empty-space-bot {
+  position: relative;
+}
+.empty-space-bot .arrow {
+  position: absolute;
+  left: 50%;
+  bottom: 4px;
+  margin-left: -34px;
+  width: 80px;
+  height: 82px;
+  color: var(--ink-3);
+}
+@media (max-height: 760px) {
+  .empty-space-bot .arrow {
+    display: none;
+  }
 }
 
 /* 底栏 → 悬浮 Dock（v1.3 §14.4）。nav.tab 是满宽定位层（底边距 = max(安全区, 12)），Dock 是里面的悬浮卡 */

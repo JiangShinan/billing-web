@@ -16,6 +16,8 @@ import { useLive, useNow } from './hooks';
 import { LedgerPage } from './pages/LedgerPage';
 import { MePage } from './pages/MePage';
 import { ComingSoon } from './pages/ComingSoon';
+import budgetArt from './assets/art/empty-budget-v1.webp';
+import statsArt from './assets/art/empty-stats-v1.webp';
 import { RecordSheet } from './components/RecordSheet';
 import { RowActions } from './components/RowActions';
 import { Toast, type ToastData } from './components/Toast';
@@ -126,8 +128,8 @@ export function App() {
       {tab === 'ledger' && (
         <LedgerPage month={month} now={now} txs={txs} cats={cats} freshId={freshId} onRowTap={setRowTx} />
       )}
-      {tab === 'stats' && <ComingSoon title="统计" glyph="统" desc="分类占比、按日趋势、和上月对比" />}
-      {tab === 'budget' && <ComingSoon title="预算" glyph="预" desc="总预算、分类预算、超支提醒" />}
+      {tab === 'stats' && <ComingSoon title="统计" glyph="统" desc="分类占比、按日趋势、和上月对比" art={statsArt} />}
+      {tab === 'budget' && <ComingSoon title="预算" glyph="预" desc="总预算、分类预算、超支提醒" art={budgetArt} />}
       {tab === 'me' && <MePage notify={notify} fail={fail} />}
       <div className="fade" aria-hidden />
       <nav className="tab" aria-label="主导航">

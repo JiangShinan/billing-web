@@ -4,6 +4,7 @@ import { groupByDay, monthTotals } from '../core/summary';
 import { formatMoney, formatYuan } from '../core/money';
 import { dayTitle, monthTitle, relativeDay, weekday } from '../core/time';
 import { TxRow } from '../components/TxRow';
+import ledgerArt from '../assets/art/empty-ledger-v1.webp';
 import { EmptyState } from '../components/EmptyState';
 
 interface Props {
@@ -48,7 +49,27 @@ export function LedgerPage({ month, now, txs, cats, freshId, onRowTap }: Props) 
         </div>
       </section>
       {txs && groups.length === 0 && (
-        <EmptyState glyph="空" title="这个月还没有记录" desc="点下方「记」，记下第一笔" testId="empty" />
+        <EmptyState
+          glyph="空"
+          title="这个月还没有记录"
+          desc="点下方「记」，记下第一笔"
+          testId="empty"
+          art={ledgerArt}
+          hint={
+            <svg
+              className="arrow"
+              viewBox="0 0 90 92"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M18 6c30 4 48 22 42 52-1 8-4 16-9 22" strokeDasharray="1 7" />
+              <path d="M42 72l9 10 11-9" />
+            </svg>
+          }
+        />
       )}
       {groups.map((g, i) => {
         const rel = relativeDay(g.day, now);
