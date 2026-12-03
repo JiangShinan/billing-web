@@ -38,6 +38,15 @@
     "covered": false
    },
    "gapInsideBars": true
+  },
+  "toast": {
+   "box": {
+    "l": 20,
+    "r": 370,
+    "t": 653.109375,
+    "b": 710
+   },
+   "dockTop": 722
   }
  },
  "SE": {
@@ -79,6 +88,15 @@
     "covered": false
    },
    "gapInsideBars": true
+  },
+  "toast": {
+   "box": {
+    "l": 20,
+    "r": 355,
+    "t": 498.109375,
+    "b": 555
+   },
+   "dockTop": 567
   }
  },
  "15PM": {
@@ -120,6 +138,15 @@
     "covered": false
    },
    "gapInsideBars": true
+  },
+  "toast": {
+   "box": {
+    "l": 20,
+    "r": 410,
+    "t": 741.109375,
+    "b": 798
+   },
+   "dockTop": 810
   }
  }
 }

@@ -156,6 +156,41 @@ test('面板：年份切换最早到有数据的年份（2025），最晚到今�
   await expect(grid(page)).toHaveCount(0);
 });
 
+test('面板收起：播 180ms 下滑动画后才卸载；选月份时页面先切月、面板再收起', async ({ page }) => {
+  await title(page).click();
+  await expect(grid(page)).toBeVisible();
+  await page.waitForTimeout(400);
+  await grid(page).locator('.mg-close').click();
+  const st = await grid(page).evaluate((el) => ({
+    cls: el.className,
+    scrim: document.querySelector('.scrim')?.className,
+    anim: el.getAnimations().map((a) => ({
+      name: (a as CSSAnimation).animationName,
+      ms: (a.effect?.getTiming().duration as number) ?? 0,
+    })),
+  }));
+  expect(st.cls).toContain('closing');
+  expect(st.scrim).toContain('closing');
+  expect(st.anim).toContainEqual({ name: 'down', ms: 180 });
+  await expect(grid(page)).toHaveCount(0);
+  // 选月：头部立刻变成十月，面板仍在收起中
+  await title(page).click();
+  await page.waitForTimeout(400);
+  await cell(page, '2026-10').click();
+  await expect(page.getByRole('heading', { name: /十月/ })).toBeVisible();
+  await expect(grid(page)).toHaveCount(0);
+  await expect(title(page)).toBeFocused();
+});
+
+test('减少动态效果：面板关闭不播动画，立即卸载', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await title(page).click();
+  await expect(grid(page)).toBeVisible();
+  await page.keyboard.press('Escape');
+  expect(await page.getByTestId('month-grid').count()).toBe(0);
+  await expect(page.locator('.scrim')).toHaveCount(0);
+});
+
 test('无记录的月：可进入，显示「9 月没有记录」，出口在头部', async ({ page }) => {
   await title(page).click();
   await cell(page, '2026-09').click();
@@ -192,13 +227,43 @@ test('自然月变了（跨月后回到前台）回到本月', async ({ page }) 
   await expect(page.getByTestId('month-back-cur')).toHaveCount(0);
 });
 
-test('记在哪个月就看哪个月：在 10 月里记一笔，默认记在现在 → 回到本月看到它', async ({ page }) => {
+test('记在哪个月就看哪个月：在 10 月里记一笔，默认记在现在 → 跳回本月，toast 第二行「已记到 11 月」', async ({
+  page,
+}) => {
   await page.getByRole('button', { name: '上个月', exact: true }).click();
   await expect(page.getByRole('heading', { name: /十月/ })).toBeVisible();
   await page.getByTestId('fab').click();
   await page.locator('[data-key="8"]').click();
   await page.locator('[data-key="done"]').click();
   await expect(page.getByRole('heading', { name: /十一月/ })).toBeVisible();
+  await expect(rows(page)).toHaveCount(3);
+  const toast = page.getByTestId('toast');
+  await expect(toast).toContainText('已记 餐饮 ¥8.00');
+  await expect(toast.getByTestId('toast-detail')).toHaveText('已记到 11 月');
+});
+
+test('记在正在看的月：不跳、toast 没有第二行', async ({ page }) => {
+  await page.getByTestId('fab').click();
+  await page.locator('[data-key="8"]').click();
+  await page.locator('[data-key="done"]').click();
+  await expect(page.getByTestId('toast')).toContainText('已记 餐饮 ¥8.00');
+  await expect(page.getByTestId('toast-detail')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: /十一月/ })).toBeVisible();
+  await expect(page.getByTestId('month-back-cur')).toHaveCount(0);
+});
+
+test('在本月补记到 10 月：跳到 10 月看到它，toast 第二行「已记到 10 月」，撤销后行消失', async ({ page }) => {
+  await page.getByTestId('fab').click();
+  await page.getByLabel('发生时间').fill('2026-10-08T09:30');
+  await page.locator('[data-key="8"]').click();
+  await page.locator('[data-key="done"]').click();
+  await expect(page.getByRole('heading', { name: /十月/ })).toBeVisible();
+  await expect(page.getByTestId('month-back-cur')).toBeVisible();
+  await expect(rows(page)).toHaveCount(4);
+  const toast = page.getByTestId('toast');
+  await expect(toast.getByTestId('toast-detail')).toHaveText('已记到 10 月');
+  await expect(toast).not.toContainText('（已记到');
+  await toast.getByRole('button', { name: '撤销' }).click();
   await expect(rows(page)).toHaveCount(3);
 });
 
