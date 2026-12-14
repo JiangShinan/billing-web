@@ -21,6 +21,7 @@ export type IssueKind =
   | 'overflow' // 子元素 / 文字超出自己的容器、被截断
   | 'short-text-wrapped' // 短文字折成多行（单字折行）
   | 'orphan-char' // 多行文字末行只剩 1 个字
+  | 'subtitle' // 流水行副标题（TxRow .s）：必须单行；分类名单行 + 省略号；渠道 / 时间 / 金额不折行、不被截
   | 'safe-area' // 可交互元素落在刘海 / Home 指示条区域
   | 'align'; // 对齐偏差 > 1px
 
@@ -320,6 +321,7 @@ function pageAudit(o: PageOpts): AuditResult {
     missed: R;
   }
   const covs: Cov[] = [];
+  const STRIP = 12;
   for (const u of uis) {
     const { el, ctrl, clip, raw } = u;
     const owns = (h: Element | null) =>
@@ -330,9 +332,10 @@ function pageAudit(o: PageOpts): AuditResult {
         (h.closest('label') === el && !!ctrl));
     const cw = clip.right - clip.left;
     const ch = clip.bottom - clip.top;
-    // 滚动扫描时一行只露出滚动区边缘 <8px 的一条（其余已滚出）：这条边按设备像素取整后会被邻行 / 边缘抢走，
+    // 滚动扫描时一行只露出滚动区边缘 <12px 的一条（原为 8px：150 行的压力矩阵里 8.5px 的一条仍被邻行抢走 1/3 样本）（其余已滚出）：这条边按设备像素取整后会被邻行 / 边缘抢走，
     // 样本只有 3 行，一行被抢就报 67% 被盖。露出这么一条本来也点不了，等它滚进来时会按完整样本再量。
-    if (scrolls(el) && (ch < 8 || cw < 8) && (ch < raw.bottom - raw.top - 1 || cw < raw.right - raw.left - 1)) continue;
+    if (scrolls(el) && (ch < STRIP || cw < STRIP) && (ch < raw.bottom - raw.top - 1 || cw < raw.right - raw.left - 1))
+      continue;
     const nx = Math.min(24, Math.max(3, Math.ceil(cw / 6)));
     const ny = Math.min(24, Math.max(3, Math.ceil(ch / 6)));
     const natural = scrolls(el);
@@ -738,6 +741,105 @@ function pageAudit(o: PageOpts): AuditResult {
         box(t.u),
       ]);
     else bump('multiLineText');
+  }
+
+  // ---- 规则 6：流水行副标题（明细 / 下钻共用的 TxRow）单行 ----
+  // 副标题 = 分类名（.s-n）+ 渠道 + 时间（.s-r）。PM 口径：副标题折成多行就算失败。
+  //  ① .s 整体只占一行；② 分类名单行，放不下时必须是「nowrap + overflow:hidden + text-overflow:ellipsis」的省略，不是折行；
+  //  ③ 渠道 / 时间（.s-r）与金额（.a）单行、不被截断，且金额不压到文字列。
+  const lineTops = (el: Element) => {
+    const tops: number[] = [];
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      const s = n.textContent ?? '';
+      for (let k = 0; k < s.length; k++) {
+        if (!s[k]!.trim()) continue;
+        range.setStart(n, k);
+        range.setEnd(n, k + 1);
+        const r = range.getClientRects()[0];
+        if (!r || r.width < 0.5) continue;
+        if (!tops.some((t) => Math.abs(t - r.top) < 3)) tops.push(r.top);
+      }
+    }
+    return tops.length;
+  };
+  for (const row of document.querySelectorAll('[data-testid="tx-row"]')) {
+    if (!inScope(row) || !shown(row)) continue;
+    const sub = row.querySelector<HTMLElement>('.s');
+    if (!sub) continue;
+    bump('subtitleRows');
+    const nm = sub.querySelector<HTMLElement>('.s-n');
+    const rest = sub.querySelector<HTMLElement>('.s-r');
+    const amt = row.querySelector<HTMLElement>('.a');
+    const main = row.querySelector<HTMLElement>('.m');
+    const text = (sub.textContent ?? '').replace(/\s+/g, ' ').trim();
+    const nLines = lineTops(sub);
+    if (nLines !== 1) {
+      add('subtitle', 'error', `${desc(row)} 副标题折成 ${nLines} 行：「${text}」`, [box(rect(sub), '副标题')]);
+      continue;
+    }
+    if (!nm || !rest) {
+      // 旧结构（未拆 .s-n / .s-r）：已通过上面的「单行」检查，只再查整条没被截
+      if (sub.scrollWidth > sub.clientWidth + 0.5)
+        add('subtitle', 'error', desc(row) + ' 副标题被截断（未拆分结构，无省略号）：「' + text + '」', [
+          box(rect(sub), '副标题'),
+        ]);
+    } else {
+      const cn = getComputedStyle(nm);
+      if (nm.scrollWidth > nm.clientWidth + 0.5) {
+        bump('subtitleEllipsis');
+        if (cn.textOverflow !== 'ellipsis' || cn.overflowX === 'visible' || cn.whiteSpace !== 'nowrap')
+          add(
+            'subtitle',
+            'error',
+            desc(row) +
+              ' 分类名放不下时没有用省略号（text-overflow:' +
+              cn.textOverflow +
+              ' / overflow-x:' +
+              cn.overflowX +
+              ' / white-space:' +
+              cn.whiteSpace +
+              '）',
+            [box(rect(nm), '分类名')],
+          );
+      }
+      // 名字被挤得只剩省略号：规则只要求「省略而不是折行」，所以只进报告（warn）不算失败；PM 要更严时把它改成 error
+      if (nm.clientWidth < 12)
+        add(
+          'subtitle',
+          'warn',
+          desc(row) + ' 分类名只剩 ' + f1(nm.clientWidth) + 'px，几乎看不见：「' + nm.textContent + '」',
+          [box(rect(nm), '分类名')],
+        );
+      const rr = rect(rest);
+      const sr = rect(sub);
+      if (rest.scrollWidth > rest.clientWidth + 0.5 || rr.right > sr.right + 0.5)
+        add(
+          'subtitle',
+          'error',
+          desc(row) +
+            ' 渠道 / 时间被截断：「' +
+            rest.textContent?.trim() +
+            '」右缘 ' +
+            f1(rr.right) +
+            ' > 副标题右缘 ' +
+            f1(sr.right),
+          [box(rr, '渠道+时间'), box(sr, '副标题')],
+        );
+    }
+    if (amt) {
+      const ar = rect(amt);
+      const lines = lineTops(amt);
+      if (lines !== 1)
+        add('subtitle', 'error', `${desc(row)} 金额折成 ${lines} 行：「${amt.textContent}」`, [box(ar, '金额')]);
+      if (amt.scrollWidth > amt.clientWidth + 0.5 || ar.right > vw + 0.5 || ar.left < -0.5)
+        add('subtitle', 'error', `${desc(row)} 金额被截断或出屏：「${amt.textContent}」 ${rs(ar)}`, [box(ar, '金额')]);
+      if (main && rect(main).right > ar.left + 0.5)
+        add('subtitle', 'error', `${desc(row)} 文字列（右缘 ${f1(rect(main).right)}）压到金额（左缘 ${f1(ar.left)}）`, [
+          box(rect(main), '文字列'),
+          box(ar, '金额'),
+        ]);
+    }
   }
 
   // ---- 规则 5：对齐 ----

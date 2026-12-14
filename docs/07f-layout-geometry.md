@@ -34,6 +34,7 @@ LAYOUT_PORT=4351 pnpm e2e:layout      # 4350 被占用时换端口（占用时�
 | toast 盖住固定层里的可点元素 | `toast-covers` | 点击穿透的 toast 视觉上盖住也报（只用 elementFromPoint 会漏）。**toast 压在随页面滚动的内容上（例如明细最下面的行）只作提示，不算失败**：它是几秒的悬浮条，内容可以滚开 |
 | 越界 | `hscroll`、`out-of-viewport`、`overflow`、`safe-area` | 页面横向滚动；元素超出视口左右（包括被滚动区整个裁掉的）、固定层超出上下；文字超出自身容器、被祖先 `overflow:hidden` 截断（刻意的单行省略号除外）；可点元素或文字进入刘海 / Home 指示条区域 |
 | 单字折行 | `short-text-wrapped`、`orphan-char` | 逐字取 rect 分行：≤8 个字折成多行；多行文字末行只剩 1 个字 |
+| 流水行副标题单行 | `subtitle` | 明细 / 下钻共用的 TxRow：`.s` 必须只占一行；分类名（`.s-n`）放不下时必须是 nowrap + overflow:hidden + text-overflow:ellipsis；渠道 + 时间（`.s-r`）、金额（`.a`）单行、不被截、不压到文字列。名字被挤到 <12px 只报 warn。覆盖见 `tests/layout/subtitle.spec.ts`（150 行压力矩阵） |
 | 对齐 ±1px | `align` | `DEFAULT_ALIGN` 里的规则：流水行左右缘、金额右缘、印章左缘与尺寸、日标题 / 小计、分类印章顶与中线、键盘键、Dock 按钮、我的页键值、统计排行 / 图例 |
 | Dock 遮挡 | `dock-covers` | 只有「滚动内容且还没滚到底」时，被 Dock 暂时盖住不算；滚到底、或固定元素被 Dock 盖住都报 |
 
