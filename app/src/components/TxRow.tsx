@@ -14,7 +14,11 @@ interface Props {
 export const TxRow = memo(function TxRow({ tx, cat, fresh, onTap }: Props) {
   const income = tx.type === 'income';
   const name = cat?.name ?? '已删除分类';
-  const sub = [name, tx.channel ? CHANNEL_LABEL[tx.channel] : '', clock(tx.occurred_at)].filter(Boolean).join('　');
+  // 副标题 = 分类名 + 渠道 + 时间。名字可省略（…），渠道和时间不能丢也不折行；textContent 仍是原来的整串
+  const rest = [tx.channel ? CHANNEL_LABEL[tx.channel] : '', clock(tx.occurred_at)]
+    .filter(Boolean)
+    .map((x) => '　' + x)
+    .join('');
   const amount = `${income ? '+' : '\u2212'}${formatYuan(tx.amount_cents)}`;
   return (
     <button
@@ -29,7 +33,10 @@ export const TxRow = memo(function TxRow({ tx, cat, fresh, onTap }: Props) {
       </span>
       <span className="m">
         <span className="n">{tx.note || name}</span>
-        <span className="s">{sub}</span>
+        <span className="s">
+          <span className="s-n">{name}</span>
+          <span className="s-r">{rest}</span>
+        </span>
       </span>
       <span className={`a${income ? ' in' : ''}`} aria-hidden>
         {amount}

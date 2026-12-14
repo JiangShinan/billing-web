@@ -1,0 +1,353 @@
+{
+  "14": {
+    "rows": [
+      {
+        "text": "每月生活开支　现金　13:04",
+        "lines": 1,
+        "perLine": [
+          15
+        ],
+        "orphan": false,
+        "ellipsized": false,
+        "restVisible": true,
+        "subW": 196.2,
+        "amountText": "−9.99",
+        "amountFits": true,
+        "rowH": 64
+      },
+      {
+        "text": "每月生活开支　12:03",
+        "lines": 1,
+        "perLine": [
+          12
+        ],
+        "orphan": false,
+        "ellipsized": false,
+        "restVisible": true,
+        "subW": 184.9,
+        "amountText": "−18.00",
+        "amountFits": true,
+        "rowH": 64
+      },
+      {
+        "text": "每月生活开支　微信　11:02",
+        "lines": 1,
+        "perLine": [
+          15
+        ],
+        "orphan": false,
+        "ellipsized": false,
+        "restVisible": true,
+        "subW": 184.9,
+        "amountText": "−22.50",
+        "amountFits": true,
+        "rowH": 64
+      },
+      {
+        "text": "每月生活开支　银行卡　10:01",
+        "lines": 1,
+        "perLine": [
+          16
+        ],
+        "orphan": false,
+        "ellipsized": false,
+        "restVisible": true,
+        "subW": 173.5,
+        "amountText": "−386.00",
+        "amountFits": true,
+        "rowH": 64
+      },
+      {
+        "text": "每月生活开支　支付宝　09:00",
+        "lines": 2,
+        "perLine": [
+          11,
+          5
+        ],
+        "orphan": false,
+        "ellipsized": false,
+        "restVisible": true,
+        "subW": 144.5,
+        "amountText": "−12,345.67",
+        "amountFits": true,
+        "rowH": 82
+      }
+    ],
+    "hits": [
+      {
+        "i": 1,
+        "w": 350,
+        "h": 63.5,
+        "visualW": 350,
+        "visualH": 64,
+        "covered": false
+      },
+      {
+        "i": 2,
+        "w": 350,
+        "h": 63.5,
+        "visualW": 350,
+        "visualH": 64,
+        "covered": false
+      },
+      {
+        "i": 3,
+        "w": 350,
+        "h": 63.5,
+        "visualW": 350,
+        "visualH": 64,
+        "covered": false
+      },
+      {
+        "i": 4,
+        "w": 350,
+        "h": 63.5,
+        "visualW": 350,
+        "visualH": 64,
+        "covered": false
+      },
+      {
+        "i": 5,
+        "w": 350,
+        "h": 83.5,
+        "visualW": 350,
+        "visualH": 82,
+        "covered": false
+      }
+    ]
+  },
+  "SE": {
+    "rows": [
+      {
+        "text": "每月生活开支　现金　13:04",
+        "lines": 1,
+        "perLine": [
+          15
+        ],
+        "orphan": false,
+        "ellipsized": false,
+        "restVisible": true,
+        "subW": 181.2,
+        "amountText": "−9.99",
+        "amountFits": true,
+        "rowH": 64
+      },
+      {
+        "text": "每月生活开支　12:03",
+        "lines": 1,
+        "perLine": [
+          12
+        ],
+        "orphan": false,
+        "ellipsized": false,
+        "restVisible": true,
+        "subW": 169.9,
+        "amountText": "−18.00",
+        "amountFits": true,
+        "rowH": 64
+      },
+      {
+        "text": "每月生活开支　微信　11:02",
+        "lines": 1,
+        "perLine": [
+          15
+        ],
+        "orphan": false,
+        "ellipsized": false,
+        "restVisible": true,
+        "subW": 169.9,
+        "amountText": "−22.50",
+        "amountFits": true,
+        "rowH": 64
+      },
+      {
+        "text": "每月生活开支　银行卡　10:01",
+        "lines": 2,
+        "perLine": [
+          11,
+          5
+        ],
+        "orphan": false,
+        "ellipsized": false,
+        "restVisible": true,
+        "subW": 158.5,
+        "amountText": "−386.00",
+        "amountFits": true,
+        "rowH": 82
+      },
+      {
+        "text": "每月生活开支　支付宝　09:00",
+        "lines": 2,
+        "perLine": [
+          9,
+          7
+        ],
+        "orphan": false,
+        "ellipsized": false,
+        "restVisible": true,
+        "subW": 129.5,
+        "amountText": "−12,345.67",
+        "amountFits": true,
+        "rowH": 82
+      }
+    ],
+    "hits": [
+      {
+        "i": 1,
+        "w": 335,
+        "h": 63.5,
+        "visualW": 335,
+        "visualH": 64,
+        "covered": false
+      },
+      {
+        "i": 2,
+        "w": 335,
+        "h": 63.5,
+        "visualW": 335,
+        "visualH": 64,
+        "covered": false
+      },
+      {
+        "i": 3,
+        "w": 335,
+        "h": 63.5,
+        "visualW": 335,
+        "visualH": 64,
+        "covered": false
+      },
+      {
+        "i": 4,
+        "w": 335,
+        "h": 81.5,
+        "visualW": 335,
+        "visualH": 82,
+        "covered": false
+      },
+      {
+        "i": 5,
+        "w": 335,
+        "h": 83.5,
+        "visualW": 335,
+        "visualH": 82,
+        "covered": false
+      }
+    ]
+  },
+  "15PM": {
+    "rows": [
+      {
+        "text": "每月生活开支　现金　13:04",
+        "lines": 1,
+        "perLine": [
+          15
+        ],
+        "orphan": false,
+        "ellipsized": false,
+        "restVisible": true,
+        "subW": 236.2,
+        "amountText": "−9.99",
+        "amountFits": true,
+        "rowH": 64
+      },
+      {
+        "text": "每月生活开支　12:03",
+        "lines": 1,
+        "perLine": [
+          12
+        ],
+        "orphan": false,
+        "ellipsized": false,
+        "restVisible": true,
+        "subW": 224.9,
+        "amountText": "−18.00",
+        "amountFits": true,
+        "rowH": 64
+      },
+      {
+        "text": "每月生活开支　微信　11:02",
+        "lines": 1,
+        "perLine": [
+          15
+        ],
+        "orphan": false,
+        "ellipsized": false,
+        "restVisible": true,
+        "subW": 224.9,
+        "amountText": "−22.50",
+        "amountFits": true,
+        "rowH": 64
+      },
+      {
+        "text": "每月生活开支　银行卡　10:01",
+        "lines": 1,
+        "perLine": [
+          16
+        ],
+        "orphan": false,
+        "ellipsized": false,
+        "restVisible": true,
+        "subW": 213.5,
+        "amountText": "−386.00",
+        "amountFits": true,
+        "rowH": 64
+      },
+      {
+        "text": "每月生活开支　支付宝　09:00",
+        "lines": 1,
+        "perLine": [
+          16
+        ],
+        "orphan": false,
+        "ellipsized": false,
+        "restVisible": true,
+        "subW": 184.5,
+        "amountText": "−12,345.67",
+        "amountFits": true,
+        "rowH": 64
+      }
+    ],
+    "hits": [
+      {
+        "i": 1,
+        "w": 390,
+        "h": 63.5,
+        "visualW": 390,
+        "visualH": 64,
+        "covered": false
+      },
+      {
+        "i": 2,
+        "w": 390,
+        "h": 63.5,
+        "visualW": 390,
+        "visualH": 64,
+        "covered": false
+      },
+      {
+        "i": 3,
+        "w": 390,
+        "h": 63.5,
+        "visualW": 390,
+        "visualH": 64,
+        "covered": false
+      },
+      {
+        "i": 4,
+        "w": 390,
+        "h": 63.5,
+        "visualW": 390,
+        "visualH": 64,
+        "covered": false
+      },
+      {
+        "i": 5,
+        "w": 390,
+        "h": 65.5,
+        "visualW": 390,
+        "visualH": 64,
+        "covered": false
+      }
+    ]
+  }
+}

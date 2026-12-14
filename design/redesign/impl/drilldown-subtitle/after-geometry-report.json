@@ -1,0 +1,668 @@
+{
+ "14": {
+  "after 「每月生活开支 现金 13:04」单行 / 无孤字（1 行 [15]，省略 false）": {
+   "ok": true,
+   "info": {
+    "text": "每月生活开支　现金　13:04",
+    "lines": 1,
+    "perLine": [
+     15
+    ],
+    "orphan": false,
+    "ellipsized": false,
+    "restVisible": true,
+    "subW": 196.2,
+    "amountText": "−9.99",
+    "amountFits": true,
+    "rowH": 64
+   }
+  },
+  "after 「每月生活开支 现金 13:04」渠道、时间完整、金额完整": {
+   "ok": true,
+   "info": {
+    "text": "每月生活开支　现金　13:04",
+    "lines": 1,
+    "perLine": [
+     15
+    ],
+    "orphan": false,
+    "ellipsized": false,
+    "restVisible": true,
+    "subW": 196.2,
+    "amountText": "−9.99",
+    "amountFits": true,
+    "rowH": 64
+   }
+  },
+  "after 「每月生活开支 12:03」单行 / 无孤字（1 行 [12]，省略 false）": {
+   "ok": true,
+   "info": {
+    "text": "每月生活开支　12:03",
+    "lines": 1,
+    "perLine": [
+     12
+    ],
+    "orphan": false,
+    "ellipsized": false,
+    "restVisible": true,
+    "subW": 184.9,
+    "amountText": "−18.00",
+    "amountFits": true,
+    "rowH": 64
+   }
+  },
+  "after 「每月生活开支 12:03」渠道、时间完整、金额完整": {
+   "ok": true,
+   "info": {
+    "text": "每月生活开支　12:03",
+    "lines": 1,
+    "perLine": [
+     12
+    ],
+    "orphan": false,
+    "ellipsized": false,
+    "restVisible": true,
+    "subW": 184.9,
+    "amountText": "−18.00",
+    "amountFits": true,
+    "rowH": 64
+   }
+  },
+  "after 「每月生活开支 微信 11:02」单行 / 无孤字（1 行 [15]，省略 false）": {
+   "ok": true,
+   "info": {
+    "text": "每月生活开支　微信　11:02",
+    "lines": 1,
+    "perLine": [
+     15
+    ],
+    "orphan": false,
+    "ellipsized": false,
+    "restVisible": true,
+    "subW": 184.9,
+    "amountText": "−22.50",
+    "amountFits": true,
+    "rowH": 64
+   }
+  },
+  "after 「每月生活开支 微信 11:02」渠道、时间完整、金额完整": {
+   "ok": true,
+   "info": {
+    "text": "每月生活开支　微信　11:02",
+    "lines": 1,
+    "perLine": [
+     15
+    ],
+    "orphan": false,
+    "ellipsized": false,
+    "restVisible": true,
+    "subW": 184.9,
+    "amountText": "−22.50",
+    "amountFits": true,
+    "rowH": 64
+   }
+  },
+  "after 「每月生活开支 银行卡 10:01」单行 / 无孤字（1 行 [16]，省略 false）": {
+   "ok": true,
+   "info": {
+    "text": "每月生活开支　银行卡　10:01",
+    "lines": 1,
+    "perLine": [
+     16
+    ],
+    "orphan": false,
+    "ellipsized": false,
+    "restVisible": true,
+    "subW": 173.5,
+    "amountText": "−386.00",
+    "amountFits": true,
+    "rowH": 64
+   }
+  },
+  "after 「每月生活开支 银行卡 10:01」渠道、时间完整、金额完整": {
+   "ok": true,
+   "info": {
+    "text": "每月生活开支　银行卡　10:01",
+    "lines": 1,
+    "perLine": [
+     16
+    ],
+    "orphan": false,
+    "ellipsized": false,
+    "restVisible": true,
+    "subW": 173.5,
+    "amountText": "−386.00",
+    "amountFits": true,
+    "rowH": 64
+   }
+  },
+  "after 「每月生活开支 支付宝 09:00」单行 / 无孤字（1 行 [13]，省略 true）": {
+   "ok": true,
+   "info": {
+    "text": "每月生活开支　支付宝　09:00",
+    "lines": 1,
+    "perLine": [
+     13
+    ],
+    "orphan": false,
+    "ellipsized": true,
+    "restVisible": true,
+    "subW": 144.5,
+    "amountText": "−12,345.67",
+    "amountFits": true,
+    "rowH": 64
+   }
+  },
+  "after 「每月生活开支 支付宝 09:00」渠道、时间完整、金额完整": {
+   "ok": true,
+   "info": {
+    "text": "每月生活开支　支付宝　09:00",
+    "lines": 1,
+    "perLine": [
+     13
+    ],
+    "orphan": false,
+    "ellipsized": true,
+    "restVisible": true,
+    "subW": 144.5,
+    "amountText": "−12,345.67",
+    "amountFits": true,
+    "rowH": 64
+   }
+  },
+  "after 明细行1 热区 ≥44 高（350×63.5）": {
+   "ok": true,
+   "info": {
+    "w": 350,
+    "h": 63.5,
+    "visualW": 350,
+    "visualH": 64,
+    "covered": false
+   }
+  },
+  "after 明细行2 热区 ≥44 高（350×63.5）": {
+   "ok": true,
+   "info": {
+    "w": 350,
+    "h": 63.5,
+    "visualW": 350,
+    "visualH": 64,
+    "covered": false
+   }
+  },
+  "after 明细行3 热区 ≥44 高（350×63.5）": {
+   "ok": true,
+   "info": {
+    "w": 350,
+    "h": 63.5,
+    "visualW": 350,
+    "visualH": 64,
+    "covered": false
+   }
+  },
+  "after 明细行4 热区 ≥44 高（350×63.5）": {
+   "ok": true,
+   "info": {
+    "w": 350,
+    "h": 63.5,
+    "visualW": 350,
+    "visualH": 64,
+    "covered": false
+   }
+  },
+  "after 明细行5 热区 ≥44 高（350×65.5）": {
+   "ok": true,
+   "info": {
+    "w": 350,
+    "h": 65.5,
+    "visualW": 350,
+    "visualH": 64,
+    "covered": false
+   }
+  }
+ },
+ "SE": {
+  "after 「每月生活开支 现金 13:04」单行 / 无孤字（1 行 [15]，省略 false）": {
+   "ok": true,
+   "info": {
+    "text": "每月生活开支　现金　13:04",
+    "lines": 1,
+    "perLine": [
+     15
+    ],
+    "orphan": false,
+    "ellipsized": false,
+    "restVisible": true,
+    "subW": 181.2,
+    "amountText": "−9.99",
+    "amountFits": true,
+    "rowH": 64
+   }
+  },
+  "after 「每月生活开支 现金 13:04」渠道、时间完整、金额完整": {
+   "ok": true,
+   "info": {
+    "text": "每月生活开支　现金　13:04",
+    "lines": 1,
+    "perLine": [
+     15
+    ],
+    "orphan": false,
+    "ellipsized": false,
+    "restVisible": true,
+    "subW": 181.2,
+    "amountText": "−9.99",
+    "amountFits": true,
+    "rowH": 64
+   }
+  },
+  "after 「每月生活开支 12:03」单行 / 无孤字（1 行 [12]，省略 false）": {
+   "ok": true,
+   "info": {
+    "text": "每月生活开支　12:03",
+    "lines": 1,
+    "perLine": [
+     12
+    ],
+    "orphan": false,
+    "ellipsized": false,
+    "restVisible": true,
+    "subW": 169.9,
+    "amountText": "−18.00",
+    "amountFits": true,
+    "rowH": 64
+   }
+  },
+  "after 「每月生活开支 12:03」渠道、时间完整、金额完整": {
+   "ok": true,
+   "info": {
+    "text": "每月生活开支　12:03",
+    "lines": 1,
+    "perLine": [
+     12
+    ],
+    "orphan": false,
+    "ellipsized": false,
+    "restVisible": true,
+    "subW": 169.9,
+    "amountText": "−18.00",
+    "amountFits": true,
+    "rowH": 64
+   }
+  },
+  "after 「每月生活开支 微信 11:02」单行 / 无孤字（1 行 [15]，省略 false）": {
+   "ok": true,
+   "info": {
+    "text": "每月生活开支　微信　11:02",
+    "lines": 1,
+    "perLine": [
+     15
+    ],
+    "orphan": false,
+    "ellipsized": false,
+    "restVisible": true,
+    "subW": 169.9,
+    "amountText": "−22.50",
+    "amountFits": true,
+    "rowH": 64
+   }
+  },
+  "after 「每月生活开支 微信 11:02」渠道、时间完整、金额完整": {
+   "ok": true,
+   "info": {
+    "text": "每月生活开支　微信　11:02",
+    "lines": 1,
+    "perLine": [
+     15
+    ],
+    "orphan": false,
+    "ellipsized": false,
+    "restVisible": true,
+    "subW": 169.9,
+    "amountText": "−22.50",
+    "amountFits": true,
+    "rowH": 64
+   }
+  },
+  "after 「每月生活开支 银行卡 10:01」单行 / 无孤字（1 行 [14]，省略 true）": {
+   "ok": true,
+   "info": {
+    "text": "每月生活开支　银行卡　10:01",
+    "lines": 1,
+    "perLine": [
+     14
+    ],
+    "orphan": false,
+    "ellipsized": true,
+    "restVisible": true,
+    "subW": 158.5,
+    "amountText": "−386.00",
+    "amountFits": true,
+    "rowH": 64
+   }
+  },
+  "after 「每月生活开支 银行卡 10:01」渠道、时间完整、金额完整": {
+   "ok": true,
+   "info": {
+    "text": "每月生活开支　银行卡　10:01",
+    "lines": 1,
+    "perLine": [
+     14
+    ],
+    "orphan": false,
+    "ellipsized": true,
+    "restVisible": true,
+    "subW": 158.5,
+    "amountText": "−386.00",
+    "amountFits": true,
+    "rowH": 64
+   }
+  },
+  "after 「每月生活开支 支付宝 09:00」单行 / 无孤字（1 行 [11]，省略 true）": {
+   "ok": true,
+   "info": {
+    "text": "每月生活开支　支付宝　09:00",
+    "lines": 1,
+    "perLine": [
+     11
+    ],
+    "orphan": false,
+    "ellipsized": true,
+    "restVisible": true,
+    "subW": 129.5,
+    "amountText": "−12,345.67",
+    "amountFits": true,
+    "rowH": 64
+   }
+  },
+  "after 「每月生活开支 支付宝 09:00」渠道、时间完整、金额完整": {
+   "ok": true,
+   "info": {
+    "text": "每月生活开支　支付宝　09:00",
+    "lines": 1,
+    "perLine": [
+     11
+    ],
+    "orphan": false,
+    "ellipsized": true,
+    "restVisible": true,
+    "subW": 129.5,
+    "amountText": "−12,345.67",
+    "amountFits": true,
+    "rowH": 64
+   }
+  },
+  "after 明细行1 热区 ≥44 高（335×63.5）": {
+   "ok": true,
+   "info": {
+    "w": 335,
+    "h": 63.5,
+    "visualW": 335,
+    "visualH": 64,
+    "covered": false
+   }
+  },
+  "after 明细行2 热区 ≥44 高（335×63.5）": {
+   "ok": true,
+   "info": {
+    "w": 335,
+    "h": 63.5,
+    "visualW": 335,
+    "visualH": 64,
+    "covered": false
+   }
+  },
+  "after 明细行3 热区 ≥44 高（335×63.5）": {
+   "ok": true,
+   "info": {
+    "w": 335,
+    "h": 63.5,
+    "visualW": 335,
+    "visualH": 64,
+    "covered": false
+   }
+  },
+  "after 明细行4 热区 ≥44 高（335×63.5）": {
+   "ok": true,
+   "info": {
+    "w": 335,
+    "h": 63.5,
+    "visualW": 335,
+    "visualH": 64,
+    "covered": false
+   }
+  },
+  "after 明细行5 热区 ≥44 高（335×65.5）": {
+   "ok": true,
+   "info": {
+    "w": 335,
+    "h": 65.5,
+    "visualW": 335,
+    "visualH": 64,
+    "covered": false
+   }
+  }
+ },
+ "15PM": {
+  "after 「每月生活开支 现金 13:04」单行 / 无孤字（1 行 [15]，省略 false）": {
+   "ok": true,
+   "info": {
+    "text": "每月生活开支　现金　13:04",
+    "lines": 1,
+    "perLine": [
+     15
+    ],
+    "orphan": false,
+    "ellipsized": false,
+    "restVisible": true,
+    "subW": 236.2,
+    "amountText": "−9.99",
+    "amountFits": true,
+    "rowH": 64
+   }
+  },
+  "after 「每月生活开支 现金 13:04」渠道、时间完整、金额完整": {
+   "ok": true,
+   "info": {
+    "text": "每月生活开支　现金　13:04",
+    "lines": 1,
+    "perLine": [
+     15
+    ],
+    "orphan": false,
+    "ellipsized": false,
+    "restVisible": true,
+    "subW": 236.2,
+    "amountText": "−9.99",
+    "amountFits": true,
+    "rowH": 64
+   }
+  },
+  "after 「每月生活开支 12:03」单行 / 无孤字（1 行 [12]，省略 false）": {
+   "ok": true,
+   "info": {
+    "text": "每月生活开支　12:03",
+    "lines": 1,
+    "perLine": [
+     12
+    ],
+    "orphan": false,
+    "ellipsized": false,
+    "restVisible": true,
+    "subW": 224.9,
+    "amountText": "−18.00",
+    "amountFits": true,
+    "rowH": 64
+   }
+  },
+  "after 「每月生活开支 12:03」渠道、时间完整、金额完整": {
+   "ok": true,
+   "info": {
+    "text": "每月生活开支　12:03",
+    "lines": 1,
+    "perLine": [
+     12
+    ],
+    "orphan": false,
+    "ellipsized": false,
+    "restVisible": true,
+    "subW": 224.9,
+    "amountText": "−18.00",
+    "amountFits": true,
+    "rowH": 64
+   }
+  },
+  "after 「每月生活开支 微信 11:02」单行 / 无孤字（1 行 [15]，省略 false）": {
+   "ok": true,
+   "info": {
+    "text": "每月生活开支　微信　11:02",
+    "lines": 1,
+    "perLine": [
+     15
+    ],
+    "orphan": false,
+    "ellipsized": false,
+    "restVisible": true,
+    "subW": 224.9,
+    "amountText": "−22.50",
+    "amountFits": true,
+    "rowH": 64
+   }
+  },
+  "after 「每月生活开支 微信 11:02」渠道、时间完整、金额完整": {
+   "ok": true,
+   "info": {
+    "text": "每月生活开支　微信　11:02",
+    "lines": 1,
+    "perLine": [
+     15
+    ],
+    "orphan": false,
+    "ellipsized": false,
+    "restVisible": true,
+    "subW": 224.9,
+    "amountText": "−22.50",
+    "amountFits": true,
+    "rowH": 64
+   }
+  },
+  "after 「每月生活开支 银行卡 10:01」单行 / 无孤字（1 行 [16]，省略 false）": {
+   "ok": true,
+   "info": {
+    "text": "每月生活开支　银行卡　10:01",
+    "lines": 1,
+    "perLine": [
+     16
+    ],
+    "orphan": false,
+    "ellipsized": false,
+    "restVisible": true,
+    "subW": 213.5,
+    "amountText": "−386.00",
+    "amountFits": true,
+    "rowH": 64
+   }
+  },
+  "after 「每月生活开支 银行卡 10:01」渠道、时间完整、金额完整": {
+   "ok": true,
+   "info": {
+    "text": "每月生活开支　银行卡　10:01",
+    "lines": 1,
+    "perLine": [
+     16
+    ],
+    "orphan": false,
+    "ellipsized": false,
+    "restVisible": true,
+    "subW": 213.5,
+    "amountText": "−386.00",
+    "amountFits": true,
+    "rowH": 64
+   }
+  },
+  "after 「每月生活开支 支付宝 09:00」单行 / 无孤字（1 行 [16]，省略 false）": {
+   "ok": true,
+   "info": {
+    "text": "每月生活开支　支付宝　09:00",
+    "lines": 1,
+    "perLine": [
+     16
+    ],
+    "orphan": false,
+    "ellipsized": false,
+    "restVisible": true,
+    "subW": 184.5,
+    "amountText": "−12,345.67",
+    "amountFits": true,
+    "rowH": 64
+   }
+  },
+  "after 「每月生活开支 支付宝 09:00」渠道、时间完整、金额完整": {
+   "ok": true,
+   "info": {
+    "text": "每月生活开支　支付宝　09:00",
+    "lines": 1,
+    "perLine": [
+     16
+    ],
+    "orphan": false,
+    "ellipsized": false,
+    "restVisible": true,
+    "subW": 184.5,
+    "amountText": "−12,345.67",
+    "amountFits": true,
+    "rowH": 64
+   }
+  },
+  "after 明细行1 热区 ≥44 高（390×63.5）": {
+   "ok": true,
+   "info": {
+    "w": 390,
+    "h": 63.5,
+    "visualW": 390,
+    "visualH": 64,
+    "covered": false
+   }
+  },
+  "after 明细行2 热区 ≥44 高（390×63.5）": {
+   "ok": true,
+   "info": {
+    "w": 390,
+    "h": 63.5,
+    "visualW": 390,
+    "visualH": 64,
+    "covered": false
+   }
+  },
+  "after 明细行3 热区 ≥44 高（390×63.5）": {
+   "ok": true,
+   "info": {
+    "w": 390,
+    "h": 63.5,
+    "visualW": 390,
+    "visualH": 64,
+    "covered": false
+   }
+  },
+  "after 明细行4 热区 ≥44 高（390×63.5）": {
+   "ok": true,
+   "info": {
+    "w": 390,
+    "h": 63.5,
+    "visualW": 390,
+    "visualH": 64,
+    "covered": false
+   }
+  },
+  "after 明细行5 热区 ≥44 高（390×65.5）": {
+   "ok": true,
+   "info": {
+    "w": 390,
+    "h": 65.5,
+    "visualW": 390,
+    "visualH": 64,
+    "covered": false
+   }
+  }
+ }
+}

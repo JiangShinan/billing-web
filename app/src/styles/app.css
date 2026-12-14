@@ -367,6 +367,18 @@ button {
   color: var(--ink-3t);
   margin-top: 3px;
 }
+/* 副标题单行：长分类名在自己那一格里省略（…），渠道和时间整段保留、不折行（避免末字孤行） */
+.item .s-n {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.item .s-r {
+  flex: none;
+  white-space: nowrap;
+}
 .item .a {
   font: 700 1.1875rem/1.2 var(--f-serif);
   font-variant-numeric: tabular-nums lining-nums;
@@ -1329,9 +1341,11 @@ html[data-toast-slot-on] .toast button {
   opacity: 0;
   font-size: 100px;
 }
-.item .n,
-.item .s {
+.item .n {
   display: block;
+}
+.item .s {
+  display: flex;
 }
 .action .what .a.in {
   color: var(--dai);
