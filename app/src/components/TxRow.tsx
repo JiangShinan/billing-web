@@ -35,15 +35,9 @@ export const TxRow = memo(function TxRow({ tx, cat, fresh, onTap }: Props) {
         {cat?.icon ?? '？'}
       </span>
       <span className="m">
-        {excl ? (
-          <span className="n-x">
-            <ExcludeBadge />
-            <span className="n">{tx.note || name}</span>
-          </span>
-        ) : (
-          <span className="n">{tx.note || name}</span>
-        )}
+        <span className="n">{tx.note || name}</span>
         <span className="s">
+          {excl && <ExcludeBadge />}
           <span className="s-n">{name}</span>
           <span className="s-r">{rest}</span>
         </span>

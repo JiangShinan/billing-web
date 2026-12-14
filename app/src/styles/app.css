@@ -3304,18 +3304,9 @@ li + li > .c-item::before {
   vertical-align: 1px;
   flex: none;
 }
-/* 「不计入」小标放在主文字（备注 / 分类名）前面：副标题留给分类名、渠道、时间，
-   SE 上长分类名 + 小标时分类名不会被挤成一个字，渠道和时间仍完整 */
-.n-x {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-}
-.n-x > .badge.excl {
+/* 「不计入」小标在副标题开头（原设计位置） */
+.s > .badge.excl {
   margin-right: 6px;
-}
-.n-x > .n {
-  min-width: 0;
 }
 /* 带小标的次行：小标 + 文字同一行，放不下时文字省略，不折行 */
 .item.excl .s {
