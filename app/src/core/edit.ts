@@ -49,7 +49,13 @@ export function isDirty(orig: EditFields, next: EditFields): boolean {
 const when = (ms: number) => `${dayTitle(dayKey(ms))} ${clock(ms)}`;
 
 /** “放弃这次修改？”正文：复述改了什么。catName 用来把分类 id 翻成名字 */
-export function describeChanges(orig: EditFields, next: EditFields, catName: (id: string) => string): string {
+export function describeChanges(
+  orig: EditFields,
+  next: EditFields,
+  catName: (id: string) => string,
+  /** 「不计入统计」的改动（US-14）：改一笔里也能改，放弃确认里一并复述 */
+  excl?: { orig: boolean; next: boolean },
+): string {
   const parts: string[] = [];
   if (orig.type !== next.type) parts.push(`类型改为${next.type === 'income' ? '收入' : '支出'}`);
   if (next.amount_cents <= 0) parts.push('金额改动还没输完');
@@ -60,5 +66,6 @@ export function describeChanges(orig: EditFields, next: EditFields, catName: (id
   if (orig.occurred_at !== next.occurred_at) parts.push(`时间改到 ${when(next.occurred_at)}`);
   if (cleanNote(orig.note) !== cleanNote(next.note)) parts.push('备注有改动');
   if (orig.channel !== next.channel) parts.push(`渠道改为${next.channel ? CHANNEL_LABEL[next.channel] : '不填'}`);
+  if (excl && excl.orig !== excl.next) parts.push(excl.next ? '改为不计入统计' : '改回计入统计');
   return `${parts.join('，')}。放弃后保持原样。`;
 }

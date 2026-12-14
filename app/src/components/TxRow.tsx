@@ -26,7 +26,7 @@ export const TxRow = memo(function TxRow({ tx, cat, fresh, onTap }: Props) {
   return (
     <button
       type="button"
-      className={`item${fresh ? ' fresh' : ''}}${excl ? ' excl' : ''}`}
+      className={`item${fresh ? ' fresh' : ''}${excl ? ' excl' : ''}`}
       onClick={() => onTap(tx)}
       aria-label={`${income ? '收入' : '支出'} ${name} ${formatYuan(tx.amount_cents)} 元 ${tx.note}${excl ? '，不计入统计' : ''}`}
       data-testid="tx-row"
@@ -35,9 +35,15 @@ export const TxRow = memo(function TxRow({ tx, cat, fresh, onTap }: Props) {
         {cat?.icon ?? '？'}
       </span>
       <span className="m">
-        <span className="n">{tx.note || name}</span>
+        {excl ? (
+          <span className="n-x">
+            <ExcludeBadge />
+            <span className="n">{tx.note || name}</span>
+          </span>
+        ) : (
+          <span className="n">{tx.note || name}</span>
+        )}
         <span className="s">
-          {excl && <ExcludeBadge />}
           <span className="s-n">{name}</span>
           <span className="s-r">{rest}</span>
         </span>

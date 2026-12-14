@@ -191,7 +191,7 @@ export async function addTransaction(input: NewTx): Promise<Transaction> {
 }
 
 /**
- * 编辑一笔（FR-1.4）：只改 type / 金额 / 分类 / 时间 / 备注 / 渠道，其余字段（来源、不计入、导入信息）原样保留。
+ * 编辑一笔（FR-1.4）：只改 type / 金额 / 分类 / 时间 / 备注 / 渠道 / 不计入（US-14，不传则不改），其余字段（来源、导入信息）原样保留。
  * 走 patchRecord：updated_at 单调递增、device_id 改为本机、入发件箱；不改 last_channel。
  * 返回写入前的整条记录（撤销用的快照）和写入后的记录。记录不存在或已被删除时报错，不会把删掉的记录复活。
  */
@@ -210,12 +210,15 @@ export async function updateTransaction(
       occurred_at: input.occurred_at,
       note: (input.note ?? '').trim().slice(0, 200),
       channel: input.channel ?? null,
+      ...(input.exclude_from_stats === undefined
+        ? {}
+        : { exclude_from_stats: input.exclude_from_stats === 1 ? (1 as const) : (0 as const) }),
     });
     return { before, after };
   });
 }
 
-/** 撤销编辑：把可编辑字段整体恢复成编辑前的快照（不是软删除），同样打戳，LWW 照常 */
+/** 撤销编辑：把可编辑字段（含不计入）整体恢复成编辑前的快照（不是软删除），同样打戳，LWW 照常 */
 export async function restoreTransaction(before: Transaction): Promise<Transaction> {
   return patchRecord<Transaction>('transactions', before.id, {
     type: before.type,
@@ -224,6 +227,7 @@ export async function restoreTransaction(before: Transaction): Promise<Transacti
     occurred_at: before.occurred_at,
     note: before.note,
     channel: before.channel,
+    exclude_from_stats: before.exclude_from_stats,
   });
 }
 

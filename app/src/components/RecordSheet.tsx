@@ -409,7 +409,7 @@ export function RecordSheet({ edit, ranked, lastChannel, onSave, onClose, saveEr
       {discard && orig && nowFields ? (
         <ConfirmSheet
           title="放弃这次修改？"
-          lines={[describeChanges(orig, nowFields, edit!.catName)]}
+          lines={[describeChanges(orig, nowFields, edit!.catName, { orig: origExcl, next: excluded })]}
           confirmLabel="放弃修改"
           cancelLabel="继续修改"
           testId="discard-sheet"

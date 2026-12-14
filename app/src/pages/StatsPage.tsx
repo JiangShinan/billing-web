@@ -109,6 +109,7 @@ export function StatsPage({ month, now, cats, onStep, onBackToCur, onOpenGrid, o
         mainRef={mainRef}
         hidden={drill !== null}
         onDrill={open}
+        onPick={rows.onTap}
       />
       {drill && (
         <Suspense fallback={<main className="scroll drill" aria-busy="true" />}>
@@ -126,6 +127,8 @@ interface MainProps extends Pick<
   mainRef: React.RefObject<HTMLElement | null>;
   hidden: boolean;
   onDrill: (t: DrillTarget) => void;
+  /** 不计入列表里点一行：和明细页点行一样（打开改一笔；退款冲减只提示） */
+  onPick: RowHandlers['onTap'];
 }
 function StatsMain({
   month,
@@ -138,6 +141,7 @@ function StatsMain({
   mainRef,
   hidden,
   onDrill,
+  onPick,
 }: MainProps) {
   const cur = monthKey(now);
   const [type, setType] = useState<TxType>('expense');
@@ -293,7 +297,17 @@ function StatsMain({
         </>
       )}
       {xl && d.excluded.items.length > 0 && (
-        <ExcludedSheet month={month} type={type} list={d.excluded} cats={cats} onClose={() => setXl(false)} />
+        <ExcludedSheet
+          month={month}
+          type={type}
+          list={d.excluded}
+          cats={cats}
+          onClose={() => setXl(false)}
+          onPick={(t) => {
+            setXl(false);
+            onPick(t);
+          }}
+        />
       )}
     </main>
   );

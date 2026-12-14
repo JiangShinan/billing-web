@@ -3287,10 +3287,6 @@ li + li > .c-item::before {
   font-size: var(--t-cap);
   color: var(--ink-3t);
 }
-  .app {
-    --upd-dur: 0.01ms;
-  }
-}
 
 /* ---------- 不计入统计（US-14） ---------- */
 /* 小标（design-system §7A.5）：高 18，sans 12，左右 4，1px ink-3 框 + ink-2 字，2px 圆角 */
@@ -3308,8 +3304,18 @@ li + li > .c-item::before {
   vertical-align: 1px;
   flex: none;
 }
-.s > .badge.excl {
+/* 「不计入」小标放在主文字（备注 / 分类名）前面：副标题留给分类名、渠道、时间，
+   SE 上长分类名 + 小标时分类名不会被挤成一个字，渠道和时间仍完整 */
+.n-x {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.n-x > .badge.excl {
   margin-right: 6px;
+}
+.n-x > .n {
+  min-width: 0;
 }
 /* 带小标的次行：小标 + 文字同一行，放不下时文字省略，不折行 */
 .item.excl .s {
@@ -3352,27 +3358,6 @@ li + li > .c-item::before {
 }
 .excl-chip:disabled {
   opacity: 0.6;
-}
-/* 操作面板里的整行开关 */
-.excl-row {
-  display: flex;
-  align-items: center;
-  gap: var(--s-3);
-  min-height: 56px;
-  padding: 6px 0;
-  border-bottom: 1px dashed var(--line);
-}
-.excl-row .m {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  font-size: var(--t-body);
-}
-.excl-row small {
-  font-size: var(--t-cap);
-  color: var(--ink-3t);
-  margin-top: 2px;
 }
 /* 统计页「另有 N 笔不计入统计」：总览卡下面的虚线纸条，整条可点（≥48 高） */
 .st-excl {
@@ -3459,8 +3444,14 @@ li + li > .c-item::before {
 .xl-list .item {
   min-height: 60px;
 }
-.xl-list .item:active {
-  background: none;
+/* 行现在是按钮：li 之间补回分隔线（原来是 .item + .item） */
+.xl-list li + li .item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 72px;
+  right: 16px;
+  border-top: 1px dashed var(--line);
 }
 .xl-hint {
   padding: 10px var(--pad-x) 0;
