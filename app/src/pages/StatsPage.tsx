@@ -1,4 +1,14 @@
-import { lazy, Suspense, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as PE, type ReactNode } from 'react';
+import {
+  lazy,
+  Suspense,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent as PE,
+  type ReactNode,
+} from 'react';
 import type { Category, Transaction, TxType } from '../core/types';
 import {
   categoryTotals,
@@ -93,7 +103,10 @@ export function StatsPage({ month, now, cats, onStep, onBackToCur, onOpenGrid, o
         onBackToCur={onBackToCur}
         onOpenGrid={onOpenGrid}
         onError={onError}
-        mainRef={mainRef} hidden={drill !== null} onDrill={open} />
+        mainRef={mainRef}
+        hidden={drill !== null}
+        onDrill={open}
+      />
       {drill && (
         <Suspense fallback={<main className="scroll drill" aria-busy="true" />}>
           <CategoryDrill target={drill} cats={cats} now={now} onBack={() => setDrill(null)} rows={rows} />
@@ -103,12 +116,26 @@ export function StatsPage({ month, now, cats, onStep, onBackToCur, onOpenGrid, o
   );
 }
 
-interface MainProps extends Pick<Props, 'month' | 'now' | 'cats' | 'onStep' | 'onBackToCur' | 'onOpenGrid' | 'onError'> {
+interface MainProps extends Pick<
+  Props,
+  'month' | 'now' | 'cats' | 'onStep' | 'onBackToCur' | 'onOpenGrid' | 'onError'
+> {
   mainRef: React.RefObject<HTMLElement | null>;
   hidden: boolean;
   onDrill: (t: DrillTarget) => void;
 }
-function StatsMain({ month, now, cats, onStep, onBackToCur, onOpenGrid, onError, mainRef, hidden, onDrill }: MainProps) {
+function StatsMain({
+  month,
+  now,
+  cats,
+  onStep,
+  onBackToCur,
+  onOpenGrid,
+  onError,
+  mainRef,
+  hidden,
+  onDrill,
+}: MainProps) {
   const cur = monthKey(now);
   const [type, setType] = useState<TxType>('expense');
   // 选中的分类 / 日子跟着月份走：换月后自然回到默认（不用 effect 清状态）

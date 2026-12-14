@@ -215,28 +215,32 @@ export function App() {
             </button>
           </div>
         )}
-        {tab === 'ledger' && <LedgerPage
-          month={month}
-          cur={cur}
-          now={now}
-          txs={txs}
-          cats={cats}
-          freshId={freshId}
-          rows={rows}
-          onStep={step}
-          onBackToCur={() => setMonth(cur)}
-          onOpenGrid={() => setGrid(true)}
-        />}
-        {tab === 'stats' && <StatsPage
-          month={month}
-          now={now}
-          cats={cats}
-          onStep={step}
-          onBackToCur={() => setMonth(cur)}
-          onOpenGrid={() => setGrid(true)}
-          onError={(e) => fail(e, '读取统计')}
-          rows={rows}
-        />}
+        {tab === 'ledger' && (
+          <LedgerPage
+            month={month}
+            cur={cur}
+            now={now}
+            txs={txs}
+            cats={cats}
+            freshId={freshId}
+            rows={rows}
+            onStep={step}
+            onBackToCur={() => setMonth(cur)}
+            onOpenGrid={() => setGrid(true)}
+          />
+        )}
+        {tab === 'stats' && (
+          <StatsPage
+            month={month}
+            now={now}
+            cats={cats}
+            onStep={step}
+            onBackToCur={() => setMonth(cur)}
+            onOpenGrid={() => setGrid(true)}
+            onError={(e) => fail(e, '读取统计')}
+            rows={rows}
+          />
+        )}
         {tab === 'budget' && <ComingSoon title="预算" glyph="预" desc="总预算、分类预算、超支提醒" art={budgetArt} />}
         {tab === 'me' && meSub === null && (
           <MePage
@@ -297,14 +301,7 @@ export function App() {
         )}
       </div>
       {/* toast 在外壳外：导出页打开、外壳 inert 时，5g「已复制全部」仍能看见、能点、能被读屏读到 */}
-      {grid && (
-        <MonthGrid
-          viewing={month}
-          cur={cur}
-          onPick={setMonth}
-          onClose={() => setGrid(false)}
-        />
-      )}
+      {grid && <MonthGrid viewing={month} cur={cur} onPick={setMonth} onClose={() => setGrid(false)} />}
       <Toast toast={toast} onDone={() => setToast(null)} />
     </>
   );

@@ -41,12 +41,20 @@ export function LedgerPage({ month, cur, now, txs, cats, freshId, rows, onStep, 
   return (
     <main className="scroll" aria-labelledby="ledger-title" ref={scroller}>
       <header className="hd hd-led rise">
-        <h1 id="ledger-title">
-          <button type="button" className="mt-h" data-testid="month-title" aria-haspopup="dialog" onClick={onOpenGrid}>
+        {/* h1 的可读名固定为看得见的「十一月 2026」：按钮用 aria-label 补「选择月份」，不用 sr-only 文字
+            （sr-only 会被布局检查判为文字被截断；继承宋体时「选」「择」等字也不在子集里） */}
+        <h1 id="ledger-title" aria-label={`${monthTitle(month)} ${month.slice(0, 4)}`}>
+          <button
+            type="button"
+            className="mt-h"
+            data-testid="month-title"
+            aria-haspopup="dialog"
+            aria-label={`${month.slice(0, 4)} 年 ${Number(month.slice(5))} 月，选择月份`}
+            onClick={onOpenGrid}
+          >
             {monthTitle(month)}
             <small>{month.slice(0, 4)}</small>
             <Icon name="down" />
-            <span className="sr-only">，选择月份</span>
           </button>
         </h1>
         <MonthNav month={month} cur={cur} onStep={onStep} onBackToCur={onBackToCur} />
