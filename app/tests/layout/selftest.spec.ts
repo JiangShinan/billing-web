@@ -36,7 +36,7 @@ test.describe('反向验证：注入问题，检查必须报出', () => {
   test('重叠：金额压到备注上（text 重叠）', async ({ app, layoutOpts }) => {
     await seedRows(app, RICH());
     expect(has(await auditLayout(app, layoutOpts), 'overlap', /./)).toHaveLength(0);
-    await css(app, '[data-testid="tx-row"]:first-child .a{position:relative;left:-150px}');
+    await css(app, '.card > div:first-child [data-testid="tx-row"] .a{position:relative;left:-150px}');
     const r = has(await auditLayout(app, layoutOpts), 'overlap', /span\.a.*重叠 [\d.]+×[\d.]+/);
     expect(r.length, '应报出金额与备注的重叠').toBeGreaterThan(0);
     expect(r[0]!.boxes.length).toBe(2);
@@ -47,7 +47,7 @@ test.describe('反向验证：注入问题，检查必须报出', () => {
     const before = await auditLayout(app, layoutOpts);
     expect(has(before, 'overlap', /tx-row/)).toHaveLength(0);
     expect(has(before, 'covered', /tx-row/)).toHaveLength(0);
-    await css(app, '[data-testid="tx-row"]+[data-testid="tx-row"]{margin-top:-26px}');
+    await css(app, '.card > div + div{margin-top:-26px;position:relative}');
     const res = await auditLayout(app, layoutOpts);
     expect(has(res, 'overlap', /tx-row.*与.*tx-row/).length, '行与行重叠').toBeGreaterThan(0);
     const c = has(res, 'covered', /tx-row.*盖住/);
@@ -59,7 +59,7 @@ test.describe('反向验证：注入问题，检查必须报出', () => {
     const before = await auditLayout(app, layoutOpts);
     expect(has(before, 'out-of-viewport', /./)).toHaveLength(0);
     expect(has(before, 'hscroll', /./)).toHaveLength(0);
-    await css(app, '[data-testid="tx-row"]:first-child .a{position:relative;left:220px}');
+    await css(app, '.card > div:first-child [data-testid="tx-row"] .a{position:relative;left:220px}');
     expect(has(await auditLayout(app, layoutOpts), 'out-of-viewport', /超出视口左右/).length).toBeGreaterThan(0);
     await css(app, '.app{min-width:900px}');
     expect(has(await auditLayout(app, layoutOpts), 'hscroll', /横向滚动/).length).toBeGreaterThan(0);
@@ -70,7 +70,7 @@ test.describe('反向验证：注入问题，检查必须报出', () => {
     expect(has(await auditLayout(app, layoutOpts), 'overflow', /./)).toHaveLength(0);
     await css(
       app,
-      '[data-testid="tx-row"]:first-child .m{max-width:30px;overflow:hidden}[data-testid="tx-row"]:first-child .n{white-space:nowrap}',
+      '.card > div:first-child [data-testid="tx-row"] .m{max-width:30px;overflow:hidden}.card > div:first-child [data-testid="tx-row"] .n{white-space:nowrap}',
     );
     expect(has(await auditLayout(app, layoutOpts), 'overflow', /截断|超出自身容器/).length).toBeGreaterThan(0);
   });
@@ -86,7 +86,7 @@ test.describe('反向验证：注入问题，检查必须报出', () => {
   test('对齐：第二行金额右缘偏 3px', async ({ app, layoutOpts }) => {
     await seedRows(app, RICH());
     expect(has(await auditLayout(app, layoutOpts), 'align', /./)).toHaveLength(0);
-    await css(app, '[data-testid="tx-row"]:nth-child(2) .a{position:relative;left:-3px}');
+    await css(app, '.card > div:nth-child(2) [data-testid="tx-row"] .a{position:relative;left:-3px}');
     const r = has(await auditLayout(app, layoutOpts), 'align', /流水金额右缘.*不齐/);
     expect(r.length, '应报出金额右缘不齐').toBeGreaterThan(0);
     expect(r[0]!.message).toMatch(/= [\d.]+/);
@@ -164,7 +164,7 @@ test.describe('反向验证：注入问题，检查必须报出', () => {
     await seedRows(app, RICH());
     await css(
       app,
-      '[data-testid="tx-row"]{margin-bottom:-20px;position:relative}[data-testid="tx-row"]:first-child{z-index:0}[data-testid="tx-row"]+[data-testid="tx-row"]{z-index:1}',
+      '.card > div{margin-bottom:-20px;position:relative}.card > div:first-child{z-index:0}.card > div + div{z-index:1}',
     );
     const r = has(await auditLayout(app, layoutOpts), 'covered', /tx-row.*盖住/);
     expect(r.length).toBeGreaterThan(0);
@@ -230,7 +230,7 @@ test.describe('反向验证：注入问题，检查必须报出', () => {
 
   test('报告：失败时给出点名元素、坐标、重叠面积，并落盘标注截图', async ({ app, layoutOpts }, info) => {
     await seedRows(app, RICH());
-    await css(app, '[data-testid="tx-row"]:first-child .a{position:relative;left:-150px}');
+    await css(app, '.card > div:first-child [data-testid="tx-row"] .a{position:relative;left:-150px}');
     const err = await expectLayoutClean(app, info, '自测·故意注入的重叠', layoutOpts).then(
       () => null,
       (e: Error) => e,

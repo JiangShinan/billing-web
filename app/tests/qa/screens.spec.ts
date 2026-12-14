@@ -29,9 +29,11 @@ test('TC-UI-1 多尺寸截图与布局检查', async ({ page }, info) => {
   expect.soft(done.y + done.height, '展开“更多”后“完成”仍在视口内').toBeLessThanOrEqual(vh + 0.5);
   await page.getByRole('button', { name: '取消' }).click();
   await expect(page.getByTestId('sheet')).toBeHidden();
+  await expect(page.getByTestId('toast')).toBeHidden({ timeout: 8000 }); // 等导入的 toast 消失，别拍进证据图
   await page.getByTestId('tx-row').first().click();
   await page.waitForTimeout(300);
-  await shot(page, '4-row-actions', p);
+  await shot(page, '4-edit-panel', p); // 点行 = 改一笔面板（行操作单已去掉）
+  await expect(page.getByRole('dialog', { name: '修改记录' })).toBeVisible();
   await page.getByRole('button', { name: '取消' }).click();
   await page.getByRole('button', { name: '我的' }).click();
   await shot(page, '5-me', p); await noOverflow('我的');

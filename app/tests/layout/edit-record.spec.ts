@@ -1,4 +1,4 @@
-// 改一笔（编辑记录，FR-1.4）：布局几何覆盖 + 端到端流程。三机型 × 有无更新提示条。合成数据（「示例·」前缀）。
+// 改一笔（编辑记录，FR-1.4；入口 = 点行，没有行操作单）：布局几何覆盖 + 端到端流程。三机型 × 有无更新提示条。合成数据（「示例·」前缀）。
 // 流程：改金额保存 → 行 / 合计 / 统计同步更新、条数不变；取消（无改动 / 有改动放弃）→ 库里一字不差；提示条随操作单 / 面板收起、关闭后回来。
 // 截图写到 /workspace/jizhang-qa-shots/edit-record/。
 import fs from 'node:fs';
@@ -15,8 +15,7 @@ const shot = async (page: Page, name: string, dev: string, banner: boolean) => {
 };
 async function openEdit(page: Page, row = 0) {
   await page.getByTestId('tx-row').nth(row).click();
-  await expect(page.getByTestId('row-actions')).toBeVisible();
-  await page.getByTestId('row-edit').click();
+  await expect(page.getByTestId('row-actions')).toHaveCount(0);
   await expect(sheet(page)).toBeVisible();
   await settleAnimations(page);
 }
@@ -43,14 +42,6 @@ for (const banner of [false, true]) {
     if (banner) await showUpdateBanner(app);
   };
   test.describe('改一笔·布局' + tag, () => {
-    test('操作单（编辑这笔 / 删除这笔 / 取消）', async ({ app, layoutOpts }, info) => {
-      await ready(app);
-      await app.getByTestId('tx-row').first().click();
-      await expect(app.getByTestId('row-edit')).toBeVisible();
-      await settleAnimations(app);
-      await shot(app, 'actions', DEV[info.project.name]!, banner);
-      await expectLayoutClean(app, info, '改一笔·操作单' + tag, layoutOpts);
-    });
     test('面板·预填', async ({ app, layoutOpts }, info) => {
       await ready(app);
       await openEdit(app);
@@ -186,12 +177,10 @@ for (const banner of [false, true]) {
       if (banner) await expect(app.getByTestId('update-banner')).toBeVisible();
     });
     if (banner)
-      test('提示条：开操作单 / 面板时收起，关掉后回来', async ({ app }) => {
+      test('提示条：点行打开改一笔面板时收起，关掉后回来', async ({ app }) => {
         await ready(app);
         await expect(app.getByTestId('update-banner')).toBeVisible();
         await app.getByTestId('tx-row').first().click();
-        await expect(app.getByTestId('update-banner')).toBeHidden();
-        await app.getByTestId('row-edit').click();
         await expect(sheet(app)).toBeVisible();
         await expect(app.getByTestId('update-banner')).toBeHidden();
         await sheet(app).getByRole('button', { name: '取消' }).click();

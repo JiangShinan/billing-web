@@ -129,8 +129,7 @@ test('删除与撤销', async ({ page }) => {
   await fab.click();
   await keys(page, '9');
   await page.locator('.cat', { hasText: '购物' }).click();
-  await page.getByTestId('tx-row').first().click();
-  await page.getByRole('button', { name: '删除这笔' }).click();
+  await page.getByRole('button', { name: /^删除，购物/ }).press('Enter'); // 读屏删除（点行现在是改一笔）
   await expect(page.getByTestId('tx-row')).toHaveCount(0);
   await page.getByTestId('toast').getByRole('button', { name: '撤销' }).click();
   await expect(page.getByTestId('tx-row')).toHaveCount(1);

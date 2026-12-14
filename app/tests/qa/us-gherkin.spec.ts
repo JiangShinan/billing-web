@@ -145,8 +145,8 @@ test('US-07 TC-07-1 本月合计卡：支出 ¥1,234.50 收入 ¥100.00 结余 �
 test('删除 + 5 秒撤销（试用指南 §3）', async ({ page }) => {
   await open(page);
   await record(page, '9', '购物');
-  await page.getByTestId('tx-row').first().click();
-  await page.getByRole('button', { name: '删除这笔' }).click();
+  // 删除入口：左滑 / 读屏删除按钮（点行现在是改一笔）；这里走读屏删除，左滑在 e2e/swipe-delete 和 layout/swipe-delete 覆盖
+  await page.getByRole('button', { name: '删除，购物 9元' }).press('Enter');
   await expect(page.getByTestId('tx-row')).toHaveCount(0);
   await expect(page.getByTestId('sum-expense')).toHaveText('¥0.00');
   await page.getByTestId('toast').getByRole('button', { name: '撤销' }).click();

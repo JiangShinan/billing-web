@@ -178,7 +178,7 @@ test('点击区复测：各状态实际点击区 ≥ 44×44（::before 扩展计
       },
     ],
     [
-      '操作单',
+      '改一笔面板',
       async () => {
         await page.getByRole('button', { name: '取消', exact: true }).click();
         await expect(page.getByTestId('sheet')).toBeHidden();
@@ -189,7 +189,7 @@ test('点击区复测：各状态实际点击区 ≥ 44×44（::before 扩展计
     [
       '我的',
       async () => {
-        await page.getByRole('dialog', { name: '这笔记录' }).getByRole('button', { name: '取消' }).click();
+        await page.getByRole('dialog', { name: '修改记录' }).getByRole('button', { name: '取消' }).click();
         await page.getByRole('button', { name: '我的' }).click();
       },
     ],
@@ -209,7 +209,7 @@ test('点击区复测：各状态实际点击区 ≥ 44×44（::before 扩展计
   expect.soft(bad, '实际点击区 < 44×44').toEqual([]);
 });
 
-test('观察：保存后 5 秒内 toast 是否盖住操作单按钮（只记录，不判失败）', async ({ page }, info) => {
+test('观察：保存后 5 秒内 toast 是否盖住改一笔面板的按钮（只记录，不判失败）', async ({ page }, info) => {
   await open(page);
   await page.getByTestId('fab').click();
   await keys(page, '35');
@@ -217,7 +217,7 @@ test('观察：保存后 5 秒内 toast 是否盖住操作单按钮（只记录�
   await expect(page.getByTestId('toast')).toBeVisible();
   await page.getByTestId('tx-row').first().click();
   await page.waitForTimeout(300);
-  const h = (await measureHits(page)).filter((x) => ['删除这笔', '取消', '撤销'].includes(x.label));
+  const h = (await measureHits(page)).filter((x) => ['取消', '保存', '撤销'].includes(x.label));
   record(info.project.name, 'toast-over-actions', h);
   await shot(page, 'obs-toast-over-actions', info.project.name);
   info.annotations.push({

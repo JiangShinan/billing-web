@@ -22,8 +22,12 @@ async function seedUi(page: Page) {
   await page.locator('.cat', { hasText: '报销' }).click();
   await expect(page.getByTestId('sheet')).toBeHidden();
   // 删除一笔（软删除也应随备份走）
-  await page.getByTestId('tx-row').filter({ hasText: '日用' }).click();
-  await page.getByRole('button', { name: '删除这笔' }).click();
+  // 读屏删除按钮紧跟在该行后面（行点击现在是改一笔）
+  await page
+    .getByTestId('tx-row')
+    .filter({ hasText: '日用' })
+    .locator('xpath=ancestor::div[@data-testid="swipe-row"]/following-sibling::button[@data-testid="sr-delete"]')
+    .press('Enter');
   await expect(page.getByTestId('tx-row')).toHaveCount(4);
 }
 const sums = async (page: Page) => ({

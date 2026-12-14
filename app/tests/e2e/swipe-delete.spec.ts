@@ -135,11 +135,34 @@ test('左滑停驻露出 72px「删除」，点它删除；5 秒内撤销，记�
   await expect(sw.locator('[data-testid="swipe-del"]')).toHaveText('删除');
   const w = await sw.locator('[data-testid="swipe-del"]').evaluate((el) => el.getBoundingClientRect().width);
   expect(w).toBeGreaterThanOrEqual(70);
-  // 不用 .click()：Playwright 点击前可能滚动页面，而列表一滚动就收起已展开的行（偶发失败）。
-  // 先确认「删除」已完整在视口内，再用元素自身的 click()，不会触发滚动。
+  // 不用 locator.click()：Playwright 点击前可能滚动页面，而列表一滚动就收起已展开的行（偶发失败）。
+  // 用真实指针点「删除」中心（不滚动）：先等停驻动画结束，再确认中心点命中的确实是这个按钮（被盖住就失败），然后鼠标按下 / 抬起。
+  // 不用 el.click()：它绕过命中测试，按钮被盖住也会通过。
   const del = sw.locator('[data-testid="swipe-del"]');
   await expect(del).toBeInViewport({ ratio: 1 });
-  await del.evaluate((el) => (el as HTMLElement).click());
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.playState !== 'finished' && a.effect?.getComputedTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
+  );
+  const db = (await del.boundingBox())!;
+  const cx = db.x + db.width / 2;
+  const cy = db.y + db.height / 2;
+  expect(
+    await del.evaluate(
+      (el, p) => {
+        const [x, y] = p as [number, number];
+        const t = document.elementFromPoint(x, y);
+        return !!t && (t === el || el.contains(t));
+      },
+      [cx, cy],
+    ),
+    '「删除」中心点应命中按钮本身',
+  ).toBe(true);
+  await page.mouse.click(cx, cy);
   await expect(page.getByTestId('tx-row')).toHaveCount(1);
   await expect(page.getByTestId('tx-row').first()).toContainText('地铁');
   await expect(page.getByTestId('toast')).toContainText('已删除 餐饮 ¥35.00');

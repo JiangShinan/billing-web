@@ -47,7 +47,7 @@ const SCREENS: [string, (p: Page) => Promise<void>][] = [
     },
   ],
   [
-    '行操作面板',
+    '点行打开改一笔面板',
     async (p) => {
       await seed(p);
       await p.getByTestId('tx-row').first().click();

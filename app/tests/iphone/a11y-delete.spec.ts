@@ -1,13 +1,11 @@
 // 读屏删除入口（设计 §3A.6 ②，v1.2.2）：每条流水行后面紧跟一个视觉隐藏、只对读屏可见的「删除」按钮，
 // aria-label「删除，{分类} {金额}元」；焦点顺序紧跟该行；删完焦点到 toast 的「撤销」。
-// 当前未实现，标预期失败，负责人：前端。
+// 已实现（feat/swipe-delete，LedgerRow 的 sr-delete）；原来的 3 个 test.fail 已去掉（main 2558aae 上这 3 条真失败，本分支真通过，见 QA 报告的反向验证）。
 import { expect, seed, test } from './fixtures';
 
-const NOT_YET = '读屏删除按钮未实现（前端，§3A.6 ②）';
 const T = { timeout: 2000 };
 
 test('每行一个读屏删除按钮，名字「删除，餐饮 32元」，视觉隐藏但不对读屏隐藏', async ({ app }) => {
-  test.fail(true, NOT_YET);
   await seed(app);
   const rows = await app.getByTestId('tx-row').count();
   const del = app.getByRole('button', { name: /^删除，/ });
@@ -18,7 +16,6 @@ test('每行一个读屏删除按钮，名字「删除，餐饮 32元」，视�
 });
 
 test('焦点顺序：每行后面紧跟的可聚焦元素就是它的删除按钮', async ({ app }) => {
-  test.fail(true, NOT_YET);
   await seed(app);
   const ok = await app.evaluate(() => {
     const f = [...document.querySelectorAll<HTMLElement>('button, a[href], input, [tabindex]:not([tabindex="-1"])')];
@@ -31,7 +28,6 @@ test('焦点顺序：每行后面紧跟的可聚焦元素就是它的删除按�
 });
 
 test('用读屏删除按钮删一笔 → 少一行，焦点落到 toast「撤销」', async ({ app }) => {
-  test.fail(true, NOT_YET);
   await seed(app);
   const n = await app.getByTestId('tx-row').count();
   const del = app.getByRole('button', { name: /^删除，/ }).first();

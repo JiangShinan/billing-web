@@ -61,30 +61,35 @@ test.describe('明细', () => {
     await scrollEnd(app);
     await check('明细·有数据·滚到底', { page: app, opts: layoutOpts, info });
   });
-  test('行操作弹层', async ({ app, layoutOpts }, info) => {
+  // 点行 = 改一笔（行操作单已去掉）；面板本身的全规则覆盖在 edit-record.spec，这里只留两条数据形态不同的入口
+  test('点行打开改一笔（大金额那条）', async ({ app, layoutOpts }, info) => {
     await seedRows(app, RICH());
-    await app.getByTestId('tx-row').nth(4).click(); // 大金额那条
-    await expect(app.getByTestId('row-actions')).toBeVisible();
-    await check('明细·行操作', { page: app, opts: layoutOpts, info });
+    await app.getByTestId('tx-row').nth(4).click();
+    await expect(app.getByRole('dialog', { name: '修改记录' })).toBeVisible();
+    await check('明细·点行改一笔', { page: app, opts: layoutOpts, info });
   });
-  test('行操作弹层·长备注', async ({ app, layoutOpts }, info) => {
+  test('点行打开改一笔·长备注', async ({ app, layoutOpts }, info) => {
     await seedRows(app, RICH());
     await app.getByTestId('tx-row').nth(5).click();
-    await expect(app.getByTestId('row-actions')).toBeVisible();
-    await check('明细·行操作·长备注', { page: app, opts: layoutOpts, info });
+    await expect(app.getByRole('dialog', { name: '修改记录' })).toBeVisible();
+    await check('明细·点行改一笔·长备注', { page: app, opts: layoutOpts, info });
   });
   test('删除后 toast（已删除·撤销）', async ({ app, layoutOpts }, info) => {
     await seedRows(app, RICH());
-    await app.getByTestId('tx-row').first().click();
-    await app.getByRole('button', { name: '删除这笔' }).click();
+    await app
+      .getByRole('button', { name: /^删除，/ })
+      .first()
+      .press('Enter'); // 读屏删除
     await showsToast(app, '已删除');
     await check('明细·删除后 toast', { page: app, opts: layoutOpts, info });
   });
   test('删除失败·错误条', async ({ app, layoutOpts }, info) => {
     await seedRows(app, RICH());
-    await app.getByTestId('tx-row').first().click();
     await failWrites(app, true);
-    await app.getByRole('button', { name: '删除这笔' }).click();
+    await app
+      .getByRole('button', { name: /^删除，/ })
+      .first()
+      .press('Enter');
     await expect(app.getByTestId('errbar')).toBeVisible();
     await check('明细·删除失败错误条', { page: app, opts: layoutOpts, info });
   });
@@ -342,18 +347,20 @@ test.describe('分类下钻', () => {
     await openDrill(app, '居住');
     await check('下钻·极端大金额', { page: app, opts: layoutOpts, info });
   });
-  test('行操作弹层', async ({ app, layoutOpts }, info) => {
+  test('点行打开改一笔', async ({ app, layoutOpts }, info) => {
     await seedRows(app, RICH());
     await openDrill(app, '餐饮');
     await app.getByTestId('tx-row').first().click();
-    await expect(app.getByTestId('row-actions')).toBeVisible();
-    await check('下钻·行操作', { page: app, opts: layoutOpts, info });
+    await expect(app.getByRole('dialog', { name: '修改记录' })).toBeVisible();
+    await check('下钻·点行改一笔', { page: app, opts: layoutOpts, info });
   });
   test('删光后空状态 + 已删除 toast', async ({ app, layoutOpts }, info) => {
     await seedRows(app, RICH());
     await openDrill(app, '居住'); // 本月只有一笔房租
-    await app.getByTestId('tx-row').first().click();
-    await app.getByRole('button', { name: '删除这笔' }).click();
+    await app
+      .getByRole('button', { name: /^删除，/ })
+      .first()
+      .press('Enter');
     await expect(app.getByTestId('drill-empty')).toBeVisible();
     await showsToast(app, '已删除');
     await check('下钻·空状态 + toast', { page: app, opts: layoutOpts, info });

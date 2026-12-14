@@ -70,7 +70,7 @@ async function hotzones(page: Page): Promise<Finding[]> {
   });
 }
 
-test('TC-A11Y-1/2/3 axe + 对比度 + 热区（明细 / 记一笔 / 收入 / 操作单 / toast / 我的 / 错误条）', async ({ page }, info) => {
+test('TC-A11Y-1/2/3 axe + 对比度 + 热区（明细 / 记一笔 / 收入 / 改一笔面板 / toast / 我的 / 错误条）', async ({ page }, info) => {
   // BUG-M3-05（热区 < 44）与 BUG-M3-06（label-content-name-mismatch）修复前预期失败；明细见 a11y-<设备>.json
   test.fail(true, 'BUG-M3-05 / BUG-M3-06');
   await open(page);
@@ -80,7 +80,7 @@ test('TC-A11Y-1/2/3 axe + 对比度 + 热区（明细 / 记一笔 / 收入 / 操
     '记一笔-支出': async () => { await page.getByTestId('fab').click(); await keys(page, '35'); },
     '记一笔-收入': async () => { await page.getByRole('button', { name: '收入' }).click(); },
     '保存后toast': async () => { await page.locator('.cat', { hasText: '报销' }).click(); await expect(page.getByTestId('toast')).toBeVisible(); },
-    '操作单': async () => { await page.getByTestId('tx-row').first().click(); await expect(page.getByRole('dialog', { name: '这笔记录' })).toBeVisible(); },
+    '改一笔面板': async () => { await page.getByTestId('tx-row').first().click(); await expect(page.getByRole('dialog', { name: '修改记录' })).toBeVisible(); },
     '我的': async () => { await page.getByRole('button', { name: '取消' }).click(); await page.getByRole('button', { name: '我的' }).click(); },
     '错误条': async () => { await page.getByTestId('import-json').setInputFiles(FIX('other-app.json')); await expect(page.getByRole('alert')).toBeVisible(); },
   };

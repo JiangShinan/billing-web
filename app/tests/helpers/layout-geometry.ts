@@ -180,6 +180,16 @@ function pageAudit(o: PageOpts): AuditResult {
     }
     return true;
   };
+  // 左滑删除（SwipeRow）：.swipe-body 被 translateX 推向左，露出右侧「删除」，行内容超出左缘的部分被外层 .swipe（overflow:hidden）裁掉——这是设计。
+  // 只对「正在左滑 / 已停驻」的行放宽三件事：行内容的 out-of-viewport、金额右缘对齐、拖动中「删除」键被行内容盖住（手指还没松，点不了）。
+  // 停驻后的「删除」键与行不重叠、点击区、Dock / toast 遮挡等其余规则照常检查。
+  const swipedRow = (el: Element) => {
+    const b = el.closest('.swipe-body');
+    if (!b) return false;
+    const t = getComputedStyle(b).transform;
+    return !!t && t !== 'none' && Math.abs(new DOMMatrixReadOnly(t).m41) > 0.5;
+  };
+  const dragging = (el: Element) => !!el.closest('.swipe.dragging');
   const clipOf = (el: Element, r0: R): R | null => {
     let r: R | null = inter(r0, { left: 0, top: 0, right: vw, bottom: vh });
     if (getComputedStyle(el).position === 'fixed') return r;
@@ -325,6 +335,7 @@ function pageAudit(o: PageOpts): AuditResult {
   const STRIP = 12;
   for (const u of uis) {
     const { el, ctrl, clip, raw } = u;
+    if (dragging(el) && el.matches('.swipe-del')) continue; // 拖动中：「删除」键在行内容下面，手指没松
     const owns = (h: Element | null) =>
       !!h &&
       (h === el ||
@@ -580,6 +591,17 @@ function pageAudit(o: PageOpts): AuditResult {
       const b = items[j]!;
       if (a.el === b.el || a.el.contains(b.el) || b.el.contains(a.el)) continue;
       if (allowOverlap(a.el) || allowOverlap(b.el)) continue;
+      if (
+        (a.el.matches('.swipe-del') &&
+          dragging(a.el) &&
+          swipedRow(b.el) &&
+          a.el.closest('.swipe') === b.el.closest('.swipe')) ||
+        (b.el.matches('.swipe-del') &&
+          dragging(b.el) &&
+          swipedRow(a.el) &&
+          a.el.closest('.swipe') === b.el.closest('.swipe'))
+      )
+        continue;
       const la = layerOf(a.el);
       const lb = layerOf(b.el);
       if (la !== lb) {
@@ -626,7 +648,7 @@ function pageAudit(o: PageOpts): AuditResult {
       }
       return false;
     })();
-    if (!hs && !sx && !inToast(it.el) && (raw.left < -0.5 || raw.right > vw + 0.5))
+    if (!hs && !sx && !inToast(it.el) && !swipedRow(it.el) && (raw.left < -0.5 || raw.right > vw + 0.5))
       add('out-of-viewport', 'error', `${desc(it.el)} 超出视口左右：${rs(raw)}（视口宽 ${vw}）`, [box(raw)]);
     if (!hs && !scrolls(it.el)) {
       if ((raw.top < -3 || raw.bottom > vh + 3) && !(dlg && dlg.scrollHeight > dlg.clientHeight))
@@ -847,7 +869,7 @@ function pageAudit(o: PageOpts): AuditResult {
   for (const g of o.align) {
     const tol = g.tol ?? 1;
     const els = [...document.querySelectorAll(g.selector)].filter((el) => {
-      if (!inScope(el) || !shown(el)) return false;
+      if (!inScope(el) || !shown(el) || swipedRow(el)) return false;
       const r = rect(el);
       const c = clipOf(el, r);
       if (!c) return false;
