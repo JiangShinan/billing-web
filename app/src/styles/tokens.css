@@ -21,6 +21,8 @@
   --scrim: rgba(30, 27, 22, 0.32);
   --ink-press: #3a342a;
   --zhu-on-ink: #f08a7e;
+  /* 预算 v1（待设计确认）：墨底上的“注意”色，#e3b47c 在 hero 墨底上约 8:1 */
+  --warn-on-ink: #e3b47c;
   /* v1.3 账册版 */
   --paper-hi: #fbf8ee;
   --line: #e6dcc6;

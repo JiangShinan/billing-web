@@ -3465,3 +3465,240 @@ li + li > .c-item::before {
   color: var(--ink-3t);
   border-top: 1px dashed var(--line);
 }
+
+
+/* ── 预算页 v1（design-system §8.1 / §8.2 / §8.7；§7A.2 进度条）── */
+.bd-hr {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-width: 0;
+}
+.bd-ro {
+  font: 500 var(--t-cap)/1 var(--f-sans);
+  color: var(--ink-2);
+  border: 1px solid var(--ink-2);
+  border-radius: 6px;
+  padding: 4px 6px;
+  white-space: nowrap;
+}
+.bd-edit {
+  min-width: 44px;
+  height: 44px;
+  font-size: var(--t-sub);
+  color: var(--ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.bd-set {
+  width: auto;
+  min-width: 168px;
+  padding: 0 var(--s-6);
+}
+.bd-card {
+  position: relative;
+  background: var(--paper-hi);
+  border-radius: var(--r-card);
+  box-shadow: var(--sh-1);
+  border-top: 2px solid var(--ink);
+  padding: 4px 18px 16px;
+}
+.bd-hero {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 14px 0 6px;
+  min-height: 44px;
+}
+.bd-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s-2);
+  font-size: var(--t-sub);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.bd-of {
+  font-variant-numeric: tabular-nums;
+}
+.bd-big {
+  display: block;
+  font: 700 2.75rem/1.1 var(--f-serif);
+  font-variant-numeric: tabular-nums lining-nums;
+  margin-top: 8px;
+  white-space: nowrap;
+}
+.bd-big small {
+  font-size: 0.45em;
+  margin-right: 6px;
+  vertical-align: 0.4em;
+}
+.bd-big .yen {
+  font-size: 0.5em;
+  vertical-align: 0.38em;
+  color: var(--ink-2);
+}
+.bd-big.over,
+.bd-big.over .yen,
+.bd-cols b.over {
+  color: var(--zhu);
+}
+.bd-track {
+  position: relative;
+  padding: 10px 0 22px;
+}
+.bd-today {
+  position: absolute;
+  bottom: 2px;
+  left: clamp(0px, calc(var(--x) - 36px), calc(100% - 72px));
+  width: 72px;
+  text-align: center;
+  font-size: var(--t-cap);
+  color: var(--ink-2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.pbar {
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: 0 0 0 1px var(--ink-3) inset;
+}
+.pbar > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--ink);
+}
+.pbar.warn > i {
+  background: var(--warn);
+}
+.pbar.over > i {
+  background: var(--zhu);
+}
+.pbar .tick {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  left: var(--x);
+  width: 1px;
+  background: var(--ink-2);
+}
+.bd-cols {
+  display: flex;
+  border-top: 1px dashed var(--line);
+  padding-top: 12px;
+}
+.bd-cols > span {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 2px;
+  font-size: var(--t-sub);
+  color: var(--ink-2);
+}
+.bd-cols > span + span {
+  border-left: 1px solid var(--line);
+  padding-left: 14px;
+}
+.bd-cols .kl {
+  flex-basis: 100%;
+  margin-bottom: 2px;
+}
+.bd-cols b {
+  font: 700 1.125rem/1.2 var(--f-serif);
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.bd-cols small {
+  font-size: var(--t-cap);
+  white-space: nowrap;
+}
+.bd-note {
+  margin-top: 10px;
+  font-size: var(--t-sub);
+  color: var(--warn);
+}
+
+/* 明细概览卡的预算行（§8.6）：一行字 + 2px 细条，墨底配色 */
+.sum .bl {
+  margin-top: 12px;
+  font-size: 13px;
+  color: rgba(246, 241, 228, 0.8);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.sum .bl.warn {
+  color: var(--warn-on-ink);
+}
+.sum .bl.over {
+  color: var(--zhu-on-ink);
+}
+.bl-bar {
+  display: block;
+  position: relative;
+  height: 2px;
+  margin-top: 6px;
+  background: rgba(246, 241, 228, 0.16);
+  border-radius: 1px;
+  overflow: hidden;
+}
+.bl-bar > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--paper);
+}
+.bl.warn .bl-bar > i {
+  background: var(--warn-on-ink);
+}
+.bl.over .bl-bar > i {
+  background: var(--zhu-on-ink);
+}
+
+/* 预算面板（§8.2）：外壳沿用记一笔面板 */
+.bsheet .bs-title {
+  font: 600 var(--t-body)/1 var(--f-sans);
+  white-space: nowrap;
+}
+.bsheet .top .x {
+  width: 64px;
+  min-height: 44px;
+  text-align: left;
+}
+.bsheet .top span.x {
+  display: block;
+}
+.bsheet .amt .v.fresh {
+  background: var(--zhu-wash);
+  border-radius: 6px;
+}
+.bs-hint {
+  text-align: left;
+  font-size: var(--t-cap);
+}
+.bs-clear {
+  align-self: center;
+  min-height: 44px;
+  margin-top: var(--s-4);
+  padding: 0 var(--s-4);
+  font-size: var(--t-sub);
+  color: var(--ink-2);
+}
+.bkeys .ok {
+  grid-column: 4;
+  grid-row: 2 / span 3;
+  height: auto;
+}
+.bkeys .zero {
+  grid-column: span 2;
+}
+/* 预算页头的翻月键：比 44 多 2px，免得 0.5px 取样在边缘少半格（页头还要放“只读”和“编辑”，药丸本身不加宽） */
+.bd-hr .msw button {
+  width: 46px;
+  margin: 0 -1px;
+}

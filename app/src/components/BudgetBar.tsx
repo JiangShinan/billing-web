@@ -14,7 +14,17 @@ export function barText(s: BudgetStatus): string {
  * 预算进度条（design-system §7A.2）：轨道 8px，填充三档（< 80% 墨、80–99% --warn、≥ 100% 满格朱红）；
  * tick 是时间进度（千分），当月才画，刻度是 1px ink-2 竖线，上下各高出 3px。
  */
-export function ProgressBar({ s, tick, thin, testId }: { s: BudgetStatus; tick?: number | null; thin?: boolean; testId?: string }) {
+export function ProgressBar({
+  s,
+  tick,
+  thin,
+  testId,
+}: {
+  s: BudgetStatus;
+  tick?: number | null;
+  thin?: boolean;
+  testId?: string;
+}) {
   const fill = barPermille(s);
   return (
     <div

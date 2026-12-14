@@ -67,7 +67,13 @@ export function BudgetPage({ now, onEdit, onError }: Props) {
       </header>
       {v === null &&
         (isCur ? (
-          <EmptyState glyph="预" title="还没有设预算" desc="给每月花销定个总预算，快超出时会提醒你" testId="empty" art={budgetArt}>
+          <EmptyState
+            glyph="预"
+            title="还没有设预算"
+            desc="给每月花销定个总预算，快超出时会提醒你"
+            testId="empty"
+            art={budgetArt}
+          >
             <button type="button" className="btn primary bd-set" onClick={() => onEdit(null)} data-testid="budget-set">
               设置月预算
             </button>
