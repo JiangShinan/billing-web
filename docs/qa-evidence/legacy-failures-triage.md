@@ -89,11 +89,12 @@
 - **验证**：`sw-update-webkit` + `sw-update-chromium`（`-g 提示条占位置`）5 / 5 通过。
 - **产品**：无问题。
 
-### F. 导出页 SE 上 toast 盖住「重试分享」（①，待 fix/export-toast-clear）
+### F. 导出页 SE 上 toast 盖住「重试分享」（①，已修：fix/export-toast-clear）
 - **用例**：`tests/layout/pages.spec.ts`「分享被拒·重试按钮」，仅 `iphonese-webkit`（375×667）。14 / 15PM 通过。已标 `test.fail`。
 - **现象**：分享被拒后 toast「分享未完成」盖住 `export-retry`「重试分享 JSON」88%（盒子 306×44，被盖区域 y 435.5–474），按钮不可点。确定可复现。
 - **原因**：`.xpg-body` 的 padding 未计入 `--toast-clear`。导出页是 dialog，布局检查把其中的按钮当非滚动层，toast 遮挡算失败。
-- **待修**：`fix/export-toast-clear`。建议给 `.xpg-body` 的 `padding-bottom` 加上 `max(var(--s-4), var(--toast-clear, 0px))`。修好后反向验证再去掉 `test.fail`。
+- **修复**：`fix/export-toast-clear`：`.xpg-body` 的 `padding-bottom` 改为 `max(var(--s-4), var(--toast-clear, 0px))`，被盖住时只滚到按钮露出。
+- **结果**：已去掉 `test.fail`。反向验证：修复前（main f2f47aa）去掉标记后 SE 失败（toast 盖住 88%），14 / 15PM 通过；修复后三机型通过。JSON / CSV、带 / 不带更新提示条，SE 上「重试分享」306×44，44×44 采样 484/484 命中，按钮底缘在 toast 上方 11.5px，点一下分享成功。
 
 ## 不属于上述 22 条、但相关的说明
 
