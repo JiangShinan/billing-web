@@ -74,8 +74,8 @@ for (const dev of DEVICES) {
   await tab(p, '我的');
   await p.evaluate(() => { document.querySelector('main.scroll').scrollTop = 0; });
   await p.waitForTimeout(200);
-  // 粘性「有新版本」toast（版本行此时在视口外）
-  await p.evaluate(() => window.dispatchEvent(new CustomEvent('jz:need-refresh', { detail: () => {} })));
+  // main 已把「有新版本」改成顶部提示条，toast 不再承载它；用恢复成功 toast（无按钮，2 秒）量位置
+  await p.getByTestId('import-json').setInputFiles({ name: 'extra.json', mimeType: 'application/json', buffer: extra() });
   const toast = p.getByTestId('toast');
   await toast.waitFor();
   await settle(p);
@@ -86,6 +86,7 @@ for (const dev of DEVICES) {
     const ver = document.querySelector('[data-testid="app-version"]').getBoundingClientRect();
     const hit = document.elementFromPoint(rec.left + rec.width / 2, rec.top + rec.height / 2);
     return {
+      toastTop: Math.round(t.top),
       toastBottom: Math.round(t.bottom),
       dockTop: Math.round(dock.top),
       recTop: Math.round(rec.top),
@@ -95,14 +96,11 @@ for (const dev of DEVICES) {
       versionTop: Math.round(ver.top),
       vh: innerHeight,
       versionOffscreen: ver.top >= innerHeight,
+      banner: !!document.querySelector('[data-testid="update-banner"]'),
     };
   });
   check(D, '我的（滚动位置 0）：toast 在 Dock 和「记」之上，不拦截记一笔', toastGeo.clearDock && toastGeo.clearFab && toastGeo.fabCenterHit === 'fab', toastGeo);
   await shot(p, out, D, '1-me-toast-over-dock');
-  const undoHit = await sampledHit(toast.getByRole('button', { name: '刷新' }));
-  check(D, `toast「刷新」点击区 ≥44×44（${undoHit.w}×${undoHit.h}）`, !undoHit.covered && Math.round(undoHit.w) >= 44 && Math.round(undoHit.h) >= 44, undoHit);
-  // 关掉这条 toast，避免后面挡画面
-  await toast.getByRole('button', { name: '刷新' }).evaluate((el) => el.click());
   await toast.waitFor({ state: 'hidden' }).catch(() => {});
 
   // ---------- 2. 错误条「知道了」≥44×44 ----------

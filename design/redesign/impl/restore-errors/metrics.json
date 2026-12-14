@@ -1,15 +1,17 @@
 {
  "14": {
   "toastGeo": {
+   "toastTop": 660,
    "toastBottom": 710,
    "dockTop": 744,
    "recTop": 722,
    "clearDock": true,
    "clearFab": true,
    "fabCenterHit": "fab",
-   "versionTop": 897,
+   "versionTop": 1192,
    "vh": 844,
-   "versionOffscreen": true
+   "versionOffscreen": true,
+   "banner": false
   },
   "errBox": {
    "w": 58,
@@ -98,15 +100,17 @@
  },
  "SE": {
   "toastGeo": {
+   "toastTop": 505,
    "toastBottom": 555,
    "dockTop": 589,
    "recTop": 567,
    "clearDock": true,
    "clearFab": true,
    "fabCenterHit": "fab",
-   "versionTop": 850,
+   "versionTop": 1163,
    "vh": 667,
-   "versionOffscreen": true
+   "versionOffscreen": true,
+   "banner": false
   },
   "errBox": {
    "w": 58,
@@ -195,15 +199,17 @@
  },
  "15PM": {
   "toastGeo": {
+   "toastTop": 748,
    "toastBottom": 798,
    "dockTop": 832,
    "recTop": 810,
    "clearDock": true,
    "clearFab": true,
    "fabCenterHit": "fab",
-   "versionTop": 909,
+   "versionTop": 1204,
    "vh": 932,
-   "versionOffscreen": false
+   "versionOffscreen": true,
+   "banner": false
   },
   "errBox": {
    "w": 58,

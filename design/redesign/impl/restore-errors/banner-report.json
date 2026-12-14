@@ -1,0 +1,266 @@
+{
+ "14": {
+  "toast": {
+   "toast": {
+    "top": 660,
+    "bottom": 710,
+    "left": 20,
+    "right": 370,
+    "w": 350,
+    "h": 50
+   },
+   "dock": {
+    "top": 744,
+    "bottom": 810,
+    "left": 14,
+    "right": 376,
+    "w": 362,
+    "h": 66
+   },
+   "fab": {
+    "top": 722,
+    "bottom": 786,
+    "left": 153,
+    "right": 237,
+    "w": 84,
+    "h": 64
+   },
+   "banner": {
+    "top": 55,
+    "bottom": 111,
+    "left": 20,
+    "right": 370,
+    "w": 350,
+    "h": 56
+   },
+   "anchorTop": 1263.796875,
+   "vh": 844,
+   "fabHit": "fab",
+   "toastBottomVar": ""
+  },
+  "errbar": {
+   "hit": {
+    "w": 58,
+    "h": 44,
+    "visualW": 58,
+    "visualH": 44,
+    "covered": false
+   },
+   "geo": {
+    "btn": {
+     "top": 129,
+     "bottom": 173,
+     "left": 312,
+     "right": 370,
+     "w": 58,
+     "h": 44
+    },
+    "banner": {
+     "top": 55,
+     "bottom": 111,
+     "left": 20,
+     "right": 370,
+     "w": 350,
+     "h": 56
+    },
+    "dock": {
+     "top": 744,
+     "bottom": 810,
+     "left": 14,
+     "right": 376,
+     "w": 362,
+     "h": 66
+    },
+    "text": "从 JSON 恢复失败：文件不是有效的备份，请重新选择文件知道了",
+    "errbar": {
+     "top": 119,
+     "bottom": 184,
+     "left": 0,
+     "right": 390,
+     "w": 390,
+     "h": 65
+    }
+   }
+  },
+  "days": {
+   "text": "5/30 天",
+   "lines": 1
+  }
+ },
+ "SE": {
+  "toast": {
+   "toast": {
+    "top": 505,
+    "bottom": 555,
+    "left": 20,
+    "right": 355,
+    "w": 335,
+    "h": 50
+   },
+   "dock": {
+    "top": 589,
+    "bottom": 655,
+    "left": 14,
+    "right": 361,
+    "w": 347,
+    "h": 66
+   },
+   "fab": {
+    "top": 567,
+    "bottom": 631,
+    "left": 145.5,
+    "right": 229.5,
+    "w": 84,
+    "h": 64
+   },
+   "banner": {
+    "top": 8,
+    "bottom": 64,
+    "left": 20,
+    "right": 355,
+    "w": 335,
+    "h": 56
+   },
+   "anchorTop": 1234.796875,
+   "vh": 667,
+   "fabHit": "fab",
+   "toastBottomVar": ""
+  },
+  "errbar": {
+   "hit": {
+    "w": 58,
+    "h": 44,
+    "visualW": 58,
+    "visualH": 44,
+    "covered": false
+   },
+   "geo": {
+    "btn": {
+     "top": 82,
+     "bottom": 126,
+     "left": 297,
+     "right": 355,
+     "w": 58,
+     "h": 44
+    },
+    "banner": {
+     "top": 8,
+     "bottom": 64,
+     "left": 20,
+     "right": 355,
+     "w": 335,
+     "h": 56
+    },
+    "dock": {
+     "top": 589,
+     "bottom": 655,
+     "left": 14,
+     "right": 361,
+     "w": 347,
+     "h": 66
+    },
+    "text": "从 JSON 恢复失败：文件不是有效的备份，请重新选择文件知道了",
+    "errbar": {
+     "top": 72,
+     "bottom": 137,
+     "left": 0,
+     "right": 375,
+     "w": 375,
+     "h": 65
+    }
+   }
+  },
+  "days": {
+   "text": "5/30 天",
+   "lines": 1
+  }
+ },
+ "15PM": {
+  "toast": {
+   "toast": {
+    "top": 748,
+    "bottom": 798,
+    "left": 20,
+    "right": 410,
+    "w": 390,
+    "h": 50
+   },
+   "dock": {
+    "top": 832,
+    "bottom": 898,
+    "left": 14,
+    "right": 416,
+    "w": 402,
+    "h": 66
+   },
+   "fab": {
+    "top": 810,
+    "bottom": 874,
+    "left": 173,
+    "right": 257,
+    "w": 84,
+    "h": 64
+   },
+   "banner": {
+    "top": 67,
+    "bottom": 123,
+    "left": 20,
+    "right": 410,
+    "w": 390,
+    "h": 56
+   },
+   "anchorTop": 1275.796875,
+   "vh": 932,
+   "fabHit": "fab",
+   "toastBottomVar": ""
+  },
+  "errbar": {
+   "hit": {
+    "w": 58,
+    "h": 44,
+    "visualW": 58,
+    "visualH": 44,
+    "covered": false
+   },
+   "geo": {
+    "btn": {
+     "top": 141,
+     "bottom": 185,
+     "left": 352,
+     "right": 410,
+     "w": 58,
+     "h": 44
+    },
+    "banner": {
+     "top": 67,
+     "bottom": 123,
+     "left": 20,
+     "right": 410,
+     "w": 390,
+     "h": 56
+    },
+    "dock": {
+     "top": 832,
+     "bottom": 898,
+     "left": 14,
+     "right": 416,
+     "w": 402,
+     "h": 66
+    },
+    "text": "从 JSON 恢复失败：文件不是有效的备份，请重新选择文件知道了",
+    "errbar": {
+     "top": 131,
+     "bottom": 196,
+     "left": 0,
+     "right": 430,
+     "w": 430,
+     "h": 65
+    }
+   }
+  },
+  "days": {
+   "text": "5/30 天",
+   "lines": 1
+  }
+ }
+}
