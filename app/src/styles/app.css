@@ -3308,11 +3308,20 @@ li + li > .c-item::before {
 .s > .badge.excl {
   margin-right: 6px;
 }
-/* 带小标的次行：小标 + 文字同一行，放不下时文字省略，不折行 */
+/* 带小标的次行：一行放得下仍是一行；放不下时允许换行——
+   「渠道 + 时间」(.s-r) 整段换到下一行，自身不拆；小标和分类名留在上一行。
+   上一行连小标 + 完整分类名也放不下时，分类名整段换到下一行并完整显示（分类名最多 6 字）。
+   因此不计入行的分类名不收缩、不省略，不会只剩一个字 */
 .item.excl .s {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  white-space: nowrap;
+  row-gap: 2px;
+}
+.item.excl .s-n {
+  flex: none;
+  overflow: visible;
+  text-overflow: clip;
 }
 .item.excl .st {
   min-width: 0;
