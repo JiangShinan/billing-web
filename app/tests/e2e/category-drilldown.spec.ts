@@ -100,6 +100,15 @@ test('返回「统计」：停在原来的月份 / 类型 / 滚动位置，焦�
   await expect(page.getByTestId('rank-row').nth(1)).toBeFocused();
 });
 
+/** 下钻页和明细页同一套 LedgerRow：每行后面紧跟读屏「删除」按钮（点行现在打开改一笔） */
+const srDelete = async (row: Locator) => {
+  const b = row.locator(
+    'xpath=ancestor::div[@data-testid="swipe-row"]/following-sibling::button[@data-testid="sr-delete"]',
+  );
+  await b.focus();
+  await b.press('Enter');
+};
+
 test('收入分类也能下钻；下钻页里删除一笔 → 概要和列表跟着变，撤销后恢复', async ({ page }) => {
   await page.getByRole('button', { name: '收入' }).click();
   await page.getByTestId('rank-row').first().click();
@@ -107,18 +116,44 @@ test('收入分类也能下钻；下钻页里删除一笔 → 概要和列表跟
   await page.getByTestId('drill-back').click();
   await page.getByRole('button', { name: '支出' }).click();
   await page.getByTestId('rank-row').first().click();
-  await page.getByTestId('tx-row').filter({ hasText: '晚饭' }).click();
-  await page.getByRole('button', { name: '删除这笔' }).click();
+  await srDelete(page.getByTestId('tx-row').filter({ hasText: '晚饭' }));
   await expect(page.getByTestId('drill-summary')).toHaveText('2 笔 · 合计 ¥38.00');
   await expect(page.getByTestId('tx-row')).toHaveCount(2);
   await page.getByTestId('toast').getByRole('button', { name: '撤销' }).click();
   await expect(page.getByTestId('drill-summary')).toHaveText('3 笔 · 合计 ¥50.50');
 });
 
+test('下钻页和明细页一致：点行直接打开改一笔（没有操作单）；左滑过半删除可撤销；每行有读屏删除', async ({ page }) => {
+  await page.getByTestId('rank-row').first().click();
+  const rows = page.getByTestId('tx-row');
+  await expect(rows.filter({ hasText: '晚饭' })).toBeVisible();
+  const n = await rows.count();
+  await expect(page.getByRole('button', { name: /^删除，/ })).toHaveCount(n);
+  await rows.filter({ hasText: '晚饭' }).click();
+  const s = page.getByRole('dialog', { name: '修改记录' });
+  await expect(s).toBeVisible();
+  await expect(page.getByTestId('row-actions')).toHaveCount(0);
+  await expect(s.getByRole('button', { name: /删除/ })).toHaveCount(0);
+  await s.getByRole('button', { name: '取消' }).click();
+  await expect(s).toBeHidden();
+  const r = rows.filter({ hasText: '晚饭' });
+  const box = (await r.boundingBox())!;
+  const x0 = box.x + Math.min(80, box.width * 0.4);
+  const y0 = box.y + box.height / 2;
+  const dx = -Math.ceil(box.width * 0.55);
+  await page.mouse.move(x0, y0);
+  await page.mouse.down();
+  for (let i = 1; i <= 12; i++) await page.mouse.move(x0 + (dx * i) / 12, y0, { steps: 1 });
+  await page.mouse.up();
+  await expect(rows).toHaveCount(n - 1);
+  await expect(page.getByTestId('toast')).toContainText('已删除');
+  await page.getByTestId('toast').getByRole('button', { name: '撤销' }).click();
+  await expect(rows).toHaveCount(n);
+});
+
 test('删光之后显示空状态「这个月没有「交通」记录」，返回后排行里该行也没了', async ({ page }) => {
   await page.getByTestId('rank-row').nth(1).click();
-  await page.getByTestId('tx-row').first().click();
-  await page.getByRole('button', { name: '删除这笔' }).click();
+  await srDelete(page.getByTestId('tx-row').first());
   await expect(page.getByTestId('drill-empty')).toContainText('这个月没有「交通」记录');
   await page.getByTestId('drill-back').click();
   await expect(page.getByTestId('rank-row')).toHaveCount(1);

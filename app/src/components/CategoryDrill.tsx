@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, type CSSProperties } from 'react';
-import type { Category, Transaction } from '../core/types';
+import type { Category } from '../core/types';
 import { drillSummary, drillTitle, drillTransactions, type DrillTarget } from '../core/drill';
 import { groupByDay } from '../core/summary';
 import { formatMoney } from '../core/money';
@@ -8,22 +8,22 @@ import { monthTransactions } from '../db';
 import { useLive } from '../hooks';
 import { EmptyState } from './EmptyState';
 import { Icon } from './Icon';
-import { TxRow } from './TxRow';
+import { LedgerRow, useSwipeDismiss, type RowHandlers } from './LedgerRow';
 
 /**
  * 分类下钻页（US-25）：顶栏「‹ 统计」+ 标题「餐饮 · 11月」+ 概要「12 笔 · 合计 ¥600.00」+ 按日分组的流水（和明细页同一套 TxRow）。
  * 纯展示：数据来自统计页已有的 liveQuery（记录被删除 / 撤销后这里自动更新），不读库。
- * 点一行 → 交给 App 打开操作单（和明细页一样删除，带撤销）。
+ * 流水行和明细页同一套 LedgerRow：点一行 → 改一笔；左滑 / 读屏按钮 → 删除（带撤销）。
  */
 interface Props {
   target: DrillTarget;
   cats: Map<string, Category>;
   now: number;
   onBack: () => void;
-  onRowTap?: (t: Transaction) => void;
+  rows: RowHandlers;
 }
 
-export function CategoryDrill({ target, cats, now, onBack, onRowTap }: Props) {
+export function CategoryDrill({ target, cats, now, onBack, rows }: Props) {
   // 只读本月流水；liveQuery：删除 / 撤销后自动更新
   const txs = useLive(() => monthTransactions(target.month), [target.month]);
   const r = useMemo(() => drillTransactions(txs ?? [], target), [txs, target]);
@@ -35,10 +35,11 @@ export function CategoryDrill({ target, cats, now, onBack, onRowTap }: Props) {
   useEffect(() => {
     h1.current?.focus({ preventScroll: true });
   }, []);
-  const noop = () => undefined;
+  const scroller = useRef<HTMLElement>(null);
+  useSwipeDismiss(scroller, rows.onSwipeId);
 
   return (
-    <main className="scroll drill" aria-labelledby="drill-title" data-testid="drill-page">
+    <main className="scroll drill" aria-labelledby="drill-title" data-testid="drill-page" ref={scroller}>
       <header className="dr-hd rise">
         <button type="button" className="dr-back" onClick={onBack} data-testid="drill-back">
           <Icon name="left" />
@@ -91,7 +92,7 @@ export function CategoryDrill({ target, cats, now, onBack, onRowTap }: Props) {
             </h2>
             <div className="card">
               {g.items.map((t) => (
-                <TxRow key={t.id} tx={t} cat={cats.get(t.category_id)} fresh={false} onTap={onRowTap ?? noop} />
+                <LedgerRow key={t.id} tx={t} cat={cats.get(t.category_id)} fresh={false} rows={rows} />
               ))}
             </div>
           </section>

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { lazy, Suspense, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Category, Transaction, TxType } from '../core/types';
 import {
   categoryTotals,
@@ -26,9 +26,9 @@ import {
   weekday,
 } from '../core/time';
 import type { DrillTarget } from '../core/drill';
+import type { RowHandlers } from '../components/LedgerRow';
 import { monthTransactions } from '../db';
 import { useLive } from '../hooks';
-import { CategoryDrill } from '../components/CategoryDrill';
 import { EmptyState } from '../components/EmptyState';
 import { Icon } from '../components/Icon';
 import statsArt from '../assets/art/empty-stats-v1.webp';
@@ -36,12 +36,15 @@ import statsArt from '../assets/art/empty-stats-v1.webp';
 // 月统计页（design-system §9 + v1.3 §14.6）。纯展示：数据只读 monthTransactions，计算全在 core/stats。
 // 宋体（JZ Serif 子集）只用于子集里有的固定字和数字；分类名等动态文字一律 sans。
 
+// 下钻页只在点排行后才用到：懒加载，不进首包
+const CategoryDrill = lazy(() => import('../components/CategoryDrill').then((m) => ({ default: m.CategoryDrill })));
+
 interface Props {
   now: number;
   cats: Map<string, Category>;
   onError?: (e: unknown) => void;
-  /** 下钻页里点一行（App 打开操作单：删除，带撤销） */
-  onRowTap?: (t: Transaction) => void;
+  /** 下钻页流水行的交互（和明细页一致：点行改一笔，左滑 / 读屏删除） */
+  rows: RowHandlers;
 }
 
 const HIDE: CSSProperties = { display: 'none' };
@@ -57,7 +60,7 @@ const sameDays = (now: number) => {
  * 统计页 = 月统计（StatsMain，一直挂着，下钻时只隐藏，所以月份、类型、选中、滚动位置都保留）+ 分类下钻页（US-25）。
  * 下钻入口只有 StatsMain 的 onDrill(ids)：排行行在用；环形图 / 图例将来要下钻时调用同一个回调即可，不用改下钻页。
  */
-export function StatsPage({ now, cats, onError, onRowTap }: Props) {
+export function StatsPage({ now, cats, onError, rows }: Props) {
   const [drill, setDrill] = useState<DrillTarget | null>(null);
   const mainRef = useRef<HTMLElement>(null);
   const saved = useRef({ top: 0, opener: '' });
@@ -79,7 +82,9 @@ export function StatsPage({ now, cats, onError, onRowTap }: Props) {
     <>
       <StatsMain now={now} cats={cats} onError={onError} mainRef={mainRef} hidden={drill !== null} onDrill={open} />
       {drill && (
-        <CategoryDrill target={drill} cats={cats} now={now} onBack={() => setDrill(null)} onRowTap={onRowTap} />
+        <Suspense fallback={<main className="scroll drill" aria-busy="true" />}>
+          <CategoryDrill target={drill} cats={cats} now={now} onBack={() => setDrill(null)} rows={rows} />
+        </Suspense>
       )}
     </>
   );

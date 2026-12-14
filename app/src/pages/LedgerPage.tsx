@@ -1,10 +1,9 @@
-import { useEffect, useMemo, type CSSProperties } from 'react';
+import { useMemo, useRef, type CSSProperties } from 'react';
 import type { Category, Transaction } from '../core/types';
 import { groupByDay, monthTotals } from '../core/summary';
 import { formatMoney, formatYuan } from '../core/money';
 import { dayTitle, monthTitle, relativeDay, weekday } from '../core/time';
-import { TxRow } from '../components/TxRow';
-import { SwipeRow } from '../components/SwipeRow';
+import { LedgerRow, useSwipeDismiss, type RowHandlers } from '../components/LedgerRow';
 import ledgerArt from '../assets/art/empty-ledger-v1.webp';
 import { EmptyState } from '../components/EmptyState';
 
@@ -14,11 +13,7 @@ interface Props {
   txs: Transaction[] | undefined;
   cats: Map<string, Category>;
   freshId: string | null;
-  onRowTap: (t: Transaction) => void;
-  onDelete: (t: Transaction) => void;
-  /** 当前展开左滑的那一行；同一时间只开一行 */
-  swipeId: string | null;
-  onSwipeId: (id: string | null) => void;
+  rows: RowHandlers;
 }
 
 const heroSize = (cents: number) => {
@@ -26,28 +21,13 @@ const heroSize = (cents: number) => {
   return n > 11 ? ' l' : n > 9 ? ' m' : '';
 };
 
-export function LedgerPage({ month, now, txs, cats, freshId, onRowTap, onDelete, swipeId, onSwipeId }: Props) {
+export function LedgerPage({ month, now, txs, cats, freshId, rows }: Props) {
   const totals = useMemo(() => monthTotals(txs ?? []), [txs]);
   const groups = useMemo(() => groupByDay(txs ?? []), [txs]);
-  // 开始纵向滚动、或点到行外，就收起（同一时间只开一行）
-  useEffect(() => {
-    const sc = document.querySelector('main.scroll');
-    if (!sc) return;
-    const close = () => onSwipeId(null);
-    const onDown = (e: Event) => {
-      const t = e.target;
-      if (t instanceof Element && t.closest('[data-testid="swipe-row"]')) return;
-      close();
-    };
-    sc.addEventListener('scroll', close, { passive: true });
-    document.addEventListener('pointerdown', onDown);
-    return () => {
-      sc.removeEventListener('scroll', close);
-      document.removeEventListener('pointerdown', onDown);
-    };
-  }, [onSwipeId]);
+  const scroller = useRef<HTMLElement>(null);
+  useSwipeDismiss(scroller, rows.onSwipeId);
   return (
-    <main className="scroll" aria-labelledby="ledger-title">
+    <main className="scroll" aria-labelledby="ledger-title" ref={scroller}>
       <header className="hd rise">
         <h1 id="ledger-title">
           {monthTitle(month)}
@@ -123,27 +103,9 @@ export function LedgerPage({ month, now, txs, cats, freshId, onRowTap, onDelete,
               </span>
             </h2>
             <div className="card">
-              {g.items.map((t) => {
-                const cat = cats.get(t.category_id);
-                const name = cat?.name ?? '已删除分类';
-                const yuan = formatYuan(Math.abs(t.amount_cents)).replace(/\.00$/, '');
-                return (
-                  <div key={t.id}>
-                    <SwipeRow id={t.id} openId={swipeId} onOpenId={onSwipeId} onDelete={() => onDelete(t)}>
-                      <TxRow tx={t} cat={cat} fresh={t.id === freshId} onTap={onRowTap} />
-                    </SwipeRow>
-                    <button
-                      type="button"
-                      className="sr-only"
-                      data-testid="sr-delete"
-                      aria-label={`删除，${name} ${yuan}元`}
-                      onClick={() => onDelete(t)}
-                    >
-                      删除
-                    </button>
-                  </div>
-                );
-              })}
+              {g.items.map((t) => (
+                <LedgerRow key={t.id} tx={t} cat={cats.get(t.category_id)} fresh={t.id === freshId} rows={rows} />
+              ))}
             </div>
           </section>
         );

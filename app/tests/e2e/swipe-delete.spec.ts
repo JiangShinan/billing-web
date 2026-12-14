@@ -54,6 +54,8 @@ async function seed(page: Page, rows: Row[]) {
   }, rows);
   await page.reload();
   await expect(page.getByRole('heading', { name: /十一月/ })).toBeVisible();
+  // 等列表真的渲染出来再数行（liveQuery 首次结果晚于标题，负载高时先数会得到 0）
+  await expect(page.getByTestId('tx-row')).toHaveCount(rows.length);
 }
 const A: Row = {
   id: '01SWIPE000000000000000001',
@@ -90,23 +92,33 @@ const row = (page: Page, note: string) => page.getByTestId('tx-row').filter({ ha
 const swipeOf = (loc: Locator) => loc.locator('xpath=ancestor::*[@data-testid="swipe-row"][1]');
 
 /** 在行上模拟左滑。dx 为负。 */
-async function swipe(page: Page, target: Locator, dx: number, steps = 8) {
+/** pauseMs > 0：每步之间停顿，模拟慢拖（松手速度低于停驻阈值，不会被当成快速轻扫而停驻） */
+async function swipe(page: Page, target: Locator, dx: number, steps = 8, pauseMs = 0) {
   const box = (await target.boundingBox())!;
   const x0 = box.x + Math.min(80, box.width * 0.4);
   const y0 = box.y + box.height / 2;
   await page.mouse.move(x0, y0);
   await page.mouse.down();
-  for (let i = 1; i <= steps; i++) await page.mouse.move(x0 + (dx * i) / steps, y0, { steps: 1 });
+  for (let i = 1; i <= steps; i++) {
+    await page.mouse.move(x0 + (dx * i) / steps, y0, { steps: 1 });
+    if (pauseMs) await page.waitForTimeout(pauseMs);
+  }
   await page.mouse.up();
 }
 
-test('点行仍打开操作单（这次不改入口）；操作单「删除这笔」还能用，toast「已删除 餐饮 ¥35.00」可撤销', async ({
+test('点行直接打开改一笔（没有操作单、面板里没有删除）；读屏「删除」删除，toast「已删除 餐饮 ¥35.00」可撤销', async ({
   page,
 }) => {
   await seed(page, [A, B]);
   await row(page, '楼下兰州拉面').click();
-  await expect(page.getByTestId('row-actions')).toBeVisible();
-  await page.getByRole('button', { name: '删除这笔' }).click();
+  const s = page.getByRole('dialog', { name: '修改记录' });
+  await expect(s).toBeVisible();
+  await expect(page.getByTestId('row-actions')).toHaveCount(0);
+  await expect(s.getByRole('button', { name: /删除/ })).toHaveCount(0);
+  await s.getByRole('button', { name: '取消' }).click();
+  await expect(s).toBeHidden();
+  await page.getByRole('button', { name: '删除，餐饮 35元' }).focus();
+  await page.keyboard.press('Enter');
   await expect(page.getByTestId('tx-row')).toHaveCount(1);
   await expect(page.getByTestId('toast')).toContainText('已删除 餐饮 ¥35.00');
   await expect(page.getByTestId('sum-expense')).toHaveText('¥4.00');
@@ -134,7 +146,7 @@ test('左滑停驻露出 72px「删除」，点它删除；5 秒内撤销，记�
   await expect(page.getByTestId('sum-expense')).toHaveText('¥39.00');
 });
 
-test('滑过行宽 50% 松手即删；轻滑回弹，点行仍打开操作单', async ({ page }) => {
+test('滑过行宽 50% 松手即删；轻滑回弹，点行打开改一笔', async ({ page }) => {
   await seed(page, [A, B]);
   const r = row(page, '楼下兰州拉面');
   const box = (await r.boundingBox())!;
@@ -143,10 +155,10 @@ test('滑过行宽 50% 松手即删；轻滑回弹，点行仍打开操作单', 
   await expect(page.getByTestId('toast')).toContainText('已删除 餐饮 ¥35.00');
   await page.getByTestId('toast').getByRole('button', { name: '撤销' }).click();
   await expect(page.getByTestId('tx-row')).toHaveCount(2);
-  await swipe(page, r, -20);
+  await swipe(page, r, -20, 8, 30);
   await expect(swipeOf(r).locator('[data-testid="swipe-del"]')).toHaveCSS('opacity', '0');
   await r.click();
-  await expect(page.getByTestId('row-actions')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: '修改记录' })).toBeVisible();
 });
 
 test('同一时间只开一行：滑开第一行再滑第二行，第一行收回', async ({ page }) => {

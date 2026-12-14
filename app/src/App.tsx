@@ -23,7 +23,7 @@ import { getOrderModes } from './category-store';
 import { ComingSoon } from './pages/ComingSoon';
 import budgetArt from './assets/art/empty-budget-v1.webp';
 import { RecordSheet } from './components/RecordSheet';
-import { RowActions } from './components/RowActions';
+import type { RowHandlers } from './components/LedgerRow';
 import { Toast, type ToastData } from './components/Toast';
 import { UpdateBanner, useBannerOpen } from './components/UpdateBanner';
 import { userFacingError } from './core/user-errors';
@@ -49,7 +49,6 @@ export function App() {
   /** 「我的」下的子页（分类管理）；切换底栏页签时回到「我的」首页 */
   const [meSub, setMeSub] = useState<'categories' | null>(null);
   const [sheet, setSheet] = useState(false);
-  const [rowTx, setRowTx] = useState<Transaction | null>(null);
   const [editTx, setEditTx] = useState<Transaction | null>(null);
   const [swipeId, setSwipeId] = useState<string | null>(null);
   const focusUndo = useRef(false);
@@ -153,7 +152,6 @@ export function App() {
 
   const onDelete = useCallback(
     async (t: Transaction) => {
-      setRowTx(null);
       setSwipeId(null);
       try {
         await setDeleted(t.id, true);
@@ -174,10 +172,24 @@ export function App() {
     [cats, notify, fail],
   );
 
+  /** 点行 = 直接打开改一笔（明细页、下钻页一致）；退款冲减（负数金额）键盘表示不了，只提示、可左滑删除 */
+  const onRowTap = useCallback(
+    (t: Transaction) => {
+      setSwipeId(null);
+      if (isEditable(t)) setEditTx(t);
+      else notify('退款冲减不能修改，可左滑删除');
+    },
+    [notify],
+  );
+  const rows = useMemo<RowHandlers>(
+    () => ({ onTap: onRowTap, onDelete: (t) => void onDelete(t), swipeId, onSwipeId: setSwipeId }),
+    [onRowTap, onDelete, swipeId],
+  );
+
   const catName = useCallback((id: string) => cats.get(id)?.name ?? '已删除分类', [cats]);
   const ready = catList !== undefined && lastChannel !== undefined;
-  // 记一笔 / 改一笔面板、行操作单打开时提示条先收起（免得刷新丢掉没存的输入）
-  const bannerOpen = useBannerOpen(sheet || !!rowTx || !!editTx);
+  // 记一笔 / 改一笔面板打开时提示条先收起（免得刷新丢掉没存的输入）
+  const bannerOpen = useBannerOpen(sheet || !!editTx);
   return (
     <>
       <div className={`app${bannerOpen ? ' upd-on' : ''}`} inert={shellInert}>
@@ -191,25 +203,8 @@ export function App() {
             </button>
           </div>
         )}
-        {tab === 'ledger' && (
-          <LedgerPage
-            month={month}
-            now={now}
-            txs={txs}
-            cats={cats}
-            freshId={freshId}
-            onRowTap={(t) => {
-              setSwipeId(null);
-              setRowTx(t);
-            }}
-            onDelete={onDelete}
-            swipeId={swipeId}
-            onSwipeId={setSwipeId}
-          />
-        )}
-        {tab === 'stats' && (
-          <StatsPage now={now} cats={cats} onError={(e) => fail(e, '读取统计')} onRowTap={setRowTx} />
-        )}
+        {tab === 'ledger' && <LedgerPage month={month} now={now} txs={txs} cats={cats} freshId={freshId} rows={rows} />}
+        {tab === 'stats' && <StatsPage now={now} cats={cats} onError={(e) => fail(e, '读取统计')} rows={rows} />}
         {tab === 'budget' && <ComingSoon title="预算" glyph="预" desc="总预算、分类预算、超支提醒" art={budgetArt} />}
         {tab === 'me' && meSub === null && (
           <MePage
@@ -266,22 +261,6 @@ export function App() {
             onClose={() => (editTx ? setEditTx(null) : setSheet(false))}
             saveError={error}
             onDismissError={() => setError(null)}
-          />
-        )}
-        {rowTx && (
-          <RowActions
-            tx={rowTx}
-            cat={cats.get(rowTx.category_id)}
-            onEdit={
-              isEditable(rowTx)
-                ? () => {
-                    setEditTx(rowTx);
-                    setRowTx(null);
-                  }
-                : undefined
-            }
-            onDelete={() => void onDelete(rowTx)}
-            onClose={() => setRowTx(null)}
           />
         )}
       </div>

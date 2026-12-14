@@ -1,4 +1,4 @@
-// 编辑记录（FR-1.4）：明细行 → 操作单「编辑这笔」→「改一笔」面板（复用记一笔面板）。合成数据，WebKit iPhone 14。
+// 编辑记录（FR-1.4）：点明细行 →「改一笔」面板（复用记一笔面板）。合成数据，WebKit iPhone 14。
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 const NOW = new Date('2026-11-30T12:30:00+08:00');
@@ -117,19 +117,18 @@ const keys = async (page: Page, s: string) => {
 const sheet = (page: Page) => page.getByRole('dialog', { name: '修改记录' });
 async function openEdit(page: Page, row = 0) {
   await page.getByTestId('tx-row').nth(row).click();
-  await page.getByTestId('row-edit').click();
   await expect(sheet(page)).toBeVisible();
 }
 
-test('入口在操作单；面板预填、标题「改一笔」、「保存」、没有「再记」、金额整段选中', async ({ page }) => {
+test('点行直接打开改一笔（没有操作单）；面板预填、标题「改一笔」、「保存」、没有「再记」「删除这笔」、金额整段选中', async ({
+  page,
+}) => {
   await seed(page, [LUNCH]);
   await page.getByTestId('tx-row').first().click();
-  const actions = page.getByTestId('row-actions');
-  await expect(actions.getByRole('button', { name: '编辑这笔' })).toBeVisible();
-  await expect(actions.getByRole('button', { name: '删除这笔' })).toBeVisible();
-  await actions.getByTestId('row-edit').click();
-  await expect(actions).toBeHidden();
+  await expect(page.getByTestId('row-actions')).toHaveCount(0);
   const s = sheet(page);
+  await expect(s).toBeVisible();
+  await expect(s.getByRole('button', { name: /删除/ })).toHaveCount(0);
   await expect(s.getByRole('heading', { name: '改一笔' })).toBeVisible();
   await expect(page.getByTestId('amount')).toContainText('35.00');
   await expect(page.getByTestId('amount')).toHaveClass(/sel/);
@@ -390,13 +389,17 @@ test('记录在编辑时被别处删掉：保存失败，面板内联报错、�
   await expect(page.getByTestId('amount')).toContainText('38');
 });
 
-test('退款冲减（负数金额）的记录：操作单里没有「编辑这笔」，仍可删除', async ({ page }) => {
+test('退款冲减（负数金额）的记录：点行不打开改一笔，只提示；读屏「删除」仍可删', async ({ page }) => {
   await seed(page, [
     { id: '01E2EEDIT0000000000000005', cat: 'cat_exp_food', cents: -2000, iso: '2026-11-29T10:00:00', note: '退款' },
   ]);
   await page.getByTestId('tx-row').first().click();
-  await expect(page.getByTestId('row-actions').getByRole('button', { name: '删除这笔' })).toBeVisible();
-  await expect(page.getByTestId('row-edit')).toHaveCount(0);
+  await expect(page.getByTestId('toast')).toContainText('退款冲减不能修改，可左滑删除');
+  await expect(sheet(page)).toHaveCount(0);
+  await expect(page.getByTestId('row-actions')).toHaveCount(0);
+  await page.getByTestId('sr-delete').first().focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByTestId('tx-row')).toHaveCount(0);
 });
 
 test('新建记一笔不受影响：点分类即保存、有「再记」、标题仍是记一笔', async ({ page }) => {
@@ -440,17 +443,12 @@ async function clickable(loc: Locator, what: string, minW = 44) {
   expect(m.miss, `${what}：44×44 方块里有 ${m.miss}/${m.total} 个点没命中自己`).toBe(0);
 }
 for (const size of SIZES) {
-  test(`点击区 ${size.name} ${size.width}×${size.height}：操作单三个按钮、改一笔的取消 / 类型 / 保存 / 键盘、放弃修改两个按钮都 ≥44×44`, async ({
+  test(`点击区 ${size.name} ${size.width}×${size.height}：点行打开改一笔，改一笔的取消 / 类型 / 保存 / 键盘、放弃修改两个按钮都 ≥44×44`, async ({
     page,
   }) => {
     await page.setViewportSize({ width: size.width, height: size.height });
     await seed(page, [LUNCH]);
     await page.getByTestId('tx-row').first().click();
-    await settle(page);
-    const a = page.getByTestId('row-actions');
-    for (const n of ['编辑这笔', '删除这笔', '取消'])
-      await clickable(a.getByRole('button', { name: n }), `操作单·${n}`);
-    await page.getByTestId('row-edit').click();
     const s = sheet(page);
     await expect(s).toBeVisible();
     await settle(page);

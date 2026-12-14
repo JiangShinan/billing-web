@@ -32,7 +32,7 @@ const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-r
 
 /**
  * 左滑删除（设计稿 02 / §3A.6）。
- * 行本身仍是可点的（打开操作单），左滑露出右侧朱红「删除」；滑过行宽 50% 松手即删。
+ * 行本身仍是可点的（点行打开改一笔），左滑露出右侧朱红「删除」；滑过行宽 50% 松手即删。
  */
 export function SwipeRow({ id, openId, onOpenId, onDelete, children }: Props) {
   const [s, setS] = useState<SwipeState>({ phase: 'idle', x: 0 });

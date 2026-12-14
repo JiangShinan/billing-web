@@ -1,0 +1,380 @@
+{
+ "14": {
+  "带提示条·明细：第一行左滑「删除」热区 71.5×63.5，在提示条下方": {
+   "ok": true,
+   "info": {
+    "bh0": 56,
+    "hit": {
+     "w": 71.5,
+     "h": 63.5,
+     "visualW": 72,
+     "visualH": 64,
+     "covered": false
+    },
+    "delTop": 435.4375,
+    "bnBottom": 111
+   }
+  },
+  "带提示条·明细：撤销 toast 在 Dock 上方、不压提示条，「撤销」热区 56×44": {
+   "ok": true,
+   "info": {
+    "tg": {
+     "toast": {
+      "top": 660,
+      "bottom": 710,
+      "h": 50
+     },
+     "dockTop": 722,
+     "banner": {
+      "top": 55,
+      "bottom": 111,
+      "h": 56
+     },
+     "clearDock": true,
+     "clearBanner": true,
+     "text": "已删除 餐饮 ¥28.00撤销"
+    },
+    "uh": {
+     "w": 56,
+     "h": 44,
+     "visualW": 56,
+     "visualH": 44,
+     "covered": false
+    }
+   }
+  },
+  "带提示条·明细：点行打开改一笔，提示条让路（0px），「取消」热区 64×44": {
+   "ok": true,
+   "info": {
+    "during": 0,
+    "cancel": {
+     "w": 64,
+     "h": 44,
+     "visualW": 64,
+     "visualH": 44,
+     "covered": false
+    }
+   }
+  },
+  "带提示条·明细：关掉改一笔后提示条回来": {
+   "ok": true,
+   "info": {
+    "after": 56
+   }
+  },
+  "带提示条·下钻：第一行左滑「删除」热区 71.5×65.5，在提示条下方": {
+   "ok": true,
+   "info": {
+    "bh0": 56,
+    "hit": {
+     "w": 71.5,
+     "h": 65.5,
+     "visualW": 72,
+     "visualH": 64,
+     "covered": false
+    },
+    "delTop": 310.09375,
+    "bnBottom": 111
+   }
+  },
+  "带提示条·下钻：撤销 toast 在 Dock 上方、不压提示条，「撤销」热区 56×44": {
+   "ok": true,
+   "info": {
+    "tg": {
+     "toast": {
+      "top": 660,
+      "bottom": 710,
+      "h": 50
+     },
+     "dockTop": 722,
+     "banner": {
+      "top": 55,
+      "bottom": 111,
+      "h": 56
+     },
+     "clearDock": true,
+     "clearBanner": true,
+     "text": "已删除 居住 ¥186.00撤销"
+    },
+    "uh": {
+     "w": 56,
+     "h": 44,
+     "visualW": 56,
+     "visualH": 44,
+     "covered": false
+    }
+   }
+  },
+  "带提示条·下钻：点行打开改一笔，提示条让路（0px），「取消」热区 64×44": {
+   "ok": true,
+   "info": {
+    "during": 0,
+    "cancel": {
+     "w": 64,
+     "h": 44,
+     "visualW": 64,
+     "visualH": 44,
+     "covered": false
+    }
+   }
+  },
+  "带提示条·下钻：关掉改一笔后提示条回来": {
+   "ok": true,
+   "info": {
+    "after": 56
+   }
+  }
+ },
+ "SE": {
+  "带提示条·明细：第一行左滑「删除」热区 71.5×63.5，在提示条下方": {
+   "ok": true,
+   "info": {
+    "bh0": 56,
+    "hit": {
+     "w": 71.5,
+     "h": 63.5,
+     "visualW": 72,
+     "visualH": 64,
+     "covered": false
+    },
+    "delTop": 388.4375,
+    "bnBottom": 64
+   }
+  },
+  "带提示条·明细：撤销 toast 在 Dock 上方、不压提示条，「撤销」热区 56×44": {
+   "ok": true,
+   "info": {
+    "tg": {
+     "toast": {
+      "top": 505,
+      "bottom": 555,
+      "h": 50
+     },
+     "dockTop": 567,
+     "banner": {
+      "top": 8,
+      "bottom": 64,
+      "h": 56
+     },
+     "clearDock": true,
+     "clearBanner": true,
+     "text": "已删除 餐饮 ¥28.00撤销"
+    },
+    "uh": {
+     "w": 56,
+     "h": 44,
+     "visualW": 56,
+     "visualH": 44,
+     "covered": false
+    }
+   }
+  },
+  "带提示条·明细：点行打开改一笔，提示条让路（0px），「取消」热区 64×44": {
+   "ok": true,
+   "info": {
+    "during": 0,
+    "cancel": {
+     "w": 64,
+     "h": 44,
+     "visualW": 64,
+     "visualH": 44,
+     "covered": false
+    }
+   }
+  },
+  "带提示条·明细：关掉改一笔后提示条回来": {
+   "ok": true,
+   "info": {
+    "after": 56
+   }
+  },
+  "带提示条·下钻：第一行左滑「删除」热区 71.5×65.5，在提示条下方": {
+   "ok": true,
+   "info": {
+    "bh0": 56,
+    "hit": {
+     "w": 71.5,
+     "h": 65.5,
+     "visualW": 72,
+     "visualH": 64,
+     "covered": false
+    },
+    "delTop": 263.09375,
+    "bnBottom": 64
+   }
+  },
+  "带提示条·下钻：撤销 toast 在 Dock 上方、不压提示条，「撤销」热区 56×44": {
+   "ok": true,
+   "info": {
+    "tg": {
+     "toast": {
+      "top": 505,
+      "bottom": 555,
+      "h": 50
+     },
+     "dockTop": 567,
+     "banner": {
+      "top": 8,
+      "bottom": 64,
+      "h": 56
+     },
+     "clearDock": true,
+     "clearBanner": true,
+     "text": "已删除 居住 ¥186.00撤销"
+    },
+    "uh": {
+     "w": 56,
+     "h": 44,
+     "visualW": 56,
+     "visualH": 44,
+     "covered": false
+    }
+   }
+  },
+  "带提示条·下钻：点行打开改一笔，提示条让路（0px），「取消」热区 64×44": {
+   "ok": true,
+   "info": {
+    "during": 0,
+    "cancel": {
+     "w": 64,
+     "h": 44,
+     "visualW": 64,
+     "visualH": 44,
+     "covered": false
+    }
+   }
+  },
+  "带提示条·下钻：关掉改一笔后提示条回来": {
+   "ok": true,
+   "info": {
+    "after": 56
+   }
+  }
+ },
+ "15PM": {
+  "带提示条·明细：第一行左滑「删除」热区 71.5×63.5，在提示条下方": {
+   "ok": true,
+   "info": {
+    "bh0": 56,
+    "hit": {
+     "w": 71.5,
+     "h": 63.5,
+     "visualW": 72,
+     "visualH": 64,
+     "covered": false
+    },
+    "delTop": 447.4375,
+    "bnBottom": 123
+   }
+  },
+  "带提示条·明细：撤销 toast 在 Dock 上方、不压提示条，「撤销」热区 56×44": {
+   "ok": true,
+   "info": {
+    "tg": {
+     "toast": {
+      "top": 748,
+      "bottom": 798,
+      "h": 50
+     },
+     "dockTop": 810,
+     "banner": {
+      "top": 67,
+      "bottom": 123,
+      "h": 56
+     },
+     "clearDock": true,
+     "clearBanner": true,
+     "text": "已删除 餐饮 ¥28.00撤销"
+    },
+    "uh": {
+     "w": 56,
+     "h": 44,
+     "visualW": 56,
+     "visualH": 44,
+     "covered": false
+    }
+   }
+  },
+  "带提示条·明细：点行打开改一笔，提示条让路（0px），「取消」热区 64×44": {
+   "ok": true,
+   "info": {
+    "during": 0,
+    "cancel": {
+     "w": 64,
+     "h": 44,
+     "visualW": 64,
+     "visualH": 44,
+     "covered": false
+    }
+   }
+  },
+  "带提示条·明细：关掉改一笔后提示条回来": {
+   "ok": true,
+   "info": {
+    "after": 56
+   }
+  },
+  "带提示条·下钻：第一行左滑「删除」热区 71.5×65.5，在提示条下方": {
+   "ok": true,
+   "info": {
+    "bh0": 56,
+    "hit": {
+     "w": 71.5,
+     "h": 65.5,
+     "visualW": 72,
+     "visualH": 64,
+     "covered": false
+    },
+    "delTop": 322.09375,
+    "bnBottom": 123
+   }
+  },
+  "带提示条·下钻：撤销 toast 在 Dock 上方、不压提示条，「撤销」热区 56×44": {
+   "ok": true,
+   "info": {
+    "tg": {
+     "toast": {
+      "top": 748,
+      "bottom": 798,
+      "h": 50
+     },
+     "dockTop": 810,
+     "banner": {
+      "top": 67,
+      "bottom": 123,
+      "h": 56
+     },
+     "clearDock": true,
+     "clearBanner": true,
+     "text": "已删除 居住 ¥186.00撤销"
+    },
+    "uh": {
+     "w": 56,
+     "h": 44,
+     "visualW": 56,
+     "visualH": 44,
+     "covered": false
+    }
+   }
+  },
+  "带提示条·下钻：点行打开改一笔，提示条让路（0px），「取消」热区 64×44": {
+   "ok": true,
+   "info": {
+    "during": 0,
+    "cancel": {
+     "w": 64,
+     "h": 44,
+     "visualW": 64,
+     "visualH": 44,
+     "covered": false
+    }
+   }
+  },
+  "带提示条·下钻：关掉改一笔后提示条回来": {
+   "ok": true,
+   "info": {
+    "after": 56
+   }
+  }
+ }
+}

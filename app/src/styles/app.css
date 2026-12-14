@@ -1302,7 +1302,7 @@ html[data-toast-slot-on] .toast button {
   }
 }
 
-/* 操作单 */
+/* 底部动作面板（ConfirmSheet：放弃修改确认等） */
 .scrim {
   position: fixed;
   z-index: 70;
@@ -1338,25 +1338,6 @@ html[data-toast-slot-on] .toast button {
   margin-left: -18px;
   border-radius: 2px;
   background: var(--line);
-}
-.action .what {
-  display: flex;
-  align-items: center;
-  gap: var(--s-3);
-  padding-bottom: var(--s-4);
-  border-bottom: 1px dashed var(--line);
-}
-.action .what .m {
-  flex: 1;
-  min-width: 0;
-}
-.action .what .s {
-  font-size: var(--t-cap);
-  color: var(--ink-2);
-}
-.action .what .a {
-  font: 700 1.375rem/1 var(--f-serif);
-  font-variant-numeric: tabular-nums lining-nums;
 }
 .btn {
   display: flex;
@@ -1473,9 +1454,6 @@ html[data-toast-slot-on] .toast button {
 }
 .item .s {
   display: flex;
-}
-.action .what .a.in {
-  color: var(--dai);
 }
 
 /* 「我的」页底部版本号（§8A.1）
