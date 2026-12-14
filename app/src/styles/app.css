@@ -3444,6 +3444,12 @@ li + li > .c-item::before {
 .xl-list .item {
   min-height: 60px;
 }
+/* 「另有 N 笔」列表行也是 .item.excl，但副标题是一整段「分类名 + 日期 + 时间」，没有小标和 .s-r。
+   明细不计入行的换行只给明细：列表恢复单行，放不下用省略号，日期和时间不被拆开 */
+.xl-list .item.excl .s {
+  flex-wrap: nowrap;
+  white-space: nowrap;
+}
 /* 行现在是按钮：li 之间补回分隔线（原来是 .item + .item） */
 .xl-list li + li .item::before {
   content: '';
