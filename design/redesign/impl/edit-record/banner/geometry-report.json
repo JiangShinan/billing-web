@@ -1,0 +1,323 @@
+{
+ "14": {
+  "带提示条·打开改一笔：提示条让路（面板打开时高度 0），面板在屏内、不需滚动": {
+   "ok": true,
+   "info": {
+    "before": 56,
+    "during": 0,
+    "geo": {
+     "sheetTop": 0,
+     "sheetBottom": 844,
+     "vh": 844,
+     "scrolls": false,
+     "dockTop": 744
+    }
+   }
+  },
+  "带提示条·改一笔 点击区 ≥44×44：取消（64×44）": {
+   "ok": true,
+   "info": {
+    "w": 64,
+    "h": 44,
+    "visualW": 64,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "带提示条·改一笔 点击区 ≥44×44：保存（86×50）": {
+   "ok": true,
+   "info": {
+    "w": 86,
+    "h": 50,
+    "visualW": 85.5,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "带提示条·改一笔 点击区 ≥44×44：支出（75.5×44）": {
+   "ok": true,
+   "info": {
+    "w": 75.5,
+    "h": 44,
+    "visualW": 76,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "带提示条·改一笔 点击区 ≥44×44：收入（76×44）": {
+   "ok": true,
+   "info": {
+    "w": 76,
+    "h": 44,
+    "visualW": 76,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "带提示条·改一笔 点击区 ≥44×44：键 0（86×50）": {
+   "ok": true,
+   "info": {
+    "w": 86,
+    "h": 50,
+    "visualW": 85.5,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "带提示条·改一笔 点击区 ≥44×44：键 back（86×50）": {
+   "ok": true,
+   "info": {
+    "w": 86,
+    "h": 50,
+    "visualW": 85.5,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "带提示条·改一笔 不折行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "改一笔",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "餐饮",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "支出",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "收入",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "带提示条·关掉改一笔后提示条回来": {
+   "ok": true,
+   "info": {
+    "after": 56
+   }
+  }
+ },
+ "SE": {
+  "带提示条·打开改一笔：提示条让路（面板打开时高度 0），面板在屏内、不需滚动": {
+   "ok": true,
+   "info": {
+    "before": 56,
+    "during": 0,
+    "geo": {
+     "sheetTop": 0,
+     "sheetBottom": 667,
+     "vh": 667,
+     "scrolls": false,
+     "dockTop": 589
+    }
+   }
+  },
+  "带提示条·改一笔 点击区 ≥44×44：取消（64×44）": {
+   "ok": true,
+   "info": {
+    "w": 64,
+    "h": 44,
+    "visualW": 64,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "带提示条·改一笔 点击区 ≥44×44：保存（85×44）": {
+   "ok": true,
+   "info": {
+    "w": 85,
+    "h": 44,
+    "visualW": 84.3,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "带提示条·改一笔 点击区 ≥44×44：支出（75.5×44）": {
+   "ok": true,
+   "info": {
+    "w": 75.5,
+    "h": 44,
+    "visualW": 76,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "带提示条·改一笔 点击区 ≥44×44：收入（76×44）": {
+   "ok": true,
+   "info": {
+    "w": 76,
+    "h": 44,
+    "visualW": 76,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "带提示条·改一笔 点击区 ≥44×44：键 0（85×44）": {
+   "ok": true,
+   "info": {
+    "w": 85,
+    "h": 44,
+    "visualW": 84.3,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "带提示条·改一笔 点击区 ≥44×44：键 back（85×44）": {
+   "ok": true,
+   "info": {
+    "w": 85,
+    "h": 44,
+    "visualW": 84.3,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "带提示条·改一笔 不折行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "改一笔",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "餐饮",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "支出",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "收入",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "带提示条·关掉改一笔后提示条回来": {
+   "ok": true,
+   "info": {
+    "after": 56
+   }
+  }
+ },
+ "15PM": {
+  "带提示条·打开改一笔：提示条让路（面板打开时高度 0），面板在屏内、不需滚动": {
+   "ok": true,
+   "info": {
+    "before": 56,
+    "during": 0,
+    "geo": {
+     "sheetTop": 0,
+     "sheetBottom": 932,
+     "vh": 932,
+     "scrolls": false,
+     "dockTop": 832
+    }
+   }
+  },
+  "带提示条·改一笔 点击区 ≥44×44：取消（64×44）": {
+   "ok": true,
+   "info": {
+    "w": 64,
+    "h": 44,
+    "visualW": 64,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "带提示条·改一笔 点击区 ≥44×44：保存（96×54）": {
+   "ok": true,
+   "info": {
+    "w": 96,
+    "h": 54,
+    "visualW": 95.5,
+    "visualH": 54,
+    "covered": false
+   }
+  },
+  "带提示条·改一笔 点击区 ≥44×44：支出（75.5×44）": {
+   "ok": true,
+   "info": {
+    "w": 75.5,
+    "h": 44,
+    "visualW": 76,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "带提示条·改一笔 点击区 ≥44×44：收入（76×44）": {
+   "ok": true,
+   "info": {
+    "w": 76,
+    "h": 44,
+    "visualW": 76,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "带提示条·改一笔 点击区 ≥44×44：键 0（96×54）": {
+   "ok": true,
+   "info": {
+    "w": 96,
+    "h": 54,
+    "visualW": 95.5,
+    "visualH": 54,
+    "covered": false
+   }
+  },
+  "带提示条·改一笔 点击区 ≥44×44：键 back（96×54）": {
+   "ok": true,
+   "info": {
+    "w": 96,
+    "h": 54,
+    "visualW": 95.5,
+    "visualH": 54,
+    "covered": false
+   }
+  },
+  "带提示条·改一笔 不折行": {
+   "ok": true,
+   "info": [
+    {
+     "text": "改一笔",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "餐饮",
+     "lines": 2,
+     "ok": true
+    },
+    {
+     "text": "支出",
+     "lines": 1,
+     "ok": true
+    },
+    {
+     "text": "收入",
+     "lines": 1,
+     "ok": true
+    }
+   ]
+  },
+  "带提示条·关掉改一笔后提示条回来": {
+   "ok": true,
+   "info": {
+    "after": 56
+   }
+  }
+ }
+}
