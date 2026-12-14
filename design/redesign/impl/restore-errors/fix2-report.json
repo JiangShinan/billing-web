@@ -1,0 +1,561 @@
+{
+ "14": {
+  "stInfo": {
+   "boxH": 37.6,
+   "dvOuterH": 29.6,
+   "bH": 25,
+   "padding": "4px/4px",
+   "margin": "-4px/-4px",
+   "bClippedV": false,
+   "scrollH": 30,
+   "clientH": 30,
+   "scrollW": 85,
+   "clientW": 85,
+   "dtTop": 513.8,
+   "dvTop": 506.5,
+   "ellipsis": false
+  },
+  "deleteErr": {
+   "L": {
+    "text": "删除失败：手机存储空间不足，清理后重试",
+    "lines": 1,
+    "widths": [
+     266
+    ],
+    "fontPx": 14
+   },
+   "hit": {
+    "w": 58,
+    "h": 44,
+    "visualW": 58,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "scan": [
+   {
+    "t": "保存失败：手机存储空间不足，清理后重试",
+    "lines": 1,
+    "widths": [
+     266
+    ],
+    "ok": true
+   },
+   {
+    "t": "保存失败：数据库被系统关闭，请重新打开 App",
+    "lines": 1,
+    "widths": [
+     295
+    ],
+    "ok": true
+   },
+   {
+    "t": "保存失败：文件不是有效的备份，请重新选择文件",
+    "lines": 1,
+    "widths": [
+     308
+    ],
+    "ok": true
+   },
+   {
+    "t": "保存失败：不是记账 App 导出的备份，请重新选择文件",
+    "lines": 2,
+    "widths": [
+     172,
+     168
+    ],
+    "ok": true
+   },
+   {
+    "t": "保存失败：文件超过 5 MB，请重新选择文件",
+    "lines": 1,
+    "widths": [
+     273
+    ],
+    "ok": true
+   },
+   {
+    "t": "保存失败：出了点问题，请再试一次",
+    "lines": 1,
+    "widths": [
+     224
+    ],
+    "ok": true
+   },
+   {
+    "t": "删除失败：手机存储空间不足，清理后重试",
+    "lines": 1,
+    "widths": [
+     266
+    ],
+    "ok": true
+   },
+   {
+    "t": "删除失败：数据库被系统关闭，请重新打开 App",
+    "lines": 1,
+    "widths": [
+     295
+    ],
+    "ok": true
+   },
+   {
+    "t": "删除失败：文件不是有效的备份，请重新选择文件",
+    "lines": 1,
+    "widths": [
+     308
+    ],
+    "ok": true
+   },
+   {
+    "t": "删除失败：不是记账 App 导出的备份，请重新选择文件",
+    "lines": 2,
+    "widths": [
+     172,
+     168
+    ],
+    "ok": true
+   },
+   {
+    "t": "删除失败：文件超过 5 MB，请重新选择文件",
+    "lines": 1,
+    "widths": [
+     273
+    ],
+    "ok": true
+   },
+   {
+    "t": "删除失败：出了点问题，请再试一次",
+    "lines": 1,
+    "widths": [
+     224
+    ],
+    "ok": true
+   },
+   {
+    "t": "从 JSON 恢复失败：手机存储空间不足，清理后重试",
+    "lines": 2,
+    "widths": [
+     155,
+     168
+    ],
+    "ok": true
+   },
+   {
+    "t": "从 JSON 恢复失败：数据库被系统关闭，请重新打开 App",
+    "lines": 2,
+    "widths": [
+     183,
+     169
+    ],
+    "ok": true
+   },
+   {
+    "t": "从 JSON 恢复失败：文件不是有效的备份，请重新选择文件",
+    "lines": 2,
+    "widths": [
+     183,
+     182
+    ],
+    "ok": true
+   },
+   {
+    "t": "从 JSON 恢复失败：不是记账 App 导出的备份，请重新选择文件",
+    "lines": 2,
+    "widths": [
+     183,
+     211
+    ],
+    "ok": true
+   },
+   {
+    "t": "从 JSON 恢复失败：文件超过 5 MB，请重新选择文件",
+    "lines": 2,
+    "widths": [
+     169,
+     161
+    ],
+    "ok": true
+   },
+   {
+    "t": "从 JSON 恢复失败：出了点问题，请再试一次",
+    "lines": 1,
+    "widths": [
+     281
+    ],
+    "ok": true
+   }
+  ]
+ },
+ "SE": {
+  "stInfo": {
+   "boxH": 37.6,
+   "dvOuterH": 29.6,
+   "bH": 25,
+   "padding": "4px/4px",
+   "margin": "-4px/-4px",
+   "bClippedV": false,
+   "scrollH": 30,
+   "clientH": 30,
+   "scrollW": 85,
+   "clientW": 85,
+   "dtTop": 358.8,
+   "dvTop": 351.5,
+   "ellipsis": false
+  },
+  "deleteErr": {
+   "L": {
+    "text": "删除失败：手机存储空间不足，清理后重试",
+    "lines": 2,
+    "widths": [
+     140,
+     126
+    ],
+    "fontPx": 14
+   },
+   "hit": {
+    "w": 58,
+    "h": 44,
+    "visualW": 58,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "scan": [
+   {
+    "t": "保存失败：手机存储空间不足，清理后重试",
+    "lines": 1,
+    "widths": [
+     266
+    ],
+    "ok": true
+   },
+   {
+    "t": "保存失败：数据库被系统关闭，请重新打开 App",
+    "lines": 1,
+    "widths": [
+     295
+    ],
+    "ok": true
+   },
+   {
+    "t": "保存失败：文件不是有效的备份，请重新选择文件",
+    "lines": 2,
+    "widths": [
+     154,
+     154
+    ],
+    "ok": true
+   },
+   {
+    "t": "保存失败：不是记账 App 导出的备份，请重新选择文件",
+    "lines": 2,
+    "widths": [
+     172,
+     168
+    ],
+    "ok": true
+   },
+   {
+    "t": "保存失败：文件超过 5 MB，请重新选择文件",
+    "lines": 1,
+    "widths": [
+     273
+    ],
+    "ok": true
+   },
+   {
+    "t": "保存失败：出了点问题，请再试一次",
+    "lines": 1,
+    "widths": [
+     224
+    ],
+    "ok": true
+   },
+   {
+    "t": "删除失败：手机存储空间不足，清理后重试",
+    "lines": 1,
+    "widths": [
+     266
+    ],
+    "ok": true
+   },
+   {
+    "t": "删除失败：数据库被系统关闭，请重新打开 App",
+    "lines": 1,
+    "widths": [
+     295
+    ],
+    "ok": true
+   },
+   {
+    "t": "删除失败：文件不是有效的备份，请重新选择文件",
+    "lines": 2,
+    "widths": [
+     154,
+     154
+    ],
+    "ok": true
+   },
+   {
+    "t": "删除失败：不是记账 App 导出的备份，请重新选择文件",
+    "lines": 2,
+    "widths": [
+     172,
+     168
+    ],
+    "ok": true
+   },
+   {
+    "t": "删除失败：文件超过 5 MB，请重新选择文件",
+    "lines": 1,
+    "widths": [
+     273
+    ],
+    "ok": true
+   },
+   {
+    "t": "删除失败：出了点问题，请再试一次",
+    "lines": 1,
+    "widths": [
+     224
+    ],
+    "ok": true
+   },
+   {
+    "t": "从 JSON 恢复失败：手机存储空间不足，清理后重试",
+    "lines": 2,
+    "widths": [
+     155,
+     168
+    ],
+    "ok": true
+   },
+   {
+    "t": "从 JSON 恢复失败：数据库被系统关闭，请重新打开 App",
+    "lines": 2,
+    "widths": [
+     183,
+     169
+    ],
+    "ok": true
+   },
+   {
+    "t": "从 JSON 恢复失败：文件不是有效的备份，请重新选择文件",
+    "lines": 2,
+    "widths": [
+     183,
+     182
+    ],
+    "ok": true
+   },
+   {
+    "t": "从 JSON 恢复失败：不是记账 App 导出的备份，请重新选择文件",
+    "lines": 2,
+    "widths": [
+     183,
+     211
+    ],
+    "ok": true
+   },
+   {
+    "t": "从 JSON 恢复失败：文件超过 5 MB，请重新选择文件",
+    "lines": 2,
+    "widths": [
+     169,
+     161
+    ],
+    "ok": true
+   },
+   {
+    "t": "从 JSON 恢复失败：出了点问题，请再试一次",
+    "lines": 1,
+    "widths": [
+     281
+    ],
+    "ok": true
+   }
+  ]
+ },
+ "15PM": {
+  "stInfo": {
+   "boxH": 37.6,
+   "dvOuterH": 29.6,
+   "bH": 25,
+   "padding": "4px/4px",
+   "margin": "-4px/-4px",
+   "bClippedV": false,
+   "scrollH": 30,
+   "clientH": 30,
+   "scrollW": 85,
+   "clientW": 85,
+   "dtTop": 601.8,
+   "dvTop": 594.5,
+   "ellipsis": false
+  },
+  "deleteErr": {
+   "L": {
+    "text": "删除失败：手机存储空间不足，清理后重试",
+    "lines": 1,
+    "widths": [
+     266
+    ],
+    "fontPx": 14
+   },
+   "hit": {
+    "w": 58,
+    "h": 44,
+    "visualW": 58,
+    "visualH": 44,
+    "covered": false
+   }
+  },
+  "scan": [
+   {
+    "t": "保存失败：手机存储空间不足，清理后重试",
+    "lines": 1,
+    "widths": [
+     266
+    ],
+    "ok": true
+   },
+   {
+    "t": "保存失败：数据库被系统关闭，请重新打开 App",
+    "lines": 1,
+    "widths": [
+     295
+    ],
+    "ok": true
+   },
+   {
+    "t": "保存失败：文件不是有效的备份，请重新选择文件",
+    "lines": 1,
+    "widths": [
+     308
+    ],
+    "ok": true
+   },
+   {
+    "t": "保存失败：不是记账 App 导出的备份，请重新选择文件",
+    "lines": 1,
+    "widths": [
+     340
+    ],
+    "ok": true
+   },
+   {
+    "t": "保存失败：文件超过 5 MB，请重新选择文件",
+    "lines": 1,
+    "widths": [
+     273
+    ],
+    "ok": true
+   },
+   {
+    "t": "保存失败：出了点问题，请再试一次",
+    "lines": 1,
+    "widths": [
+     224
+    ],
+    "ok": true
+   },
+   {
+    "t": "删除失败：手机存储空间不足，清理后重试",
+    "lines": 1,
+    "widths": [
+     266
+    ],
+    "ok": true
+   },
+   {
+    "t": "删除失败：数据库被系统关闭，请重新打开 App",
+    "lines": 1,
+    "widths": [
+     295
+    ],
+    "ok": true
+   },
+   {
+    "t": "删除失败：文件不是有效的备份，请重新选择文件",
+    "lines": 1,
+    "widths": [
+     308
+    ],
+    "ok": true
+   },
+   {
+    "t": "删除失败：不是记账 App 导出的备份，请重新选择文件",
+    "lines": 1,
+    "widths": [
+     340
+    ],
+    "ok": true
+   },
+   {
+    "t": "删除失败：文件超过 5 MB，请重新选择文件",
+    "lines": 1,
+    "widths": [
+     273
+    ],
+    "ok": true
+   },
+   {
+    "t": "删除失败：出了点问题，请再试一次",
+    "lines": 1,
+    "widths": [
+     224
+    ],
+    "ok": true
+   },
+   {
+    "t": "从 JSON 恢复失败：手机存储空间不足，清理后重试",
+    "lines": 1,
+    "widths": [
+     323
+    ],
+    "ok": true
+   },
+   {
+    "t": "从 JSON 恢复失败：数据库被系统关闭，请重新打开 App",
+    "lines": 1,
+    "widths": [
+     352
+    ],
+    "ok": true
+   },
+   {
+    "t": "从 JSON 恢复失败：文件不是有效的备份，请重新选择文件",
+    "lines": 2,
+    "widths": [
+     183,
+     182
+    ],
+    "ok": true
+   },
+   {
+    "t": "从 JSON 恢复失败：不是记账 App 导出的备份，请重新选择文件",
+    "lines": 2,
+    "widths": [
+     183,
+     211
+    ],
+    "ok": true
+   },
+   {
+    "t": "从 JSON 恢复失败：文件超过 5 MB，请重新选择文件",
+    "lines": 1,
+    "widths": [
+     329
+    ],
+    "ok": true
+   },
+   {
+    "t": "从 JSON 恢复失败：出了点问题，请再试一次",
+    "lines": 1,
+    "widths": [
+     281
+    ],
+    "ok": true
+   }
+  ]
+ }
+}

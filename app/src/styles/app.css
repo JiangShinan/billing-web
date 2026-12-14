@@ -130,6 +130,7 @@ button {
 }
 .errbar span {
   flex: 1;
+  text-wrap: balance; /* 两行时均分，末行不剩单字（SE「…清理后重|试」）；Safari <17.5 不支持则按原样折行 */
 }
 .errbar button {
   font-weight: 600;
@@ -1809,6 +1810,9 @@ html[data-toast-slot-on] .toast button {
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
+  /* b 的字体盒（~25px）比行高高；上下各留 4px 内边距再用负外边距抵掉，版面不变但不被 overflow 切掉 */
+  padding-block: 4px;
+  margin-block: -4px;
 }
 .st-info b {
   font: 700 1.0625rem/1.2 var(--f-serif);
