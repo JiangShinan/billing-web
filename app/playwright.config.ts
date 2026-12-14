@@ -16,7 +16,11 @@ export default defineConfig({
   },
   projects: [
     // iPhone 14：390×844，WebKit 引擎，最接近 iOS Safari
-    { name: 'iphone-webkit', use: { ...devices['iPhone 14'] }, testIgnore: /offline|sw-update\.(spec|setup)\.ts/ },
+    {
+      name: 'iphone-webkit',
+      use: { ...devices['iPhone 14'] },
+      testIgnore: /offline|sw-update\.(spec|setup)\.ts|export-toast-banner\.spec\.ts/,
+    },
     // 导出页 inert / Tab 陷阱：和 WebKit 同一条，再在 Chromium 上跑一遍
     {
       name: 'export-inert-chromium',
@@ -28,13 +32,13 @@ export default defineConfig({
     {
       name: 'sw-update-webkit',
       use: { ...devices['iPhone 14'] },
-      testMatch: /sw-update\.spec\.ts/,
+      testMatch: /sw-update\.spec\.ts|export-toast-banner\.spec\.ts/,
       dependencies: ['sw-update-build'],
     },
     {
       name: 'sw-update-chromium',
       use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 }, channel: 'chrome' },
-      testMatch: /sw-update\.spec\.ts/,
+      testMatch: /sw-update\.spec\.ts|export-toast-banner\.spec\.ts/,
       dependencies: ['sw-update-build'],
     },
     // Service Worker 离线测试只能在 Chromium 下做（Playwright 的 WebKit 不支持 setOffline + SW 组合）

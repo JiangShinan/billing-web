@@ -1,0 +1,125 @@
+{
+ "14": {
+  "banner：分享被拒后「重试分享 JSON」≥44×44 可点，不被 toast / Dock / 提示条挡住": {
+   "ok": true,
+   "info": {
+    "g": {
+     "w": 321,
+     "h": 44,
+     "top": 462.5,
+     "bottom": 506.5,
+     "toastTop": 579,
+     "toastOverlapPct": 0,
+     "dockOverlapPct": 0,
+     "bannerOverlapPct": 0,
+     "bannerVisible": true,
+     "box44": {
+      "hit": 484,
+      "total": 484,
+      "ratio": 100
+     },
+     "full": {
+      "hit": 3494,
+      "total": 3520,
+      "ratio": 99.3
+     },
+     "pad": "277px",
+     "toastClear": "277px",
+     "bodyScroll": {
+      "top": 0,
+      "max": 154
+     }
+    },
+    "hit": {
+     "w": 321,
+     "h": 44,
+     "visualW": 321,
+     "visualH": 44,
+     "covered": false
+    }
+   }
+  }
+ },
+ "SE": {
+  "banner：分享被拒后「重试分享 JSON」≥44×44 可点，不被 toast / Dock / 提示条挡住": {
+   "ok": true,
+   "info": {
+    "g": {
+     "w": 306,
+     "h": 44,
+     "top": 368.5,
+     "bottom": 412.5,
+     "toastTop": 424,
+     "toastOverlapPct": 0,
+     "dockOverlapPct": 0,
+     "bannerOverlapPct": 0,
+     "bannerVisible": true,
+     "box44": {
+      "hit": 484,
+      "total": 484,
+      "ratio": 100
+     },
+     "full": {
+      "hit": 3336,
+      "total": 3366,
+      "ratio": 99.1
+     },
+     "pad": "255px",
+     "toastClear": "255px",
+     "bodyScroll": {
+      "top": 47,
+      "max": 240
+     }
+    },
+    "hit": {
+     "w": 306,
+     "h": 44,
+     "visualW": 306,
+     "visualH": 44,
+     "covered": false
+    }
+   }
+  }
+ },
+ "15PM": {
+  "banner：分享被拒后「重试分享 JSON」≥44×44 可点，不被 toast / Dock / 提示条挡住": {
+   "ok": true,
+   "info": {
+    "g": {
+     "w": 361,
+     "h": 44,
+     "top": 474.5,
+     "bottom": 518.5,
+     "toastTop": 667,
+     "toastOverlapPct": 0,
+     "dockOverlapPct": 0,
+     "bannerOverlapPct": 0,
+     "bannerVisible": true,
+     "box44": {
+      "hit": 484,
+      "total": 484,
+      "ratio": 100
+     },
+     "full": {
+      "hit": 3934,
+      "total": 3960,
+      "ratio": 99.3
+     },
+     "pad": "277px",
+     "toastClear": "277px",
+     "bodyScroll": {
+      "top": 0,
+      "max": 78
+     }
+    },
+    "hit": {
+     "w": 361,
+     "h": 44,
+     "visualW": 361,
+     "visualH": 44,
+     "covered": false
+    }
+   }
+  }
+ }
+}

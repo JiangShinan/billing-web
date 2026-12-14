@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import {
   dataVersion,
@@ -58,6 +58,33 @@ export default function ExportPage({ initial, notify, onClose }: Props) {
   const [busy, setBusy] = useState(false);
   const [retry, setRetry] = useState(false);
   const [preview, setPreview] = useState(false);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  // 重试条出现时，若「重试分享」被 toast 盖住，只把 .xpg-body 往下滚到按钮底缘露出 toast 上方 12px 为止：
+  // 只加 padding 不够，SE 上按钮本来就在可视区内、只是被 toast 盖住，不滚的话还是点不到；
+  // 直接滚到底会把「文件已生成」和文件卡片一起滚出屏幕（SE 上滚 240px），所以只滚刚好够的距离。没被盖住（14 / 15PM）就不滚。
+  useLayoutEffect(() => {
+    if (!retry) return;
+    const body = bodyRef.current;
+    if (!body) return;
+    const go = () => {
+      const btn = body.querySelector<HTMLElement>('[data-testid="export-retry"]');
+      const toast = document.querySelector<HTMLElement>('[data-testid="toast"]');
+      if (!btn || !toast) return;
+      const limit = Math.min(body.getBoundingClientRect().bottom, toast.getBoundingClientRect().top - 12);
+      const over = btn.getBoundingClientRect().bottom - limit;
+      if (over > 0.5) body.scrollTop += over;
+    };
+    go();
+    // toast 入场有 220ms 上移动画，刚出现时量到的 toast 顶缘偏低；动画期间每帧再量一次，只往下补滚、不回滚。
+    let id = 0;
+    const t0 = performance.now();
+    const follow = () => {
+      go();
+      if (performance.now() - t0 < 600) id = requestAnimationFrame(follow);
+    };
+    id = requestAnimationFrame(follow);
+    return () => cancelAnimationFrame(id);
+  }, [retry]);
   const abort = useRef<AbortController | null>(null);
   const backRef = useRef<HTMLButtonElement>(null);
   const pageRef = useRef<HTMLDivElement>(null);
@@ -193,7 +220,7 @@ export default function ExportPage({ initial, notify, onClose }: Props) {
           </button>
         </div>
       )}
-      <div className="xpg-body">
+      <div className="xpg-body" ref={bodyRef}>
         {phase.k !== 'ready' ? (
           <>
             <h2 className="xpg-sec">格式</h2>

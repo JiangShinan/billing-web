@@ -175,6 +175,77 @@ test('BUG-M3-04：分享被拒（NotAllowedError）→ 提示“分享未完成�
   await expect(page.getByTestId('export-retry')).toHaveCount(0);
 });
 
+/** 44×44 热区中心方块里 elementFromPoint 命中自己的比例；以及按钮与 toast 的面积重叠。 */
+async function retryClearance(page: Page) {
+  return page.getByTestId('export-retry').evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const toast = document.querySelector('[data-testid="toast"]')?.getBoundingClientRect();
+    const hit = (x: number, y: number) => {
+      if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return false;
+      const t = document.elementFromPoint(x, y);
+      return !!t && (t === el || el.contains(t));
+    };
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    let ok = 0;
+    let total = 0;
+    for (let dx = -21; dx <= 21; dx += 2) {
+      for (let dy = -21; dy <= 21; dy += 2) {
+        total++;
+        if (hit(cx + dx, cy + dy)) ok++;
+      }
+    }
+    const overlap = toast
+      ? Math.max(0, Math.min(r.right, toast.right) - Math.max(r.left, toast.left)) *
+        Math.max(0, Math.min(r.bottom, toast.bottom) - Math.max(r.top, toast.top))
+      : 0;
+    return { w: r.width, h: r.height, hit: ok, total, overlap, covered: !hit(cx, cy) };
+  });
+}
+
+for (const size of [
+  { name: 'SE', width: 375, height: 667 },
+  { name: 'iPhone14', width: 390, height: 844 },
+  { name: '15PM', width: 430, height: 932 },
+]) {
+  test(`分享被拒后「重试分享 JSON」在 ${size.name} 上不被 toast 挡住，44×44 热区点得到`, async ({ page }) => {
+    await page.setViewportSize({ width: size.width, height: size.height });
+    await page.addInitScript(() => {
+      const w = window as unknown as { __n: number };
+      w.__n = 0;
+      Object.defineProperty(navigator, 'maxTouchPoints', { configurable: true, value: 5 });
+      Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
+      Object.defineProperty(navigator, 'share', {
+        configurable: true,
+        value: async () => {
+          if (w.__n++ === 0) throw new DOMException('模拟', 'NotAllowedError');
+        },
+      });
+    });
+    await openMe(page, 3);
+    await generate(page, 'json', 3);
+    const [dl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('export-share').click()]);
+    expect(dl.suggestedFilename()).toBe('jizhang-export-20261130.json');
+    await expect(page.getByTestId('toast')).toContainText('分享未完成，已改为下载 JSON');
+    await expect(page.getByTestId('export-retry')).toBeVisible();
+    // toast 入场动画（220ms）结束、滚动补位完成后再量；高负载下动画可能晚开始，所以等到「不再与 toast 重叠」或超时再取最终值
+    await expect
+      .poll(async () => (await retryClearance(page)).overlap, { timeout: 3000 })
+      .toBe(0)
+      .catch(() => {});
+    const g = await retryClearance(page);
+    expect(g.w, `${size.name} 宽`).toBeGreaterThanOrEqual(44);
+    expect(g.h, `${size.name} 高`).toBeGreaterThanOrEqual(44);
+    expect(g.covered, `${size.name} 中心被挡`).toBe(false);
+    expect(g.overlap, `${size.name} 与 toast 重叠面积`).toBe(0);
+    expect(g.hit, `${size.name}：44×44 里 ${g.total - g.hit}/${g.total} 个点没命中`).toBe(g.total);
+    // 真点一次：重试分享成功
+    await page.getByTestId('export-retry').click();
+    await expect(page.getByTestId('toast')).toHaveText(/已导出 JSON/);
+    await expect(page.getByTestId('export-retry')).toHaveCount(0);
+  });
+}
+
 test('「我的」只有一个「全部导出」；5a 默认 CSV，0 条时 CSV 不能生成但 JSON 可以', async ({ page }) => {
   await openMe(page, 0);
   expect(await page.getByRole('button', { name: /导出/ }).allTextContents()).toEqual(['全部导出']);

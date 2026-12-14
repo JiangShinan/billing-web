@@ -2524,8 +2524,10 @@ li + li > .c-item::before {
   min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  /* 左右不再加 4px：和页头 .xp-hd、底部按钮共用 .xp 的 --pad-x */
-  padding: 0 0 var(--s-4);
+  /* 左右不再加 4px：和页头 .xp-hd、底部按钮共用 .xp 的 --pad-x。
+     导出页走 portal，不在 .scroll 里；分享被拒的 toast 会盖住滚动区底部，
+     底部留白要自己吃 --toast-clear，否则 SE 上「重试分享」点不到。 */
+  padding: 0 0 max(var(--s-4), var(--toast-clear, 0px));
 }
 .xpg-sec {
   margin: var(--s-5) 0 0;

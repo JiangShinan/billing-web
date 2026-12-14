@@ -1,0 +1,125 @@
+{
+ "14": {
+  "banner：分享被拒后「重试分享 JSON」≥44×44 可点，不被 toast / Dock / 提示条挡住": {
+   "ok": true,
+   "info": {
+    "g": {
+     "w": 321,
+     "h": 44,
+     "top": 462.5,
+     "bottom": 506.5,
+     "toastTop": 579,
+     "toastOverlapPct": 0,
+     "dockOverlapPct": 0,
+     "bannerOverlapPct": 0,
+     "bannerVisible": true,
+     "box44": {
+      "hit": 484,
+      "total": 484,
+      "ratio": 100
+     },
+     "full": {
+      "hit": 3494,
+      "total": 3520,
+      "ratio": 99.3
+     },
+     "pad": "16px",
+     "toastClear": "277px",
+     "bodyScroll": {
+      "top": 0,
+      "max": 0
+     }
+    },
+    "hit": {
+     "w": 321,
+     "h": 44,
+     "visualW": 321,
+     "visualH": 44,
+     "covered": false
+    }
+   }
+  }
+ },
+ "SE": {
+  "banner：分享被拒后「重试分享 JSON」≥44×44 可点，不被 toast / Dock / 提示条挡住": {
+   "ok": false,
+   "info": {
+    "g": {
+     "w": 306,
+     "h": 44,
+     "top": 415.5,
+     "bottom": 459.5,
+     "toastTop": 424,
+     "toastOverlapPct": 80.6,
+     "dockOverlapPct": 0,
+     "bannerOverlapPct": 0,
+     "bannerVisible": true,
+     "box44": {
+      "hit": 88,
+      "total": 484,
+      "ratio": 18.2
+     },
+     "full": {
+      "hit": 599,
+      "total": 3366,
+      "ratio": 17.8
+     },
+     "pad": "16px",
+     "toastClear": "255px",
+     "bodyScroll": {
+      "top": 0,
+      "max": 1
+     }
+    },
+    "hit": {
+     "w": 0,
+     "h": 0,
+     "visualW": 306,
+     "visualH": 44,
+     "covered": true
+    }
+   }
+  }
+ },
+ "15PM": {
+  "banner：分享被拒后「重试分享 JSON」≥44×44 可点，不被 toast / Dock / 提示条挡住": {
+   "ok": true,
+   "info": {
+    "g": {
+     "w": 361,
+     "h": 44,
+     "top": 474.5,
+     "bottom": 518.5,
+     "toastTop": 667,
+     "toastOverlapPct": 0,
+     "dockOverlapPct": 0,
+     "bannerOverlapPct": 0,
+     "bannerVisible": true,
+     "box44": {
+      "hit": 484,
+      "total": 484,
+      "ratio": 100
+     },
+     "full": {
+      "hit": 3934,
+      "total": 3960,
+      "ratio": 99.3
+     },
+     "pad": "16px",
+     "toastClear": "277px",
+     "bodyScroll": {
+      "top": 0,
+      "max": 0
+     }
+    },
+    "hit": {
+     "w": 361,
+     "h": 44,
+     "visualW": 361,
+     "visualH": 44,
+     "covered": false
+    }
+   }
+  }
+ }
+}
