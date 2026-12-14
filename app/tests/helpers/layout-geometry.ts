@@ -229,7 +229,8 @@ function pageAudit(o: PageOpts): AuditResult {
   };
 
   // ---- 层与范围 ----
-  const dlgs = [...document.querySelectorAll('[role="dialog"]')].filter(shown);
+  // alertdialog（ConfirmSheet：放弃修改 / 删除确认）叠在别的面板上时它才是最上层；按文档顺序取最后一个
+  const dlgs = [...document.querySelectorAll('[role="dialog"], [role="alertdialog"]')].filter(shown);
   const dlg = dlgs[dlgs.length - 1] ?? null;
   // toast 刚出现时 opacity 从 0 起步，所以只看 display / visibility，不看 opacity
   const toastEl =
@@ -944,7 +945,7 @@ export async function auditLayout(page: Page, opts: LayoutOptions = {}): Promise
       [...document.querySelectorAll<HTMLElement>('main.scroll')].find(
         (m) => m.getClientRects().length > 0 && getComputedStyle(m).visibility !== 'hidden',
       ) ?? null;
-    const busy = document.querySelector('[role="dialog"], [data-testid="toast"]');
+    const busy = document.querySelector('[role="dialog"], [role="alertdialog"], [data-testid="toast"]');
     return s && !busy ? { top: s.scrollTop, max: s.scrollHeight - s.clientHeight, h: s.clientHeight } : null;
   });
   if (opts.sweep === false || !scroll || scroll.max < 2) return first;
