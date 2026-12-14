@@ -26,6 +26,15 @@ async function tapDel(page: Page, loc: Locator) {
   const b = (await delBtn(loc).boundingBox())!;
   await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
 }
+/** 「点行外」：真实指针点合计卡中间。要求点完月份面板没打开、月份没变，证明收起是「点到行外」造成的，不是打开了面板 */
+async function tapOutside(page: Page) {
+  const sum = page.getByTestId('summary');
+  const b = (await sum.boundingBox())!;
+  const before = await page.getByRole('heading', { level: 1 }).innerText();
+  await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
+  await expect(page.getByTestId('month-grid')).toHaveCount(0);
+  expect(await page.getByRole('heading', { level: 1 }).innerText()).toBe(before);
+}
 const editSheet = (p: Page) => p.getByRole('dialog', { name: '修改记录' });
 
 /** 在行上模拟左滑（dx 为负）；pauseMs>0 = 慢拖（松手速度低于停驻阈值）；hold = 不松手，返回 up()，用来截「拖到过半」 */
@@ -282,8 +291,8 @@ test.describe('左滑删除·流程', () => {
     await swipe(app, b, -80);
     await open(b);
     await shut(a);
-    // 点行外（页标题）收起
-    await app.getByRole('heading', { level: 1 }).click();
+    // 点行外（合计卡，不会打开月份面板）收起。明细 h1 里现在是可点的月份标题，点它会打开月份面板，所以不再点 h1
+    await tapOutside(app);
     await shut(b);
     // 纵向滚动收起
     await swipe(app, a, -80);
@@ -301,7 +310,7 @@ test.describe('左滑删除·流程', () => {
     await expect(editSheet(app)).toHaveCount(0);
     await expect(rows(app)).toHaveCount(n0);
     await expect(app.getByTestId('toast')).toHaveCount(0);
-    await app.getByRole('heading', { level: 1 }).click();
+    await tapOutside(app);
     await shut(a);
   });
   test('防误删：半滑 / 慢拖 / 对角线 / 纵向拖动 / 差一点过半，都不删、不开改一笔，库里一字不差', async ({
@@ -313,7 +322,7 @@ test.describe('左滑删除·流程', () => {
     const r = rows(app).first();
     const w = (await r.boundingBox())!.width;
     const settleClosed = async () => {
-      await app.getByRole('heading', { level: 1 }).click(); // 点行外收起上一步可能停驻的行
+      await tapOutside(app); // 点行外（合计卡）收起上一步可能停驻的行
       await expect(delBtn(r)).toHaveCSS('opacity', '0');
     };
     const noHarm = async (what: string) => {
