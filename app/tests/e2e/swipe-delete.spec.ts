@@ -135,7 +135,11 @@ test('左滑停驻露出 72px「删除」，点它删除；5 秒内撤销，记�
   await expect(sw.locator('[data-testid="swipe-del"]')).toHaveText('删除');
   const w = await sw.locator('[data-testid="swipe-del"]').evaluate((el) => el.getBoundingClientRect().width);
   expect(w).toBeGreaterThanOrEqual(70);
-  await sw.locator('[data-testid="swipe-del"]').click();
+  // 不用 .click()：Playwright 点击前可能滚动页面，而列表一滚动就收起已展开的行（偶发失败）。
+  // 先确认「删除」已完整在视口内，再用元素自身的 click()，不会触发滚动。
+  const del = sw.locator('[data-testid="swipe-del"]');
+  await expect(del).toBeInViewport({ ratio: 1 });
+  await del.evaluate((el) => (el as HTMLElement).click());
   await expect(page.getByTestId('tx-row')).toHaveCount(1);
   await expect(page.getByTestId('tx-row').first()).toContainText('地铁');
   await expect(page.getByTestId('toast')).toContainText('已删除 餐饮 ¥35.00');
@@ -159,6 +163,30 @@ test('滑过行宽 50% 松手即删；轻滑回弹，点行打开改一笔', asy
   await expect(swipeOf(r).locator('[data-testid="swipe-del"]')).toHaveCSS('opacity', '0');
   await r.click();
   await expect(page.getByRole('dialog', { name: '修改记录' })).toBeVisible();
+});
+
+test('滑过一行（回弹）后，再用键盘 Enter 激活这一行，能打开改一笔；停驻展开的行按 Enter 不打开改一笔', async ({
+  page,
+}) => {
+  await seed(page, [A, B]);
+  const r = row(page, '楼下兰州拉面');
+  const s = page.getByRole('dialog', { name: '修改记录' });
+  // 慢拖 20px：方向锁定过、松手回弹；拖动结束后紧跟的 click 不应打开改一笔
+  await swipe(page, r, -20, 8, 30);
+  await expect(swipeOf(r).locator('[data-testid="swipe-del"]')).toHaveCSS('opacity', '0');
+  await expect(s).toHaveCount(0);
+  await r.focus();
+  await page.keyboard.press('Enter');
+  await expect(s).toBeVisible();
+  await s.getByRole('button', { name: '取消' }).click();
+  await expect(s).toBeHidden();
+  // 停驻展开时露出「删除」，Enter 仍不打开改一笔（与原来一致）
+  await swipe(page, r, -80);
+  await expect(swipeOf(r).locator('[data-testid="swipe-del"]')).toHaveCSS('opacity', '1');
+  await r.focus();
+  await page.keyboard.press('Enter');
+  await expect(s).toHaveCount(0);
+  await expect(swipeOf(r).locator('[data-testid="swipe-del"]')).toHaveCSS('opacity', '1');
 });
 
 test('同一时间只开一行：滑开第一行再滑第二行，第一行收回', async ({ page }) => {

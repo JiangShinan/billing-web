@@ -39,6 +39,9 @@ export function SwipeRow({ id, openId, onOpenId, onDelete, children }: Props) {
   const [rowW, setRowW] = useState(390);
   const xRef = useRef(0);
   const start = useRef({ x: 0, y: 0, t: 0, origin: 0, locked: false, ignored: false, pid: -1 });
+  /** 最近一次指针手势是否拖动过（或从已展开开始）。只用来拦这次手势松手后紧跟的那次 click；
+   *  键盘 Enter / 读屏激活产生的 click（detail 为 0）不经过指针手势，不受它影响 */
+  const dragClick = useRef(false);
   const root = useRef<HTMLDivElement>(null);
   const anim = !reduced();
 
@@ -73,6 +76,7 @@ export function SwipeRow({ id, openId, onOpenId, onDelete, children }: Props) {
 
   const onPointerDown = (e: RE<HTMLDivElement>) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
+    dragClick.current = false;
     start.current = {
       x: e.clientX,
       y: e.clientY,
@@ -101,6 +105,7 @@ export function SwipeRow({ id, openId, onOpenId, onDelete, children }: Props) {
     const st = start.current;
     if (st.pid !== e.pointerId) return;
     st.pid = -1;
+    dragClick.current = st.locked;
     if (st.ignored || !st.locked) return;
     const dt = Math.max(1, e.timeStamp - st.t);
     const vx = (e.clientX - st.x) / dt;
@@ -151,7 +156,10 @@ export function SwipeRow({ id, openId, onOpenId, onDelete, children }: Props) {
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
         onClickCapture={(e) => {
-          if (start.current.locked || s.phase === 'open') {
+          // 指针点击 detail ≥ 1；键盘 / 读屏激活的 click detail 为 0
+          const blockDrag = dragClick.current && e.detail !== 0;
+          dragClick.current = false;
+          if (blockDrag || s.phase === 'open') {
             e.preventDefault();
             e.stopPropagation();
             if (s.phase === 'open' && !start.current.locked) snap({ phase: 'idle', x: 0 });

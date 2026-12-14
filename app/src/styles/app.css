@@ -1188,6 +1188,11 @@ html[data-toast-slot-on] .toast button {
   border-radius: 4px;
   padding: 0 4px;
 }
+/* 改一笔的备注：底边紧挨 .edit-row，底部约 1px 的点击落到 .edit-row 上，热区不到 44。
+   备注行下方留 2px 空隙，把 .edit-row 往下推开；空隙从分类上方的弹性留白里扣，总高度不变 */
+.sheet[data-mode='edit'] .meta {
+  padding-bottom: 2px;
+}
 .edit-row {
   flex: none;
   display: flex;
