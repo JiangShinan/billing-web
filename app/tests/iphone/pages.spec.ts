@@ -53,12 +53,30 @@ test('行操作面板', async ({ app }) => {
       ),
     )
     .toBe(0);
-  await expect.poll(() => app.evaluate(() => document.querySelector('main.scroll')?.scrollTop ?? 0)).toBe(0);
+  await expect
+    .poll(() =>
+      app.evaluate(
+        () =>
+          (
+            [...document.querySelectorAll<HTMLElement>('main.scroll')].find(
+              (m) => m.getClientRects().length > 0 && getComputedStyle(m).visibility !== 'hidden',
+            ) ?? null
+          )?.scrollTop ?? 0,
+      ),
+    )
+    .toBe(0);
   await app.getByTestId('tx-row').first().click();
   await expect(app.getByRole('dialog', { name: '这笔记录' })).toBeVisible();
   // 截图前再确认一次：底下的列表没被滚走，基线才可比
   expect(
-    await app.evaluate(() => document.querySelector('main.scroll')?.scrollTop ?? 0),
+    await app.evaluate(
+      () =>
+        (
+          [...document.querySelectorAll<HTMLElement>('main.scroll')].find(
+            (m) => m.getClientRects().length > 0 && getComputedStyle(m).visibility !== 'hidden',
+          ) ?? null
+        )?.scrollTop ?? 0,
+    ),
     '截图前 main 的 scrollTop',
   ).toBe(0);
   await snap(app, 'row-actions');
@@ -86,7 +104,7 @@ test('我的（顶部）', async ({ app }) => {
 test('我的（滚到底：版本号）', async ({ app }) => {
   await tab(app, '我的');
   // 不要用 scrollIntoViewIfNeeded：版本行虽已在视口矩形内（被悬浮 Dock 盖住）也不会滚，截到的仍是页面顶部。
-  const scroller = app.locator('main.scroll');
+  const scroller = app.locator('main.scroll:visible');
   await scroller.evaluate((el) => {
     el.scrollTop = el.scrollHeight;
   });

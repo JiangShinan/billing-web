@@ -78,7 +78,7 @@ export const under44 = (hits: Hit[]) =>
  */
 export async function measureHitsScrolled(page: Page, selector?: string): Promise<Hit[]> {
   const span = await page.evaluate(() => {
-    const m = document.querySelector<HTMLElement>('main.scroll');
+    const m = ([...document.querySelectorAll<HTMLElement>('main.scroll')].find((m) => m.getClientRects().length > 0 && getComputedStyle(m).visibility !== 'hidden') ?? null);
     const dialogOpen = [...document.querySelectorAll('[role=dialog],[role=alertdialog]')].some((d) => {
       const r = d.getBoundingClientRect();
       return r.width > 0 && r.height > 0;
@@ -93,7 +93,7 @@ export async function measureHitsScrolled(page: Page, selector?: string): Promis
   positions.push(span.max);
   for (const y of positions) {
     await page.evaluate((top) => {
-      document.querySelector<HTMLElement>('main.scroll')!.scrollTop = top;
+      ([...document.querySelectorAll<HTMLElement>('main.scroll')].find((m) => m.getClientRects().length > 0 && getComputedStyle(m).visibility !== 'hidden') ?? null)!.scrollTop = top;
     }, y);
     await page.waitForTimeout(120);
     for (const h of await measureHits(page, selector)) {
@@ -104,7 +104,7 @@ export async function measureHitsScrolled(page: Page, selector?: string): Promis
     }
   }
   await page.evaluate((top) => {
-    document.querySelector<HTMLElement>('main.scroll')!.scrollTop = top;
+    ([...document.querySelectorAll<HTMLElement>('main.scroll')].find((m) => m.getClientRects().length > 0 && getComputedStyle(m).visibility !== 'hidden') ?? null)!.scrollTop = top;
   }, span.top);
   return [...best.values()];
 }

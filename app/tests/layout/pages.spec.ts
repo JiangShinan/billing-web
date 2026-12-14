@@ -15,6 +15,7 @@ import {
   generateExport,
   keys,
   meReady,
+  renameCats,
   seedRows,
   settleAnimations,
   showUpdateBanner,
@@ -27,7 +28,10 @@ import { backupFile } from '../iphone/fixtures';
 
 const scrollEnd = (page: Page) =>
   page.evaluate(() => {
-    const s = document.querySelector('main.scroll');
+    const s =
+      [...document.querySelectorAll<HTMLElement>('main.scroll')].find(
+        (m) => m.getClientRects().length > 0 && getComputedStyle(m).visibility !== 'hidden',
+      ) ?? null;
     if (s) s.scrollTop = s.scrollHeight;
   });
 /** 统计页数据加载完（图例出现、「加载中」骨架消失）；有数据的状态都要先等这个，否则量到的是骨架 */
@@ -274,6 +278,106 @@ test.describe('统计', () => {
     await app.getByRole('button', { name: '上个月' }).click();
     await statsReady(app);
     await check('统计·上个月', { page: app, opts: layoutOpts, info });
+  });
+});
+
+/** 统计 → 点排行里名字含 name 的那一行 → 下钻页（隐藏的统计页仍挂在 DOM 里，所以检查必须取可见的滚动区）。
+ *  用 DOM click：Playwright 的 click 会为了「不被 Dock 挡住」再滚一次 */
+const openDrillFromStats = async (page: Page, name: string | RegExp) => {
+  const row = page.getByTestId('rank-row').filter({ hasText: name }).first();
+  await row.evaluate((e) => {
+    e.scrollIntoView({ block: 'center' });
+    (e as HTMLElement).click();
+  });
+  await expect(page.getByTestId('drill-page')).toBeVisible();
+  await expect(page.getByTestId('drill-summary').or(page.getByTestId('drill-empty'))).toBeVisible();
+  await settleAnimations(page);
+};
+const openDrill = async (page: Page, name: string | RegExp) => {
+  await tab(page, '统计');
+  await statsReady(page);
+  await openDrillFromStats(page, name);
+};
+
+test.describe('分类下钻', () => {
+  test('餐饮·多笔 + 长备注', async ({ app, layoutOpts }, info) => {
+    await seedRows(app, RICH());
+    await openDrill(app, '餐饮');
+    await expect(app.getByTestId('tx-row')).toHaveCount(3);
+    await check('下钻·餐饮', { page: app, opts: layoutOpts, info });
+  });
+  test('收入分类（工资）', async ({ app, layoutOpts }, info) => {
+    await seedRows(app, RICH());
+    await tab(app, '统计');
+    await statsReady(app);
+    await app.getByRole('button', { name: '收入', exact: true }).click();
+    await statsReady(app);
+    await openDrillFromStats(app, '工资');
+    await check('下钻·收入', { page: app, opts: layoutOpts, info });
+  });
+  test('长分类名（6 字）', async ({ app, layoutOpts }, info) => {
+    await seedRows(app, RICH());
+    await renameCats(app, { cat_exp_food: '每月生活开支', cat_exp_housing: '共享单车月卡' });
+    await openDrill(app, '每月生活开支');
+    await check('下钻·长分类名', { page: app, opts: layoutOpts, info });
+  });
+  test('长分类名 + 渠道 + 大金额（行副标题）', async ({ app, layoutOpts }, info) => {
+    // 副标题 = 分类名 + 渠道 + 时间，用全角空格连起来：6 字名 + 「支付宝」「银行卡」+ 时间，在窄屏上最容易折行
+    const withChannel = (r: object, channel: string) => ({ ...r, channel });
+    const rows = RICH().map((r, i) => (i === 0 ? withChannel(r, 'alipay') : i === 5 ? withChannel(r, 'bank') : r));
+    await seedRows(app, rows);
+    await renameCats(app, { cat_exp_food: '每月生活开支' });
+    await openDrill(app, '每月生活开支');
+    await check('下钻·长分类名·渠道', { page: app, opts: layoutOpts, info });
+  });
+  test('长分类名 + 渠道 + 极端大金额（行副标题）', async ({ app, layoutOpts }, info) => {
+    const rows = EXTREME().map((r) => ({ ...r, channel: 'alipay' }));
+    await seedRows(app, rows);
+    await renameCats(app, { cat_exp_housing: '共享单车月卡', cat_exp_food: '每月生活开支' });
+    await openDrill(app, '共享单车月卡');
+    await check('下钻·长分类名·渠道·极端金额', { page: app, opts: layoutOpts, info });
+  });
+  test('极端大金额', async ({ app, layoutOpts }, info) => {
+    await seedRows(app, EXTREME());
+    await openDrill(app, '居住');
+    await check('下钻·极端大金额', { page: app, opts: layoutOpts, info });
+  });
+  test('行操作弹层', async ({ app, layoutOpts }, info) => {
+    await seedRows(app, RICH());
+    await openDrill(app, '餐饮');
+    await app.getByTestId('tx-row').first().click();
+    await expect(app.getByTestId('row-actions')).toBeVisible();
+    await check('下钻·行操作', { page: app, opts: layoutOpts, info });
+  });
+  test('删光后空状态 + 已删除 toast', async ({ app, layoutOpts }, info) => {
+    await seedRows(app, RICH());
+    await openDrill(app, '居住'); // 本月只有一笔房租
+    await app.getByTestId('tx-row').first().click();
+    await app.getByRole('button', { name: '删除这笔' }).click();
+    await expect(app.getByTestId('drill-empty')).toBeVisible();
+    await showsToast(app, '已删除');
+    await check('下钻·空状态 + toast', { page: app, opts: layoutOpts, info });
+  });
+  test('有新版本提示条', async ({ app, layoutOpts }, info) => {
+    await seedRows(app, RICH());
+    await openDrill(app, '餐饮');
+    await showUpdateBanner(app);
+    await check('下钻·更新提示条', { page: app, opts: layoutOpts, info });
+  });
+  test('有新版本提示条·长分类名', async ({ app, layoutOpts }, info) => {
+    await seedRows(app, RICH());
+    await renameCats(app, { cat_exp_food: '每月生活开支' });
+    await openDrill(app, '每月生活开支');
+    await showUpdateBanner(app);
+    await check('下钻·更新提示条·长分类名', { page: app, opts: layoutOpts, info });
+  });
+  test('先出提示条再进下钻', async ({ app, layoutOpts }, info) => {
+    await seedRows(app, RICH());
+    await tab(app, '统计');
+    await statsReady(app);
+    await showUpdateBanner(app);
+    await openDrillFromStats(app, '餐饮');
+    await check('下钻·先提示条后进入', { page: app, opts: layoutOpts, info });
   });
 });
 

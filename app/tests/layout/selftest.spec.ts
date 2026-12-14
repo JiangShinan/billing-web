@@ -25,7 +25,10 @@ const has = (res: { issues: Issue[] }, kind: IssueKind, re: RegExp) =>
   res.issues.filter((i) => i.level === 'error' && i.kind === kind && re.test(i.message));
 const scrollEnd = (page: Page) =>
   page.evaluate(() => {
-    const s = document.querySelector('main.scroll');
+    const s =
+      [...document.querySelectorAll<HTMLElement>('main.scroll')].find(
+        (m) => m.getClientRects().length > 0 && getComputedStyle(m).visibility !== 'hidden',
+      ) ?? null;
     if (s) s.scrollTop = s.scrollHeight;
   });
 

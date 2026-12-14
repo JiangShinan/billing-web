@@ -94,7 +94,7 @@ LAYOUT_PORT=4351 pnpm e2e:layout      # 4350 被占用时换端口（占用时�
 
 ## 更新提示条怎么触发
 
-提示条状态在 `update-store` 模块里，没有外部入口。`fixtures.ts` 的 `showUpdateBanner()` 用真实路径触发：初始化脚本把 `ServiceWorkerRegistration.prototype.waiting` 换成「`window.__fakeWaiting` 为真时返回一个假 worker」，页面里置位后，启动轮询（前 15 秒）或切回前台的检查读到 waiting，就 `markUpdateReady`。用例只看、不点「更新」（点了会给假 worker postMessage 并刷新）。测的状态：明细 / 我的 / 统计带提示条、点「稍后」后内容回位、记一笔面板打开时提示条让路。
+提示条状态在 `update-store` 模块里，没有外部入口。`fixtures.ts` 的 `showUpdateBanner()` 用真实路径触发：初始化脚本把 `ServiceWorkerRegistration.prototype.waiting` 换成「`window.__fakeWaiting` 为真时返回一个假 worker」，页面里置位后，启动轮询（前 15 秒）或切回前台的检查读到 waiting，就 `markUpdateReady`。用例只看、不点「更新」（点了会给假 worker postMessage 并刷新）。测的状态：明细 / 我的 / 统计 / 分类下钻带提示条、点「稍后」后内容回位、记一笔面板打开时提示条让路。
 
 滚动扫描时一行只露出滚动区边缘 <8px 的一条（其余已滚出），设备像素取整会让邻行抢走这一条，这种露出的细条不参与遮挡判定（点不了，滚进来时按完整样本再量）。
 
@@ -103,3 +103,10 @@ LAYOUT_PORT=4351 pnpm e2e:layout      # 4350 被占用时换端口（占用时�
 - 键盘弹出、真机 safe-area、字体渲染差异不在范围内（Linux WebKit，`env(safe-area-inset-*)` 靠注入）
 - 对齐规则是白名单式（只查登记过的结构），新结构要自己加
 - 点击区探测按中心十字线 + 网格；形状特别不规则的热区（镂空）可能漏检
+
+## 分类下钻页（统计 → 点排行行）
+
+pages.spec.ts 的「分类下钻」组：餐饮多笔 + 长备注、收入分类、6 字长分类名、长分类名 + 渠道 + 大金额 / 极端金额（行副标题）、极端大金额、行操作弹层、删光后空状态 + toast、带更新提示条（3 种进入顺序）。三机型。
+
+**滚动区要取可见的**：下钻时统计页的 `main.scroll` 仍挂在 DOM 里（display:none），`document.querySelector('main.scroll')` 会取到它，导致「页面随内容滚动」的判断和滚动扫描都落在隐藏页上，下钻页的行被误报为压在 FAB / Dock 下（SE 带提示条时 overlap 3 条）。工具和用例统一用「第一个有盒子且不是 visibility:hidden 的 main.scroll」；Playwright 侧用 `main.scroll:visible`。
+

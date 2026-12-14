@@ -237,7 +237,10 @@ function pageAudit(o: PageOpts): AuditResult {
       return cs.display !== 'none' && cs.visibility !== 'hidden' && e.getBoundingClientRect().height > 0;
     }) ?? null;
   const dock = document.querySelector('nav.tab');
-  const scroller = document.querySelector('main.scroll');
+  const scroller =
+    [...document.querySelectorAll<HTMLElement>('main.scroll')].find(
+      (m) => m.getClientRects().length > 0 && getComputedStyle(m).visibility !== 'hidden',
+    ) ?? null;
   const atEnd = !scroller || scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1.5;
   const inScope = (el: Element) => !dlg || dlg.contains(el) || !!toastEl?.contains(el);
   const inToast = (el: Element | null) => !!el && !!toastEl?.contains(el);
@@ -835,7 +838,10 @@ export async function auditLayout(page: Page, opts: LayoutOptions = {}): Promise
     page.evaluate(pageAudit, { safe: opts.safe ?? { top: 0, bottom: 0 }, align, skip: opts.skip ?? [] });
   const first = await run();
   const scroll = await page.evaluate(() => {
-    const s = document.querySelector('main.scroll');
+    const s =
+      [...document.querySelectorAll<HTMLElement>('main.scroll')].find(
+        (m) => m.getClientRects().length > 0 && getComputedStyle(m).visibility !== 'hidden',
+      ) ?? null;
     const busy = document.querySelector('[role="dialog"], [data-testid="toast"]');
     return s && !busy ? { top: s.scrollTop, max: s.scrollHeight - s.clientHeight, h: s.clientHeight } : null;
   });
@@ -849,7 +855,10 @@ export async function auditLayout(page: Page, opts: LayoutOptions = {}): Promise
   for (const y of positions) {
     if (Math.abs(y - scroll.top) < 2) continue;
     await page.evaluate((v) => {
-      const s = document.querySelector('main.scroll');
+      const s =
+        [...document.querySelectorAll<HTMLElement>('main.scroll')].find(
+          (m) => m.getClientRects().length > 0 && getComputedStyle(m).visibility !== 'hidden',
+        ) ?? null;
       if (s) s.scrollTop = v;
     }, y);
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -866,7 +875,10 @@ export async function auditLayout(page: Page, opts: LayoutOptions = {}): Promise
     merged.stats.sweepSteps = (merged.stats.sweepSteps ?? 0) + 1;
   }
   await page.evaluate((v) => {
-    const s = document.querySelector('main.scroll');
+    const s =
+      [...document.querySelectorAll<HTMLElement>('main.scroll')].find(
+        (m) => m.getClientRects().length > 0 && getComputedStyle(m).visibility !== 'hidden',
+      ) ?? null;
     if (s) s.scrollTop = v;
   }, scroll.top);
   return merged;

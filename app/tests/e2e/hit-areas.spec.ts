@@ -104,7 +104,7 @@ for (const size of SIZES) {
       await page.waitForTimeout(700);
       const row = page.getByRole('button', { name: '分类管理' });
       // 三种机型：「记账」放最前，滚动位置 0 时整行就在 Dock 层上沿之上，直接可点
-      expect(await page.locator('main.scroll').evaluate((e) => e.scrollTop)).toBe(0);
+      expect(await page.locator('main.scroll:visible').evaluate((e) => e.scrollTop)).toBe(0);
       const box = (await row.boundingBox())!;
       const dockTop = await page.locator('.tab').evaluate((e) => e.getBoundingClientRect().top);
       expect(box.y + box.height, '行整体在 Dock 层上沿之上').toBeLessThanOrEqual(dockTop);
@@ -139,7 +139,9 @@ for (const size of SIZES) {
       await page.getByRole('dialog').getByRole('button', { name: '保存' }).click();
       await expect(page.getByTestId('toast')).toContainText('已新增');
       await page.evaluate(() => {
-        const s = document.querySelector('main.scroll')!;
+        const s = ([...document.querySelectorAll<HTMLElement>('main.scroll')].find(
+          (m) => m.getClientRects().length > 0 && getComputedStyle(m).visibility !== 'hidden',
+        ) ?? null)!;
         s.scrollTop = s.scrollHeight;
       });
       const toast = (await page.getByTestId('toast').boundingBox())!;

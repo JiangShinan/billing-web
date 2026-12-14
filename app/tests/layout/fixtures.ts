@@ -164,3 +164,28 @@ export async function toastOverSheet(page: Page) {
   await page.locator('[data-key="again"]').click();
   await expect(page.getByTestId('toast')).toBeVisible();
 }
+
+/** 直接改默认分类的名字（造「长分类名」）：等库建好再裸开，改完要 reload 才会进 Dexie 的查询缓存 */
+export async function renameCats(page: Page, rename: Record<string, string>) {
+  await waitDbReady(page);
+  await page.evaluate(async (map) => {
+    const db = await new Promise<IDBDatabase>((res) => {
+      const r = indexedDB.open('jizhang');
+      r.onsuccess = () => res(r.result);
+    });
+    const tx = db.transaction('categories', 'readwrite');
+    const st = tx.objectStore('categories');
+    for (const [id, name] of Object.entries(map)) {
+      const cur = await new Promise<Record<string, unknown> | undefined>((res) => {
+        const q = st.get(id);
+        q.onsuccess = () => res(q.result as Record<string, unknown> | undefined);
+      });
+      if (cur) st.put({ ...cur, name });
+    }
+    await new Promise((res) => (tx.oncomplete = res));
+    db.close();
+  }, rename);
+  await page.reload();
+  await expect(page.getByRole('heading', { level: 1, name: /十一月/ })).toBeVisible();
+  await waitDbReady(page);
+}
