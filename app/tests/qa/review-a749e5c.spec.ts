@@ -65,7 +65,7 @@ test('规则 20：5,242,881 字节（多 1 字节）读之前就拒绝，中文�
     .getByTestId('import-json')
     .setInputFiles({ name: 'over-5mib.json', mimeType: 'application/json', buffer: backupOfSize(MIB5 + 1) });
   const bar = page.getByRole('alert');
-  await expect(bar).toContainText('文件超过 5 MB');
+  await expect(bar).toContainText('从 JSON 恢复失败：文件超过 5 MB，请重新选择文件');
   await expect(page.getByTestId('me-count')).toHaveText('0');
 });
 

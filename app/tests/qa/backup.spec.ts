@@ -93,8 +93,9 @@ test('TC-BAK-2 坏文件：非 JSON / 其他 App → 中文错误提示、不写
     await bar.getByRole('button', { name: '知道了' }).click();
     await expect(page.getByTestId('me-count')).toHaveText('0');
   }
-  expect(msgs['other-app.json']).toContain('不是记账 App 导出的 JSON 文件');
-  expect(msgs['not-json.json']).toContain('文件不是有效的 JSON');
+  // 新文案（fix/restore-errors，设计 §3A.5「从 JSON 恢复失败：原因，下一步」）
+  expect(msgs['other-app.json']).toBe('从 JSON 恢复失败：不是记账 App 导出的备份，请重新选择文件');
+  expect(msgs['not-json.json']).toBe('从 JSON 恢复失败：文件不是有效的备份，请重新选择文件');
   for (const m of Object.values(msgs))
     expect(m.replace(/JSON|CSV|App/g, ''), 'BUG-M3-03：提示不能是英文技术报错').not.toMatch(/[A-Za-z]{4,}/);
   // 缺 id：toast，不弹 alert
