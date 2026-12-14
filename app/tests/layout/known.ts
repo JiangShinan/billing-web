@@ -5,7 +5,7 @@
 import type { KnownIssue } from '../helpers/layout-geometry';
 
 const R = {
-  BARS: '统计页日柱状图 28–31 根柱子，每根盒子宽 8–10px，点击区宽 ≈10 < 44（PM 点击区规则）。柱子密度决定了做不到每根 ≥44 宽。PM 已拍板：先在此豁免；计划在 v1.0「切换月份」里改成点击就近吸附。',
+  BARS: '指针选日由整块柱图按横坐标吸附，柱间点击选最近一天，柱图可点高度三机型连续 120px；单根 button.col 宽 6–10px，供键盘和读屏逐日选择，几何检查按单根按钮判断，因此保留登记。',
 };
 
 export const KNOWN: Record<string, KnownIssue[]> = {

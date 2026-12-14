@@ -83,11 +83,19 @@ LAYOUT_PORT=4351 pnpm e2e:layout      # 4350 被占用时换端口（占用时�
 |---|---|---|---|---|---|
 | 1 | 「我的」页 toast 压在 Dock 上（盖住 4–5 个按钮，含「记」FAB），toast 可点击会拦截 Dock。原因：toast 的 bottom 由 `[data-toast-anchor]`（版本行）推算，版本行在视口外时 toast 贴屏幕底。旧的粘性「有新版本」toast 已被更新提示条取代（占位，不盖内容），不再属于这一类 | `toast-covers` | 导出后、恢复成功、分享被拒，3 机型（142a53b 实测；「版本号复制」在新版面下三机型都不再中招，登记已删） | 前端：锚点只取视口内的；或「我的」页不设锚点、toast 固定在 Dock 上方 | `toast-covers-dock-me-iphone14.png` |
 | 2 | ~~统计页分类图例每行是 button，高 30px~~ | `hit-area` | — | **已修**（饼图分支 b956433 把行高提到 44），`known.ts` 里的 R.LEGEND 豁免已删除 | — |
-| 3 | 统计页日柱状图 28–31 根柱子，每根宽 8–10px，点击区宽 ≈10 | `hit-area` | 同上 | **PM 已拍板**：先在 `known.ts`（R.BARS）豁免；v1.0「切换月份」里改成点击就近吸附| `stats-bars-10px-iphonese.png` |
+| 3 | 统计页日柱状图 28–31 根柱子，单根 `button.col` 宽 6–10px | `hit-area` | 统计页各状态，3 机型 | **PM 已拍板（2026-12-14，month-switch 回归后）**：保留 `known.ts`（R.BARS）登记。指针选日由整块柱图按横坐标吸附，柱间点击选最近一天，柱图可点高度三机型连续 120px；单根 `button.col` 供键盘和读屏逐日选择，几何检查按单根按钮判断，因此保留登记 | `stats-bars-10px-iphonese.png` |
 | 4 | 错误条「知道了」按钮盒子 42×44，实际点击区 43×45，宽差 1px | `hit-area` | 明细删除失败、我的恢复失败，3 机型 | 前端 min-width:44 | `errbar-ok-button-43px-iphone14.png` |
 | 5 | PRD 上限金额（¥9,999,999.99）下合计卡的大号金额超出容器（支出超出 74px，被卡片裁掉），收入也超 | `overflow`、`out-of-viewport` | 明细，3 机型 | 前端：金额按位数缩字号 | `hero-extreme-amount-iphonese.png` |
 | 6 | 记一笔金额 12 位字符走 `.m` 号，390 宽下 ¥1,235,667.39 超出输出框 21px（SE / 15PM 不超） | `overflow` | 记一笔，仅 iPhone 14 | 前端：字号分档按宽度而不是字符数 | `sheet-amount-overflow-iphone14.png` |
 | 7 | 统计页「11月30日 周一 · 今天」在 375 宽 + 极端金额下折成「…今 / 天」，末行只剩 1 个字 | `orphan-char` | 统计·极端大金额，仅 SE | 前端：nowrap 或缩字距 | — |
+
+## 已知问题：WebKit 加载后视口加高，页面仍按加载时的高度，底部被裁（不在 `known.ts`，PM 2026-12-14 决定登记、另行排查，不阻塞 month-switch）
+
+- 现象：WebKit 里以 664 高加载，再把视口加高到 844，html/body 仍是 664。之后打开月份面板，下半截（5–12 月和「回到本月」）被裁掉、点不到。
+- 先打开面板再加高时，面板完整，但停在旧底边（664）。
+- main `a915b77` 上记一笔面板同样被裁（键盘下半截），不是 month-switch 引入的。
+- Chromium 没有这个问题。
+- 真机上地址栏收起或旋转时是否会这样，还没确认。
 
 提示（不算失败）：toast 暂时盖住明细最下面的行 / 我的页「从 JSON 恢复」按钮（滚动内容），见各状态报告里的「提示」。
 
