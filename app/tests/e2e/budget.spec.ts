@@ -1,4 +1,4 @@
-// 预算页 v1：总预算 + 日均可花（design-system §8.1 / §8.2 / §8.6 / §8.7）。月份走 ViewMonthProvider（与统计页共用）。
+// 预算页 v1：总预算 + 日均可花（design-system §8.1 / §8.2 / §8.6 / §8.7）。月份走 ViewMonthProvider（明细 / 统计 / 预算共用）。
 import { expect, test, type Page } from '@playwright/test';
 
 const NOW = new Date('2026-11-18T12:00:00+08:00'); // 11 月第 18 天，还剩 13 天（含今天）
@@ -208,15 +208,23 @@ test('历史月只读：当时的预算快照、结余 / 超支、没有编辑�
   await expect(page.getByRole('button', { name: '下个月' })).toBeDisabled();
 });
 
-test('ViewMonthProvider：统计和预算共用查看月份，明细仍停在本月', async ({ page }) => {
+test('ViewMonthProvider：明细、统计、预算共用查看月份，切 Tab 不回到本月', async ({ page }) => {
   await nav(page, '统计');
   await page.getByRole('button', { name: '上个月' }).click();
   await nav(page, '预算');
   await expect(page.getByTestId('budget-month')).toHaveText('十月');
+  // month-switch 上线后明细页也能切月，跟着同一个查看月份走（rebase 前这里断言明细停在本月）
+  await nav(page, '明细');
+  await expect(page.getByRole('heading', { name: /十月/ })).toBeVisible();
+  await page.getByRole('button', { name: '上个月' }).click();
+  await nav(page, '预算');
+  await expect(page.getByTestId('budget-month')).toHaveText('九月');
+  await nav(page, '统计');
+  await expect(page.getByTestId('month-title')).toHaveText('九月');
+  await page.getByRole('button', { name: '下个月' }).click();
+  await page.getByRole('button', { name: '下个月' }).click();
   await nav(page, '明细');
   await expect(page.getByRole('heading', { name: /十一月/ })).toBeVisible();
   await nav(page, '预算');
-  await page.getByRole('button', { name: '下个月' }).click();
-  await nav(page, '统计');
-  await expect(page.locator('.msw b')).toHaveText('十一月');
+  await expect(page.getByTestId('budget-month')).toHaveText('十一月');
 });

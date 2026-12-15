@@ -52,7 +52,7 @@ export function App() {
   return (
     <ViewMonthProvider now={now}>
       <AppShell now={now} />
-    </>
+    </ViewMonthProvider>
   );
 }
 
