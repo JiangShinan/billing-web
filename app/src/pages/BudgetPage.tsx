@@ -14,6 +14,8 @@ interface Props {
   now: number;
   /** 打开预算面板（只有当月能设，§8.7）；current = 现在的总预算（分），没设为 null */
   onEdit: (current: number | null) => void;
+  /** 点胶囊中间的月份标题：打开 App 里的月份面板（§7A.1，明细 / 统计 / 预算共用） */
+  onOpenGrid: () => void;
   onError?: (e: unknown) => void;
 }
 
@@ -24,7 +26,7 @@ const short = (cents: number) => formatMoney(cents).replace(/\.00$/, '');
  * 预算页第一版（design-system §8.1 / §8.2 / §8.3 / §8.7；US-19、US-21、US-23）：总预算 + 日均可花。
  * 分类预算、跨阈值提示后续再做。月份取自 ViewMonthProvider（与统计页共用）。
  */
-export function BudgetPage({ now, onEdit, onError }: Props) {
+export function BudgetPage({ now, onEdit, onOpenGrid, onError }: Props) {
   const { month, cur, step } = useViewMonthContext();
   const budgets = useLive(allBudgets, [], onError);
   const txs = useLive(() => monthTransactions(month), [month], onError);
@@ -50,10 +52,19 @@ export function BudgetPage({ now, onEdit, onError }: Props) {
             <button type="button" aria-label="上个月" onClick={() => step(-1)}>
               <Icon name="left" />
             </button>
-            <b aria-live="polite" data-testid="budget-month">
+            {/* 和统计页一样：胶囊中间是可点的月份标题，打开年月网格面板。可读名用 aria-label 补「选择月份」 */}
+            <button
+              type="button"
+              className="mt"
+              data-testid="budget-month"
+              aria-haspopup="dialog"
+              aria-live="polite"
+              aria-label={`${month.slice(0, 4)} 年 ${mm} 月，选择月份`}
+              onClick={onOpenGrid}
+            >
               {month.slice(0, 4) !== cur.slice(0, 4) && <small>{month.slice(0, 4)}年</small>}
               {monthTitle(month)}
-            </b>
+            </button>
             <button type="button" aria-label="下个月" onClick={() => step(1)} disabled={month >= cur}>
               <Icon name="right" />
             </button>

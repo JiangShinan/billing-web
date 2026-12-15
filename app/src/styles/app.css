@@ -3702,3 +3702,19 @@ li + li > .c-item::before {
   width: 46px;
   margin: 0 -1px;
 }
+/* 预算页胶囊中间的月份标题（§7A.1 MonthSwitcher，和统计页同一写法）：可点，打开月份面板；高 44 */
+.bd-hr .msw .mt {
+  width: auto;
+  min-width: 64px;
+  margin: 0;
+  padding: 0 6px;
+  border-radius: 999px;
+  color: var(--ink);
+  font: 700 1.125rem/1 var(--f-serif);
+  white-space: nowrap;
+}
+.bd-hr .msw .mt small {
+  font-size: 0.75em;
+  color: var(--ink-2);
+  margin-right: 2px;
+}

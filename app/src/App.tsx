@@ -21,8 +21,6 @@ import { LedgerPage } from './pages/LedgerPage';
 import { StatsPage } from './pages/StatsPage';
 import { MePage } from './pages/MePage';
 import { getOrderModes } from './category-store';
-import { BudgetPage } from './pages/BudgetPage';
-import { BudgetSheet } from './components/BudgetSheet';
 import { ViewMonthProvider } from './view-month-context';
 import { RecordSheet } from './components/RecordSheet';
 import type { RowHandlers } from './components/LedgerRow';
@@ -34,6 +32,9 @@ import { userFacingError } from './core/user-errors';
 import { Icon, type IconName } from './components/Icon';
 
 // 分类管理是「我的」下的子页，首屏用不到：懒加载（单独 chunk，PWA 预缓存，离线可用）
+// 预算页和预算面板只在点「预算」页签 / 打开面板时才用：懒加载（单独 chunk，PWA 预缓存，离线可用）
+const BudgetPage = lazy(() => import('./pages/BudgetPage').then((m) => ({ default: m.BudgetPage })));
+const BudgetSheet = lazy(() => import('./components/BudgetSheet').then((m) => ({ default: m.BudgetSheet })));
 const CategoriesPage = lazy(() => import('./pages/CategoriesPage').then((m) => ({ default: m.CategoriesPage })));
 
 type Tab = 'ledger' | 'stats' | 'budget' | 'me';
@@ -272,7 +273,14 @@ function AppShell({ now }: { now: number }) {
           />
         )}
         {tab === 'budget' && (
-          <BudgetPage now={now} onEdit={(current) => setBudgetSheet({ current })} onError={(e) => fail(e, '读取预算')} />
+          <Suspense fallback={<main className="scroll" aria-busy="true" />}>
+            <BudgetPage
+              now={now}
+              onEdit={(current) => setBudgetSheet({ current })}
+              onOpenGrid={() => setGrid(true)}
+              onError={(e) => fail(e, '读取预算')}
+            />
+          </Suspense>
         )}
         {tab === 'me' && meSub === null && (
           <MePage
@@ -332,15 +340,17 @@ function AppShell({ now }: { now: number }) {
           />
         )}
         {budgetSheet && (
-          <BudgetSheet
-            month={month}
-            current={budgetSheet.current}
-            onSave={onSaveBudget}
-            onClear={onClearBudget}
-            onClose={() => setBudgetSheet(null)}
-            saveError={error}
-            onDismissError={() => setError(null)}
-          />
+          <Suspense fallback={null}>
+            <BudgetSheet
+              month={month}
+              current={budgetSheet.current}
+              onSave={onSaveBudget}
+              onClear={onClearBudget}
+              onClose={() => setBudgetSheet(null)}
+              saveError={error}
+              onDismissError={() => setError(null)}
+            />
+          </Suspense>
         )}
       </div>
       {/* toast 在外壳外：导出页打开、外壳 inert 时，5g「已复制全部」仍能看见、能点、能被读屏读到 */}
