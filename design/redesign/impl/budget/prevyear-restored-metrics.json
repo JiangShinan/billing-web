@@ -1,0 +1,395 @@
+{
+ "14": {
+  "cur": {
+   "hit": {
+    "w": 64.5,
+    "h": 44,
+    "visualW": 66,
+    "visualH": 44,
+    "covered": false
+   },
+   "title": {
+    "l": 202,
+    "r": 268,
+    "t": 67,
+    "b": 111
+   },
+   "edit": {
+    "l": 322,
+    "r": 366,
+    "t": 67,
+    "b": 111
+   },
+   "prev": {
+    "w": 44.5,
+    "h": 44,
+    "visualW": 46,
+    "visualH": 44,
+    "covered": false
+   },
+   "gapTitleEdit": 54
+  },
+  "curGridBackBtn": 0,
+  "hist": {
+   "month": "十月",
+   "hit": {
+    "w": 62.5,
+    "h": 44,
+    "visualW": 64,
+    "visualH": 44,
+    "covered": false
+   },
+   "title": {
+    "l": 256,
+    "r": 320,
+    "t": 67,
+    "b": 111
+   },
+   "ro": {
+    "l": 164,
+    "r": 202,
+    "t": 78,
+    "b": 100
+   },
+   "backInHeader": 0,
+   "gapRoTitle": 54
+  },
+  "histGridBack": {
+   "count": 1,
+   "hit": {
+    "w": 350,
+    "h": 50,
+    "visualW": 350,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "afterBack": "十一月",
+  "ledgerTitle": "十月\n2026",
+  "statsTitle": "十月",
+  "stored": "2026-10",
+  "prevYearLines": {
+   "sameLine": false,
+   "small": [
+    268,
+    312,
+    70,
+    84
+   ],
+   "month": [
+    260,
+    314,
+    86,
+    112
+   ],
+   "display": "grid",
+   "btnH": 44
+  },
+  "headerRight": {
+   "right": 366,
+   "vw": 390
+  },
+  "h1": {
+   "box": [
+    24,
+    86,
+    81,
+    111
+   ],
+   "rects": 1,
+   "fs": "30px"
+  },
+  "roBox": [
+   162,
+   200
+  ],
+  "h1Right": 86,
+  "prevYear": {
+   "text": "2025年\n十二月",
+   "hit": {
+    "w": 64.5,
+    "h": 46,
+    "visualW": 66,
+    "visualH": 44,
+    "covered": false
+   },
+   "title": {
+    "l": 254,
+    "r": 320,
+    "t": 67,
+    "b": 111
+   },
+   "ro": {
+    "l": 162,
+    "r": 200,
+    "t": 78,
+    "b": 100
+   },
+   "gapRoTitle": 54,
+   "right": 320
+  },
+  "overflow": false
+ },
+ "SE": {
+  "cur": {
+   "hit": {
+    "w": 64.5,
+    "h": 44,
+    "visualW": 66,
+    "visualH": 44,
+    "covered": false
+   },
+   "title": {
+    "l": 187,
+    "r": 253,
+    "t": 20,
+    "b": 64
+   },
+   "edit": {
+    "l": 307,
+    "r": 351,
+    "t": 20,
+    "b": 64
+   },
+   "prev": {
+    "w": 44.5,
+    "h": 44,
+    "visualW": 46,
+    "visualH": 44,
+    "covered": false
+   },
+   "gapTitleEdit": 54
+  },
+  "curGridBackBtn": 0,
+  "hist": {
+   "month": "十月",
+   "hit": {
+    "w": 62.5,
+    "h": 44,
+    "visualW": 64,
+    "visualH": 44,
+    "covered": false
+   },
+   "title": {
+    "l": 241,
+    "r": 305,
+    "t": 20,
+    "b": 64
+   },
+   "ro": {
+    "l": 149,
+    "r": 187,
+    "t": 31,
+    "b": 53
+   },
+   "backInHeader": 0,
+   "gapRoTitle": 54
+  },
+  "histGridBack": {
+   "count": 1,
+   "hit": {
+    "w": 335,
+    "h": 50,
+    "visualW": 335,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "afterBack": "十一月",
+  "ledgerTitle": "十月\n2026",
+  "statsTitle": "十月",
+  "stored": "2026-10",
+  "prevYearLines": {
+   "sameLine": false,
+   "small": [
+    253,
+    297,
+    23,
+    37
+   ],
+   "month": [
+    245,
+    299,
+    39,
+    65
+   ],
+   "display": "grid",
+   "btnH": 44
+  },
+  "headerRight": {
+   "right": 351,
+   "vw": 375
+  },
+  "h1": {
+   "box": [
+    24,
+    86,
+    34,
+    64
+   ],
+   "rects": 1,
+   "fs": "30px"
+  },
+  "roBox": [
+   147,
+   185
+  ],
+  "h1Right": 86,
+  "prevYear": {
+   "text": "2025年\n十二月",
+   "hit": {
+    "w": 64.5,
+    "h": 46,
+    "visualW": 66,
+    "visualH": 44,
+    "covered": false
+   },
+   "title": {
+    "l": 239,
+    "r": 305,
+    "t": 20,
+    "b": 64
+   },
+   "ro": {
+    "l": 147,
+    "r": 185,
+    "t": 31,
+    "b": 53
+   },
+   "gapRoTitle": 54,
+   "right": 305
+  },
+  "overflow": false
+ },
+ "15PM": {
+  "cur": {
+   "hit": {
+    "w": 64.5,
+    "h": 44,
+    "visualW": 66,
+    "visualH": 44,
+    "covered": false
+   },
+   "title": {
+    "l": 242,
+    "r": 308,
+    "t": 79,
+    "b": 123
+   },
+   "edit": {
+    "l": 362,
+    "r": 406,
+    "t": 79,
+    "b": 123
+   },
+   "prev": {
+    "w": 44.5,
+    "h": 44,
+    "visualW": 46,
+    "visualH": 44,
+    "covered": false
+   },
+   "gapTitleEdit": 54
+  },
+  "curGridBackBtn": 0,
+  "hist": {
+   "month": "十月",
+   "hit": {
+    "w": 62.5,
+    "h": 44,
+    "visualW": 64,
+    "visualH": 44,
+    "covered": false
+   },
+   "title": {
+    "l": 296,
+    "r": 360,
+    "t": 79,
+    "b": 123
+   },
+   "ro": {
+    "l": 204,
+    "r": 242,
+    "t": 90,
+    "b": 112
+   },
+   "backInHeader": 0,
+   "gapRoTitle": 54
+  },
+  "histGridBack": {
+   "count": 1,
+   "hit": {
+    "w": 390,
+    "h": 50,
+    "visualW": 390,
+    "visualH": 50,
+    "covered": false
+   }
+  },
+  "afterBack": "十一月",
+  "ledgerTitle": "十月\n2026",
+  "statsTitle": "十月",
+  "stored": "2026-10",
+  "prevYearLines": {
+   "sameLine": false,
+   "small": [
+    308,
+    352,
+    82,
+    96
+   ],
+   "month": [
+    300,
+    354,
+    98,
+    124
+   ],
+   "display": "grid",
+   "btnH": 44
+  },
+  "headerRight": {
+   "right": 406,
+   "vw": 430
+  },
+  "h1": {
+   "box": [
+    24,
+    86,
+    93,
+    123
+   ],
+   "rects": 1,
+   "fs": "30px"
+  },
+  "roBox": [
+   202,
+   240
+  ],
+  "h1Right": 86,
+  "prevYear": {
+   "text": "2025年\n十二月",
+   "hit": {
+    "w": 64.5,
+    "h": 46,
+    "visualW": 66,
+    "visualH": 44,
+    "covered": false
+   },
+   "title": {
+    "l": 294,
+    "r": 360,
+    "t": 79,
+    "b": 123
+   },
+   "ro": {
+    "l": 202,
+    "r": 240,
+    "t": 90,
+    "b": 112
+   },
+   "gapRoTitle": 54,
+   "right": 360
+  },
+  "overflow": false
+ }
+}

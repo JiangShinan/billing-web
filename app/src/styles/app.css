@@ -3466,7 +3466,6 @@ li + li > .c-item::before {
   border-top: 1px dashed var(--line);
 }
 
-
 /* ── 预算页 v1（design-system §8.1 / §8.2 / §8.7；§7A.2 进度条）── */
 .bd-hr {
   display: flex;
